@@ -1,0 +1,1692 @@
+{
+  "status": "PASS",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "modules": [
+    "F02NavierStokes.LinearAlgebra3D",
+    "F02NavierStokes.OrderedTransportPolar",
+    "F02NavierStokes.PhysicalCarrierS13",
+    "F02NavierStokes.RawConcentrationAndEnvelope",
+    "F02NavierStokes.SignedShellAndEquivalence",
+    "F02NavierStokes.CompensatedHistoryAndInverse",
+    "F02NavierStokes.ABCCeiling",
+    "F02NavierStokes.PlanarCeiling",
+    "F02NavierStokes.HopfEquivariantS3",
+    "F02NavierStokes.SphereInversionBounds",
+    "F02NavierStokes.HopfBundleLiftAndStability",
+    "F02NavierStokes.HopfBundleModifiedPDE",
+    "F02NavierStokes.UnmodifiedNSClosures",
+    "F02NavierStokes.QuaternionicS4And4DPDE",
+    "F02NavierStokes.SphereEversionAndTransport",
+    "F02NavierStokes.S13S8HopfTower",
+    "F02NavierStokes.ThreeBodyRelationalBridge",
+    "F02NavierStokes.SyzygyS7ToS15EversionNS",
+    "F02NavierStokes.Targets1And2AnalyticalBridge",
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions",
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier",
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction",
+    "F02NavierStokes.MixedHelicityChainingAndConeCollapse",
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling",
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes",
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion",
+    "F02NavierStokes.PressureHessianVieillefosseAndSelfDecompression",
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments",
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity",
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise",
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers",
+    "F02NavierStokes"
+  ],
+  "audited_declarations": 329,
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "forbidden_hits": [],
+  "disallowed_axioms": [],
+  "missing_declarations": [],
+  "axioms": {
+    "LinkedTower.S13.decode_encode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LinkedTower.S13.encode_decode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LinkedTower.S13.exact_image": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LinkedTower.S13.encoded_spin_distinct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LinkedTower.Spinor.complex_frame_special_unitary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LinkedTower.Hopf.signed_quaternion_distinct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LinkedTower.Links.checkpoint_effect_arbitrary": [
+      "propext"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.isPSD_eq_sum_three_outers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.trace_mul_nonneg_of_isPSD": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.isPSD_cauchy_schwarz": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.coercivity_omega_fourth_le_trace_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.traceless_sym_quadratic_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.tracelessExtremizer_props": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.inv_loewner_lower_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.LinearAlgebra3D.matrix_overlap_recovery": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.ordered_drift_cancellation_jet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.ordered_drift_cancellation_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.two_copy_signed_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.polar_sylvester_jet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.polar_omega_from_factorization": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.polar_omega_skew": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.polar_spin_strain_entries": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.logstretch_trace_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.pathwise_logstretch_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.forced_covariance_and_shell": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OrderedTransportPolar.forced_corrected_martingale_diff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.Tbasis_orthonormal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.Tmatrix_unitary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.mode_connection_covariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.mode_connection_cocycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.encode7_inPhysImage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.decode7_encode7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.encode7_decode7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.exact_phys_image": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.encode7_injective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.encode7_spin_sign_distinct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.packRaw_frame_transition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.reconstruction_frame_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.toLinkedTower_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.toLinkedTower_anchor_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.concreteReseedingFrame": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.ito_drift_reconstruct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.ito_noise_reconstruct": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.ito_sphere_norm_preserved": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.stereo_involution_and_decode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PhysicalCarrierS13.single_path_magnitude": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.raw_state_concentration_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.markov_anchor_tail": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.markov_anchor_tail_sharp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.hasDerivAt_log_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.hasDerivAt_rpow_const_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.nash_ode_comparison": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.nash_source_kernel_compose": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.sharp_envelope_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.sharp_envelope_attainment": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.coercivity_witness_exponential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.rpow_add_le_add_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.RawConcentrationAndEnvelope.carrier_fractional_subadditive": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.signed_shell_peak_from_shell": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.signed_shell_to_peak_flat_or_round": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.sqrt_sourceKernelKN_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.intervalIntegrable_rpow_neg_three_quarters": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.integral_rpow_neg_three_quarters": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.source_kernel_majorant_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.signedShellTarget_implies_global": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.weighted_covariance_square_completion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.cone_ratio_lipschitz_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.terminal_mean_loewner_cap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SignedShellAndEquivalence.primitive_product_bookkeeping": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.complete_cap_compensation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.shifted_shell_lower_coercivity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.glaeser_sqrt_cutoff_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.mixed_history_gram_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.martingaleTree_U2_U3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.martingaleTree_Ymean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.martingaleTree_Ysq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.martingaleTree_complete_U4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.nine_products_trace_expansion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.compensated_U5_trace_expansion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.trace_sq_deficit_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.trace_sq_le_of_loewner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.log_weighted_cap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.matrix_inverse_first_jet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.matrix_inverse_second_jet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.matrix_inverse_parabolic_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.spectral_reciprocal_cancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.reduced_resolvent_inverse_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.repeated_eigenvalue_contact_operator": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.both_outcome_return_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.up17_effective_score_and_factorization": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.up17_link_covariance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.schur_complete_square": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.schur_scalar_lower_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CompensatedHistoryAndInverse.schur_scalar_fixed_margin_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abcShape_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abcShapeJac_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abcShape_exact_identities": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abcVel_navier_stokes_and_grad_omega": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abc_source_clock_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abcF_bounds_and_attainment": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.abcF_torus_averages": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.exp_ER_gt_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.prop_rev_abc_pointwise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.prop_rev_abc_energy_work_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ABCCeiling.heat_shear_gradient_nonconstant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PlanarCeiling.planar_multiplier_preserves_e3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PlanarCeiling.planar_shell_pointwise_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PlanarCeiling.planar_energy_work_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopfRightCircle_normSq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopfRightCircle_fixes_qk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopfQuotientK_circle_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopfQuotientK_unit_pure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_cutoff_identities": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_conformal_weight_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_transverse_assembly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_enstrophy_young": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_enstrophy_optimization_160pi3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_enstrophy_ode_160pi3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.hopf_restart_riccati_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.gammaLike_shift_ge_factorial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.mittagLefflerQuarter_bound_and_remainder": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.curl_eigenfield_decay_and_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.derivative_barrier_riccati": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfEquivariantS3.derivative_barrier_regimes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_chart_bounds_and_decoders": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_spin_block_norm_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_upper_growth_equivalence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_resolved_reciprocal_stretch": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.sphereInv_jacobian_eigenstructure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_overlap_ito_chain": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_south_decoder_ito_cancel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_north_decoder_ito_cancel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.stereo_full_ito_drift_noise_recovery": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.kelvin_second_order_involution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.kelvin_full_ito_involution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.reciprocal_cutoff_first_and_second_cancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.hasDerivAt_reciprocal_cutoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.coth_bound_upA": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.traceless_unit_eigenvalue_gap_sq_le_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.lemma_UP_A_speed_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.spin_eversion_isometry_and_deriv_cancel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.signed_shell_lower_bound_signature": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.inv_loewner_upper_of_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.matrix_two_sided_inversion_equiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.inverse_pde_diffusion_sandwich_nonpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.reciprocal_energy_ode_and_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.pointwise_reciprocal_pde_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereInversionBounds.inversion_compactness_does_not_force_upper_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopfLiftN_unit_and_project": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopfLiftS_unit_and_project": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopfLift_overlap_U1_cocycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopf_directional_diffusion_and_gauge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.adjoint_preserves_triple_product": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopf_maurer_cartan_curvature_and_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.vorticity_direction_oscillation_countercheck": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.canonConnS7_vertical_and_right_covariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.canonConnS7_pullback_north_south": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopfS7_gauge_transform_and_evolution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopf_derived_S2_covariant_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.fiber_fourth_moment_variance_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.hopf_fiber_defect_energy_NF16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.young_three_quarters_and_half_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.nonsymmetric_perturbation_young_assembly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.nonsymmetric_bernoulli_comparison": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleLiftAndStability.nonsymmetric_global_enstrophy_ceiling_NH14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.s3_quat_commutator_eq_bracket": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.s3_levi_civita_properties": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.s3_riemann_sectional_and_ricci": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.s3_differential_identities": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.s3_hopf_beltrami_exact_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.hopf_base_L6_constant_NF7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.nonsymmetric_enstrophy_production_NF10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.nonsymmetric_log_enstrophy_ode_NF18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.nonsymmetric_conditional_closure_NF19_NF20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.signed_fiber_budget_NF20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.weighted_am_gm_three": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.pure_vertical_fiber_viscosity_scaling_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.hopf_quasilinear_young_assembly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.hopf_quasilinear_global_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.biharmonic_hopf_enstrophy_inequality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.biharmonic_hopf_global_enstrophy_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.HopfBundleModifiedPDE.biharmonic_hopf_global_peak_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.energy_budget_of_dissipation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.critical_product_young_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.critical_product_reciprocal_enstrophy_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.mittagLefflerQuarter_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.one_le_mittagLefflerQuarter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.critical_product_mittag_leffler_peak_and_budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.spectral_weight_H3_H1_interpolation_SC7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.forward_invariant_enstrophy_trap_SC9_SC11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.energy_entry_exists_time": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.energy_entry_global_closure_SC12_SC15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.a4_linear_propagation_IB10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.a4_global_propagation_IB15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.signed_shell_loewner_and_eigenfield_IB2_IB14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.causal_extension_first_exit_lambda3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.sqrt_intervalIntegral_sq_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.high_vorticity_coherence_gronwall_C2_C4_H2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.signed_production_gronwall_C5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.unit_direction_lipschitz_I1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.two_sided_signed_budget_stability_VC1_VC3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.covariance_transverse_cancellation_VC5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UnmodifiedNSClosures.polar_distortion_ratio_bound_VC13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.traceless_unit_S4_basis_free_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.traceless_unit_S4_matrix_extremizers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.s4_two_chart_tetrad_atlas_and_pole_equivalence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.s7_s4_horizontal_underdetermination_HL14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.coupled_s4_nonstretching_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.s4_hodge_star_SO4_invariance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.s4_curved_weitzenbock_gaps_and_scaling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.ns4d_curved_S4_second_order_threshold_and_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.QuaternionicS4And4DPDE.ns4d_curved_S4_biharmonic_global_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereEversionAndTransport.s3_inside_out_S7_S4_two_chart_trajectory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereEversionAndTransport.s3_inside_out_connection_and_fiber_history": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereEversionAndTransport.moving_manifold_eversion_transport_and_normal_orthogonality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereEversionAndTransport.archived_S3_conjugation_and_axis_hopf_EV3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SphereEversionAndTransport.regular_S2_eversion_spectral_gap_EV2_and_collapse_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.S13S8HopfTower.s13_minus_s8_proper_domain_and_boundary_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.S13S8HopfTower.octonionic_s15_s8_two_chart_and_SO8_frame_invariance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.S13S8HopfTower.hopf_ladder_inclusions_plucker_and_phase_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.S13S8HopfTower.three_chart_NSW_SU2_cocycle_and_central_sign_blindness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.S13S8HopfTower.s13_s8_navier_stokes_boundary_coupling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeBodyRelationalBridge.three_body_cayley_menger_pillow_and_R1_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeBodyRelationalBridge.three_body_hopf_shape_sphere_and_twistor_seesaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeBodyRelationalBridge.three_body_spinor_fold_regularization_and_sundman_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeBodyRelationalBridge.three_body_jacobi_charts_and_pentagon_coherence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SyzygyS7ToS15EversionNS.syzygy_fold_S7_S4_to_octonionic_S15_S8_eversion_lift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SyzygyS7ToS15EversionNS.octonionic_eversion_two_chart_SO8_and_syzygy_fold_regularization": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SyzygyS7ToS15EversionNS.octonionic_levi_civita_double_cover_no_bounce": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SyzygyS7ToS15EversionNS.isometric_eversion_transports_F02_closures_and_cannot_create_dissipation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SyzygyS7ToS15EversionNS.s15_s8_navier_stokes_completion_equivalence_and_exact_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.Targets1And2AnalyticalBridge.target1_causal_shell_prefix_optimal_lambda3_and_S8_margin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.Targets1And2AnalyticalBridge.target1_causal_volterra_Lq_closure_and_L2_blowup_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.Targets1And2AnalyticalBridge.target1_parabolic_scaling_hierarchy_and_primitive_noncircularity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.Targets1And2AnalyticalBridge.target2_universal_entry_or_blowup_dichotomy_and_coherence_persistence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.Targets1And2AnalyticalBridge.target2_L4_unification_of_NF19_C5_and_instantaneous_scaling_obstructions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions.anisotropic_covariance_ellipsoid_beats_isotropic_sphere": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions.helical_leray_projector_and_beltrami_annihilation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions.two_wave_helical_triad_exact_pressure_and_leray_residual": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions.flat_top_core_biot_savart_stretching_and_COR06_refutation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions.flat_noncommuting_triangular_flow_and_collapsing_swirl_obstructions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AnisotropicLerayAndFlatObstructions.flat_space_structural_obstruction_synthesis": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.waleffe_triad_energy_helicity_enstrophy_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.triad_covariance_coplanar_eigenvalue_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.lamb_vector_u_perp_and_green_square_recombination": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.beltrami_and_planar_vortex_green_square_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.two_wave_reflection_vanishing_and_cubic_scaling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.anisotropic_stretched_vortex_origin_jet_cancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.nrs_bernoulli_head_elliptic_identity_and_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.waleffe_helical_triad_instability_dichotomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.three_wave_noncollinear_leray_nonclosure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.three_wave_helical_complex_leray_nonclosure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.CrossHelicalTriadsAndBreakdownFrontier.dyadic_heterochiral_energy_conservation_and_typeII_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.dyadic_shell_telescoping_energy_balance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.riccati_superlinear_finite_time_blowup_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.cheskidov_bilinear_pointwise_absorption": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.tao_delayed_pump_sharp_half_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.axisymmetric_swirl_shear_cancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.axisymmetric_traceless_strain_ceiling_and_viscous_arrest": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.helical_basis_free_lemmas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.waleffe_leray_exact_norms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.waleffe_forward_helicity_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.heterochiral_same_shell_exact_balance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.homochiral_same_shell_beltrami_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.general_rational_helical_efficiency_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.OptionB_DyadicBlowupAndLerayObstruction.mixed_helicity_zero_backscatter_escape": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.MixedHelicityChainingAndConeCollapse.equal_shell_forced_linear_output_and_sin2_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.MixedHelicityChainingAndConeCollapse.unequal_shell_zero_backscatter_impossibility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.MixedHelicityChainingAndConeCollapse.latitude_circle_toroidal_poloidal_zero_backscatter_and_cone_collapse": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.MixedHelicityChainingAndConeCollapse.zero_backscatter_reflection_characterization": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.MixedHelicityChainingAndConeCollapse.dual_circle_mirror_four_wave_stage2_half_lock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.equal_shell_stokes_helicity_suppression_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.unequal_shell_real_dominance_and_unconditional_lock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.obtuse_triangle_holonomy_and_disphenoid_classification": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.triaxial_tetrahedron_two_stage_wide_angle_escape": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.icosahedral_spin2_spectral_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.zero_global_section_hopf_and_s4_triaxial_atlas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.triaxial_intrinsic_pressure_five_to_one_and_multipole_cloak": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.quadrature_coseeding_cubic_backreaction_cancellation_and_z3_nutation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.tetrahedral_suboctave_gap_and_two_hop_compound_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.universal_equal_shell_suboctave_and_icosahedral_golden_pressure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.balanced_rms_wavenumber_suboctave_and_manley_rowe_helical_caps": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.SoftBackscatterHolonomyAndIcosahedralCeiling.quadratic_spatial_contraction_L3_threshold_and_shield1_beats_icosahedral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes.leray_origin_discontinuity_and_two_chart_fourier_atlas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes.serrin_local_harmonic_blowup_and_s3_bochner_annihilation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes.quadrupole_far_field_and_two_sided_spin2_vise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes.stereographic_conformal_bridge_and_s3_greens_functions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes.conical_complex_zero_backscatter_rigidity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.GlobalSectionObstructionsAndChartSafeFixes.chart_regular_conical_ring_ceilings_and_coherent_anticancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion.continuum_bilinear_lamb_identities_and_cone_depletion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion.continuum_two_sided_quadrupole_floor_and_pythagorean_duality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion.ckn_quadrupole_pressure_work_parity_and_oh_cloaking_refutation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion.vanishing_core_toroidal_escape_and_nonlocal_strain_bypass": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion.anisotropic_cone_L4_and_stretching_depletion_constant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ContinuumLambQuadrupoleAndScaleCriticalDepletion.scale_critical_fourier_cone_regularity_ode_and_scaling_invariance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PressureHessianVieillefosseAndSelfDecompression.velocity_gradient_QRD_and_restricted_euler_cancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PressureHessianVieillefosseAndSelfDecompression.inviscid_ohkitani_gibbon_second_order_vorticity_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PressureHessianVieillefosseAndSelfDecompression.vieillefosse_manifold_degeneracy_second_order_escape_and_strain_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PressureHessianVieillefosseAndSelfDecompression.global_zero_mean_strain_pressure_hessian_torus": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.PressureHessianVieillefosseAndSelfDecompression.axisymmetric_swirl_decoupling_and_self_decompression_cap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments.colliding_jet_weight_pos_and_f_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments.colliding_jet_two_signed_global_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments.colliding_jet_euler_fourth_order_flattening": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments.thin_vortex_ring_curvature_hessian_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments.differential_stretching_pinch_attractor_and_phase_boundary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.DynamicalAspectRatioJetsAndFilaments.dhy_vs_self_decompression_zero_gap_squeeze": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.hatch1_borderline_polygon_and_seven_sixths_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.isotropic_core_restricted_euler_strain_dominance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.biot_savart_radial_cutoff_constants_and_hatch2_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.q0_sharp_ejection_bound_and_eigen_alignment": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.q0_strain_ejection_dilemma_and_viscous_decomp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.axisymmetric_wall_corner_centrifugal_and_gamma_dissipation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.betchov_miller_eigenvalue_sharp_bound_and_gronwall": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.piola_pressure_hessian_algebraic_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity.weighted_pressure_hessian_indefiniteness_witnesses": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise.two_scale_axisymmetric_kinematic_windows_and_omega1_max_cap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise.radial_drift_diffusion_liouville_duality_and_burgers_core_mode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise.burgers_lundgren_self_similar_swirl_trichotomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise.five_architecture_dynamic_rescaling_circulation_viscosity_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise.z0_symmetry_plane_eigen_geometry_and_aspect_ratio_vise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise.nonlocal_5d_biharmonic_log_window_and_wei_cutoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.azimuthal_dissipation_hardy_and_weighted_gamma_coercivity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.biharmonic_5d_full_z_cancellation_and_neyman_pearson_bathtub_cap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.kelvin_lamb_capacity_bound_and_aspect_free_exponent_ceiling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.lundgren_lamb_oseen_single_ring_shedding_global_attractor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.upper_half_plane_poloidal_circulation_and_odd_swirl_cancellation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.burgers_wall_anomalous_self_bleed_and_universal_arrest_peclet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.one_sided_outflow_log_weighted_closure_and_theta_invariance_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.f02_linkedTower_integration_bridge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}

@@ -92,10 +92,12 @@ function CameraControls({
   radius,
   scenario,
   onReady,
+  guidedAzimuth,
 }: {
   radius: number;
   scenario: string;
   onReady?: MathSceneProps["onResetCameraReady"];
+  guidedAzimuth?: number;
 }) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const invalidate = useThree((state) => state.invalidate);
@@ -146,6 +148,19 @@ function CameraControls({
     }
     previousRadius.current = radius;
   }, [aspect, camera, invalidate, radius, reset, scenario]);
+  useEffect(() => {
+    if (guidedAzimuth === undefined) return;
+    const verticalHalf = THREE.MathUtils.degToRad(camera.fov / 2);
+    const limitingHalf = Math.min(verticalHalf, Math.atan(Math.tan(verticalHalf) * aspect));
+    const distance = (radius / Math.sin(limitingHalf)) * 1.12;
+    const direction = new THREE.Vector3(0.95, 0.68, 1.2).normalize();
+    direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), guidedAzimuth);
+    camera.position.copy(direction.multiplyScalar(distance));
+    camera.lookAt(0, 0, 0);
+    controls.current?.target.set(0, 0, 0);
+    controls.current?.update();
+    invalidate();
+  }, [aspect, camera, guidedAzimuth, invalidate, radius, scenario]);
   return (
     <OrbitControls
       ref={controls}
@@ -425,18 +440,35 @@ function CapSide({ data }: { data: SurfaceData | null }) {
 
 function SliceScene({ props, onPick }: { props: MathSceneProps; onPick: (point: Vec5) => void }) {
   const { shell, selection, view, scenario, threshold } = props;
-  const bounds = useMemo(() => sliceBounds(shell, view), [shell, view]);
+  const { innerRadius, outerRadius, capAngle } = shell;
+  const { hidden4, hidden5 } = view;
+  const { sourceOffset } = selection;
+  // These helpers use only spatial inputs. Neutral history/budget fields keep
+  // their full parameter contracts valid while a time-only frame reuses meshes.
+  const spatialShell = useMemo(
+    () => ({ innerRadius, outerRadius, capAngle, decayRate: 0, duration: 0 }),
+    [innerRadius, outerRadius, capAngle],
+  );
+  const spatialView = useMemo(
+    () => ({ hidden4, hidden5, mode: "slice" as const, showWireframe: false }),
+    [hidden4, hidden5],
+  );
+  const spatialSelection = useMemo(() => ({ sourceOffset, massFraction: 0 }), [sourceOffset]);
+  const bounds = useMemo(() => sliceBounds(spatialShell, spatialView), [spatialShell, spatialView]);
   const points = useMemo(
-    () => sliceViewPoints(shell, selection, view, scenario, threshold),
-    [shell, selection, view, scenario, threshold],
+    () => sliceViewPoints(spatialShell, spatialSelection, spatialView, scenario, threshold),
+    [spatialShell, spatialSelection, spatialView, scenario, threshold],
   );
   const angularBoundary = useMemo(
-    () => (scenario === "selection" ? null : capBoundary(shell, view)),
-    [shell, view, scenario],
+    () => (scenario === "selection" ? null : capBoundary(spatialShell, spatialView)),
+    [spatialShell, spatialView, scenario],
   );
   const thresholdBoundary = useMemo(
-    () => (scenario === "selection" ? thresholdSurface(shell, selection, view, threshold) : null),
-    [shell, selection, view, scenario, threshold],
+    () =>
+      scenario === "selection"
+        ? thresholdSurface(spatialShell, spatialSelection, spatialView, threshold)
+        : null,
+    [spatialShell, spatialSelection, spatialView, scenario, threshold],
   );
   if (bounds.kind === "empty") return null;
   if (bounds.kind === "point")
@@ -783,6 +815,7 @@ export function MathScene(props: MathSceneProps) {
               radius={radius}
               scenario={props.scenario}
               onReady={props.onResetCameraReady}
+              guidedAzimuth={props.guidedCameraAzimuth}
             />
             <ReferenceFrame radius={radius} groundY={groundY} axes={geometric} />
             {geometric ? (

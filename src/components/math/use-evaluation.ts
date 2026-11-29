@@ -15,12 +15,38 @@ interface Evaluation {
   error?: string;
 }
 
-export function useEvaluation(shell: ShellParameters, selection: SelectionParameters) {
-  const key = useMemo(() => JSON.stringify({ shell, selection }), [shell, selection]);
-  const request = useRef({ key, shell, selection });
-  request.current = { key, shell, selection };
+export function useEvaluation(shell: ShellParameters, selection: SelectionParameters): Evaluation {
+  const { innerRadius, outerRadius, capAngle, decayRate, duration } = shell;
+  const { massFraction, sourceOffset } = selection;
+  // The shell benchmark is inexpensive, and its closed form and independent
+  // quadrature should describe this frame even while the selection worker runs.
+  const shellResult = useMemo(() => {
+    try {
+      return {
+        shell: evaluateShell({ innerRadius, outerRadius, capAngle, decayRate, duration }),
+      };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "Evaluation failed." };
+    }
+  }, [innerRadius, outerRadius, capAngle, decayRate, duration]);
+  const key = JSON.stringify({ shell, selection });
+  const selectionRequest = useMemo(
+    () => ({
+      key: JSON.stringify({ innerRadius, outerRadius, massFraction, sourceOffset }),
+      // Selection is over the complete shell. Cap and history parameters are
+      // not constraints in that optimization; use valid neutral values because
+      // the shared worker also validates/evaluates its supplied shell.
+      shell: { innerRadius, outerRadius, capAngle: Math.PI, decayRate: 0, duration: 0 },
+      selection: { massFraction, sourceOffset },
+    }),
+    [innerRadius, outerRadius, massFraction, sourceOffset],
+  );
+  const request = useRef(selectionRequest);
+  request.current = selectionRequest;
   const worker = useRef<Worker | null>(null);
-  const [result, setResult] = useState<Evaluation | null>(null);
+  const [result, setResult] = useState<Pick<Evaluation, "key" | "selection" | "error"> | null>(
+    null,
+  );
 
   useEffect(() => {
     let alive = true;
@@ -29,7 +55,6 @@ export function useEvaluation(shell: ShellParameters, selection: SelectionParame
       try {
         const next = {
           key: current.key,
-          shell: evaluateShell(current.shell),
           selection: evaluateSelection(current.shell, current.selection),
         };
         if (alive && request.current.key === next.key) setResult(next);
@@ -48,7 +73,12 @@ export function useEvaluation(shell: ShellParameters, selection: SelectionParame
       );
       worker.current = instance;
       instance.onmessage = (event: MessageEvent<Evaluation>) => {
-        if (alive && event.data.key === request.current.key) setResult(event.data);
+        if (alive && worker.current === instance && event.data.key === request.current.key)
+          setResult({
+            key: event.data.key,
+            selection: event.data.selection,
+            error: event.data.error,
+          });
       };
       instance.onerror = () => {
         if (!alive || worker.current !== instance) return;
@@ -68,19 +98,37 @@ export function useEvaluation(shell: ShellParameters, selection: SelectionParame
 
   useEffect(() => {
     const current = request.current;
-    if (worker.current) worker.current.postMessage(current);
-    else {
+    if (worker.current) {
       try {
-        setResult({
-          key,
-          shell: evaluateShell(current.shell),
-          selection: evaluateSelection(current.shell, current.selection),
-        });
-      } catch (error) {
-        setResult({ key, error: error instanceof Error ? error.message : "Evaluation failed." });
+        worker.current.postMessage(current);
+        return;
+      } catch {
+        worker.current.terminate();
+        worker.current = null;
       }
     }
-  }, [key]);
+    // The same current-state key guard is used with or without Worker support.
+    try {
+      const next = {
+        key: current.key,
+        selection: evaluateSelection(current.shell, current.selection),
+      };
+      if (request.current.key === next.key) setResult(next);
+    } catch (error) {
+      if (request.current.key === current.key)
+        setResult({
+          key: current.key,
+          error: error instanceof Error ? error.message : "Evaluation failed.",
+        });
+    }
+  }, [selectionRequest]);
 
-  return result?.key === key ? result : null;
+  if ("error" in shellResult) return { key, error: shellResult.error };
+  const currentSelection = result?.key === selectionRequest.key ? result : null;
+  return {
+    key,
+    shell: shellResult.shell,
+    selection: currentSelection?.selection,
+    error: currentSelection?.error,
+  };
 }

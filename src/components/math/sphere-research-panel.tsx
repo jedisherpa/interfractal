@@ -468,8 +468,9 @@ export function SphereResearchPanel({
       </div>
       <footer className="sphere-research-panel-footer">
         <p>
-          Angular illustration. Analytical results are researcher-reported; exact source expressions
-          and audit records await import.
+          Angular illustration. Open Sources for the inspected Module 30/31 Lean statements and
+          receipt. Exact proof or audit records for the five newest frontier claims, plus full 3D
+          data, remain to be connected.
         </p>
         <a href="/research">Full research narrative</a>
       </footer>

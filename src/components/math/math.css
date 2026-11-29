@@ -17,6 +17,27 @@
 .math-app * {
   box-sizing: border-box;
 }
+.math-tour-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid #73d8dd;
+  border-radius: 7px;
+  background: #12333e;
+  color: #a9f0f1;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.math-tour-trigger:hover {
+  background: #1c4a57;
+}
+.math-header-actions .math-tour-mobile-play {
+  display: none;
+}
 .math-app button,
 .math-app a,
 .math-app input,
@@ -214,6 +235,10 @@
 }
 .math-stage canvas {
   touch-action: none;
+}
+.math-stage-canvas {
+  position: absolute;
+  inset: 0;
 }
 .math-stage-label {
   position: absolute;
@@ -1175,7 +1200,292 @@
 .math-research-link a {
   text-decoration: none;
 }
+
+.math-guide-caption {
+  margin: 0 30px 16px;
+  padding: 13px 17px;
+  border-left: 2px solid var(--m-cyan);
+  border-radius: 0 8px 8px 0;
+  background: #11232e;
+}
+.math-guide-caption > span {
+  color: var(--m-cyan);
+  font-size: 14px;
+}
+.math-guide-caption p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: #e0ebf0;
+}
+.math-guide-diagram {
+  position: absolute;
+  top: 96px;
+  right: 22px;
+  width: 39%;
+  max-height: calc(100% - 112px);
+  padding: 13px;
+  overflow-y: auto;
+  border: 1px solid #304853;
+  border-radius: 10px;
+  background: #101e29ee;
+}
+.math-guide-diagram > span {
+  color: var(--m-gold);
+  font-size: 14px;
+}
+.math-guide-diagram .research-concept {
+  margin: 10px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.math-guide-diagram .research-concept figcaption {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.math-stage--teaching .math-stage-canvas {
+  right: 39%;
+}
+.math-stage--teaching .math-view-switch {
+  left: 30%;
+}
+.math-stage--teaching .math-gesture {
+  left: 30%;
+  width: 58%;
+  transform: translateX(-50%);
+}
+.math-app--guided .math-controls {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.math-app--guided .guided-walkthrough__caption {
+  display: none;
+}
+.math-app--guided .guided-walkthrough__watch {
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+.math-app--guided .guided-walkthrough {
+  margin-bottom: 20px;
+}
+.math-app--guided .math-research-focus {
+  max-width: 52%;
+}
+.math-app--guided[data-guide-focus="research"] .sphere-research-controls,
+.math-app--guided[data-guide-focus="geometry"] .math-control-section:first-of-type,
+.math-app--guided[data-guide-focus="selection"] .math-control-section,
+.math-app--guided[data-guide-focus="diagnostics"] .math-manual-controls {
+  border-color: #559ba2;
+}
+.math-source-list code {
+  display: block;
+  margin-top: 8px;
+  color: #b9d5df;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.math-source-list details > summary {
+  min-height: 40px;
+  cursor: pointer;
+  color: #f7c77e;
+  font-size: 14px;
+}
+.math-source-list li {
+  margin: 8px 0;
+  color: #b5c7d2;
+  font-size: 15px;
+}
+.math-source-list article a + a {
+  margin-left: 16px;
+}
+.lean-evidence-summary {
+  padding: 18px 20px;
+  margin-bottom: 26px;
+  border: 1px solid #36545e;
+  border-radius: 10px;
+  background: #122630;
+}
+.lean-evidence-summary h3 {
+  margin: 8px 0;
+  color: #e1edf0;
+}
+.lean-evidence-panel p,
+.lean-evidence-panel li {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.lean-evidence-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 16px 0;
+}
+.lean-evidence-panel a,
+.lean-evidence-panel summary {
+  font-size: 14px;
+}
+.lean-evidence-conditions {
+  margin-top: 14px;
+}
+.lean-evidence-conditions summary {
+  cursor: pointer;
+  color: #f7c77e;
+}
+.lean-evidence-declarations code,
+.lean-evidence-summary code {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.lean-evidence-links a + a {
+  margin-left: 0;
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  .math-stage--teaching {
+    height: 750px;
+  }
+  .math-stage--teaching .math-stage-canvas {
+    right: 0;
+    bottom: 280px;
+  }
+  .math-guide-diagram {
+    top: auto;
+    bottom: 16px;
+    right: 20px;
+    left: 20px;
+    width: auto;
+    height: 250px;
+    max-height: none;
+  }
+  .math-guide-diagram .research-concept svg {
+    max-height: 180px;
+  }
+  .math-stage--teaching .math-view-switch {
+    left: 50%;
+    bottom: 310px;
+  }
+  .math-stage--teaching .math-gesture {
+    left: 50%;
+    bottom: 288px;
+    width: 90%;
+  }
+}
+
+@media (max-width: 760px) {
+  .math-app--guided .math-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--m-bg);
+  }
+  .math-header-actions .math-tour-mobile-play {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    border-color: var(--m-cyan);
+    color: var(--m-cyan);
+  }
+  .math-app--guided .math-header-actions .math-research-trigger {
+    display: none;
+  }
+  .math-tour-trigger {
+    min-width: 44px;
+    padding: 8px;
+  }
+  .math-tour-trigger span {
+    display: none;
+  }
+  .math-app--guided .math-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .math-app--guided .math-visual,
+  .math-app--guided .math-controls {
+    display: contents;
+  }
+  .math-app--guided .math-visual > * {
+    order: 7;
+  }
+  .math-app--guided .math-stage-heading {
+    order: 1;
+  }
+  .math-app--guided .math-stage {
+    order: 2;
+    height: 390px;
+    min-height: 340px;
+  }
+  .math-app--guided .math-guide-caption {
+    order: 3;
+    margin: 0 16px 16px;
+  }
+  .math-app--guided .math-readouts {
+    order: 4;
+  }
+  .math-app--guided .guided-walkthrough {
+    order: 5;
+    margin: 20px 16px;
+  }
+  .math-app--guided .math-manual-controls {
+    order: 8;
+    padding: 20px;
+  }
+  .math-app--guided .math-stage--teaching {
+    height: 680px;
+  }
+  .math-stage--teaching .math-stage-canvas {
+    right: 0;
+    bottom: 290px;
+  }
+  .math-guide-diagram {
+    top: auto;
+    right: 16px;
+    bottom: 8px;
+    left: 16px;
+    width: auto;
+    height: 270px;
+    max-height: none;
+  }
+  .math-guide-diagram .research-concept svg {
+    max-height: 175px;
+  }
+  .math-stage--teaching .math-view-switch {
+    left: 50%;
+    bottom: 316px;
+  }
+  .math-stage--teaching .math-gesture {
+    left: 50%;
+    bottom: 289px;
+    width: 90%;
+  }
+  .math-app--guided .math-research-focus {
+    max-width: calc(100% - 40px);
+  }
+}
 @media (max-width: 600px) {
+  .math-header {
+    height: auto;
+    min-height: 73px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .math-header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .math-header-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .math-tour-trigger span {
+    display: inline;
+  }
   .math-research-link {
     margin: 20px;
     padding: 18px;

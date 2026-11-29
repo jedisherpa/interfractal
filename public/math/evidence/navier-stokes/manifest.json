@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "kind": "source-and-receipt-inspection",
+  "repository": "jedisherpa/math-paulcooperai-com",
+  "sourceRevision": "d6767b12d184c5e8b4ae7b089c563dcfbad736dc",
+  "publicationCommit": "dc14eaf9cc7db867795ae00a630ff5d16871a480",
+  "retrievedDate": "2026-11-29",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "moduleCount": 32,
+  "domainModuleCount": 31,
+  "auditedDeclarations": 329,
+  "navierStokesDeclarations": 322,
+  "reusedLinkedTowerDeclarations": 7,
+  "receiptStatus": "PASS",
+  "buildRerun": false,
+  "inspection": "Downloaded already-public source artifacts and compared their Git blob hashes with the same files at the pinned repository revision. Inspected theorem statements, hypotheses, and named receipt coverage. No Lean kernel build was rerun in this workspace.",
+  "buildPrerequisites": "The original check.sh expects the complete project, Lean 4.35.0 and the existing LinkedTower/mathlib build. This selected-source bundle is not a standalone build environment.",
+  "allowedAxioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "receiptCopiesByteIdentical": true,
+  "files": [
+    {
+      "localPath": "F02NavierStokes/NearAxisRadialPecletAndTwoScaleVise.lean",
+      "sourcePath": "public/lean/navier-stokes/F02NavierStokes/NearAxisRadialPecletAndTwoScaleVise.lean",
+      "publicSourceUrl": "https://math.paulcooper.ai/lean/navier-stokes/F02NavierStokes/NearAxisRadialPecletAndTwoScaleVise.lean",
+      "pinnedSourceUrl": "https://github.com/jedisherpa/math-paulcooperai-com/blob/d6767b12d184c5e8b4ae7b089c563dcfbad736dc/public/lean/navier-stokes/F02NavierStokes/NearAxisRadialPecletAndTwoScaleVise.lean",
+      "bytes": 156706,
+      "sha256": "d8c81869efefd5ed85b629104f001a2b36ff2e773bec1fd6ffe583423c756183",
+      "gitBlobSha1": "36b9f6c3ec2cdcf9bb6d7d4747b7530505ba78a5"
+    },
+    {
+      "localPath": "F02NavierStokes/AxisymmetricCapacitySheddingAndOutflowBarriers.lean",
+      "sourcePath": "public/lean/navier-stokes/F02NavierStokes/AxisymmetricCapacitySheddingAndOutflowBarriers.lean",
+      "publicSourceUrl": "https://math.paulcooper.ai/lean/navier-stokes/F02NavierStokes/AxisymmetricCapacitySheddingAndOutflowBarriers.lean",
+      "pinnedSourceUrl": "https://github.com/jedisherpa/math-paulcooperai-com/blob/d6767b12d184c5e8b4ae7b089c563dcfbad736dc/public/lean/navier-stokes/F02NavierStokes/AxisymmetricCapacitySheddingAndOutflowBarriers.lean",
+      "bytes": 286059,
+      "sha256": "704904fde6a3a005bd82e0141b47ad194b1c607dd212af9a4090cb5479cea8e5",
+      "gitBlobSha1": "71e1b0c81823713474d7e68ddd78d98cc4a28fd4"
+    },
+    {
+      "localPath": "VERIFICATION.json",
+      "sourcePath": "public/lean/navier-stokes/VERIFICATION.json",
+      "publicSourceUrl": "https://math.paulcooper.ai/lean/navier-stokes/VERIFICATION.json",
+      "pinnedSourceUrl": "https://github.com/jedisherpa/math-paulcooperai-com/blob/d6767b12d184c5e8b4ae7b089c563dcfbad736dc/public/lean/navier-stokes/VERIFICATION.json",
+      "bytes": 54143,
+      "sha256": "90f3993cb54f01a12ba6c154bac3ab16c18219a7f535ca1d8d054ce1a0ca1a47",
+      "gitBlobSha1": "6178e7707ac0dfcee32c0ad5a2cddd4ee9f404aa"
+    },
+    {
+      "localPath": "public-receipt.json",
+      "sourcePath": "public/evidence/navier-stokes-lean-verification.json",
+      "publicSourceUrl": "https://math.paulcooper.ai/evidence/navier-stokes-lean-verification.json",
+      "pinnedSourceUrl": "https://github.com/jedisherpa/math-paulcooperai-com/blob/d6767b12d184c5e8b4ae7b089c563dcfbad736dc/public/evidence/navier-stokes-lean-verification.json",
+      "bytes": 54143,
+      "sha256": "90f3993cb54f01a12ba6c154bac3ab16c18219a7f535ca1d8d054ce1a0ca1a47",
+      "gitBlobSha1": "6178e7707ac0dfcee32c0ad5a2cddd4ee9f404aa"
+    },
+    {
+      "localPath": "reports/AxiomAudit.lean",
+      "sourcePath": "public/lean/navier-stokes/reports/AxiomAudit.lean",
+      "publicSourceUrl": "https://math.paulcooper.ai/lean/navier-stokes/reports/AxiomAudit.lean",
+      "pinnedSourceUrl": "https://github.com/jedisherpa/math-paulcooperai-com/blob/d6767b12d184c5e8b4ae7b089c563dcfbad736dc/public/lean/navier-stokes/reports/AxiomAudit.lean",
+      "bytes": 33010,
+      "sha256": "ae0a3ea4339e10a5415620a44e04ae6acabd65d9e6ea5b9076a1555484d787bd",
+      "gitBlobSha1": "37c09a49c64c44b8b3483b7d8733334793d549ce"
+    },
+    {
+      "localPath": "scripts/check.sh",
+      "sourcePath": "public/lean/navier-stokes/scripts/check.sh",
+      "publicSourceUrl": "https://math.paulcooper.ai/lean/navier-stokes/scripts/check.sh",
+      "pinnedSourceUrl": "https://github.com/jedisherpa/math-paulcooperai-com/blob/d6767b12d184c5e8b4ae7b089c563dcfbad736dc/public/lean/navier-stokes/scripts/check.sh",
+      "bytes": 1139,
+      "sha256": "c77796c2dd0f51699f239b1d47b9d33b80a58af8911e3453b5925858c261b120",
+      "gitBlobSha1": "08e640b87d68d7e75b255b6b0973e5611d54a063"
+    }
+  ]
+}

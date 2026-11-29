@@ -68,6 +68,8 @@ export interface MathSceneProps {
   onResetCameraReady?: (reset: () => void) => void;
   /** Illustrative angular color layer; never changes the five-dimensional domain or weights. */
   researchPattern?: SphereModeParameters;
+  /** Narrated camera orbit offset; changes the view only, never model coordinates. */
+  guidedCameraAzimuth?: number;
   /** Display scale only; source laws and physical trajectories are identified separately. */
   /** Schematic core radius divided by the ring centerline radius. */
   ringAspectRatio: number;

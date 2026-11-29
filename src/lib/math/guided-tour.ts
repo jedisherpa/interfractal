@@ -11,6 +11,7 @@ import {
   DEFAULT_SPHERE_RESEARCH_STATE,
   type SphereResearchState,
 } from "./sphere-research-state.ts";
+import { VOICE_TRACKS } from "./voice-manifest.ts";
 
 /** Narration is about the visible calculation, not an inferred fluid trajectory. */
 export interface GuideChapter {
@@ -33,7 +34,7 @@ export interface GuideChapter {
     | "research"
     | "diagnostics"
     | "sources";
-  /** Fallback timing only. A recorded voice track supplies its measured timings. */
+  /** Measured duration from recorded voice track when present, else estimated from words. */
   readonly seconds: number;
 }
 
@@ -55,10 +56,11 @@ export interface GuideFrame {
 
 function chapter(input: Omit<GuideChapter, "seconds">): GuideChapter {
   const words = input.spokenText.trim().split(/\s+/u).length;
+  const recorded = VOICE_TRACKS[input.id]?.duration;
   return Object.freeze({
     ...input,
     evidenceIds: Object.freeze([...input.evidenceIds]),
-    seconds: Math.max(16, Math.ceil((60 * words) / 145 + 3)),
+    seconds: recorded ? Math.ceil(recorded) : Math.max(16, Math.ceil((60 * words) / 145 + 3)),
   });
 }
 

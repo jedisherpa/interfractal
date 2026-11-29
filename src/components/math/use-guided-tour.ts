@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GUIDE_CHAPTERS } from "../../lib/math/guided-tour.ts";
+import { VOICE_TRACKS, VOICE_TRACK_LABEL } from "../../lib/math/voice-manifest.ts";
 
 interface Playback {
   open: boolean;
@@ -11,15 +12,15 @@ interface Playback {
 const INITIAL: Playback = { open: false, running: false, index: 0, progress: 0 };
 
 /**
- * User-initiated narration. The clock animates model inputs; speech completion is
- * a separate gate, so a slow voice is never cut off to fit an estimated duration.
- * Pausing cancels the current sentence; resuming repeats that sentence. This also
- * works on devices whose speech service does not implement pause/resume reliably.
+ * User-initiated narration. Prefers the bundled studio neural MP3 tracks in
+ * public/math/voice/ (syncing animation progress, scrubbing, and playback speed
+ * directly to HTMLAudioElement), with automatic fallback to browser SpeechSynthesis
+ * and caption-driven timing if an audio track cannot play.
  */
 export function useGuidedTour() {
   const [playback, setPlayback] = useState<Playback>(INITIAL);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [voiceStatus, setVoiceStatus] = useState("Press Play for spoken narration and captions.");
+  const [voiceStatus, setVoiceStatus] = useState("Press Play for studio voice narration.");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [playbackRate, setPlaybackRateState] = useState(1);
   const current = useRef(playback);
@@ -29,6 +30,9 @@ export function useGuidedTour() {
   const elapsed = useRef(0);
   const sentenceIndex = useRef(0);
   const speechComplete = useRef(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioPlayingRef = useRef(false);
+  const preloadRef = useRef<HTMLAudioElement | null>(null);
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const animation = useRef(0);
   const voiceWait = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,12 +55,27 @@ export function useGuidedTour() {
     speechWatchdog.current = null;
   }, []);
 
+  const stopAudio = useCallback(() => {
+    audioPlayingRef.current = false;
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.onplaying = null;
+    audio.onended = null;
+    audio.onerror = null;
+    try {
+      audio.pause();
+    } catch {
+      // Ignore pause errors during teardown.
+    }
+  }, []);
+
   const cancel = useCallback(() => {
     generation.current += 1;
     cancelAnimationFrame(animation.current);
     if (voiceWait.current) clearTimeout(voiceWait.current);
     voiceWait.current = null;
     clearSpeechWatchdog();
+    stopAudio();
     if (utterance.current && "speechSynthesis" in window) {
       utterance.current.onend = null;
       utterance.current.onerror = null;
@@ -68,18 +87,13 @@ export function useGuidedTour() {
       }
     }
     utterance.current = null;
-  }, [clearSpeechWatchdog]);
+  }, [clearSpeechWatchdog, stopAudio]);
 
-  const speak = useCallback(
+  const speakBrowserFallback = useCallback(
     (index: number, token: number) => {
-      if (!voiceOn.current) {
-        speechComplete.current = true;
-        setVoiceStatus("Voice off · captions and animation continue.");
-        return;
-      }
       if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
         speechComplete.current = true;
-        setVoiceStatus("This browser has no speech service. Captions remain available.");
+        setVoiceStatus("Audio unavailable in this browser. Captions and animation continue.");
         return;
       }
       const synth = window.speechSynthesis;
@@ -113,7 +127,7 @@ export function useGuidedTour() {
         const voices = synth.getVoices().filter((voice) => /^en(?:[-_]|$)/iu.test(voice.lang));
         if (!voices.length) {
           speechComplete.current = true;
-          setVoiceStatus("No English voice is available in this browser. Captions are playing.");
+          setVoiceStatus("Captions and animation are playing.");
           return;
         }
         const voice =
@@ -147,8 +161,6 @@ export function useGuidedTour() {
             started = true;
             clearSpeechWatchdog();
             setVoiceStatus(`Speaking · ${voice.name}`);
-            // This generous lifecycle deadline catches a missing end event. It is
-            // separate from the visual's estimated duration and allows slow voices.
             const words = sentence.trim().split(/\s+/u).length;
             const deadline = Math.min(180_000, Math.max(30_000, words * 1500 + 15_000));
             speechWatchdog.current = setTimeout(() => {
@@ -194,12 +206,115 @@ export function useGuidedTour() {
       speechComplete.current = false;
       if (synth.getVoices().length) deliver();
       else {
-        setVoiceStatus("Loading the browser’s voices…");
-        // Some browsers populate voices asynchronously after the first request.
+        setVoiceStatus("Loading browser fallback voice…");
         voiceWait.current = setTimeout(deliver, 1200);
       }
     },
     [clearSpeechWatchdog],
+  );
+
+  const speak = useCallback(
+    (index: number, token: number) => {
+      if (!voiceOn.current) {
+        speechComplete.current = true;
+        setVoiceStatus("Voice off · captions and animation continue.");
+        return;
+      }
+      const chapter = GUIDE_CHAPTERS[index];
+      const track = chapter ? VOICE_TRACKS[chapter.id] : undefined;
+      if (!track || typeof Audio === "undefined") {
+        speakBrowserFallback(index, token);
+        return;
+      }
+
+      // Preload the next chapter track in the background for seamless transitions.
+      const nextChapter = GUIDE_CHAPTERS[index + 1];
+      const nextTrack = nextChapter ? VOICE_TRACKS[nextChapter.id] : undefined;
+      if (nextTrack) {
+        try {
+          const preloader = preloadRef.current ?? new Audio();
+          preloadRef.current = preloader;
+          preloader.preload = "auto";
+          if (!preloader.src.endsWith(nextTrack.src)) {
+            preloader.src = nextTrack.src;
+            preloader.load();
+          }
+        } catch {
+          // Non-fatal preload failure.
+        }
+      }
+
+      const audio = audioRef.current ?? new Audio();
+      audioRef.current = audio;
+      audio.preload = "auto";
+      speechComplete.current = false;
+      audioPlayingRef.current = false;
+
+      const isCurrent = () =>
+        generation.current === token && current.current.running && voiceOn.current;
+
+      const startAt = Math.min(Math.max(0, elapsed.current), Math.max(0, track.duration - 0.1));
+      const sameSrc = audio.src.endsWith(track.src);
+      if (!sameSrc) {
+        audio.src = track.src;
+      }
+      audio.playbackRate = rateRef.current;
+
+      const applySeek = () => {
+        try {
+          if (Math.abs(audio.currentTime - startAt) > 0.15) {
+            audio.currentTime = startAt;
+          }
+        } catch {
+          // Some browsers defer currentTime until loadedmetadata.
+        }
+      };
+      if (sameSrc && audio.readyState >= 1) {
+        applySeek();
+      } else {
+        audio.addEventListener("loadedmetadata", applySeek, { once: true });
+      }
+
+      audio.onplaying = () => {
+        if (!isCurrent()) return;
+        audioPlayingRef.current = true;
+        setVoiceStatus(`Speaking · ${VOICE_TRACK_LABEL}`);
+      };
+      audio.onended = () => {
+        if (!isCurrent()) return;
+        audioPlayingRef.current = false;
+        speechComplete.current = true;
+        elapsed.current = chapter.seconds;
+        setVoiceStatus(`Narration complete · ${VOICE_TRACK_LABEL}`);
+      };
+      audio.onerror = () => {
+        if (!isCurrent()) return;
+        audioPlayingRef.current = false;
+        speakBrowserFallback(index, token);
+      };
+
+      setVoiceStatus(`Loading · ${VOICE_TRACK_LABEL}…`);
+      try {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch((err: unknown) => {
+            if (!isCurrent()) return;
+            audioPlayingRef.current = false;
+            const name = err instanceof Error ? err.name : "";
+            if (name === "NotAllowedError") {
+              speechComplete.current = true;
+              setVoiceStatus("Audio autoplay blocked · press Play to hear narration.");
+            } else {
+              speakBrowserFallback(index, token);
+            }
+          });
+        }
+      } catch {
+        audioPlayingRef.current = false;
+        speakBrowserFallback(index, token);
+      }
+    },
+    [speakBrowserFallback],
   );
 
   const begin = useCallback(
@@ -227,7 +342,12 @@ export function useGuidedTour() {
       let lastPaint = previous;
       const tick = (now: number) => {
         if (generation.current !== token || !current.current.running) return;
-        elapsed.current += Math.min((now - previous) / 1000, 0.2) * rateRef.current;
+        const audio = audioRef.current;
+        if (audioPlayingRef.current && audio && !audio.paused && !audio.ended) {
+          elapsed.current = audio.currentTime;
+        } else {
+          elapsed.current += Math.min((now - previous) / 1000, 0.2) * rateRef.current;
+        }
         previous = now;
         const fraction = Math.min(1, elapsed.current / duration);
         if (fraction >= 1 && speechComplete.current) {
@@ -252,10 +372,14 @@ export function useGuidedTour() {
 
   const pause = useCallback(() => {
     if (!current.current.running) return;
+    const audio = audioRef.current;
+    if (audioPlayingRef.current && audio && Number.isFinite(audio.currentTime)) {
+      elapsed.current = audio.currentTime;
+    }
     cancel();
     update({ ...current.current, running: false });
     setVoiceStatus(
-      voiceOn.current ? "Paused · Play repeats the current sentence." : "Paused · voice is off.",
+      voiceOn.current ? "Paused · press Play to continue." : "Paused · voice is off.",
     );
   }, [cancel, update]);
 
@@ -266,6 +390,7 @@ export function useGuidedTour() {
       const idx = current.current.index;
       const chapter = GUIDE_CHAPTERS[idx];
       if (!chapter) return;
+      const wasRunning = current.current.running;
       cancel();
       elapsed.current = clamped * chapter.seconds;
       const sentences = chapter.spokenText.split(/(?<=[.!?])\s+/u);
@@ -273,10 +398,14 @@ export function useGuidedTour() {
         sentences.length - 1,
         Math.max(0, Math.floor(clamped * sentences.length)),
       );
-      update({ ...current.current, running: false, progress: clamped });
-      setVoiceStatus("Scrubbed to position · press Play to resume from here.");
+      if (wasRunning) {
+        begin(idx, true, true);
+      } else {
+        update({ ...current.current, running: false, progress: clamped });
+        setVoiceStatus("Scrubbed to position · press Play to resume from here.");
+      }
     },
-    [cancel, update],
+    [begin, cancel, update],
   );
 
   const setPlaybackRate = useCallback(
@@ -284,6 +413,11 @@ export function useGuidedTour() {
       if (!Number.isFinite(rate) || rate <= 0) return;
       rateRef.current = rate;
       setPlaybackRateState(rate);
+      const audio = audioRef.current;
+      if (audioPlayingRef.current && audio) {
+        audio.playbackRate = rate;
+        return;
+      }
       if (current.current.open && current.current.running) {
         begin(current.current.index, true, true);
       }
@@ -351,8 +485,7 @@ export function useGuidedTour() {
     toggleVoice: () => {
       voiceOn.current = !voiceOn.current;
       setVoiceEnabled(voiceOn.current);
-      // Restarting this chapter keeps narration and its visual explanation together.
-      begin(current.current.index, current.current.running);
+      begin(current.current.index, current.current.running, true);
     },
   };
 }

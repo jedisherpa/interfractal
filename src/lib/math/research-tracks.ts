@@ -20,7 +20,7 @@ export const RESEARCH_INTRO: readonly string[] = Object.freeze([
 ]);
 
 export const RESEARCH_STATUS_NOTE =
-  "The researcher’s account is presented in full, with its human analogies. The five analytical results and checkpoint audits are researcher-reported; their exact sources and audit artifacts are the next integration. The 3D track describes a parallel testing program, and its interactive mode shapes illustrate geometry.";
+  "The researcher’s account is presented in full, with its human analogies. Related Module 30/31 Lean statements and their published receipt are now linked in the main instrument’s Sources panel. Exact proof or audit records for these five newest frontier claims remain to be connected. The 3D track describes a parallel testing program; its interactive mode shapes illustrate geometry, while full 3D data remains a separate input.";
 
 export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.freeze([
   Object.freeze({
@@ -78,7 +78,8 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
     id: "rings-outflow-cone-constants",
     number: 4,
     title: "Measure the actual pushback, don’t guess",
-    technicalTitle: "Exact 5D Biot–Savart outflow cones: exact upper bound and flat-sheet lower floor",
+    technicalTitle:
+      "Exact 5D Biot–Savart outflow cones: exact upper bound and flat-sheet lower floor",
     formula: "12√5/125 ; 256/(343√7)",
     explanation:
       "In fluid physics, every spinning ribbon in the tank pulls and pushes on every other point (the Biot–Savart law). Instead of waving hands and hoping the fluid naturally pushes itself out of trouble, this proof calculates the exact geometry of that pushback—nailing down both a hard ceiling (12√5/125) and a guaranteed flat-sheet floor (256/(343√7)).",

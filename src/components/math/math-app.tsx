@@ -44,7 +44,7 @@ import {
 } from "../../lib/math/data.ts";
 import { parseExperiment, MAX_EXPERIMENT_BYTES } from "../../lib/math/experiment.ts";
 import { SIMULATION_RUN_TARGETS } from "../../lib/math/simulation-plan.ts";
-import { SOURCE_RECORDS, SOURCE_STATUS_LABELS } from "../../lib/math/provenance.ts";
+import { SOURCE_RECORDS } from "../../lib/math/provenance.ts";
 import { ANALYTICAL_RESULTS } from "../../lib/math/research-tracks.ts";
 import {
   DEFAULT_SPHERE_RESEARCH_STATE,
@@ -55,6 +55,11 @@ import { DataTable } from "./data-table.tsx";
 import { ComparisonChart } from "./comparison-chart.tsx";
 import { AmrPlan } from "./amr-plan.tsx";
 import { SphereResearchControls, SphereResearchPanel } from "./sphere-research-panel.tsx";
+import { GUIDE_CHAPTERS, sampleGuideFrame } from "../../lib/math/guided-tour.ts";
+import { LeanEvidencePanel } from "./lean-evidence-panel.tsx";
+import { GuidedWalkthrough } from "./guided-walkthrough.tsx";
+import { useGuidedTour } from "./use-guided-tour.ts";
+import { ResultDiagram } from "./research-diagrams.tsx";
 import "./math.css";
 
 const MathScene = lazy(() => import("./math-scene.tsx").then((m) => ({ default: m.MathScene })));
@@ -82,9 +87,9 @@ const SCENARIOS = [
     title: "Capacity bound",
     icon: CircleDot,
     subtitle: "Follow the two terms of the bound",
-    kind: "Source handoff",
+    kind: "Formal reference",
     description:
-      "The target is 2p + c_R ≤ 1. Its evaluator connects here when the Module 30 definitions are imported.",
+      "Theorem 71 bounds the growth and radius exponents under its stated capacity hypotheses. Open the evidence to read the exact statement.",
   },
   {
     id: "ring",
@@ -123,6 +128,14 @@ const fmt = (value: number | undefined, digits = 5) =>
       : Math.abs(value) < 0.0001 || Math.abs(value) >= 100000
         ? value.toExponential(3)
         : Number(value.toPrecision(digits)).toLocaleString("en-US", { maximumFractionDigits: 8 });
+
+/** Retain object identities while the tour moves only unrelated controls or its camera. */
+function useStableObject<T>(value: T): T {
+  const serialized = JSON.stringify(value);
+  const previous = useRef({ serialized, value });
+  if (previous.current.serialized !== serialized) previous.current = { serialized, value };
+  return previous.current.value;
+}
 
 function Slider({
   label,
@@ -269,14 +282,50 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 export function MathApp() {
-  const [scenario, setScenario] = useState<MathScenario>("shell");
-  const [research, setResearch] = useState<SphereResearchState>(DEFAULT_SPHERE_RESEARCH_STATE);
-  const [shell, setShell] = useState({ ...DEFAULT_SHELL });
-  const [selection, setSelection] = useState({ ...DEFAULT_SELECTION });
-  const [view, setView] = useState({ ...DEFAULT_VIEW });
+  const [manualScenario, setScenario] = useState<MathScenario>("shell");
+  const [manualResearch, setResearch] = useState<SphereResearchState>(
+    DEFAULT_SPHERE_RESEARCH_STATE,
+  );
+  const [manualShell, setShell] = useState({ ...DEFAULT_SHELL });
+  const [manualSelection, setSelection] = useState({ ...DEFAULT_SELECTION });
+  const [manualView, setView] = useState({ ...DEFAULT_VIEW });
   const [pointSelection, setPointSelection] = useState<{ point: Vec5; geometryKey: string } | null>(
     null,
   );
+  const [playing, setPlaying] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [panel, setPanel] = useState<"sources" | "data" | null>(null);
+  const [dataset, setDataset] = useState<DnsDataset | null>(null);
+  const [dataError, setDataError] = useState("");
+  const [importMessage, setImportMessage] = useState("");
+  const [dataText, setDataText] = useState("");
+  const [manualReGamma, setReGamma] = useState(12);
+  const [manualRingAspectRatio, setRingAspectRatio] = useState(0.2);
+  const [manualNu, setNu] = useState(0.01);
+  const [manualBeta, setBeta] = useState(2);
+  const [manualRadialVelocity, setRadialVelocity] = useState(0.015);
+  const [manualRadius, setRadius] = useState(1);
+  const [exported, setExported] = useState(false);
+  const resetCamera = useRef<(() => void) | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const tour = useGuidedTour();
+  const guide = tour.open
+    ? sampleGuideFrame(tour.index, tour.reducedMotion ? 1 : tour.progress)
+    : null;
+  const scenario = guide?.scenario ?? manualScenario;
+  const shell = useStableObject(guide?.shell ?? manualShell);
+  const selection = useStableObject(guide?.selection ?? manualSelection);
+  const view = useStableObject(guide?.view ?? manualView);
+  const research = useStableObject(guide?.research ?? manualResearch);
+  const reGamma = guide?.reGamma ?? manualReGamma;
+  const ringAspectRatio = guide?.ringAspectRatio ?? manualRingAspectRatio;
+  const nu = guide?.nu ?? manualNu;
+  const beta = guide?.beta ?? manualBeta;
+  const radialVelocity = guide?.radialVelocity ?? manualRadialVelocity;
+  const radius = guide?.radius ?? manualRadius;
+  const chapter = GUIDE_CHAPTERS[tour.index];
+  const [evidenceFocus, setEvidenceFocus] = useState<readonly string[] | null>(null);
   const geometryKey = JSON.stringify([
     scenario,
     shell.innerRadius,
@@ -285,26 +334,10 @@ export function MathApp() {
     view.hidden4,
     view.hidden5,
   ]);
-  const picked = pointSelection?.geometryKey === geometryKey ? pointSelection.point : null;
+  const picked =
+    !tour.open && pointSelection?.geometryKey === geometryKey ? pointSelection.point : null;
   const setPicked = (point: Vec5 | null) =>
     setPointSelection(point ? { point, geometryKey } : null);
-  const [playing, setPlaying] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [panel, setPanel] = useState<"sources" | "data" | null>(null);
-  const [dataset, setDataset] = useState<DnsDataset | null>(null);
-  const [dataError, setDataError] = useState("");
-  const [importMessage, setImportMessage] = useState("");
-  const [dataText, setDataText] = useState("");
-  const [reGamma, setReGamma] = useState(12);
-  const [ringAspectRatio, setRingAspectRatio] = useState(0.2);
-  const [nu, setNu] = useState(0.01);
-  const [beta, setBeta] = useState(2);
-  const [radialVelocity, setRadialVelocity] = useState(0.015);
-  const [radius, setRadius] = useState(1);
-  const [exported, setExported] = useState(false);
-  const resetCamera = useRef<(() => void) | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const evaluation = useEvaluation(shell, selection);
   const active = SCENARIOS.find((s) => s.id === scenario)!;
   const isField = scenario === "shell" || scenario === "selection" || scenario === "capacity";
@@ -352,9 +385,46 @@ export function MathApp() {
   }, [shell.duration]);
 
   const chooseScenario = (id: MathScenario) => {
+    takeControl();
     setScenario(id);
     setPicked(null);
     setPlaying(false);
+  };
+  // Closing the tour restores the untouched exploration state. Interacting with a
+  // demonstrated control instead adopts the current frame so it never jumps away.
+  function takeControl() {
+    if (!guide) return;
+    setScenario(guide.scenario);
+    setShell({ ...guide.shell });
+    setSelection({ ...guide.selection });
+    setView({ ...guide.view });
+    setResearch({ ...guide.research, parameters: { ...guide.research.parameters } });
+    setReGamma(guide.reGamma);
+    setRingAspectRatio(guide.ringAspectRatio);
+    setNu(guide.nu);
+    setBeta(guide.beta);
+    setRadialVelocity(guide.radialVelocity);
+    setRadius(guide.radius);
+    tour.close();
+  }
+  const startTour = () => {
+    setPlaying(false);
+    setPanel(null);
+    tour.start();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  const revealTourStage = () => {
+    if (window.matchMedia("(max-width: 760px)").matches)
+      window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  const toggleTourPlayback = () => {
+    tour.togglePlay();
+    if (!tour.running) revealTourStage();
+  };
+  const openSources = (ids: readonly string[] | null = null) => {
+    tour.pause();
+    setEvidenceFocus(ids);
+    setPanel("sources");
   };
   const openSphereResearch = (focus = research.focus) => {
     chooseScenario("shell");
@@ -375,6 +445,7 @@ export function MathApp() {
         value.kind === "interfractal-experiment"
       ) {
         const restored = parseExperiment(text);
+        tour.close();
         setScenario(restored.scenario);
         setResearch(restored.research);
         setShell({ ...restored.shell });
@@ -467,6 +538,7 @@ export function MathApp() {
     window.setTimeout(() => setExported(false), 2000);
   };
   const reset = () => {
+    tour.close();
     setResearch(DEFAULT_SPHERE_RESEARCH_STATE);
     setShell({ ...DEFAULT_SHELL });
     setSelection({ ...DEFAULT_SELECTION });
@@ -483,7 +555,12 @@ export function MathApp() {
   };
 
   return (
-    <main className="math-app" data-testid="math-app">
+    <main
+      className={`math-app${tour.open ? " math-app--guided" : ""}`}
+      data-testid="math-app"
+      data-guide-focus={tour.open ? chapter.focus : undefined}
+      data-guide-chapter={tour.open ? chapter.id : undefined}
+    >
       <header className="math-header">
         <a href="/math" className="math-brand" aria-label="Interfractal mathematical instrument">
           <span className="math-logo">
@@ -495,10 +572,28 @@ export function MathApp() {
         </a>
         <div className="math-header-actions">
           <button
+            className="math-tour-trigger"
+            onClick={tour.open ? tour.close : startTour}
+            aria-label={tour.open ? "End guided tour and restore my settings" : "Start guided tour"}
+          >
+            {tour.open ? <X size={16} /> : <Play size={16} />}
+            <span>{tour.open ? "End tour" : "Guide me"}</span>
+          </button>
+          {tour.open && (
+            <button
+              className="math-quiet math-tour-mobile-play"
+              onClick={toggleTourPlayback}
+              aria-label={tour.running ? "Pause guided tour" : "Play guided tour"}
+            >
+              {tour.running ? <Pause size={18} /> : <Play size={18} />}
+            </button>
+          )}
+          <button
             className="math-quiet math-research-trigger"
             aria-label="Research layer on the five-dimensional sphere"
             aria-pressed={researchActive}
             onClick={() => {
+              takeControl();
               if (scenario !== "shell") openSphereResearch();
               else setResearch((current) => ({ ...current, enabled: !current.enabled }));
             }}
@@ -506,11 +601,18 @@ export function MathApp() {
             <Waves size={16} />
             <span>Research layer</span>
           </button>
-          <button className="math-quiet" aria-label="Sources" onClick={() => setPanel("sources")}>
+          <button className="math-quiet" aria-label="Sources" onClick={() => openSources()}>
             <CircleHelp size={16} />
             <span>Sources</span>
           </button>
-          <button className="math-quiet" aria-label="Compare data" onClick={() => setPanel("data")}>
+          <button
+            className="math-quiet"
+            aria-label="Compare data"
+            onClick={() => {
+              tour.pause();
+              setPanel("data");
+            }}
+          >
             <Database size={16} />
             <span>Compare data</span>
             {dataset && <span className="math-count">{dataset.rows.length}</span>}
@@ -551,37 +653,58 @@ export function MathApp() {
               className="math-icon"
               aria-label="Reset camera"
               title="Reset camera"
-              onClick={() => resetCamera.current?.()}
+              onClick={() => {
+                takeControl();
+                resetCamera.current?.();
+              }}
             >
               <RotateCcw size={17} />
             </button>
           </div>
-          <div className="math-stage" data-testid="math-stage">
-            <SceneBoundary>
-              <Suspense
-                fallback={<div className="math-loading">Preparing the coordinate view…</div>}
-              >
-                {mounted && (
-                  <MathScene
-                    scenario={scenario}
-                    shell={shell}
-                    selection={selection}
-                    view={view}
-                    samples={evaluation?.selection?.samples ?? []}
-                    threshold={evaluation?.selection?.threshold ?? null}
-                    selectedPoint={picked}
-                    onPick={setPicked}
-                    onResetCameraReady={(reset) => {
-                      resetCamera.current = reset;
-                    }}
-                    ringAspectRatio={ringAspectRatio}
-                    wallRelativeScale={bleedScale}
-                    outflowValue={outflow}
-                    researchPattern={researchActive ? research.parameters : undefined}
-                  />
-                )}
-              </Suspense>
-            </SceneBoundary>
+          <div
+            className={`math-stage${tour.open && researchResult ? " math-stage--teaching" : ""}`}
+            data-testid="math-stage"
+          >
+            <div
+              className="math-stage-canvas"
+              onPointerDownCapture={takeControl}
+              onWheelCapture={takeControl}
+            >
+              <SceneBoundary>
+                <Suspense
+                  fallback={<div className="math-loading">Preparing the coordinate view…</div>}
+                >
+                  {mounted && (
+                    <MathScene
+                      scenario={scenario}
+                      shell={shell}
+                      selection={selection}
+                      view={view}
+                      samples={evaluation?.selection?.samples ?? []}
+                      threshold={evaluation?.selection?.threshold ?? null}
+                      selectedPoint={picked}
+                      onPick={setPicked}
+                      onResetCameraReady={(reset) => {
+                        resetCamera.current = reset;
+                      }}
+                      ringAspectRatio={ringAspectRatio}
+                      wallRelativeScale={bleedScale}
+                      outflowValue={outflow}
+                      researchPattern={researchActive ? research.parameters : undefined}
+                      guidedCameraAzimuth={
+                        guide && !tour.reducedMotion ? guide.cameraAzimuth : undefined
+                      }
+                    />
+                  )}
+                </Suspense>
+              </SceneBoundary>
+            </div>
+            {tour.open && researchResult && (
+              <div className="math-guide-diagram" aria-label="Current chapter diagram">
+                <span>Research concept</span>
+                <ResultDiagram number={researchResult.number} />
+              </div>
+            )}
             <div className="math-stage-label">
               <span className="cyan-key">{isField ? "5D domain" : "Geometry schematic"}</span>
               <span className="gold-key">
@@ -612,13 +735,19 @@ export function MathApp() {
               <div className="math-view-switch" role="group" aria-label="Coordinate view">
                 <button
                   aria-pressed={view.mode === "slice"}
-                  onClick={() => setView((v) => ({ ...v, mode: "slice" }))}
+                  onClick={() => {
+                    takeControl();
+                    setView((v) => ({ ...v, mode: "slice" }));
+                  }}
                 >
                   3D slice
                 </button>
                 <button
                   aria-pressed={view.mode === "projection"}
-                  onClick={() => setView((v) => ({ ...v, mode: "projection" }))}
+                  onClick={() => {
+                    takeControl();
+                    setView((v) => ({ ...v, mode: "projection" }));
+                  }}
                 >
                   5D projection
                 </button>
@@ -629,7 +758,20 @@ export function MathApp() {
             </div>
           </div>
 
-          <div className="math-readouts" aria-live="polite" aria-atomic="true">
+          {tour.open && (
+            <div className="math-guide-caption" aria-live="polite" aria-atomic="true">
+              <span>
+                {tour.index + 1} / {GUIDE_CHAPTERS.length} · {chapter.title}
+              </span>
+              <p>{chapter.caption}</p>
+            </div>
+          )}
+
+          <div
+            className="math-readouts"
+            aria-live={tour.running ? "off" : "polite"}
+            aria-atomic="true"
+          >
             {scenario === "shell" && (
               <>
                 <Metric
@@ -688,8 +830,8 @@ export function MathApp() {
                 />
                 <Metric
                   label="Evaluator"
-                  value="Awaiting source"
-                  detail="Exact definitions have not been imported"
+                  value="Source linked"
+                  detail="Theorem 71 · hypotheses apply; evaluator not connected"
                 />
                 <Metric
                   label="Imported observations"
@@ -773,11 +915,17 @@ export function MathApp() {
           {scenario === "shell" && (
             <SphereResearchPanel
               state={research}
-              onChange={setResearch}
+              onChange={(next) => {
+                takeControl();
+                setResearch(next);
+              }}
               shell={shell}
               view={view}
-              onOpenData={() => setPanel("data")}
-              onOpenSources={() => setPanel("sources")}
+              onOpenData={() => {
+                tour.pause();
+                setPanel("data");
+              }}
+              onOpenSources={() => openSources()}
             />
           )}
           {scenario === "ring" && <AmrPlan />}
@@ -799,351 +947,404 @@ export function MathApp() {
         </section>
 
         <aside className="math-controls" aria-label="Model and view controls">
-          <div className="math-controls-heading">
-            <h2>
-              <SlidersHorizontal size={17} />
-              Explore the model
-            </h2>
-            <button onClick={reset}>Reset</button>
-          </div>
-          {scenario === "shell" && (
-            <SphereResearchControls state={research} onChange={setResearch} />
+          {tour.open && (
+            <GuidedWalkthrough
+              chapters={GUIDE_CHAPTERS}
+              index={tour.index}
+              progress={tour.progress}
+              running={tour.running}
+              voiceEnabled={tour.voiceEnabled}
+              voiceStatus={tour.voiceStatus}
+              onPlayPause={toggleTourPlayback}
+              onClose={tour.close}
+              onPrevious={() => {
+                tour.previous();
+                revealTourStage();
+              }}
+              onNext={() => {
+                tour.next();
+                revealTourStage();
+              }}
+              onSelect={(index) => {
+                tour.select(index);
+                revealTourStage();
+              }}
+              onVoiceToggle={tour.toggleVoice}
+              onRestart={startTour}
+              onEvidence={() => openSources(chapter.evidenceIds)}
+            />
           )}
-          {isField && (
-            <>
-              <section className="math-control-section">
-                <h3>
-                  Shell geometry <small>model units</small>
-                </h3>
-                <Slider
-                  label="Inner radius"
-                  value={shell.innerRadius}
-                  min={0.1}
-                  max={shell.outerRadius - 0.1}
-                  onChange={(v) => setShell((s) => ({ ...s, innerRadius: v }))}
-                />
-                <Slider
-                  label="Outer radius"
-                  value={shell.outerRadius}
-                  min={shell.innerRadius + 0.1}
-                  max={4}
-                  onChange={(v) => setShell((s) => ({ ...s, outerRadius: v }))}
-                />
-                {scenario === "shell" && (
-                  <Slider
-                    label="Cap angle"
-                    value={(shell.capAngle * 180) / Math.PI}
-                    min={0}
-                    max={180}
-                    step={1}
-                    suffix="°"
-                    onChange={(v) => setShell((s) => ({ ...s, capAngle: (v * Math.PI) / 180 }))}
-                  />
-                )}
-              </section>
-              {scenario === "selection" && (
-                <section className="math-control-section">
-                  <h3>Constrained selection</h3>
-                  <Slider
-                    label="Mass budget"
-                    value={selection.massFraction * 100}
-                    min={0}
-                    max={100}
-                    step={1}
-                    suffix="%"
-                    onChange={(v) => setSelection((s) => ({ ...s, massFraction: v / 100 }))}
-                  />
-                  <Slider
-                    label="Source offset along x₃"
-                    value={selection.sourceOffset}
-                    min={0}
-                    max={3.5}
-                    onChange={(v) => setSelection((s) => ({ ...s, sourceOffset: v }))}
-                  />
-                  <p className="math-note">
-                    2,048 weighted 5D samples. A fractional tie can complete the budget. The slice
-                    shows the threshold set; the optimum is over the discrete full-state samples.
-                  </p>
-                </section>
-              )}
-              {scenario === "shell" && (
+          <div
+            className="math-manual-controls"
+            onPointerDownCapture={takeControl}
+            onChangeCapture={takeControl}
+            onKeyDownCapture={(event) => {
+              if (
+                [
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "ArrowUp",
+                  "ArrowDown",
+                  "Home",
+                  "End",
+                  "PageUp",
+                  "PageDown",
+                  "Enter",
+                  " ",
+                ].includes(event.key)
+              )
+                takeControl();
+            }}
+          >
+            <div className="math-controls-heading">
+              <h2>
+                <SlidersHorizontal size={17} />
+                Explore the model
+              </h2>
+              <button onClick={reset}>Reset</button>
+            </div>
+            {scenario === "shell" && (
+              <SphereResearchControls state={research} onChange={setResearch} />
+            )}
+            {isField && (
+              <>
                 <section className="math-control-section">
                   <h3>
-                    Exponential history{" "}
-                    <span className="math-formula">
-                      e<sup>−λt</sup>
-                    </span>
+                    Shell geometry <small>model units</small>
                   </h3>
                   <Slider
-                    label="Decay rate λ"
-                    value={shell.decayRate}
-                    min={0}
-                    max={3}
-                    step={0.05}
-                    onChange={(v) => setShell((s) => ({ ...s, decayRate: v }))}
+                    label="Inner radius"
+                    value={shell.innerRadius}
+                    min={0.1}
+                    max={shell.outerRadius - 0.1}
+                    onChange={(v) => setShell((s) => ({ ...s, innerRadius: v }))}
                   />
                   <Slider
-                    label="Integration time T"
-                    value={shell.duration}
-                    min={0}
-                    max={10}
-                    step={0.05}
-                    suffix=""
-                    onChange={(v) => {
-                      setPlaying(false);
-                      setShell((s) => ({ ...s, duration: v }));
-                    }}
+                    label="Outer radius"
+                    value={shell.outerRadius}
+                    min={shell.innerRadius + 0.1}
+                    max={4}
+                    onChange={(v) => setShell((s) => ({ ...s, outerRadius: v }))}
                   />
-                  <button
-                    className="math-play"
-                    onClick={() => {
-                      if (shell.duration >= 10) setShell((s) => ({ ...s, duration: 0 }));
-                      setPlaying((p) => !p);
-                    }}
-                  >
-                    {playing ? <Pause size={14} /> : <Play size={14} />}
-                    {playing ? "Pause accumulation" : "Run time"}
-                  </button>
-                  <p className="math-note">
-                    Fixed cap and constant source. Camera movement leaves the integral unchanged.
-                  </p>
+                  {scenario === "shell" && (
+                    <Slider
+                      label="Cap angle"
+                      value={(shell.capAngle * 180) / Math.PI}
+                      min={0}
+                      max={180}
+                      step={1}
+                      suffix="°"
+                      onChange={(v) => setShell((s) => ({ ...s, capAngle: (v * Math.PI) / 180 }))}
+                    />
+                  )}
                 </section>
-              )}
+                {scenario === "selection" && (
+                  <section className="math-control-section">
+                    <h3>Constrained selection</h3>
+                    <Slider
+                      label="Mass budget"
+                      value={selection.massFraction * 100}
+                      min={0}
+                      max={100}
+                      step={1}
+                      suffix="%"
+                      onChange={(v) => setSelection((s) => ({ ...s, massFraction: v / 100 }))}
+                    />
+                    <Slider
+                      label="Source offset along x₃"
+                      value={selection.sourceOffset}
+                      min={0}
+                      max={3.5}
+                      onChange={(v) => setSelection((s) => ({ ...s, sourceOffset: v }))}
+                    />
+                    <p className="math-note">
+                      2,048 weighted 5D samples. A fractional tie can complete the budget. The slice
+                      shows the threshold set; the optimum is over the discrete full-state samples.
+                    </p>
+                  </section>
+                )}
+                {scenario === "shell" && (
+                  <section className="math-control-section">
+                    <h3>
+                      Exponential history{" "}
+                      <span className="math-formula">
+                        e<sup>−λt</sup>
+                      </span>
+                    </h3>
+                    <Slider
+                      label="Decay rate λ"
+                      value={shell.decayRate}
+                      min={0}
+                      max={3}
+                      step={0.05}
+                      onChange={(v) => setShell((s) => ({ ...s, decayRate: v }))}
+                    />
+                    <Slider
+                      label="Integration time T"
+                      value={shell.duration}
+                      min={0}
+                      max={10}
+                      step={0.05}
+                      suffix=""
+                      onChange={(v) => {
+                        setPlaying(false);
+                        setShell((s) => ({ ...s, duration: v }));
+                      }}
+                    />
+                    <button
+                      className="math-play"
+                      onClick={() => {
+                        if (shell.duration >= 10) setShell((s) => ({ ...s, duration: 0 }));
+                        setPlaying((p) => !p);
+                      }}
+                    >
+                      {playing ? <Pause size={14} /> : <Play size={14} />}
+                      {playing ? "Pause accumulation" : "Run time"}
+                    </button>
+                    <p className="math-note">
+                      Fixed cap and constant source. Camera movement leaves the integral unchanged.
+                    </p>
+                  </section>
+                )}
+                <section className="math-control-section">
+                  <h3>{view.mode === "slice" ? "Hidden coordinates" : "Projection details"}</h3>
+                  {view.mode === "slice" ? (
+                    <>
+                      <Slider
+                        label="Fourth coordinate x₄"
+                        value={view.hidden4}
+                        min={-4}
+                        max={4}
+                        onChange={(v) => setView((s) => ({ ...s, hidden4: v }))}
+                      />
+                      <Slider
+                        label="Fifth coordinate x₅"
+                        value={view.hidden5}
+                        min={-4}
+                        max={4}
+                        onChange={(v) => setView((s) => ({ ...s, hidden5: v }))}
+                      />
+                      <p className="math-note">x₁² + x₂² + x₃² = R² − x₄² − x₅²</p>
+                    </>
+                  ) : (
+                    <p className="math-note">
+                      The first three coordinates are displayed. Different 5D points may overlap.
+                      Full coordinates and volume weights stay in the calculation.
+                    </p>
+                  )}
+                  <label className="math-check">
+                    <input
+                      type="checkbox"
+                      checked={view.showWireframe}
+                      onChange={(e) => setView((s) => ({ ...s, showWireframe: e.target.checked }))}
+                    />{" "}
+                    Show coordinate mesh
+                  </label>
+                </section>
+              </>
+            )}
+            {(scenario === "ring" || scenario === "wall") && (
               <section className="math-control-section">
-                <h3>{view.mode === "slice" ? "Hidden coordinates" : "Projection details"}</h3>
-                {view.mode === "slice" ? (
+                <h3>Reported simulation targets</h3>
+                <div className="math-run-targets">
+                  {SIMULATION_RUN_TARGETS.map((target) => (
+                    <button
+                      key={target.id}
+                      className="math-secondary"
+                      aria-pressed={reGamma === target.reGamma && nu === target.nu}
+                      onClick={() => {
+                        setReGamma(target.reGamma);
+                        setNu(target.nu);
+                      }}
+                    >
+                      <strong>ReΓ {target.reGamma.toLocaleString("en-US")}</strong>
+                      <span>ν = {target.nu.toExponential(1)}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="math-note">
+                  Multi-ring / 2D AMR targets. Selecting a target sets ReΓ and ν; field snapshots
+                  and convergence records are pending. The curves remain reported analytical
+                  references, awaiting comparison data.
+                </p>
+              </section>
+            )}
+            {(scenario === "ring" || scenario === "wall") && (
+              <section className="math-control-section">
+                <h3>Reported scaling</h3>
+                <LogSlider
+                  label="Circulation Reynolds number"
+                  value={reGamma}
+                  min={1}
+                  max={100000}
+                  onChange={setReGamma}
+                />
+                {scenario === "ring" ? (
                   <>
+                    <div className="math-equation">Peᵣ* ≈ 0.00774 ReΓ⁴</div>
                     <Slider
-                      label="Fourth coordinate x₄"
-                      value={view.hidden4}
-                      min={-4}
-                      max={4}
-                      onChange={(v) => setView((s) => ({ ...s, hidden4: v }))}
+                      label="Core / ring radius"
+                      value={ringAspectRatio}
+                      min={0.08}
+                      max={0.4}
+                      step={0.01}
+                      onChange={setRingAspectRatio}
                     />
-                    <Slider
-                      label="Fifth coordinate x₅"
-                      value={view.hidden5}
-                      min={-4}
-                      max={4}
-                      onChange={(v) => setView((s) => ({ ...s, hidden5: v }))}
-                    />
-                    <p className="math-note">x₁² + x₂² + x₃² = R² − x₄² − x₅²</p>
+                    <p className="math-note">
+                      Aspect ratio changes only the illustrative geometry. A physical ring evolution
+                      requires the source flow model.
+                    </p>
                   </>
                 ) : (
-                  <p className="math-note">
-                    The first three coordinates are displayed. Different 5D points may overlap. Full
-                    coordinates and volume weights stay in the calculation.
-                  </p>
+                  <>
+                    <div className="math-equation">
+                      Relative onset = √(ReΓ / {fmt(referenceRe)})
+                    </div>
+                    <LogSlider
+                      label="Viscosity ν"
+                      value={nu}
+                      min={1e-7}
+                      max={0.05}
+                      onChange={setNu}
+                    />
+                    <Slider
+                      label="Fixed exponent β*"
+                      value={beta}
+                      min={0.25}
+                      max={4}
+                      step={0.05}
+                      onChange={setBeta}
+                    />
+                    <p className="math-note">
+                      Turnover ratio = (ν / 0.01)^(2 / β*). Ratios assume fixed prefactors and
+                      consistent source normalization.
+                    </p>
+                  </>
                 )}
-                <label className="math-check">
-                  <input
-                    type="checkbox"
-                    checked={view.showWireframe}
-                    onChange={(e) => setView((s) => ({ ...s, showWireframe: e.target.checked }))}
-                  />{" "}
-                  Show coordinate mesh
-                </label>
+                <ComparisonChart
+                  title={scenario === "ring" ? "Shedding prediction" : "Relative bleed onset"}
+                  xLabel="Circulation Reynolds number"
+                  yLabel={scenario === "ring" ? "Radial Peclet threshold" : "Relative bleed scale"}
+                  prediction={
+                    scenario === "ring"
+                      ? sheddingPrediction
+                      : (x) => relativeBleedScale(x, referenceRe)
+                  }
+                  points={points}
+                  minX={1}
+                  maxX={100000}
+                  currentX={reGamma}
+                  fixture={dataset?.kind === "illustrative-fixture"}
+                />
               </section>
-            </>
-          )}
-          {(scenario === "ring" || scenario === "wall") && (
-            <section className="math-control-section">
-              <h3>Reported simulation targets</h3>
-              <div className="math-run-targets">
-                {SIMULATION_RUN_TARGETS.map((target) => (
-                  <button
-                    key={target.id}
-                    className="math-secondary"
-                    aria-pressed={reGamma === target.reGamma && nu === target.nu}
-                    onClick={() => {
-                      setReGamma(target.reGamma);
-                      setNu(target.nu);
-                    }}
-                  >
-                    <strong>ReΓ {target.reGamma.toLocaleString("en-US")}</strong>
-                    <span>ν = {target.nu.toExponential(1)}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="math-note">
-                Multi-ring / 2D AMR targets. Selecting a target sets ReΓ and ν; field snapshots and
-                convergence records are pending. The curves remain reported analytical references,
-                awaiting comparison data.
-              </p>
-            </section>
-          )}
-          {(scenario === "ring" || scenario === "wall") && (
-            <section className="math-control-section">
-              <h3>Reported scaling</h3>
-              <LogSlider
-                label="Circulation Reynolds number"
-                value={reGamma}
-                min={1}
-                max={100000}
-                onChange={setReGamma}
-              />
-              {scenario === "ring" ? (
-                <>
-                  <div className="math-equation">Peᵣ* ≈ 0.00774 ReΓ⁴</div>
-                  <Slider
-                    label="Core / ring radius"
-                    value={ringAspectRatio}
-                    min={0.08}
-                    max={0.4}
-                    step={0.01}
-                    onChange={setRingAspectRatio}
-                  />
-                  <p className="math-note">
-                    Aspect ratio changes only the illustrative geometry. A physical ring evolution
-                    requires the source flow model.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="math-equation">Relative onset = √(ReΓ / {fmt(referenceRe)})</div>
-                  <LogSlider
-                    label="Viscosity ν"
-                    value={nu}
-                    min={1e-7}
-                    max={0.05}
-                    onChange={setNu}
-                  />
-                  <Slider
-                    label="Fixed exponent β*"
-                    value={beta}
-                    min={0.25}
-                    max={4}
-                    step={0.05}
-                    onChange={setBeta}
-                  />
-                  <p className="math-note">
-                    Turnover ratio = (ν / 0.01)^(2 / β*). Ratios assume fixed prefactors and
-                    consistent source normalization.
-                  </p>
-                </>
-              )}
-              <ComparisonChart
-                title={scenario === "ring" ? "Shedding prediction" : "Relative bleed onset"}
-                xLabel="Circulation Reynolds number"
-                yLabel={scenario === "ring" ? "Radial Peclet threshold" : "Relative bleed scale"}
-                prediction={
-                  scenario === "ring"
-                    ? sheddingPrediction
-                    : (x) => relativeBleedScale(x, referenceRe)
-                }
-                points={points}
-                minX={1}
-                maxX={100000}
-                currentX={reGamma}
-                fixture={dataset?.kind === "illustrative-fixture"}
-              />
-            </section>
-          )}
-          {scenario === "outflow" && (
-            <section className="math-control-section">
-              <h3>Local radial state</h3>
-              <Slider
-                label="Radial coordinate r"
-                value={radius}
-                min={0}
-                max={3}
-                step={0.05}
-                onChange={setRadius}
-              />
-              <Slider
-                label="Signed radial velocity uᵣ"
-                value={radialVelocity}
-                min={-0.05}
-                max={0.05}
-                step={0.001}
-                onChange={setRadialVelocity}
-              />
-              <LogSlider label="Viscosity ν" value={nu} min={1e-7} max={0.05} onChange={setNu} />
-              <div className="math-equation">r max(uᵣ, 0) / ν &lt; 2</div>
-              <div className={`math-condition ${outflowMargin > 0 ? "inside" : "outside"}`}>
-                {outflowMargin > 0
-                  ? "Inside the strict threshold"
-                  : outflowMargin === 0
-                    ? "On the threshold"
-                    : "Outside the strict threshold"}
-              </div>
-              <p className="math-note">
-                This evaluates the chosen point. A statement over an entire flow needs the source's
-                spatial and time conditions.
-              </p>
-            </section>
-          )}
-          {scenario === "capacity" && (
-            <section className="math-control-section">
-              <h3>Module 30 connection</h3>
-              <div className="math-equation">
-                2p + c<sub>R</sub> ≤ 1
-              </div>
-              <p className="math-note">
-                The exact p and c_R definitions are in the newer staged source package. This
-                reference shell does not supply those definitions.
-              </p>
-              <button className="math-secondary" onClick={() => setPanel("sources")}>
-                Inspect source status <ChevronRight size={15} />
-              </button>
-              {bounds.map((b, i) => (
-                <div className="math-bound-observation" key={i}>
-                  <strong>{b.label}</strong>
-                  <span>
-                    p = {fmt(b.p)} · c_R = {fmt(b.cR)}
-                  </span>
-                  <span>Margin = {fmt(1 - 2 * b.p - b.cR)}</span>
-                  <small>Imported observation · not a certificate</small>
+            )}
+            {scenario === "outflow" && (
+              <section className="math-control-section">
+                <h3>Local radial state</h3>
+                <Slider
+                  label="Radial coordinate r"
+                  value={radius}
+                  min={0}
+                  max={3}
+                  step={0.05}
+                  onChange={setRadius}
+                />
+                <Slider
+                  label="Signed radial velocity uᵣ"
+                  value={radialVelocity}
+                  min={-0.05}
+                  max={0.05}
+                  step={0.001}
+                  onChange={setRadialVelocity}
+                />
+                <LogSlider label="Viscosity ν" value={nu} min={1e-7} max={0.05} onChange={setNu} />
+                <div className="math-equation">r max(uᵣ, 0) / ν &lt; 2</div>
+                <div className={`math-condition ${outflowMargin > 0 ? "inside" : "outside"}`}>
+                  {outflowMargin > 0
+                    ? "Inside the strict threshold"
+                    : outflowMargin === 0
+                      ? "On the threshold"
+                      : "Outside the strict threshold"}
                 </div>
-              ))}
-            </section>
-          )}
-          {picked && isField && (
-            <section className="math-control-section math-picked" aria-live="polite">
-              <h3>
-                Selected full state{" "}
-                <button aria-label="Clear selected point" onClick={() => setPicked(null)}>
-                  <X size={14} />
+                <p className="math-note">
+                  This evaluates the chosen point. A statement over an entire flow needs the
+                  source's spatial and time conditions.
+                </p>
+              </section>
+            )}
+            {scenario === "capacity" && (
+              <section className="math-control-section">
+                <h3>Kelvin–Lamb exponent ceiling</h3>
+                <div className="math-equation">
+                  2p + c<sub>R</sub> ≤ 1
+                </div>
+                <p className="math-note">
+                  p is an assumed growth exponent for Peᵣ; c_R is an assumed radius-scaling
+                  exponent. The source proves this ceiling under its growth, radius, logarithmic
+                  aspect-factor and integrated-capacity hypotheses.
+                </p>
+                <button className="math-secondary" onClick={() => openSources(["lean-capacity"])}>
+                  Read the formal statement <ChevronRight size={15} />
                 </button>
-              </h3>
-              <dl>
-                {picked.map((n, i) => (
-                  <div key={i}>
-                    <dt>x{["₁", "₂", "₃", "₄", "₅"][i]}</dt>
-                    <dd>{fmt(n, 6)}</dd>
+                {bounds.map((b, i) => (
+                  <div className="math-bound-observation" key={i}>
+                    <strong>{b.label}</strong>
+                    <span>
+                      p = {fmt(b.p)} · c_R = {fmt(b.cR)}
+                    </span>
+                    <span>Margin = {fmt(1 - 2 * b.p - b.cR)}</span>
+                    <small>Imported observation · not a certificate</small>
                   </div>
                 ))}
-              </dl>
-              <p className="math-note">Radius in ℝ⁵: {fmt(Math.hypot(...picked))}</p>
-            </section>
-          )}
-          {!picked && isField && (
-            <div className="math-pick-hint">
-              <CircleDot size={18} />
-              <p>Select the surface or a projected point to inspect all five coordinates.</p>
-            </div>
-          )}
-          {dataset && (
-            <div className="math-data-notice">
-              <Database size={15} />
-              <div>
-                <strong>{dataset.title}</strong>
-                <span>
-                  {dataset.kind === "illustrative-fixture"
-                    ? "Illustrative fixture · not DNS"
-                    : "Imported dataset · user supplied"}
-                </span>
+              </section>
+            )}
+            {picked && isField && (
+              <section className="math-control-section math-picked" aria-live="polite">
+                <h3>
+                  Selected full state{" "}
+                  <button aria-label="Clear selected point" onClick={() => setPicked(null)}>
+                    <X size={14} />
+                  </button>
+                </h3>
+                <dl>
+                  {picked.map((n, i) => (
+                    <div key={i}>
+                      <dt>x{["₁", "₂", "₃", "₄", "₅"][i]}</dt>
+                      <dd>{fmt(n, 6)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="math-note">Radius in ℝ⁵: {fmt(Math.hypot(...picked))}</p>
+              </section>
+            )}
+            {!picked && isField && (
+              <div className="math-pick-hint">
+                <CircleDot size={18} />
+                <p>Select the surface or a projected point to inspect all five coordinates.</p>
               </div>
-              <button aria-label="Remove comparison dataset" onClick={() => setDataset(null)}>
-                <X size={14} />
-              </button>
-            </div>
-          )}
+            )}
+            {dataset && (
+              <div className="math-data-notice">
+                <Database size={15} />
+                <div>
+                  <strong>{dataset.title}</strong>
+                  <span>
+                    {dataset.kind === "illustrative-fixture"
+                      ? "Illustrative fixture · not DNS"
+                      : "Imported dataset · user supplied"}
+                  </span>
+                </div>
+                <button aria-label="Remove comparison dataset" onClick={() => setDataset(null)}>
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+          </div>
         </aside>
       </div>
       <footer className="math-footer">
         <span>Full state retained. Views are coordinated.</span>
-        <button onClick={() => setPanel("sources")}>
+        <button onClick={() => openSources()}>
           Module 30 / H3-NearAxis <ChevronRight size={13} />
         </button>
         <a href="/environment?funnel=1">Original environment</a>
@@ -1164,24 +1365,12 @@ export function MathApp() {
         </div>
         {panel === "sources" && (
           <div className="math-dialog-body">
-            <p>
-              The visual instrument keeps analytical references, reported results, and imported
-              measurements distinct.
-            </p>
-            <div className="math-source-list">
-              {SOURCE_RECORDS.map((source) => (
-                <article key={source.id}>
-                  <span className="math-eyebrow">{SOURCE_STATUS_LABELS[source.status]}</span>
-                  <h3>{source.title}</h3>
-                  <p>{source.detail}</p>
-                  {source.url && (
-                    <a href={source.url} target="_blank" rel="noreferrer">
-                      Open source
-                    </a>
-                  )}
-                </article>
-              ))}
-            </div>
+            <LeanEvidencePanel focusIds={evidenceFocus} />
+            {evidenceFocus && (
+              <button className="math-secondary" onClick={() => setEvidenceFocus(null)}>
+                Show all mathematical sources
+              </button>
+            )}
             <h3>What the first two views compute</h3>
             <p>
               The shell view uses Φ₅(x) = 1 / (16π²|x|), the full r⁴ dr dσ₄ measure, a prescribed

@@ -297,7 +297,10 @@ export function ResearchTrackPage() {
         </section>
       </div>
       <footer className="research-footer">
-        <span>Source expressions and raw audit records: awaiting import.</span>
+        <span>
+          Module 30/31 evidence recovered. Sources for the five newest claims and full 3D data
+          remain to be connected.
+        </span>
         <a href={NARRATIVE_URL} download="testing-the-rings-narrative.md">
           Full original narrative <Download size={14} />
         </a>

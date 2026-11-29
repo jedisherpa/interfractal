@@ -84,6 +84,8 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      // Focused controls own their keys, including the mathematical-view link.
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, button, a, [contenteditable='true'], [role='slider']")) return;
       const s = useInstrument.getState();
       if (s.phase === "pulse" || s.phase === "gate") {
         if (e.code === "Enter" || e.code === "Space") {

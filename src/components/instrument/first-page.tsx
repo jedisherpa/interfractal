@@ -65,6 +65,13 @@ export function FirstPage() {
       </p>
 
       <div className="absolute bottom-6 left-0 right-0 z-20 flex flex-wrap items-center justify-center gap-3 px-4">
+        <a
+          href="/math"
+          className="inline-flex h-11 min-h-11 items-center rounded-full border px-4 text-xs font-medium"
+          style={{ borderColor: "currentColor", opacity: 0.9 }}
+        >
+          Explore the mathematics
+        </a>
         <button
           type="button"
           data-testid="skip-intro"

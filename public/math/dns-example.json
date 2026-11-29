@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "kind": "illustrative-fixture",
+  "originLabel": "Illustrative fixture · not DNS measurements",
+  "title": "Illustrative diagnostic import · arbitrary example values",
+  "metadata": {
+    "source": {
+      "label": "Hand-authored Interfractal import example",
+      "citation": "No simulation was run to produce this file. Every value is an arbitrary format example. The rows are not measurements, fitted predictions, evidence for a scaling law, or a capacity certificate."
+    },
+    "run": {
+      "id": "illustrative-format-example-v1",
+      "solver": "None · hand-authored fixture",
+      "resolution": "Not applicable to this fixture. A real import must record spatial grid or adaptive-mesh resolution, time resolution, and convergence/error information."
+    },
+    "normalization": "Synthetic dimensionless example values only. No physical circulation convention, geometry, viscosity normalization or target capacity normalization is asserted. Real comparison data must declare these conventions before a quantitative comparison.",
+    "bleedReferenceReGamma": 10,
+    "units": {
+      "reGamma": "dimensionless example",
+      "nu": "dimensionless example viscosity",
+      "time": "dimensionless example time",
+      "peRadial": "dimensionless example",
+      "peCore": "dimensionless example",
+      "bleedScale": "dimensionless ratio to onset at reference ReGamma = 10",
+      "turnoverRadius": "dimensionless example radius",
+      "outflow": "dimensionless example",
+      "p": "target normalization unspecified · fixture only",
+      "cR": "target normalization unspecified · fixture only"
+    },
+    "diagnosticDefinitions": {
+      "reGamma": "Arbitrary nonnegative example input; a real run must specify its circulation-based Reynolds convention and any constants.",
+      "nu": "Arbitrary positive example viscosity; a real run must state its dimensional or nondimensional convention.",
+      "time": "Arbitrary nonnegative example time; no physical trajectory is encoded.",
+      "peRadial": "Arbitrary nonnegative shedding diagnostic example; actual data must define the radius, velocity, event and normalization used for comparison with Pe_r*.",
+      "peCore": "Arbitrary nonnegative core diagnostic example; its definition is separate from the shedding threshold and one-sided outflow.",
+      "bleedScale": "Arbitrary example of the ratio of normalized onset R_BL/sqrt(nu*tau_BL) to the same quantity at metadata.bleedReferenceReGamma = 10, with common prefactor and normalization. It is not an absolute radius or unreferenced normalized onset.",
+      "turnoverRadius": "Arbitrary example radius in the declared synthetic normalization; no beta or turnover evolution is inferred.",
+      "outflow": "Arbitrary example value of the nonnegative diagnostic r*max(u_r,0)/nu. A real import must retain its radial frame, sampling scope and evaluation method.",
+      "p": "Arbitrary independent nonnegative placeholder. The target definition of p has not been imported; no probability interpretation is assigned.",
+      "cR": "Arbitrary independent nonnegative placeholder. The target capacity functional and normalization have not been imported."
+    }
+  },
+  "rows": [
+    { "scenario": "ring", "reGamma": 12, "nu": 0.001, "time": 0, "peRadial": 230, "peCore": 49 },
+    { "scenario": "ring", "reGamma": 24, "nu": 0.0005, "time": 1, "peRadial": 2600, "peCore": 67 },
+    { "scenario": "ring", "reGamma": 48, "nu": 0.00025, "time": 2, "peRadial": 75000, "peCore": 92 },
+    { "scenario": "wall", "reGamma": 12, "nu": 0.001, "time": 0, "bleedScale": 0.9, "turnoverRadius": 0.03, "peCore": 48 },
+    { "scenario": "wall", "reGamma": 24, "nu": 0.0005, "time": 1, "bleedScale": 1.45, "turnoverRadius": 0.018, "peCore": 72 },
+    { "scenario": "wall", "reGamma": 48, "nu": 0.00025, "time": 2, "bleedScale": 1.8, "turnoverRadius": 0.011, "peCore": 91 },
+    { "scenario": "outflow", "reGamma": 12, "nu": 0.001, "time": 0, "outflow": 0 },
+    { "scenario": "outflow", "reGamma": 24, "nu": 0.0005, "time": 1, "outflow": 2 },
+    { "scenario": "outflow", "reGamma": 48, "nu": 0.00025, "time": 2, "outflow": 2.4 }
+  ],
+  "boundObservations": [
+    {
+      "label": "Illustrative arithmetic example A",
+      "p": 0.2,
+      "cR": 0.45,
+      "source": "Arbitrary independent fixture values. A positive arithmetic margin is not a capacity certificate.",
+      "interpretation": "observation-not-certification"
+    },
+    {
+      "label": "Illustrative arithmetic example B · negative margin retained",
+      "p": 0.4,
+      "cR": 0.35,
+      "source": "Arbitrary independent fixture values deliberately produce 2p+cR>1. They must remain visible and must not be clamped or removed.",
+      "interpretation": "observation-not-certification"
+    }
+  ]
+}

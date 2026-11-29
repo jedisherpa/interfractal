@@ -56,6 +56,8 @@ npm run build:check
 
 `build:check` compiles the existing Vercel/Nitro production output without invoking database migrations. The existing `build` command retains its migration behavior.
 
+Vercel blocked the first preview because the repository's locked TanStack Start version was affected by [GHSA-qx66-fv34-fjm8](https://github.com/TanStack/router/security/advisories/GHSA-qx66-fv34-fjm8). This branch pins `@tanstack/react-start` to the patched `1.168.60` and resolves `@tanstack/start-server-core` to `1.169.39`. The production build, typecheck, and 55 mathematical tests pass after the update. No security bypass is enabled.
+
 The aggregate `npm test` command includes template script tests. Its 16 failures were independently reproduced with identical failure names and normalized errors on the original base commit `1326cc64223fc167610c2157f2c24fa33a87c93b`: four missing OG skill fixtures, four app-environment fixture expectations, and eight OpenGraph fixture expectations. The existing application TypeScript suite passed separately: **141 tests, 27 suites**. These baseline failures were not suppressed or rewritten.
 
 Browser checks covered shell rendering, slice/projection invariance, an empty slice, zero/full mass selection, illustrative data import and diagnostic table, high-Re target selection, experiment restoration, exact outflow equality, and negative radial velocity. Preview publication and final validation details are recorded in the pull request.

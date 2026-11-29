@@ -54,6 +54,50 @@ Import the following as one revisioned package. The analytical manuscript and fo
 
 No dimensional coincidence identifies physical `R³`, an auxiliary `R⁵`, the five-dimensional trace-free symmetric tensor space, or an `S⁴` Hopf base. Any link needs its source-defined map. Older uppercase `C_R` constants are not replacements for lowercase `c_R`.
 
+## Reported rings research narrative
+
+The researcher supplied **Testing the Rings from Every Angle — Theory, Receipts, and Real 3D** for the live instrument. [RINGS_RESEARCH_NARRATIVE.md](RINGS_RESEARCH_NARRATIVE.md) preserves the complete original passage verbatim. The UI data in `research-tracks.ts` retains all five explanations, every human analogy, both Track 2 paragraphs and the conclusion, with Unicode mathematical notation. Its claims carry researcher-reported provenance; the narrative itself does not add a checked theorem declaration, checkpoint receipt or simulation dataset.
+
+### Five analytical reports and their exact scope
+
+| Report | Displayed mathematical content | Source material needed for the adapter |
+| --- | --- | --- |
+| Radial-weight barrier | `sup Peᵣ⁺ = 2` | Define the admissible smooth radial weights, the optimization and quantifiers, and strict/equality endpoint treatment. The reported optimal threshold belongs to that method; it is not a bound on every physical Péclet number. |
+| Reciprocal-concavity energy criterion | `Γ ↦ 1/F(Γ)` concave | Supply the Γ-domain, positivity and regularity of F, the weighted energy functional, exact evolution identity, and boundary/solution hypotheses. |
+| Threshold-truncation obstruction | `c_R ∈ [2/5, 1/2)` | Supply the field-amplitude cutoff, the specific closure being contradicted, the definition of c_R, the inward-flow counterexample and its finite-energy/admissibility checks. |
+| 5D outflow-cone and flat-sheet constants | `12√5/125` and `256/(343√7)` | Supply a separate quantity, normalization, inequality and admissible source/geometry class for each constant, including the five-dimensional Biot–Savart kernel and flat-sheet construction. |
+| Axial pressure-head audits | `ReΓ = 21,651–86,602` checkpoints | Supply the identities and normalizations, source/checkpoint hashes, fields and times, integration/boundary conventions, identity residuals, error estimates and convergence records. |
+
+For positive twice-differentiable `F` on the declared Γ interval, direct differentiation gives
+
+\[
+\left(\frac1F\right)''=\frac{2(F')^2-F F''}{F^3}.
+\]
+
+Thus reciprocal concavity requires `F F″ ≥ 2(F′)²` there. This algebraic relation does not supply the energy identity or its equation and boundary hypotheses. No particular F is inferred from the narrative.
+
+The threshold-truncation counterexample concerns the stated cutoff/closure in field amplitude. The timeline language and history-cutting comparison are the author's human analogy. Preserve that distinction in illustrations: the mathematical diagram may show a cutoff level and the retained amplitude, but must not depict deleting a time interval as the mathematical operation. This specific reported obstruction is not a rejection of De Giorgi–Nash–Moser theory in general.
+
+The two reported outflow constants are numerically ordered as
+
+\[
+\frac{12\sqrt5}{125}\approx0.21466252584
+\quad<\quad
+\frac{256}{343\sqrt7}\approx0.28209593321.
+\]
+
+Accordingly, retain the upper-bound quantity and flat-sheet quantity separately. They do not define a single interval with the second expression as a lower endpoint and the first as an upper endpoint. Their source-defined quantities and normalizations must be identified before comparisons or combinations are implemented; neither constant replaces the capacity functional c_R.
+
+The pressure-head account reports audits on checkpoints spanning **21,651–86,602**. This range is preserved exactly and remains separate from the earlier planned **43,301 / 86,603** AMR presets. No rounding rule is assumed to reconcile those records. The checkpoint range represents an approximately fourfold Reynolds-number span; a physical-energy ratio requires its own energy diagnostic. The source identity must specify which terms balance, rather than infer a conservation law from the word “identity.”
+
+### Reported non-axisymmetric and full 3D track
+
+Track 2 describes azimuthal modes `m = 1` through `64+` and a full three-dimensional comparison against the axisymmetric evolution. A geometric perturbation around a ring illustrates the angular mode number. It does not supply an incompressible velocity perturbation, a linearized stability operator, an eigenvalue or a measured growth rate.
+
+For a source-backed stability view, import the background fields and physical times, perturbation definitions and normalization, equations and boundary conditions, mode amplitudes or spectra, spatial/time resolution and convergence evidence. A full 3D comparison additionally needs matching physical initial data, viscosity, domain, diagnostic definitions and aligned checkpoints for both evolutions. No such stability measurements or 3D field package accompanied this passage.
+
+The narrative's mechanism to test is that non-axisymmetric disturbances could disrupt an axisymmetric sheet and permit viscous resolution. Whether that occurs is a question for the nonlinear viscous evolution: a growing mode by itself does not establish regularization. The interactive geometry therefore has no physical-growth clock, stability verdict or automatic conversion of rippling into a theorem claim.
+
 ## Evaluated reported scaling relations
 
 These relations were supplied by the researcher. The browser evaluates their arithmetic while the exact source conventions and applicability are being imported. None is a fitted DNS curve.

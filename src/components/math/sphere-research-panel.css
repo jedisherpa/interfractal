@@ -1,0 +1,567 @@
+.sphere-research-controls {
+  --sphere-positive: #73d8dd;
+  --sphere-negative: #b7a2ff;
+}
+.sphere-research-controls h3 > span {
+  color: var(--m-cyan, #73d8dd);
+  font-size: 14px;
+  font-weight: 400;
+}
+.sphere-research-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 21px;
+  color: #cad9e1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sphere-research-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--sphere-positive);
+}
+.sphere-research-slider {
+  margin: 0 0 17px;
+}
+.sphere-research-slider > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  color: #9eb4c2;
+  font-size: 14px;
+}
+.sphere-research-slider output {
+  color: #e2eaee;
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+}
+.sphere-research-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--sphere-positive);
+  cursor: pointer;
+}
+.sphere-research-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 22px;
+}
+.sphere-research-presets button {
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 1px solid #304553;
+  border-radius: 5px;
+  background: #111f2a;
+  color: #9fb6c4;
+  font-size: 14px;
+}
+.sphere-research-presets button:hover,
+.sphere-research-presets button[aria-pressed="true"] {
+  border-color: #4d9ea6;
+  background: #163039;
+  color: #a2eff0;
+}
+.sphere-research-control-note {
+  margin: 0;
+  color: #9bb1bf;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sphere-research-color-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 12px;
+  color: #b5c6d0;
+  font-size: 14px;
+}
+.sphere-research-color-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sphere-research-color-key > span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sphere-positive);
+}
+.sphere-research-color-key > .sphere-research-negative::before {
+  background: var(--sphere-negative);
+}
+.sphere-research-panel {
+  margin: 24px 30px 30px;
+  padding: 24px;
+  border: 1px solid #2c3f4d;
+  border-radius: 10px;
+  background: #0f1a24;
+  color: var(--m-text, #e7edf0);
+  container-type: inline-size;
+  scroll-margin-top: 20px;
+}
+.sphere-research-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.sphere-research-eyebrow {
+  color: #73d8dd;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sphere-research-panel-heading h2 {
+  margin: 4px 0 0;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+.sphere-research-actions {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.sphere-research-actions button {
+  min-height: 39px;
+  padding: 8px 12px;
+  border: 1px solid #354b5a;
+  border-radius: 6px;
+  background: #15232e;
+  color: #c8d9e2;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.sphere-research-actions button:hover {
+  background: #213644;
+}
+.sphere-research-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #2d3d49;
+}
+.sphere-research-topics button {
+  min-height: 39px;
+  padding: 8px 11px;
+  border: 1px solid #30424f;
+  border-radius: 6px;
+  background: #101c26;
+  color: #a5bbc9;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.sphere-research-topics button:hover {
+  color: #d2e0e6;
+  border-color: #5d7480;
+}
+.sphere-research-topics button[aria-pressed="true"] {
+  border-color: #776342;
+  background: #282a22;
+  color: #f7c77e;
+}
+.sphere-research-topic-content {
+  margin-top: 22px;
+}
+.sphere-research-mode-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sphere-research-mode-heading h3,
+.sphere-research-result-heading h3 {
+  margin: 0;
+  color: #e0e9ed;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.sphere-research-mode-heading p {
+  margin: 9px 0 0;
+  color: #a2b8c5;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sphere-research-layer-status {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid #35525e;
+  border-radius: 99px;
+  color: #9dc9d3;
+  font-size: 14px;
+}
+.sphere-research-equation {
+  width: fit-content;
+  max-width: 100%;
+  margin: 17px 0;
+  padding: 11px 14px;
+  border: 1px solid #334c5a;
+  border-radius: 6px;
+  background: #13252f;
+  color: #a7e7ed;
+  font-family: var(--font-mono, monospace);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.sphere-research-body {
+  margin: 16px 0;
+  color: #becfd9;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.sphere-research-view-note {
+  margin: 17px 0;
+  padding: 13px 16px;
+  border-left: 2px solid #749dac;
+  background: #172933;
+  color: #bbd0db;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.sphere-research-view-note strong {
+  color: #e1edef;
+  font-weight: 500;
+}
+.sphere-research-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
+  border: 1px solid #2c4554;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #101f2b;
+}
+.sphere-research-metrics > div {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px;
+  border-right: 1px solid #2c4554;
+  min-width: 0;
+}
+.sphere-research-metrics > div:last-child {
+  border-right: 0;
+}
+.sphere-research-metrics span {
+  color: #9cb4c2;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sphere-research-metrics strong {
+  margin: 8px 0 7px;
+  color: #dbe8ed;
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 400;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.sphere-research-metrics > div:last-child strong {
+  color: #9de8ed;
+}
+.sphere-research-metrics small {
+  color: #91abba;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sphere-research-attenuation {
+  margin: 13px 0 21px;
+  color: #a3b9c6;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.sphere-research-profile {
+  margin: 0 0 22px;
+  border: 1px solid #2e4553;
+  border-radius: 8px;
+  background: #0b1721;
+  overflow: hidden;
+}
+.sphere-research-profile figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #243d4d;
+}
+.sphere-research-profile figcaption strong,
+.sphere-research-profile figcaption span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sphere-research-profile figcaption strong {
+  color: #c7dce5;
+  font-weight: 500;
+}
+.sphere-research-profile figcaption span {
+  margin-top: 4px;
+  color: #91b0c1;
+}
+.sphere-research-profile-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #294554;
+  border-radius: 6px;
+  background: #0c1923;
+}
+.sphere-research-profile-switch button {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #9eb9c8;
+  font-size: 14px;
+}
+.sphere-research-profile-switch button[aria-pressed="true"] {
+  color: #bcf3f2;
+  background: #20414d;
+}
+.sphere-research-profile svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 4px 12px 0;
+}
+.sphere-research-profile text {
+  fill: #9eb9c9;
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+}
+.sphere-research-profile-grid {
+  fill: none;
+  stroke: #203b4c;
+  stroke-width: 1;
+}
+.sphere-research-profile-axis {
+  fill: none;
+  stroke: #52768b;
+  stroke-width: 1;
+}
+.sphere-research-empty-profile {
+  padding: 37px 25px;
+  color: #adc3d0;
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.7;
+}
+.sphere-research-disclosure {
+  border-top: 1px solid #304552;
+  border-bottom: 1px solid #304552;
+}
+.sphere-research-disclosure + .sphere-research-disclosure {
+  border-top: 0;
+}
+.sphere-research-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  color: #bfd3df;
+  font-size: 14px;
+  line-height: 1.55;
+  cursor: pointer;
+  list-style: none;
+}
+.sphere-research-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.sphere-research-disclosure summary:focus-visible {
+  outline: 2px solid #73d8dd;
+  outline-offset: 5px;
+}
+.sphere-research-disclosure summary svg {
+  flex-shrink: 0;
+  color: #96b5c6;
+}
+.sphere-research-disclosure[open] summary svg {
+  transform: rotate(180deg);
+}
+.sphere-research-disclosure > div {
+  padding: 0 0 19px;
+}
+.sphere-research-disclosure h4 {
+  margin: 7px 0 13px;
+  color: #cfe1e9;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+.sphere-research-disclosure p,
+.sphere-research-disclosure blockquote,
+.sphere-research-disclosure li {
+  color: #b4cad8;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.sphere-research-disclosure p {
+  margin: 14px 0;
+}
+.sphere-research-disclosure ul {
+  margin: 0;
+  padding-left: 21px;
+}
+.sphere-research-disclosure li + li {
+  margin-top: 12px;
+}
+.sphere-research-disclosure blockquote {
+  margin: 14px 0;
+  padding-left: 17px;
+  border-left: 2px solid #8f7953;
+  color: #cbd0c5;
+}
+.sphere-research-disclosure .sphere-research-technical,
+.sphere-research-disclosure .sphere-research-analogy-label {
+  color: #c9b890;
+  font-size: 14px;
+}
+.sphere-research-result-heading h3 {
+  margin-top: 8px;
+}
+.sphere-research-result-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+.sphere-research-result-copy .sphere-research-body {
+  margin-top: 0;
+}
+.sphere-research-diagram {
+  min-width: 0;
+}
+.sphere-research-diagram .research-concept {
+  margin: 0;
+}
+.sphere-research-diagram .research-concept > figcaption {
+  font-size: 14px;
+}
+.sphere-research-diagram .research-concept svg text {
+  font-size: 16px;
+}
+.sphere-research-diagram .research-concept svg .research-svg-heading {
+  font-size: 16px;
+}
+.sphere-research-diagram .research-concept svg .research-svg-small {
+  font-size: 13px;
+}
+.sphere-research-diagram .research-concept svg .research-svg-big-number {
+  font-size: 58px;
+}
+.sphere-research-diagram .research-constant > span,
+.sphere-research-diagram .research-constant p,
+.sphere-research-diagram .research-ledger-heading,
+.sphere-research-diagram .research-ledger th,
+.sphere-research-diagram .research-ledger td {
+  font-size: 14px;
+}
+.sphere-research-diagram .research-constants {
+  gap: 12px;
+  padding: 15px;
+}
+.sphere-research-scope {
+  margin: 0;
+  color: #96b2c3;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.sphere-research-scope strong {
+  color: #c2d6e1;
+  font-weight: 500;
+}
+.sphere-research-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 20px;
+}
+.sphere-research-panel-footer p {
+  max-width: 690px;
+  margin: 0;
+  color: #8daaba;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sphere-research-panel-footer a {
+  flex-shrink: 0;
+  color: #a4dce5;
+  font-size: 14px;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.sphere-research-panel-footer a:hover {
+  text-decoration: underline;
+}
+@container (max-width: 750px) {
+  .sphere-research-panel-heading {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .sphere-research-result-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sphere-research-diagram {
+    max-width: 620px;
+    width: 100%;
+  }
+  .sphere-research-panel-footer {
+    flex-wrap: wrap;
+    gap: 13px;
+  }
+}
+@container (max-width: 450px) {
+  .sphere-research-mode-heading {
+    flex-wrap: wrap;
+  }
+  .sphere-research-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sphere-research-metrics > div {
+    border-right: 0;
+    border-bottom: 1px solid #2c4554;
+  }
+  .sphere-research-metrics > div:last-child {
+    border-bottom: 0;
+  }
+  .sphere-research-profile figcaption {
+    padding: 14px;
+  }
+  .sphere-research-profile svg {
+    padding-inline: 2px;
+  }
+  .sphere-research-diagram .research-constants {
+    gap: 9px;
+    padding: 11px;
+  }
+  .sphere-research-diagram .research-constant {
+    padding-inline: 7px;
+  }
+  .sphere-research-panel-heading h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 620px) {
+  .sphere-research-panel {
+    margin: 22px 16px;
+    padding: 19px 16px;
+  }
+}

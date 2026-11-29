@@ -12,6 +12,7 @@ import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import type { MathSceneProps, Vec5 } from "../../lib/math/types.ts";
+import { SphereResearchLayer } from "./sphere-research-layer.tsx";
 import {
   capBoundary,
   isSelected,
@@ -31,8 +32,7 @@ const INK = "#07121d";
 const PI = Math.PI;
 
 // Render coordinates only. Both maps are monotone and have no upper clamp.
-const wallDisplayHeight = (relativeScale: number) =>
-  (0.65 * Math.log1p(relativeScale)) / Math.LN2;
+const wallDisplayHeight = (relativeScale: number) => (0.65 * Math.log1p(relativeScale)) / Math.LN2;
 const outflowDisplayHeight = (value: number) => 0.4 * Math.log1p(value);
 const OUTFLOW_BOUNDARY_HEIGHT = outflowDisplayHeight(2);
 
@@ -134,7 +134,10 @@ function CameraControls({
     } else if (radius !== previousRadius.current) {
       // Track changing display extents without resetting the user's orbit or pan.
       const target = controls.current?.target ?? new THREE.Vector3();
-      camera.position.sub(target).multiplyScalar(radius / previousRadius.current).add(target);
+      camera.position
+        .sub(target)
+        .multiplyScalar(radius / previousRadius.current)
+        .add(target);
       camera.near = Math.max(0.001, radius / 1000);
       camera.far = Math.max(200, radius * 50);
       camera.updateProjectionMatrix();
@@ -703,10 +706,7 @@ export function MathScene(props: MathSceneProps) {
   const bounds = sliceBounds(props.shell, props.view);
   const ringCore = 1.8 * Math.max(props.ringAspectRatio, 0);
   const wallHeight = wallDisplayHeight(props.wallRelativeScale);
-  const outflowExtent = Math.max(
-    outflowDisplayHeight(props.outflowValue),
-    OUTFLOW_BOUNDARY_HEIGHT,
-  );
+  const outflowExtent = Math.max(outflowDisplayHeight(props.outflowValue), OUTFLOW_BOUNDARY_HEIGHT);
   const radius = geometric
     ? Math.max(props.shell.outerRadius, 0.5)
     : props.scenario === "ring"
@@ -795,6 +795,13 @@ export function MathScene(props: MathSceneProps) {
               ) : (
                 <SliceScene props={props} onPick={props.onPick} />
               )
+            ) : null}
+            {props.scenario === "shell" && props.view.mode === "slice" && props.researchPattern ? (
+              <SphereResearchLayer
+                shell={props.shell}
+                view={props.view}
+                parameters={props.researchPattern}
+              />
             ) : null}
             {props.scenario === "ring" ? (
               <RingScene aspect={props.ringAspectRatio} wireframe={props.view.showWireframe} />

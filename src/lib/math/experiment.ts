@@ -8,6 +8,12 @@ import {
 } from "./data.ts";
 import { evaluateShell, sliceGeometry, validateShellParameters } from "./kernel.ts";
 import { evaluateSelection } from "./selection.ts";
+import {
+  DEFAULT_SPHERE_RESEARCH_STATE,
+  parseSphereResearchState,
+  SphereResearchStateError,
+  type SphereResearchState,
+} from "./sphere-research-state.ts";
 import type {
   MathScenario,
   SelectionParameters,
@@ -38,6 +44,7 @@ export interface RestoredExperiment {
   readonly view: Readonly<ViewParameters>;
   readonly diagnostics: ExperimentDiagnostics;
   readonly comparisonDataset: DnsDataset | null;
+  readonly research: SphereResearchState;
 }
 
 export class ExperimentDataError extends Error {
@@ -250,6 +257,22 @@ function readDiagnostics(value: unknown, dataset: DnsDataset | null): Experiment
   });
 }
 
+function readResearch(raw: Record<string, unknown>): SphereResearchState {
+  try {
+    return parseSphereResearchState(
+      Object.hasOwn(raw, "research")
+        ? raw.research
+        : { ...DEFAULT_SPHERE_RESEARCH_STATE, enabled: false },
+    );
+  } catch (error) {
+    if (error instanceof SphereResearchStateError) return fail(error.path, error.reason);
+    return fail(
+      "research",
+      error instanceof Error ? error.message : "invalid sphere research annotations",
+    );
+  }
+}
+
 /**
  * Restore inputs only. Archived evaluation, samples, sources, proof status,
  * numeric tags, and selected-point display state are deliberately discarded.
@@ -292,6 +315,7 @@ export function parseExperiment(input: string | unknown): RestoredExperiment {
   const shell = readShell(raw.shell);
   const selection = readSelection(raw.selection);
   const view = readView(raw.view);
+  const research = readResearch(raw);
   let comparisonDataset: DnsDataset | null = null;
   if (raw.comparisonDataset !== null && raw.comparisonDataset !== undefined) {
     try {
@@ -319,5 +343,13 @@ export function parseExperiment(input: string | unknown): RestoredExperiment {
       error instanceof Error ? error.message : "current evaluators rejected these parameters",
     );
   }
-  return Object.freeze({ scenario, shell, selection, view, diagnostics, comparisonDataset });
+  return Object.freeze({
+    scenario,
+    shell,
+    selection,
+    view,
+    diagnostics,
+    comparisonDataset,
+    research,
+  });
 }

@@ -1,3 +1,5 @@
+import type { SphereModeParameters } from "./sphere-mode.ts";
+
 /** Full-state contracts. Display transforms never supply integration weights. */
 export type Vec3 = readonly [number, number, number];
 export type Vec5 = readonly [number, number, number, number, number];
@@ -64,6 +66,8 @@ export interface MathSceneProps {
   selectedPoint: Vec5 | null;
   onPick: (point: Vec5) => void;
   onResetCameraReady?: (reset: () => void) => void;
+  /** Illustrative angular color layer; never changes the five-dimensional domain or weights. */
+  researchPattern?: SphereModeParameters;
   /** Display scale only; source laws and physical trajectories are identified separately. */
   /** Schematic core radius divided by the ring centerline radius. */
   ringAspectRatio: number;

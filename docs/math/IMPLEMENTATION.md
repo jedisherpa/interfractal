@@ -25,6 +25,12 @@ Track 2 compares an axisymmetric reference ring with a calculated azimuthal pert
 
 ## State and evaluation
 
+### Research within the original sphere
+
+The default remains the shell view, headed “A slice through five dimensions.” Research is an additive color layer and coordinated inspector: it does not replace the sphere, cap, five-coordinate controls, camera, or exact shell readouts. The angular illustration evaluates H_m(x) = ε Re[e^(iφ)((x₁ + i x₂)/R)^m] at the true five-dimensional coordinates. Its amplitude on a slice attenuates with the retained hidden coordinates. The layer has no effect on the shell integral, cap measure, selection objective, or physical flow diagnostics.
+
+The five analytical topics are inspected alongside that same visual, using the source-scoped concept diagrams and full narrative already available on `/research`. Undefined source fields are not substituted with invented pressure, capacity, or velocity colors. The layer parameters and selected topic are included in saved experiments; legacy files restore with the new layer disabled.
+
 All samples retain five coordinates. Camera changes and slice position are display state; they do not change the full-dimensional integral or discrete selection objective. Slice boundary classification delegates to the same canonical geometry used by the numerical layer, including decimal tangencies, point slices, and empty slices.
 
 The evaluator runs in a module worker, with a synchronous fallback. Results are keyed to their parameter snapshot; stale worker responses cannot replace the current result. Three.js is loaded lazily. The scene renders on demand and has no automatic camera spin or audio. A renderer failure leaves the controls and numerical results available.

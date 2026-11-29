@@ -30,7 +30,7 @@ const app = readFileSync(new URL("../../components/instrument/app.tsx", import.m
 const rail = readFileSync(new URL("../../components/instrument/close-rail.tsx", import.meta.url), "utf8");
 const panel = readFileSync(new URL("../../components/instrument/formation-panel.tsx", import.meta.url), "utf8");
 const firstPage = readFileSync(new URL("../../components/instrument/first-page.tsx", import.meta.url), "utf8");
-const index = readFileSync(new URL("../../routes/index.tsx", import.meta.url), "utf8");
+const environment = readFileSync(new URL("../../routes/environment.tsx", import.meta.url), "utf8");
 
 describe("funnel query contract", () => {
   it("from=cloudburst or funnel=1 skips Light/Whole when not warming", () => {
@@ -147,8 +147,8 @@ describe("funnel query contract", () => {
     assert.equal(isFunnelChamberCell(parseFunnelSearch({ from: "cloudburst", funnel: "1" })), false);
     assert.equal(isFunnelChamberCell(parseFunnelSearch("?from=cloudburst&funnel=1&door=matter")), false);
     assert.equal(isFunnelChamberCell(parseFunnelSearch("?door=chamber")), false);
-    assert.equal(index.includes("door: raw.door"), true);
-    assert.equal(index.includes("goal: raw.goal"), true);
+    assert.equal(environment.includes("door: raw.door"), true);
+    assert.equal(environment.includes("goal: raw.goal"), true);
   });
 
   it("carries a named goal via ?goal= and sessionStorage without inventing a second form", () => {

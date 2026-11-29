@@ -1,20 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { InstrumentApp } from "@/components/instrument/app.tsx";
-import { parseFunnelSearch } from "@/lib/instrument/funnel.ts";
+import { MathApp } from "../components/math/math-app.tsx";
 
 export const Route = createFileRoute("/")({
-  // Pass-through so ?funnel=1 stays unquoted. Normalization happens in parseFunnelSearch.
-  validateSearch: (raw: Record<string, unknown>) => ({
-    from: raw.from,
-    funnel: raw.funnel,
-    warmup: raw.warmup,
-    door: raw.door,
-    goal: raw.goal,
+  head: () => ({
+    meta: [
+      { title: "Interfractal · Mathematical instrument" },
+      {
+        name: "description",
+        content:
+          "Explore five-dimensional shell geometry, constrained selection, and near-axis flow diagnostics in coordinated 3D views.",
+      },
+    ],
   }),
-  component: Home,
+  component: MathApp,
 });
-
-function Home() {
-  const raw = Route.useSearch();
-  return <InstrumentApp search={parseFunnelSearch(raw)} />;
-}

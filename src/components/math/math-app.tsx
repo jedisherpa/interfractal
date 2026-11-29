@@ -1071,7 +1071,7 @@ export function MathApp() {
         <button onClick={() => setPanel("sources")}>
           Module 30 / H3-NearAxis <ChevronRight size={13} />
         </button>
-        <a href="/?funnel=1">Original environment</a>
+        <a href="/environment?funnel=1">Original environment</a>
       </footer>
 
       <dialog

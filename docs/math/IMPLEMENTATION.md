@@ -1,6 +1,6 @@
 # Interfractal mathematical instrument
 
-The `/math` route adds a numerical instrument to Interfractal. The original entry page links to it through **Explore the mathematics**. The existing environment remains available through the footer.
+The mathematical instrument is the default entry at `/` and remains available at `/math`. Root URLs such as `/?from=cloudburst&funnel=1` also open the instrument directly. The original environment is preserved at `/environment`; the footer opens `/environment?funnel=1`, and its **Explore the mathematics** link returns to `/math`.
 
 ## Implemented views
 

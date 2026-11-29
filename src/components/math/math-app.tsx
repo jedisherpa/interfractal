@@ -45,10 +45,16 @@ import {
 import { parseExperiment, MAX_EXPERIMENT_BYTES } from "../../lib/math/experiment.ts";
 import { SIMULATION_RUN_TARGETS } from "../../lib/math/simulation-plan.ts";
 import { SOURCE_RECORDS, SOURCE_STATUS_LABELS } from "../../lib/math/provenance.ts";
+import { ANALYTICAL_RESULTS } from "../../lib/math/research-tracks.ts";
+import {
+  DEFAULT_SPHERE_RESEARCH_STATE,
+  type SphereResearchState,
+} from "../../lib/math/sphere-research-state.ts";
 import { useEvaluation } from "./use-evaluation.ts";
 import { DataTable } from "./data-table.tsx";
 import { ComparisonChart } from "./comparison-chart.tsx";
 import { AmrPlan } from "./amr-plan.tsx";
+import { SphereResearchControls, SphereResearchPanel } from "./sphere-research-panel.tsx";
 import "./math.css";
 
 const MathScene = lazy(() => import("./math-scene.tsx").then((m) => ({ default: m.MathScene })));
@@ -264,6 +270,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 export function MathApp() {
   const [scenario, setScenario] = useState<MathScenario>("shell");
+  const [research, setResearch] = useState<SphereResearchState>(DEFAULT_SPHERE_RESEARCH_STATE);
   const [shell, setShell] = useState({ ...DEFAULT_SHELL });
   const [selection, setSelection] = useState({ ...DEFAULT_SELECTION });
   const [view, setView] = useState({ ...DEFAULT_VIEW });
@@ -301,6 +308,8 @@ export function MathApp() {
   const evaluation = useEvaluation(shell, selection);
   const active = SCENARIOS.find((s) => s.id === scenario)!;
   const isField = scenario === "shell" || scenario === "selection" || scenario === "capacity";
+  const researchActive = scenario === "shell" && research.enabled;
+  const researchResult = ANALYTICAL_RESULTS.find((result) => result.id === research.focus);
   const referenceRe = dataset?.metadata.bleedReferenceReGamma ?? 10,
     referenceNu = 0.01;
   const bleedScale = relativeBleedScale(reGamma, referenceRe);
@@ -347,6 +356,10 @@ export function MathApp() {
     setPicked(null);
     setPlaying(false);
   };
+  const openSphereResearch = (focus = research.focus) => {
+    chooseScenario("shell");
+    setResearch((current) => ({ ...current, enabled: true, focus }));
+  };
   const importText = (text: string) => {
     try {
       if (
@@ -363,6 +376,7 @@ export function MathApp() {
       ) {
         const restored = parseExperiment(text);
         setScenario(restored.scenario);
+        setResearch(restored.research);
         setShell({ ...restored.shell });
         setSelection({ ...restored.selection });
         setView({ ...restored.view });
@@ -409,6 +423,7 @@ export function MathApp() {
         kind: "interfractal-experiment",
         createdAt: new Date().toISOString(),
         scenario,
+        research,
         shell,
         selection,
         view,
@@ -452,6 +467,7 @@ export function MathApp() {
     window.setTimeout(() => setExported(false), 2000);
   };
   const reset = () => {
+    setResearch(DEFAULT_SPHERE_RESEARCH_STATE);
     setShell({ ...DEFAULT_SHELL });
     setSelection({ ...DEFAULT_SELECTION });
     setView({ ...DEFAULT_VIEW });
@@ -478,14 +494,18 @@ export function MathApp() {
           </span>
         </a>
         <div className="math-header-actions">
-          <a
-            className="math-quiet"
-            href="/research"
-            aria-label="Theory and real 3D research tracks"
+          <button
+            className="math-quiet math-research-trigger"
+            aria-label="Research layer on the five-dimensional sphere"
+            aria-pressed={researchActive}
+            onClick={() => {
+              if (scenario !== "shell") openSphereResearch();
+              else setResearch((current) => ({ ...current, enabled: !current.enabled }));
+            }}
           >
             <Waves size={16} />
-            <span>Theory & real 3D</span>
-          </a>
+            <span>Research layer</span>
+          </button>
           <button className="math-quiet" aria-label="Sources" onClick={() => setPanel("sources")}>
             <CircleHelp size={16} />
             <span>Sources</span>
@@ -520,7 +540,7 @@ export function MathApp() {
         ))}
       </nav>
 
-      <div className="math-workspace">
+      <div className={`math-workspace${scenario === "shell" ? " math-workspace--sphere" : ""}`}>
         <section className="math-visual" aria-label={active.subtitle}>
           <div className="math-stage-heading">
             <div>
@@ -557,6 +577,7 @@ export function MathApp() {
                     ringAspectRatio={ringAspectRatio}
                     wallRelativeScale={bleedScale}
                     outflowValue={outflow}
+                    researchPattern={researchActive ? research.parameters : undefined}
                   />
                 )}
               </Suspense>
@@ -573,6 +594,20 @@ export function MathApp() {
                       : "Current diagnostic"}
               </span>
             </div>
+            {researchActive &&
+              view.mode === "slice" &&
+              Math.hypot(view.hidden4, view.hidden5) < shell.outerRadius && (
+                <div className="math-research-badge" aria-label="Active research layer">
+                  <span>Azimuthal pattern · m = {research.parameters.mode}</span>
+                  <small>Color on the existing sphere</small>
+                </div>
+              )}
+            {researchActive && researchResult && (
+              <div className="math-research-focus" aria-label="Selected analytical reference">
+                <small>Reported analytical reference</small>
+                <span>{researchResult.formula}</span>
+              </div>
+            )}
             {isField && (
               <div className="math-view-switch" role="group" aria-label="Coordinate view">
                 <button
@@ -735,22 +770,30 @@ export function MathApp() {
             </p>
           )}
           <p className="math-explanation">{active.description}</p>
+          {scenario === "shell" && (
+            <SphereResearchPanel
+              state={research}
+              onChange={setResearch}
+              shell={shell}
+              view={view}
+              onOpenData={() => setPanel("data")}
+              onOpenSources={() => setPanel("sources")}
+            />
+          )}
           {scenario === "ring" && <AmrPlan />}
           {(scenario === "ring" || scenario === "outflow") && (
             <div className="math-research-link">
               <span>Testing the rings from every angle</span>
               <p>Explore the five analytical limits and compare symmetric rings with 3D ripples.</p>
-              <a
+              <button
                 className="math-secondary"
-                href={
-                  scenario === "ring"
-                    ? "/research#track-3d"
-                    : "/research#rings-radial-weight-barrier"
+                onClick={() =>
+                  openSphereResearch(scenario === "ring" ? "modes" : "rings-radial-weight-barrier")
                 }
               >
                 <Waves size={16} />
-                Open the research tracks
-              </a>
+                Explore research on the sphere
+              </button>
             </div>
           )}
         </section>
@@ -763,6 +806,9 @@ export function MathApp() {
             </h2>
             <button onClick={reset}>Reset</button>
           </div>
+          {scenario === "shell" && (
+            <SphereResearchControls state={research} onChange={setResearch} />
+          )}
           {isField && (
             <>
               <section className="math-control-section">
@@ -1101,6 +1147,7 @@ export function MathApp() {
           Module 30 / H3-NearAxis <ChevronRight size={13} />
         </button>
         <a href="/environment?funnel=1">Original environment</a>
+        <a href="/research">Full research narrative</a>
       </footer>
 
       <dialog
@@ -1218,9 +1265,10 @@ export function MathApp() {
             )}
             <p className="math-note">
               Files stay in this browser session. Dataset limit: 1 MB; experiment limit: 4 MB.
-              Export includes the original data, full mathematical samples, parameters, and source
-              records. Restore recalculates from parameters; imported results never replace the
-              evaluator. Infinite threshold endpoints are preserved as tagged numbers.
+              Export includes the original data, full mathematical samples, parameters, research
+              layer settings, and source records. Restore recalculates from parameters; imported
+              results never replace the evaluator. Infinite threshold endpoints are preserved as
+              tagged numbers.
             </p>
           </div>
         )}

@@ -97,6 +97,13 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = Object.freeze([
     detail: "The narrative describes m = 1 through 64+ azimuthal modes and full 3D comparison with the axisymmetric evolution. No stability spectrum, mode-growth measurements or 3D DNS fields accompanied the passage. The browser shows geometric mode shapes; viscous regularization would require evidence from the nonlinear evolution.",
   }),
   Object.freeze({
+    id: "sphere-azimuthal-illustration",
+    title: "Smooth azimuthal pattern on the existing five-dimensional sphere",
+    status: "analytical-calibration" as const,
+    url: null,
+    detail: "The additive color layer evaluates the specified illustrative function H_m(x) = ε Re[e^(iφ)((x₁ + i x₂)/R)^m] at true five-dimensional coordinates. Its slice peak is ε(ρ/R)^m, with ρ² = R² − x₄² − x₅². It preserves the sphere, cap and integrals. Pattern intensity is not a physical radial displacement, velocity field, measured instability or claimed frontier theorem.",
+  }),
+  Object.freeze({
     id: "free-space-calibration",
     title: "Five-dimensional free-space calibration",
     status: "analytical-calibration" as const,

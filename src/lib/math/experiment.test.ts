@@ -5,8 +5,13 @@ import { DNS_ORIGIN_LABELS, parseDnsDataset } from "./data.ts";
 import { ExperimentDataError, MAX_EXPERIMENT_BYTES, parseExperiment } from "./experiment.ts";
 import { evaluateShell } from "./kernel.ts";
 import { SOURCE_RECORDS } from "./provenance.ts";
+import { ANALYTICAL_RESULTS } from "./research-tracks.ts";
 import { evaluateSelection } from "./selection.ts";
 import { SIMULATION_PLAN, SIMULATION_RUN_TARGETS } from "./simulation-plan.ts";
+import {
+  DEFAULT_SPHERE_RESEARCH_STATE,
+  parseSphereResearchState,
+} from "./sphere-research-state.ts";
 import { DEFAULT_SELECTION, DEFAULT_SHELL, DEFAULT_VIEW } from "./types.ts";
 
 const fixtureText = readFileSync(
@@ -74,6 +79,7 @@ describe("experiment input restoration", () => {
     assert.deepEqual(Object.keys(restored).sort(), [
       "comparisonDataset",
       "diagnostics",
+      "research",
       "scenario",
       "selection",
       "shell",
@@ -99,10 +105,13 @@ describe("experiment input restoration", () => {
   });
 
   it("round-trips both reported high-Re run targets without creating simulation results", () => {
-    assert.deepEqual(SIMULATION_RUN_TARGETS.map(({ reGamma, nu }) => ({ reGamma, nu })), [
-      { reGamma: 43_301, nu: 5e-6 },
-      { reGamma: 86_603, nu: 2.5e-6 },
-    ]);
+    assert.deepEqual(
+      SIMULATION_RUN_TARGETS.map(({ reGamma, nu }) => ({ reGamma, nu })),
+      [
+        { reGamma: 43_301, nu: 5e-6 },
+        { reGamma: 86_603, nu: 2.5e-6 },
+      ],
+    );
     assert.equal(SIMULATION_PLAN.status, "reported-targets-not-results");
     assert.ok(Object.isFrozen(SIMULATION_RUN_TARGETS));
     for (const target of SIMULATION_RUN_TARGETS) {
@@ -126,8 +135,18 @@ describe("experiment input restoration", () => {
     const restored = parseExperiment(encode(original));
     assert.equal(restored.diagnostics.reGamma, 100_000);
     assert.equal(restored.diagnostics.nu, 1e-7);
-    assert.throws(() => parseExperiment({ ...original, diagnostics: { ...original.diagnostics, reGamma: 100_001 } }), /reGamma/);
-    assert.throws(() => parseExperiment({ ...original, diagnostics: { ...original.diagnostics, nu: 1e-8 } }), /nu/);
+    assert.throws(
+      () =>
+        parseExperiment({
+          ...original,
+          diagnostics: { ...original.diagnostics, reGamma: 100_001 },
+        }),
+      /reGamma/,
+    );
+    assert.throws(
+      () => parseExperiment({ ...original, diagnostics: { ...original.diagnostics, nu: 1e-8 } }),
+      /nu/,
+    );
   });
 
   it("rejects inconsistent standalone or fixed viscosity references", () => {
@@ -146,8 +165,14 @@ describe("experiment input restoration", () => {
     const original = state();
     const forged = {
       ...original,
+      research: {
+        enabled: true,
+        focus: ANALYTICAL_RESULTS[4]!.id,
+        parameters: { mode: 128, amplitude: 0.8, phase: Math.PI },
+      },
       evaluation: {
         shell: { spaceTimeIntegral: -1e90, proofStatus: "unconditional" },
+        research: { focus: "verified-proof", parameters: { mode: -1 }, status: "certified" },
         selection: {
           threshold: { number: "positive-infinity" },
           samples: [{ position: [999], score: "forged", weight: -5 }],
@@ -162,6 +187,7 @@ describe("experiment input restoration", () => {
     assert.equal(Object.hasOwn(restored, "sources"), false);
     assert.equal(Object.hasOwn(restored, "proofStatus"), false);
     assert.equal(Object.hasOwn(restored, "selectedPoint"), false);
+    assert.deepEqual(restored.research, forged.research);
     assert.deepEqual(evaluateShell(restored.shell), original.evaluation.shell);
     assert.deepEqual(
       evaluateSelection(restored.shell, restored.selection),
@@ -323,21 +349,149 @@ describe("experiment input restoration", () => {
   });
 
   it("returns detached frozen inputs and preserves the canonical source records", () => {
-    const original = state();
+    const original = {
+      ...state(),
+      research: {
+        enabled: true,
+        focus: "modes",
+        parameters: { mode: 8, amplitude: 0.2, phase: 0.6 },
+      },
+    };
     const restored = parseExperiment(original);
     original.shell.outerRadius = 3;
     original.diagnostics.beta = 3;
+    original.research.enabled = false;
+    original.research.parameters.mode = 64;
     assert.equal(restored.shell.outerRadius, DEFAULT_SHELL.outerRadius);
     assert.equal(restored.diagnostics.beta, 2);
+    assert.equal(restored.research.enabled, true);
+    assert.equal(restored.research.parameters.mode, 8);
     for (const object of [
       restored,
       restored.shell,
       restored.selection,
       restored.view,
       restored.diagnostics,
+      restored.research,
+      restored.research.parameters,
     ])
       assert.ok(Object.isFrozen(object));
     assert.throws(() => Object.assign(restored.shell, { outerRadius: 3 }), TypeError);
     assert.ok(Object.isFrozen(SOURCE_RECORDS));
+  });
+});
+
+describe("sphere research annotation restoration", () => {
+  it("keeps every legacy model scene and disables an absent research overlay", () => {
+    const original = state();
+    for (const scenario of ["shell", "selection", "capacity", "ring", "wall", "outflow"]) {
+      const restored = parseExperiment(encode({ ...original, scenario }));
+      assert.equal(restored.scenario, scenario);
+      assert.deepEqual(restored.research, { ...DEFAULT_SPHERE_RESEARCH_STATE, enabled: false });
+    }
+    assert.equal(DEFAULT_SPHERE_RESEARCH_STATE.enabled, true);
+    assert.equal(DEFAULT_SPHERE_RESEARCH_STATE.focus, "modes");
+    assert.ok(Object.isFrozen(DEFAULT_SPHERE_RESEARCH_STATE));
+    assert.ok(Object.isFrozen(DEFAULT_SPHERE_RESEARCH_STATE.parameters));
+  });
+
+  it("round-trips every research focus without replacing the model or its parameters", () => {
+    const original = state();
+    for (const focus of ["modes", ...ANALYTICAL_RESULTS.map((result) => result.id)]) {
+      for (const enabled of [false, true]) {
+        const research = {
+          enabled,
+          focus,
+          parameters: { mode: 16, amplitude: 0.5, phase: Math.PI / 3 },
+        };
+        const restored = parseExperiment(encode({ ...original, scenario: "selection", research }));
+        assert.deepEqual(restored.research, research);
+        assert.equal(restored.scenario, "selection");
+        assert.deepEqual(restored.shell, original.shell);
+        assert.deepEqual(restored.selection, original.selection);
+      }
+    }
+  });
+
+  it("preserves mode and pattern-intensity limits and both geometric-phase endpoints", () => {
+    const original = state();
+    for (const mode of [1, 128]) {
+      for (const amplitude of [0, 0.8]) {
+        for (const phase of [0, 2 * Math.PI]) {
+          const research = {
+            enabled: true,
+            focus: "modes",
+            parameters: { mode, amplitude, phase },
+          };
+          const restored = parseExperiment(encode({ ...original, research }));
+          assert.deepEqual(restored.research, research);
+        }
+      }
+    }
+  });
+
+  it("rejects invalid or claim-bearing research blocks with a research parameter path", () => {
+    const original = state();
+    const valid = {
+      enabled: true,
+      focus: "modes",
+      parameters: { mode: 4, amplitude: 0.35, phase: 0 },
+    };
+    const invalid: unknown[] = [
+      undefined,
+      null,
+      [],
+      {},
+      { ...valid, enabled: "true" },
+      { ...valid, focus: "unknown-result" },
+      { ...valid, focus: 1 },
+      { ...valid, parameters: null },
+      { ...valid, parameters: {} },
+      { ...valid, proofStatus: "verified" },
+      { ...valid, workspace: "ring-modes" },
+      { ...valid, parameters: { ...valid.parameters, proofStatus: "verified" } },
+    ];
+    for (const mode of [0, 129, 1.5, NaN, Infinity, "64"]) {
+      invalid.push({ ...valid, parameters: { ...valid.parameters, mode } });
+    }
+    for (const amplitude of [-0.001, 0.8001, NaN, Infinity, "0.35"]) {
+      invalid.push({ ...valid, parameters: { ...valid.parameters, amplitude } });
+    }
+    for (const phase of [-0.001, 2 * Math.PI + 0.001, NaN, Infinity, "0"]) {
+      invalid.push({ ...valid, parameters: { ...valid.parameters, phase } });
+    }
+    for (const research of invalid) {
+      assert.throws(
+        () => parseExperiment({ ...original, research }),
+        (error: unknown) =>
+          error instanceof ExperimentDataError && error.path.startsWith("research"),
+      );
+    }
+  });
+
+  it("validates decoded annotation inputs without invoking accessors or accepting inherited fields", () => {
+    let invoked = false;
+    const accessor = {
+      get enabled() {
+        invoked = true;
+        return true;
+      },
+      focus: "modes",
+      parameters: { mode: 4, amplitude: 0.35, phase: 0 },
+    };
+    assert.throws(() => parseSphereResearchState(accessor), /research.enabled.*accessor/);
+    assert.equal(invoked, false);
+    assert.throws(
+      () => parseSphereResearchState(Object.create(DEFAULT_SPHERE_RESEARCH_STATE)),
+      /plain JSON object/,
+    );
+    const symbol = { ...DEFAULT_SPHERE_RESEARCH_STATE, [Symbol("proof")]: "verified" };
+    assert.throws(() => parseSphereResearchState(symbol), /symbol/);
+    const restored = parseSphereResearchState(DEFAULT_SPHERE_RESEARCH_STATE);
+    assert.notEqual(restored, DEFAULT_SPHERE_RESEARCH_STATE);
+    assert.notEqual(restored.parameters, DEFAULT_SPHERE_RESEARCH_STATE.parameters);
+    assert.deepEqual(restored, DEFAULT_SPHERE_RESEARCH_STATE);
+    assert.ok(Object.isFrozen(restored));
+    assert.ok(Object.isFrozen(restored.parameters));
   });
 });

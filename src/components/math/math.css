@@ -95,6 +95,11 @@
   color: var(--m-text);
   background: #192530;
 }
+.math-research-trigger[aria-pressed="true"] {
+  color: #c8b6f1;
+  background: #221d31;
+  border-color: #443553;
+}
 .math-export {
   background: var(--m-gold);
   color: #161a1d;
@@ -151,6 +156,16 @@
   grid-template-columns: minmax(0, 1fr) 340px;
   max-width: 1920px;
   margin: 0 auto;
+}
+@media (min-width: 761px) and (min-height: 650px) {
+  .math-workspace--sphere .math-controls {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: calc(100dvh - 153px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 .math-visual {
   min-width: 0;
@@ -229,6 +244,39 @@
 }
 .math-stage-label span {
   color: var(--m-muted);
+}
+.math-research-badge {
+  position: absolute;
+  top: 45px;
+  left: 30px;
+  display: grid;
+  gap: 2px;
+  color: #c8b6f1;
+  font-size: 14px;
+  pointer-events: none;
+}
+.math-research-badge small {
+  color: var(--m-muted);
+  font-size: 12px;
+}
+.math-research-focus {
+  position: absolute;
+  right: 24px;
+  top: 14px;
+  display: grid;
+  gap: 4px;
+  max-width: 44%;
+  padding: 10px 12px;
+  border: 1px solid #443553;
+  border-radius: 8px;
+  background: #151426e8;
+  color: #ddcbff;
+  font-size: 16px;
+  pointer-events: none;
+}
+.math-research-focus small {
+  color: #ad9cbd;
+  font-size: 12px;
 }
 .math-view-switch {
   position: absolute;
@@ -590,6 +638,7 @@
 .math-footer {
   border-top: 1px solid var(--m-line);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 22px;
   padding: 17px 32px;
@@ -794,6 +843,9 @@
   .math-stage-label {
     left: 22px;
   }
+  .math-research-badge {
+    left: 22px;
+  }
   .math-explanation {
     padding: 0 22px;
   }
@@ -839,6 +891,12 @@
     padding: 9px 12px;
     font-size: 13px;
   }
+  .math-research-focus {
+    right: 16px;
+    top: 90px;
+    max-width: calc(100% - 32px);
+    font-size: 14px;
+  }
   .math-workspace {
     grid-template-columns: 1fr;
   }
@@ -858,6 +916,10 @@
     left: 19px;
     font-size: 11px;
     gap: 16px;
+  }
+  .math-research-badge {
+    left: 19px;
+    font-size: 13px;
   }
   .math-readouts {
     margin: 0 16px;

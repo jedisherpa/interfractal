@@ -89,6 +89,7 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--m-muted);
+  text-decoration: none;
 }
 .math-quiet:hover {
   color: var(--m-text);
@@ -819,7 +820,8 @@
   .math-header-actions {
     gap: 3px;
   }
-  .math-header-actions button {
+  .math-header-actions button,
+  .math-header-actions a {
     padding: 8px;
     min-height: 36px;
   }
@@ -1090,4 +1092,30 @@
 .math-run-targets span {
   font-size: 12px;
   color: #9bb0bc;
+}
+
+.math-research-link {
+  margin: 24px 30px 30px;
+  padding: 22px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+  background: linear-gradient(125deg, #142733, #101921);
+}
+.math-research-link > span {
+  color: var(--m-gold);
+  font-size: 18px;
+}
+.math-research-link p {
+  margin: 8px 0 16px;
+  color: var(--m-muted);
+  font-size: 16px;
+}
+.math-research-link a {
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .math-research-link {
+    margin: 20px;
+    padding: 18px;
+  }
 }

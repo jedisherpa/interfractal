@@ -15,6 +15,14 @@ The mathematical instrument is the default entry at `/` and remains available at
 
 These views do not assert that the reported frontier theorems have been recreated in JavaScript or that sampled values constitute a proof. The implementation uses floating-point arithmetic. The quadrature comparison is not an interval certificate.
 
+## Theory, receipts, and real 3D
+
+The `/research` page adds the researcher's two-track narrative, reached from the instrument header and from the ring/outflow views. Track 1 presents five reported analytical results with concept diagrams, the supplied human analogies, and the precise source or checkpoint evidence needed to connect each claim. The original narrative is preserved in `RINGS_RESEARCH_NARRATIVE.md` and downloadable at `/research/testing-the-rings-narrative.md`.
+
+The radial-weight threshold of two is described as a reported limit of a proof method, not a universal physical velocity bound. The reciprocal-weight illustration uses a positive example on a declared circulation interval. Threshold truncation acts on field amplitude; the timeline comparison is explicitly an analogy. The two outflow constants remain separate reported quantities, pending their distinct definitions and normalizations. The reported checkpoint range 21,651–86,602 is retained separately from the earlier planned-run presets.
+
+Track 2 compares an axisymmetric reference ring with a calculated azimuthal perturbation. Its mode control covers 1–128, with amplitude and phase controls and a coordinated circumference plot. This geometric construction illustrates symmetry breaking; it does not integrate Navier–Stokes, infer a mode growth rate, or establish whether an instability dissipates or intensifies a fluid concentration. Those outcomes require the full 3D run and convergence evidence described in `SOURCE_HANDOFF.md`.
+
 ## State and evaluation
 
 All samples retain five coordinates. Camera changes and slice position are display state; they do not change the full-dimensional integral or discrete selection objective. Slice boundary classification delegates to the same canonical geometry used by the numerical layer, including decimal tangencies, point slices, and empty slices.

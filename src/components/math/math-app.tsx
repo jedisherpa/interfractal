@@ -478,16 +478,28 @@ export function MathApp() {
           </span>
         </a>
         <div className="math-header-actions">
-          <button className="math-quiet" onClick={() => setPanel("sources")}>
+          <a
+            className="math-quiet"
+            href="/research"
+            aria-label="Theory and real 3D research tracks"
+          >
+            <Waves size={16} />
+            <span>Theory & real 3D</span>
+          </a>
+          <button className="math-quiet" aria-label="Sources" onClick={() => setPanel("sources")}>
             <CircleHelp size={16} />
             <span>Sources</span>
           </button>
-          <button className="math-quiet" onClick={() => setPanel("data")}>
+          <button className="math-quiet" aria-label="Compare data" onClick={() => setPanel("data")}>
             <Database size={16} />
             <span>Compare data</span>
             {dataset && <span className="math-count">{dataset.rows.length}</span>}
           </button>
-          <button className="math-export" onClick={exportExperiment}>
+          <button
+            className="math-export"
+            aria-label={exported ? "Exported" : "Export"}
+            onClick={exportExperiment}
+          >
             {exported ? <Check size={16} /> : <ArrowDownToLine size={16} />}
             <span>{exported ? "Exported" : "Export"}</span>
           </button>
@@ -724,6 +736,23 @@ export function MathApp() {
           )}
           <p className="math-explanation">{active.description}</p>
           {scenario === "ring" && <AmrPlan />}
+          {(scenario === "ring" || scenario === "outflow") && (
+            <div className="math-research-link">
+              <span>Testing the rings from every angle</span>
+              <p>Explore the five analytical limits and compare symmetric rings with 3D ripples.</p>
+              <a
+                className="math-secondary"
+                href={
+                  scenario === "ring"
+                    ? "/research#track-3d"
+                    : "/research#rings-radial-weight-barrier"
+                }
+              >
+                <Waves size={16} />
+                Open the research tracks
+              </a>
+            </div>
+          )}
         </section>
 
         <aside className="math-controls" aria-label="Model and view controls">

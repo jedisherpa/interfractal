@@ -537,6 +537,7 @@ export function MathApp() {
                     view={view}
                     samples={evaluation?.selection?.samples ?? []}
                     threshold={evaluation?.selection?.threshold ?? null}
+                    selectedPoint={picked}
                     onPick={setPicked}
                     onResetCameraReady={(reset) => {
                       resetCamera.current = reset;

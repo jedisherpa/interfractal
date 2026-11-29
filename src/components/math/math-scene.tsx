@@ -696,13 +696,10 @@ function OutflowScene({ value }: { value: number }) {
 
 /** A render-only instrument. All numerical weights and readouts remain in the core. */
 export function MathScene(props: MathSceneProps) {
-  const reportPick = props.onPick;
   const geometric =
     props.scenario === "shell" || props.scenario === "selection" || props.scenario === "capacity";
   const [retry, setRetry] = useState(0);
   const [contextLost, setContextLost] = useState(false);
-  const [picked, setPicked] = useState<{ key: string; point: Vec5 } | null>(null);
-  const pickKey = `${props.scenario}:${props.view.mode}:${props.view.hidden4}:${props.view.hidden5}:${props.shell.innerRadius}:${props.shell.outerRadius}`;
   const bounds = sliceBounds(props.shell, props.view);
   const ringCore = 1.8 * Math.max(props.ringAspectRatio, 0);
   const wallHeight = wallDisplayHeight(props.wallRelativeScale);
@@ -724,19 +721,12 @@ export function MathScene(props: MathSceneProps) {
       : props.scenario === "wall"
         ? -wallHeight / 2 - 0.11
         : -outflowExtent / 2 - 0.06;
-  const pick = useCallback(
-    (point: Vec5) => {
-      setPicked({ key: pickKey, point });
-      reportPick(point);
-    },
-    [pickKey, reportPick],
-  );
   const onLost = useCallback(() => setContextLost(true), []);
   const tryAgain = useCallback(() => {
     setContextLost(false);
     setRetry((value) => value + 1);
   }, []);
-  const activePoint = picked?.key === pickKey ? picked.point : null;
+  const activePoint = props.selectedPoint;
   const empty = geometric && props.view.mode === "slice" && bounds.kind === "empty";
   const pointSlice = geometric && props.view.mode === "slice" && bounds.kind === "point";
   const projectionPoints = useMemo(
@@ -800,10 +790,10 @@ export function MathScene(props: MathSceneProps) {
                 <PointCloud
                   points={projectionPoints}
                   scale={props.shell.outerRadius}
-                  onPick={pick}
+                  onPick={props.onPick}
                 />
               ) : (
-                <SliceScene props={props} onPick={pick} />
+                <SliceScene props={props} onPick={props.onPick} />
               )
             ) : null}
             {props.scenario === "ring" ? (

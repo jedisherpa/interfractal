@@ -60,6 +60,8 @@ export interface MathSceneProps {
   view: ViewParameters;
   samples: readonly FieldSample[];
   threshold: number | null;
+  /** Root-owned selection, already validated against the current displayed geometry. */
+  selectedPoint: Vec5 | null;
   onPick: (point: Vec5) => void;
   onResetCameraReady?: (reset: () => void) => void;
   /** Display scale only; source laws and physical trajectories are identified separately. */

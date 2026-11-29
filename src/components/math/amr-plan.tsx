@@ -307,12 +307,12 @@ export function AmrPlan() {
 
       <div className="amr-plan__contract">
         <div>
-          <h4>Supplied R⁴-radial convention</h4>
+          <h4>R⁴-radial scalar convention</h4>
           <p className="amr-plan__formula">νΔ₅ = ν[∂ᵣᵣ + (3/r)∂ᵣ + ∂zz], r &gt; 0</p>
           <p className="amr-plan__formula">dV₅ = 2π²r³ dr dz</p>
           <p className="amr-plan__note">
-            Pure diffusion in the lifted coordinates. Axis regularity and its discrete treatment
-            must be specified at r = 0.
+            This formula assumes a scalar q(|y|, z), y ∈ R⁴. The actual field identity must come
+            from the solver. Axis regularity and its discrete treatment at r = 0 must be specified.
           </p>
         </div>
         <div>

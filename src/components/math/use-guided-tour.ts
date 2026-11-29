@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GUIDE_CHAPTERS } from "../../lib/math/guided-tour.ts";
 
 interface Playback {
@@ -21,8 +21,10 @@ export function useGuidedTour() {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [voiceStatus, setVoiceStatus] = useState("Press Play for spoken narration and captions.");
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [playbackRate, setPlaybackRateState] = useState(1);
   const current = useRef(playback);
   const voiceOn = useRef(true);
+  const rateRef = useRef(1);
   const generation = useRef(0);
   const elapsed = useRef(0);
   const sentenceIndex = useRef(0);
@@ -33,6 +35,11 @@ export function useGuidedTour() {
   const speechWatchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
   const beginRef = useRef<(index: number, running: boolean, resume?: boolean) => void>(() => {});
+
+  const totalTourSeconds = useMemo(
+    () => GUIDE_CHAPTERS.reduce((sum, chapter) => sum + chapter.seconds, 0),
+    [],
+  );
 
   const update = useCallback((next: Playback) => {
     current.current = next;
@@ -127,7 +134,7 @@ export function useGuidedTour() {
           utterance.current = next;
           next.voice = voice;
           next.lang = voice.lang;
-          next.rate = 1;
+          next.rate = rateRef.current;
           next.pitch = 1;
           const isCurrent = () =>
             generation.current === token &&
@@ -220,7 +227,7 @@ export function useGuidedTour() {
       let lastPaint = previous;
       const tick = (now: number) => {
         if (generation.current !== token || !current.current.running) return;
-        elapsed.current += Math.min((now - previous) / 1000, 0.2);
+        elapsed.current += Math.min((now - previous) / 1000, 0.2) * rateRef.current;
         previous = now;
         const fraction = Math.min(1, elapsed.current / duration);
         if (fraction >= 1 && speechComplete.current) {
@@ -252,6 +259,38 @@ export function useGuidedTour() {
     );
   }, [cancel, update]);
 
+  const seek = useCallback(
+    (progress: number) => {
+      if (!Number.isFinite(progress)) return;
+      const clamped = Math.min(1, Math.max(0, progress));
+      const idx = current.current.index;
+      const chapter = GUIDE_CHAPTERS[idx];
+      if (!chapter) return;
+      cancel();
+      elapsed.current = clamped * chapter.seconds;
+      const sentences = chapter.spokenText.split(/(?<=[.!?])\s+/u);
+      sentenceIndex.current = Math.min(
+        sentences.length - 1,
+        Math.max(0, Math.floor(clamped * sentences.length)),
+      );
+      update({ ...current.current, running: false, progress: clamped });
+      setVoiceStatus("Scrubbed to position · press Play to resume from here.");
+    },
+    [cancel, update],
+  );
+
+  const setPlaybackRate = useCallback(
+    (rate: number) => {
+      if (!Number.isFinite(rate) || rate <= 0) return;
+      rateRef.current = rate;
+      setPlaybackRateState(rate);
+      if (current.current.open && current.current.running) {
+        begin(current.current.index, true, true);
+      }
+    },
+    [begin],
+  );
+
   useEffect(() => {
     mounted.current = true;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -270,17 +309,32 @@ export function useGuidedTour() {
     };
   }, [cancel, pause]);
 
+  const chapterSeconds = GUIDE_CHAPTERS[playback.index]?.seconds ?? 0;
+  const overallElapsedSeconds = useMemo(() => {
+    let before = 0;
+    for (let i = 0; i < playback.index; i += 1) {
+      before += GUIDE_CHAPTERS[i]?.seconds ?? 0;
+    }
+    return before + playback.progress * chapterSeconds;
+  }, [playback.index, playback.progress, chapterSeconds]);
+
   return {
     ...playback,
     voiceEnabled,
     voiceStatus,
     reducedMotion,
+    playbackRate,
+    chapterSeconds,
+    overallElapsedSeconds,
+    totalTourSeconds,
     start: () => begin(0, true),
     close: () => {
       cancel();
       update({ ...current.current, open: false, running: false });
     },
     pause,
+    seek,
+    setPlaybackRate,
     togglePlay: () => {
       if (current.current.running) pause();
       else if (current.current.progress >= 1) begin(current.current.index, true);

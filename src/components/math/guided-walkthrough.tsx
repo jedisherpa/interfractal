@@ -1,13 +1,15 @@
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import {
   AudioLines,
   BookOpen,
   ChevronDown,
+  Lightbulb,
   Pause,
   Play,
   RotateCcw,
   SkipBack,
   SkipForward,
+  SlidersHorizontal,
   Volume2,
   VolumeX,
   X,
@@ -22,6 +24,9 @@ export interface GuidedWalkthroughProps {
   running: boolean;
   voiceEnabled: boolean;
   voiceStatus: string;
+  playbackRate?: number;
+  overallElapsedSeconds?: number;
+  totalTourSeconds?: number;
   onPlayPause: () => void;
   onClose: () => void;
   onPrevious: () => void;
@@ -30,6 +35,17 @@ export interface GuidedWalkthroughProps {
   onVoiceToggle: () => void;
   onRestart: () => void;
   onEvidence: () => void;
+  onSeek?: (progress: number) => void;
+  onPlaybackRateChange?: (rate: number) => void;
+}
+
+const RATES = [1, 1.25, 1.5] as const;
+
+function formatClock(seconds: number): string {
+  const safe = Math.max(0, Math.round(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
 /** Presentation only: playback, audio and scientific parameters remain root-owned. */
@@ -40,6 +56,9 @@ export function GuidedWalkthrough({
   running,
   voiceEnabled,
   voiceStatus,
+  playbackRate = 1,
+  overallElapsedSeconds = 0,
+  totalTourSeconds = 0,
   onPlayPause,
   onClose,
   onPrevious,
@@ -48,13 +67,29 @@ export function GuidedWalkthrough({
   onVoiceToggle,
   onRestart,
   onEvidence,
+  onSeek,
+  onPlaybackRateChange,
 }: GuidedWalkthroughProps) {
   const headingId = useId();
   const statusId = useId();
   const chapter = chapters[index];
+  const groups = useMemo(() => {
+    const result: { section: string; items: { chapter: GuideChapter; index: number }[] }[] = [];
+    chapters.forEach((item, idx) => {
+      const last = result[result.length - 1];
+      if (!last || last.section !== item.section) {
+        result.push({ section: item.section, items: [{ chapter: item, index: idx }] });
+      } else {
+        last.items.push({ chapter: item, index: idx });
+      }
+    });
+    return result;
+  }, [chapters]);
+
   if (!chapter) return null;
   const fraction = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const complete = index === chapters.length - 1 && fraction >= 1 && !running;
+  const chapterElapsed = fraction * chapter.seconds;
 
   return (
     <section
@@ -67,15 +102,22 @@ export function GuidedWalkthrough({
           <AudioLines size={18} aria-hidden="true" />
           Guided walkthrough
         </h2>
-        <button
-          type="button"
-          className="guided-walkthrough__icon"
-          aria-label="Close walkthrough"
-          title="Close walkthrough and restore your settings"
-          onClick={onClose}
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
+        <div className="guided-walkthrough__heading-meta">
+          {totalTourSeconds > 0 && (
+            <span className="guided-walkthrough__total-clock" title="Overall tour time">
+              {formatClock(overallElapsedSeconds)} / {formatClock(totalTourSeconds)}
+            </span>
+          )}
+          <button
+            type="button"
+            className="guided-walkthrough__icon"
+            aria-label="Close walkthrough"
+            title="Close walkthrough and restore your settings"
+            onClick={onClose}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className="guided-walkthrough__chapter" aria-live="polite" aria-atomic="true">
@@ -86,20 +128,38 @@ export function GuidedWalkthrough({
           </span>
         </div>
         <h3>{chapter.title}</h3>
+        <div className="guided-walkthrough__pills">
+          <span className="guided-walkthrough__key-pill">
+            <SlidersHorizontal size={13} aria-hidden="true" />
+            {chapter.keyChange}
+          </span>
+          {chapter.formula && (
+            <code className="guided-walkthrough__formula-pill">{chapter.formula}</code>
+          )}
+        </div>
         <p className="guided-walkthrough__caption">{chapter.caption}</p>
       </div>
 
-      <div className="guided-walkthrough__watch">
-        <span>Watch for</span>
-        <p>{chapter.watchFor}</p>
+      <div className="guided-walkthrough__timeline">
+        <progress
+          className="guided-walkthrough__progress"
+          max={1}
+          value={fraction}
+          aria-label={`Progress through ${chapter.title}`}
+        />
+        {onSeek && (
+          <input
+            type="range"
+            className="guided-walkthrough__scrubber"
+            min={0}
+            max={1}
+            step={0.01}
+            value={fraction}
+            aria-label={`Scrub timeline for ${chapter.title}`}
+            onChange={(event) => onSeek(Number(event.currentTarget.value))}
+          />
+        )}
       </div>
-
-      <progress
-        className="guided-walkthrough__progress"
-        max={1}
-        value={fraction}
-        aria-label={`Progress through ${chapter.title}`}
-      />
 
       <div className="guided-walkthrough__transport" role="group" aria-label="Walkthrough playback">
         <button
@@ -141,6 +201,29 @@ export function GuidedWalkthrough({
         </button>
       </div>
 
+      <div className="guided-walkthrough__story-box">
+        <div className="guided-walkthrough__story-label">
+          <span>In plain English</span>
+          <span>
+            {formatClock(chapterElapsed)} / {formatClock(chapter.seconds)}
+          </span>
+        </div>
+        <p className="guided-walkthrough__transcript">{chapter.spokenText}</p>
+      </div>
+
+      <div className="guided-walkthrough__analogy">
+        <div className="guided-walkthrough__analogy-header">
+          <Lightbulb size={15} aria-hidden="true" />
+          <span>Relatable analogy</span>
+        </div>
+        <p>{chapter.analogy}</p>
+      </div>
+
+      <div className="guided-walkthrough__watch">
+        <span>Watch for on stage</span>
+        <p>{chapter.watchFor}</p>
+      </div>
+
       <div className="guided-walkthrough__settings">
         <button
           type="button"
@@ -156,6 +239,20 @@ export function GuidedWalkthrough({
           )}
           Voice {voiceEnabled ? "on" : "off"}
         </button>
+        {onPlaybackRateChange && (
+          <div className="guided-walkthrough__rates" role="group" aria-label="Walkthrough speed">
+            {RATES.map((rate) => (
+              <button
+                key={rate}
+                type="button"
+                aria-pressed={playbackRate === rate}
+                onClick={() => onPlaybackRateChange(rate)}
+              >
+                {rate}×
+              </button>
+            ))}
+          </div>
+        )}
         <button type="button" onClick={onRestart} aria-label="Restart walkthrough">
           <RotateCcw size={16} aria-hidden="true" />
           Restart
@@ -172,38 +269,37 @@ export function GuidedWalkthrough({
 
       <details className="guided-walkthrough__details">
         <summary>
-          <span>Choose a chapter</span>
+          <span>Choose a chapter ({chapters.length} stops across 7 acts)</span>
           <ChevronDown size={17} aria-hidden="true" />
         </summary>
         <nav aria-label="Walkthrough chapters">
-          <ol className="guided-walkthrough__chapters">
-            {chapters.map((item, chapterIndex) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-current={chapterIndex === index ? "step" : undefined}
-                  onClick={() => onSelect(chapterIndex)}
-                >
-                  <span className="guided-walkthrough__chapter-number" aria-hidden="true">
-                    {chapterIndex + 1}
-                  </span>
-                  <span>{item.title}</span>
-                  {chapterIndex === index && (
-                    <span className="guided-walkthrough__current">Current</span>
-                  )}
-                </button>
-              </li>
+          <div className="guided-walkthrough__act-list">
+            {groups.map((group) => (
+              <div key={group.section} className="guided-walkthrough__act-group">
+                <div className="guided-walkthrough__act-title">{group.section}</div>
+                <ol className="guided-walkthrough__chapters">
+                  {group.items.map(({ chapter: item, index: chapterIndex }) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        aria-current={chapterIndex === index ? "step" : undefined}
+                        onClick={() => onSelect(chapterIndex)}
+                      >
+                        <span className="guided-walkthrough__chapter-number" aria-hidden="true">
+                          {chapterIndex + 1}
+                        </span>
+                        <span className="guided-walkthrough__chapter-label">{item.title}</span>
+                        <span className="guided-walkthrough__chapter-duration">
+                          {chapterIndex === index ? "Current" : `${item.seconds}s`}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         </nav>
-      </details>
-
-      <details className="guided-walkthrough__details">
-        <summary>
-          <span>Read this chapter</span>
-          <ChevronDown size={17} aria-hidden="true" />
-        </summary>
-        <p className="guided-walkthrough__transcript">{chapter.spokenText}</p>
       </details>
     </section>
   );

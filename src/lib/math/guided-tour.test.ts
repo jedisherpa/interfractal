@@ -36,7 +36,12 @@ function close(actual: number, expected: number, tolerance = 1e-11) {
 describe("guided sphere demonstration", () => {
   it("supplies valid, finite, complete application inputs throughout every chapter", () => {
     const scenarios = new Set<string>();
+    assert.ok(GUIDE_CHAPTERS.length >= 35, "Expanded multi-act walkthrough has at least 35 chapters");
     for (let index = 0; index < GUIDE_CHAPTERS.length; index += 1) {
+      const chapter = GUIDE_CHAPTERS[index]!;
+      assert.ok(chapter.analogy.trim().length > 20, `Chapter ${chapter.id} has a relatable analogy`);
+      assert.ok(chapter.keyChange.trim().length > 5, `Chapter ${chapter.id} has a keyChange summary`);
+      assert.ok(chapter.spokenText.trim().length > 100, `Chapter ${chapter.id} has full narration`);
       for (let step = 0; step <= 40; step += 1) {
         const value = sampleGuideFrame(index, step / 40);
         validateShellParameters(value.shell);
@@ -87,6 +92,13 @@ describe("guided sphere demonstration", () => {
         sliceGeometry(initial.shell, initial.view.hidden4, initial.view.hidden5).outerRadius,
     );
     assert.deepEqual(evaluateShell(final.shell), evaluateShell(initial.shell));
+    const dualInitial = frame("two-hidden-axes", 0);
+    const dualFinal = frame("two-hidden-axes", 1);
+    assert.equal(
+      sliceGeometry(dualFinal.shell, dualFinal.view.hidden4, dualFinal.view.hidden5).innerRadius,
+      0,
+    );
+    assert.deepEqual(evaluateShell(dualFinal.shell), evaluateShell(dualInitial.shell));
     const orbitStart = frame("meet-the-sphere", 0);
     const orbitEnd = frame("meet-the-sphere", 1);
     assert.notEqual(orbitStart.cameraAzimuth, orbitEnd.cameraAzimuth);
@@ -96,7 +108,7 @@ describe("guided sphere demonstration", () => {
     assert.equal(frame("slice-and-projection", 1).view.mode, "projection");
   });
 
-  it("demonstrates actual cap, shell, time, and mass-budget changes", () => {
+  it("demonstrates actual cap, shell, time, decay, and mass-budget changes", () => {
     const capStart = evaluateShell(frame("gold-cap", 0).shell);
     const capEnd = evaluateShell(frame("gold-cap", 1).shell);
     assert.ok(capEnd.capFraction > capStart.capFraction);
@@ -104,13 +116,25 @@ describe("guided sphere demonstration", () => {
       evaluateShell(frame("hollow-shell", 1).shell).spaceTimeIntegral <
         evaluateShell(frame("hollow-shell", 0).shell).spaceTimeIntegral,
     );
+    assert.ok(
+      evaluateShell(frame("outer-horizon", 1).shell).spaceTimeIntegral >
+        evaluateShell(frame("outer-horizon", 0).shell).spaceTimeIntegral,
+    );
     assert.equal(evaluateShell(frame("fading-history", 0).shell).spaceTimeIntegral, 0);
     assert.ok(evaluateShell(frame("fading-history", 1).shell).spaceTimeIntegral > 0);
+    assert.ok(
+      evaluateShell(frame("decay-memory", 1).shell).spaceTimeIntegral >
+        evaluateShell(frame("decay-memory", 0).shell).spaceTimeIntegral,
+    );
     for (const progress of [0, 0.5, 1]) {
       const value = frame("optimal-budget", progress);
       const result = evaluateSelection(value.shell, value.selection, 256);
       close(result.selectedMass / result.totalMass, value.selection.massFraction);
     }
+    assert.ok(
+      frame("moving-the-spotlight", 1).selection.sourceOffset >
+        frame("moving-the-spotlight", 0).selection.sourceOffset,
+    );
   });
 
   it("separates mode count, phase, intensity, and hidden-coordinate attenuation", () => {
@@ -142,6 +166,22 @@ describe("guided sphere demonstration", () => {
         ),
     );
     assert.deepEqual(evaluateShell(full.shell), evaluateShell(slice.shell));
+    const highAttenStart = frame("high-mode-attenuation", 0);
+    const highAttenEnd = frame("high-mode-attenuation", 1);
+    assert.ok(
+      sphereModeSlicePeak(
+        highAttenEnd.shell.outerRadius,
+        highAttenEnd.view.hidden4,
+        highAttenEnd.view.hidden5,
+        highAttenEnd.research.parameters,
+      ) <
+        sphereModeSlicePeak(
+          highAttenStart.shell.outerRadius,
+          highAttenStart.view.hidden4,
+          highAttenStart.view.hidden5,
+          highAttenStart.research.parameters,
+        ),
+    );
   });
 
   it("makes the stated diagnostic comparisons and preserves the outflow sign", () => {
@@ -149,6 +189,10 @@ describe("guided sphere demonstration", () => {
     const ringEnd = frame("ring-scaling", 1);
     close(ringEnd.reGamma / ringStart.reGamma, 2);
     close(sheddingPrediction(ringEnd.reGamma) / sheddingPrediction(ringStart.reGamma), 16);
+    assert.ok(
+      frame("ring-core-geometry", 1).ringAspectRatio <
+        frame("ring-core-geometry", 0).ringAspectRatio,
+    );
     const wallStart = frame("wall-scales", 0);
     const wallEnd = frame("wall-scales", 1);
     close(relativeBleedScale(wallEnd.reGamma, 10) / relativeBleedScale(wallStart.reGamma, 10), 2);
@@ -157,11 +201,25 @@ describe("guided sphere demonstration", () => {
       relativeTurnoverRadius(wallEnd.nu, 0.01, wallEnd.beta) <
         relativeTurnoverRadius(wallStart.nu, 0.01, wallStart.beta),
     );
+    const betaStart = frame("wall-beta-exponent", 0);
+    const betaEnd = frame("wall-beta-exponent", 1);
+    assert.ok(
+      relativeTurnoverRadius(betaEnd.nu, 0.01, betaEnd.beta) >
+        relativeTurnoverRadius(betaStart.nu, 0.01, betaStart.beta),
+    );
     const inward = frame("one-sided-outflow", 0);
     const outward = frame("one-sided-outflow", 1);
     assert.ok(inward.radialVelocity < 0);
     assert.equal(outflowDiagnostic(inward.radius, inward.radialVelocity, inward.nu), 0);
     assert.ok(outflowDiagnostic(outward.radius, outward.radialVelocity, outward.nu) > 2);
+    const leverageStart = frame("outflow-viscosity-leverage", 0);
+    const leverageEnd = frame("outflow-viscosity-leverage", 1);
+    assert.ok(
+      outflowDiagnostic(leverageStart.radius, leverageStart.radialVelocity, leverageStart.nu) < 2,
+    );
+    assert.ok(
+      outflowDiagnostic(leverageEnd.radius, leverageEnd.radialVelocity, leverageEnd.nu) > 2,
+    );
   });
 
   it("is deterministic, seekable, detached from defaults, and rejects invalid chapter inputs", () => {

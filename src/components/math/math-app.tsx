@@ -71,7 +71,7 @@ const SCENARIOS = [
     subtitle: "A slice through five dimensions",
     kind: "Exact calibration",
     description:
-      "Move through the hidden coordinates. The full 5D integral stays the same as your view changes.",
+      "Slide through the hidden 4th and 5th dimensions like an MRI scanner. Watch the visible 3D slice change size while the full 5D integral underneath stays rock-steady.",
   },
   {
     id: "selection",
@@ -80,16 +80,16 @@ const SCENARIOS = [
     subtitle: "Fill the highest scores first",
     kind: "Discrete optimum",
     description:
-      "An off-center biharmonic score ranks the full 5D samples. The gold selection satisfies a fixed mass budget.",
+      "The bathtub principle in 5D: an off-center biharmonic source ranks all 2,048 five-dimensional samples, and the gold region fills the highest scores first until your mass budget is spent.",
   },
   {
     id: "capacity",
     title: "Capacity bound",
     icon: CircleDot,
-    subtitle: "Follow the two terms of the bound",
+    subtitle: "The speed-and-pinch exponent budget",
     kind: "Formal reference",
     description:
-      "Theorem 71 bounds the growth and radius exponents under its stated capacity hypotheses. Open the evidence to read the exact statement.",
+      "Module 31 Theorem 71 proves that radial intensity growth (p) and radius shrinkage (c_R) share a strict budget (2p + c_R ≤ 1) under the theorem’s capacity hypotheses.",
   },
   {
     id: "ring",
@@ -98,25 +98,25 @@ const SCENARIOS = [
     subtitle: "Explore the reported fourth-power law",
     kind: "Reported prediction",
     description:
-      "The geometry is a schematic ring. The gold curve is the reported shedding law; imported observations remain separate.",
+      "Under a fourth-power law (Peᵣ* ∝ ReΓ⁴), doubling the circulation Reynolds number multiplies the predicted shedding threshold by sixteen. The torus is a geometric schematic.",
   },
   {
     id: "wall",
     title: "Wall & turnover",
     icon: Waves,
-    subtitle: "Compare scales across regimes",
+    subtitle: "Compare relative scales across regimes",
     kind: "Relative scaling",
     description:
-      "Inspect relative onset and turnover scales at fixed prefactors. The view is a scale schematic, not a simulated trajectory.",
+      "Compare two gears from Module 31 Theorem 74: bleed onset grows with the square root of ReΓ, while turnover radius tightens with viscosity ν^(2/β*) at fixed prefactors.",
   },
   {
     id: "outflow",
     title: "One-sided outflow",
     icon: Sparkles,
-    subtitle: "Inspect outward radial motion",
+    subtitle: "The one-way radial check valve",
     kind: "Local diagnostic",
     description:
-      "Only the positive part of radial velocity enters this diagnostic. The reported threshold is strictly below 2.",
+      "In Module 31 Theorem 75, inward motion (uᵣ < 0) is stabilizing and reads zero; only outward radial push (uᵣ > 0) raises the diagnostic toward the strict ceiling of 2.",
   },
 ] as const;
 
@@ -281,6 +281,19 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
+const INTERACTION_KEYS = [
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+  "Enter",
+  " ",
+];
+
 export function MathApp() {
   const [manualScenario, setScenario] = useState<MathScenario>("shell");
   const [manualResearch, setResearch] = useState<SphereResearchState>(
@@ -407,6 +420,9 @@ export function MathApp() {
     setRadius(guide.radius);
     tour.close();
   }
+  const handleManualKeyCapture = (event: React.KeyboardEvent) => {
+    if (INTERACTION_KEYS.includes(event.key)) takeControl();
+  };
   const startTour = () => {
     setPlaying(false);
     setPanel(null);
@@ -643,6 +659,176 @@ export function MathApp() {
       </nav>
 
       <div className={`math-workspace${scenario === "shell" ? " math-workspace--sphere" : ""}`}>
+        {/* LEFT FLANKING RAIL: Simple Spatial, 5D Slice & Primary Geometry Controls */}
+        <aside
+          className="math-rail math-rail--left"
+          aria-label="Geometry and coordinate controls"
+        >
+          <div
+            className="math-manual-controls"
+            onPointerDownCapture={takeControl}
+            onChangeCapture={takeControl}
+            onKeyDownCapture={handleManualKeyCapture}
+          >
+            <div className="math-controls-heading">
+              <h2>
+                <SlidersHorizontal size={17} />
+                {isField ? "5D space & slice" : "Model parameters"}
+              </h2>
+              <button onClick={reset}>Reset</button>
+            </div>
+
+            {isField && (
+              <>
+                <section className="math-control-section" data-section-focus="geometry">
+                  <h3>
+                    Shell boundaries <small>model units</small>
+                  </h3>
+                  <Slider
+                    label="Inner radius"
+                    value={shell.innerRadius}
+                    min={0.1}
+                    max={shell.outerRadius - 0.1}
+                    onChange={(v) => setShell((s) => ({ ...s, innerRadius: v }))}
+                  />
+                  <Slider
+                    label="Outer radius"
+                    value={shell.outerRadius}
+                    min={shell.innerRadius + 0.1}
+                    max={4}
+                    onChange={(v) => setShell((s) => ({ ...s, outerRadius: v }))}
+                  />
+                  {scenario === "shell" && (
+                    <Slider
+                      label="Cap angle"
+                      value={(shell.capAngle * 180) / Math.PI}
+                      min={0}
+                      max={180}
+                      step={1}
+                      suffix="°"
+                      onChange={(v) => setShell((s) => ({ ...s, capAngle: (v * Math.PI) / 180 }))}
+                    />
+                  )}
+                </section>
+
+                <section className="math-control-section" data-section-focus="hidden">
+                  <h3>{view.mode === "slice" ? "Hidden 5D coordinates" : "Projection details"}</h3>
+                  {view.mode === "slice" ? (
+                    <>
+                      <Slider
+                        label="Fourth coordinate x₄"
+                        value={view.hidden4}
+                        min={-4}
+                        max={4}
+                        onChange={(v) => setView((s) => ({ ...s, hidden4: v }))}
+                      />
+                      <Slider
+                        label="Fifth coordinate x₅"
+                        value={view.hidden5}
+                        min={-4}
+                        max={4}
+                        onChange={(v) => setView((s) => ({ ...s, hidden5: v }))}
+                      />
+                      <p className="math-note">
+                        Visible slice radius satisfies x₁² + x₂² + x₃² = R² − x₄² − x₅².
+                      </p>
+                    </>
+                  ) : (
+                    <p className="math-note">
+                      All 5D volume samples are projected onto (x₁, x₂, x₃). Click any dot to see
+                      its full 5-coordinate address.
+                    </p>
+                  )}
+                  <label className="math-check">
+                    <input
+                      type="checkbox"
+                      checked={view.showWireframe}
+                      onChange={(e) => setView((s) => ({ ...s, showWireframe: e.target.checked }))}
+                    />{" "}
+                    Show coordinate mesh
+                  </label>
+                </section>
+              </>
+            )}
+
+            {(scenario === "ring" || scenario === "wall") && (
+              <section className="math-control-section" data-section-focus="diagnostics">
+                <h3>Reported simulation targets</h3>
+                <div className="math-run-targets">
+                  {SIMULATION_RUN_TARGETS.map((target) => (
+                    <button
+                      key={target.id}
+                      className="math-secondary"
+                      aria-pressed={reGamma === target.reGamma && nu === target.nu}
+                      onClick={() => {
+                        setReGamma(target.reGamma);
+                        setNu(target.nu);
+                      }}
+                    >
+                      <strong>ReΓ {target.reGamma.toLocaleString("en-US")}</strong>
+                      <span>ν = {target.nu.toExponential(1)}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="math-note">
+                  Multi-ring / 2D AMR targets. Selecting a preset sets ReΓ and ν; field snapshots
+                  and convergence records remain separate comparison inputs.
+                </p>
+              </section>
+            )}
+
+            {scenario === "outflow" && (
+              <section className="math-control-section" data-section-focus="diagnostics">
+                <h3>Local radial state</h3>
+                <Slider
+                  label="Radial coordinate r"
+                  value={radius}
+                  min={0}
+                  max={3}
+                  step={0.05}
+                  onChange={setRadius}
+                />
+                <Slider
+                  label="Signed radial velocity uᵣ"
+                  value={radialVelocity}
+                  min={-0.05}
+                  max={0.05}
+                  step={0.001}
+                  onChange={setRadialVelocity}
+                />
+                <LogSlider label="Viscosity ν" value={nu} min={1e-7} max={0.05} onChange={setNu} />
+              </section>
+            )}
+
+            {picked && isField && (
+              <section className="math-control-section math-picked" aria-live="polite">
+                <h3>
+                  Selected 5D point{" "}
+                  <button aria-label="Clear selected point" onClick={() => setPicked(null)}>
+                    <X size={14} />
+                  </button>
+                </h3>
+                <dl>
+                  {picked.map((n, i) => (
+                    <div key={i}>
+                      <dt>x{["₁", "₂", "₃", "₄", "₅"][i]}</dt>
+                      <dd>{fmt(n, 6)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="math-note">Radius in ℝ⁵: {fmt(Math.hypot(...picked))}</p>
+              </section>
+            )}
+            {!picked && isField && (
+              <div className="math-pick-hint">
+                <CircleDot size={18} />
+                <p>Click the sphere surface or any projected dot to inspect all 5 coordinates.</p>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* CENTERPIECE: Tall, Expansive 3D Sphere Stage & Compact Instrument Readouts */}
         <section className="math-visual" aria-label={active.subtitle}>
           <div className="math-stage-heading">
             <div>
@@ -701,7 +887,7 @@ export function MathApp() {
             </div>
             {tour.open && researchResult && (
               <div className="math-guide-diagram" aria-label="Current chapter diagram">
-                <span>Research concept</span>
+                <span>Research concept · Result 0{researchResult.number}</span>
                 <ResultDiagram number={researchResult.number} />
               </div>
             )}
@@ -760,9 +946,12 @@ export function MathApp() {
 
           {tour.open && (
             <div className="math-guide-caption" aria-live="polite" aria-atomic="true">
-              <span>
-                {tour.index + 1} / {GUIDE_CHAPTERS.length} · {chapter.title}
-              </span>
+              <div className="math-guide-caption__header">
+                <span>
+                  {tour.index + 1} / {GUIDE_CHAPTERS.length} · {chapter.section} · {chapter.title}
+                </span>
+                <span className="math-guide-caption__pill">{chapter.keyChange}</span>
+              </div>
               <p>{chapter.caption}</p>
             </div>
           )}
@@ -782,13 +971,13 @@ export function MathApp() {
                 <Metric
                   label="Space–time integral"
                   value={fmt(evaluation?.shell?.spaceTimeIntegral)}
-                  detail="Exact fixed-cap reference"
+                  detail="Exact fixed-cap 5D reference"
                   accent
                 />
                 <Metric
                   label="Quadrature difference"
                   value={fmt(evaluation?.shell?.quadratureDifference, 3)}
-                  detail="Independent numerical comparison"
+                  detail="Independent numerical check"
                 />
               </>
             )}
@@ -825,7 +1014,7 @@ export function MathApp() {
                       2p + c<sub>R</sub> ≤ 1
                     </>
                   }
-                  detail="Module 30 / H3-NearAxis"
+                  detail="Module 31 / Theorem 71"
                   accent
                 />
                 <Metric
@@ -946,7 +1135,11 @@ export function MathApp() {
           )}
         </section>
 
-        <aside className="math-controls" aria-label="Model and view controls">
+        {/* RIGHT FLANKING RAIL: Guided Walkthrough & Wave / Time / Diagnostic Controls */}
+        <aside
+          className="math-controls math-rail math-rail--right"
+          aria-label="Model and view controls"
+        >
           {tour.open && (
             <GuidedWalkthrough
               chapters={GUIDE_CHAPTERS}
@@ -955,6 +1148,9 @@ export function MathApp() {
               running={tour.running}
               voiceEnabled={tour.voiceEnabled}
               voiceStatus={tour.voiceStatus}
+              playbackRate={tour.playbackRate}
+              overallElapsedSeconds={tour.overallElapsedSeconds}
+              totalTourSeconds={tour.totalTourSeconds}
               onPlayPause={toggleTourPlayback}
               onClose={tour.close}
               onPrevious={() => {
@@ -972,205 +1168,104 @@ export function MathApp() {
               onVoiceToggle={tour.toggleVoice}
               onRestart={startTour}
               onEvidence={() => openSources(chapter.evidenceIds)}
+              onSeek={tour.seek}
+              onPlaybackRateChange={tour.setPlaybackRate}
             />
           )}
           <div
             className="math-manual-controls"
             onPointerDownCapture={takeControl}
             onChangeCapture={takeControl}
-            onKeyDownCapture={(event) => {
-              if (
-                [
-                  "ArrowLeft",
-                  "ArrowRight",
-                  "ArrowUp",
-                  "ArrowDown",
-                  "Home",
-                  "End",
-                  "PageUp",
-                  "PageDown",
-                  "Enter",
-                  " ",
-                ].includes(event.key)
-              )
-                takeControl();
-            }}
+            onKeyDownCapture={handleManualKeyCapture}
           >
             <div className="math-controls-heading">
               <h2>
-                <SlidersHorizontal size={17} />
-                Explore the model
+                <Waves size={17} />
+                {scenario === "shell"
+                  ? "Waves & time memory"
+                  : scenario === "selection"
+                    ? "Selection budget"
+                    : "Scaling & thresholds"}
               </h2>
-              <button onClick={reset}>Reset</button>
+              <button onClick={reset}>Reset all</button>
             </div>
+
             {scenario === "shell" && (
-              <SphereResearchControls state={research} onChange={setResearch} />
-            )}
-            {isField && (
               <>
-                <section className="math-control-section">
+                <SphereResearchControls state={research} onChange={setResearch} />
+                <section className="math-control-section" data-section-focus="time">
                   <h3>
-                    Shell geometry <small>model units</small>
+                    Exponential history{" "}
+                    <span className="math-formula">
+                      e<sup>−λt</sup>
+                    </span>
                   </h3>
                   <Slider
-                    label="Inner radius"
-                    value={shell.innerRadius}
-                    min={0.1}
-                    max={shell.outerRadius - 0.1}
-                    onChange={(v) => setShell((s) => ({ ...s, innerRadius: v }))}
+                    label="Decay rate λ"
+                    value={shell.decayRate}
+                    min={0}
+                    max={3}
+                    step={0.05}
+                    onChange={(v) => setShell((s) => ({ ...s, decayRate: v }))}
                   />
                   <Slider
-                    label="Outer radius"
-                    value={shell.outerRadius}
-                    min={shell.innerRadius + 0.1}
-                    max={4}
-                    onChange={(v) => setShell((s) => ({ ...s, outerRadius: v }))}
+                    label="Integration time T"
+                    value={shell.duration}
+                    min={0}
+                    max={10}
+                    step={0.05}
+                    suffix=""
+                    onChange={(v) => {
+                      setPlaying(false);
+                      setShell((s) => ({ ...s, duration: v }));
+                    }}
                   />
-                  {scenario === "shell" && (
-                    <Slider
-                      label="Cap angle"
-                      value={(shell.capAngle * 180) / Math.PI}
-                      min={0}
-                      max={180}
-                      step={1}
-                      suffix="°"
-                      onChange={(v) => setShell((s) => ({ ...s, capAngle: (v * Math.PI) / 180 }))}
-                    />
-                  )}
-                </section>
-                {scenario === "selection" && (
-                  <section className="math-control-section">
-                    <h3>Constrained selection</h3>
-                    <Slider
-                      label="Mass budget"
-                      value={selection.massFraction * 100}
-                      min={0}
-                      max={100}
-                      step={1}
-                      suffix="%"
-                      onChange={(v) => setSelection((s) => ({ ...s, massFraction: v / 100 }))}
-                    />
-                    <Slider
-                      label="Source offset along x₃"
-                      value={selection.sourceOffset}
-                      min={0}
-                      max={3.5}
-                      onChange={(v) => setSelection((s) => ({ ...s, sourceOffset: v }))}
-                    />
-                    <p className="math-note">
-                      2,048 weighted 5D samples. A fractional tie can complete the budget. The slice
-                      shows the threshold set; the optimum is over the discrete full-state samples.
-                    </p>
-                  </section>
-                )}
-                {scenario === "shell" && (
-                  <section className="math-control-section">
-                    <h3>
-                      Exponential history{" "}
-                      <span className="math-formula">
-                        e<sup>−λt</sup>
-                      </span>
-                    </h3>
-                    <Slider
-                      label="Decay rate λ"
-                      value={shell.decayRate}
-                      min={0}
-                      max={3}
-                      step={0.05}
-                      onChange={(v) => setShell((s) => ({ ...s, decayRate: v }))}
-                    />
-                    <Slider
-                      label="Integration time T"
-                      value={shell.duration}
-                      min={0}
-                      max={10}
-                      step={0.05}
-                      suffix=""
-                      onChange={(v) => {
-                        setPlaying(false);
-                        setShell((s) => ({ ...s, duration: v }));
-                      }}
-                    />
-                    <button
-                      className="math-play"
-                      onClick={() => {
-                        if (shell.duration >= 10) setShell((s) => ({ ...s, duration: 0 }));
-                        setPlaying((p) => !p);
-                      }}
-                    >
-                      {playing ? <Pause size={14} /> : <Play size={14} />}
-                      {playing ? "Pause accumulation" : "Run time"}
-                    </button>
-                    <p className="math-note">
-                      Fixed cap and constant source. Camera movement leaves the integral unchanged.
-                    </p>
-                  </section>
-                )}
-                <section className="math-control-section">
-                  <h3>{view.mode === "slice" ? "Hidden coordinates" : "Projection details"}</h3>
-                  {view.mode === "slice" ? (
-                    <>
-                      <Slider
-                        label="Fourth coordinate x₄"
-                        value={view.hidden4}
-                        min={-4}
-                        max={4}
-                        onChange={(v) => setView((s) => ({ ...s, hidden4: v }))}
-                      />
-                      <Slider
-                        label="Fifth coordinate x₅"
-                        value={view.hidden5}
-                        min={-4}
-                        max={4}
-                        onChange={(v) => setView((s) => ({ ...s, hidden5: v }))}
-                      />
-                      <p className="math-note">x₁² + x₂² + x₃² = R² − x₄² − x₅²</p>
-                    </>
-                  ) : (
-                    <p className="math-note">
-                      The first three coordinates are displayed. Different 5D points may overlap.
-                      Full coordinates and volume weights stay in the calculation.
-                    </p>
-                  )}
-                  <label className="math-check">
-                    <input
-                      type="checkbox"
-                      checked={view.showWireframe}
-                      onChange={(e) => setView((s) => ({ ...s, showWireframe: e.target.checked }))}
-                    />{" "}
-                    Show coordinate mesh
-                  </label>
+                  <button
+                    className="math-play"
+                    onClick={() => {
+                      if (shell.duration >= 10) setShell((s) => ({ ...s, duration: 0 }));
+                      setPlaying((p) => !p);
+                    }}
+                  >
+                    {playing ? <Pause size={14} /> : <Play size={14} />}
+                    {playing ? "Pause accumulation" : "Run time"}
+                  </button>
+                  <p className="math-note">
+                    Each moment adds fresh weight while older moments fade exponentially toward a
+                    steady ceiling.
+                  </p>
                 </section>
               </>
             )}
-            {(scenario === "ring" || scenario === "wall") && (
-              <section className="math-control-section">
-                <h3>Reported simulation targets</h3>
-                <div className="math-run-targets">
-                  {SIMULATION_RUN_TARGETS.map((target) => (
-                    <button
-                      key={target.id}
-                      className="math-secondary"
-                      aria-pressed={reGamma === target.reGamma && nu === target.nu}
-                      onClick={() => {
-                        setReGamma(target.reGamma);
-                        setNu(target.nu);
-                      }}
-                    >
-                      <strong>ReΓ {target.reGamma.toLocaleString("en-US")}</strong>
-                      <span>ν = {target.nu.toExponential(1)}</span>
-                    </button>
-                  ))}
-                </div>
+
+            {scenario === "selection" && (
+              <section className="math-control-section" data-section-focus="selection">
+                <h3>Constrained selection</h3>
+                <Slider
+                  label="Mass budget"
+                  value={selection.massFraction * 100}
+                  min={0}
+                  max={100}
+                  step={1}
+                  suffix="%"
+                  onChange={(v) => setSelection((s) => ({ ...s, massFraction: v / 100 }))}
+                />
+                <Slider
+                  label="Source offset along x₃"
+                  value={selection.sourceOffset}
+                  min={0}
+                  max={3.5}
+                  onChange={(v) => setSelection((s) => ({ ...s, sourceOffset: v }))}
+                />
                 <p className="math-note">
-                  Multi-ring / 2D AMR targets. Selecting a target sets ReΓ and ν; field snapshots
-                  and convergence records are pending. The curves remain reported analytical
-                  references, awaiting comparison data.
+                  2,048 weighted 5D samples. Like filling an inverted basin, the highest scores fill
+                  first down to a sharp threshold water line.
                 </p>
               </section>
             )}
+
             {(scenario === "ring" || scenario === "wall") && (
-              <section className="math-control-section">
+              <section className="math-control-section" data-section-focus="diagnostics">
                 <h3>Reported scaling</h3>
                 <LogSlider
                   label="Circulation Reynolds number"
@@ -1191,8 +1286,8 @@ export function MathApp() {
                       onChange={setRingAspectRatio}
                     />
                     <p className="math-note">
-                      Aspect ratio changes only the illustrative geometry. A physical ring evolution
-                      requires the source flow model.
+                      Aspect ratio changes only the illustrative torus geometry. A physical ring
+                      evolution requires the source flow model.
                     </p>
                   </>
                 ) : (
@@ -1238,50 +1333,35 @@ export function MathApp() {
                 />
               </section>
             )}
+
             {scenario === "outflow" && (
-              <section className="math-control-section">
-                <h3>Local radial state</h3>
-                <Slider
-                  label="Radial coordinate r"
-                  value={radius}
-                  min={0}
-                  max={3}
-                  step={0.05}
-                  onChange={setRadius}
-                />
-                <Slider
-                  label="Signed radial velocity uᵣ"
-                  value={radialVelocity}
-                  min={-0.05}
-                  max={0.05}
-                  step={0.001}
-                  onChange={setRadialVelocity}
-                />
-                <LogSlider label="Viscosity ν" value={nu} min={1e-7} max={0.05} onChange={setNu} />
+              <section className="math-control-section" data-section-focus="diagnostics">
+                <h3>Strict outflow threshold</h3>
                 <div className="math-equation">r max(uᵣ, 0) / ν &lt; 2</div>
                 <div className={`math-condition ${outflowMargin > 0 ? "inside" : "outside"}`}>
                   {outflowMargin > 0
-                    ? "Inside the strict threshold"
+                    ? "Inside the strict threshold (< 2)"
                     : outflowMargin === 0
-                      ? "On the threshold"
-                      : "Outside the strict threshold"}
+                      ? "On the boundary (= 2; strict condition fails)"
+                      : "Outside the strict threshold (> 2)"}
                 </div>
                 <p className="math-note">
-                  This evaluates the chosen point. A statement over an entire flow needs the
-                  source's spatial and time conditions.
+                  Inward velocity (uᵣ &lt; 0) contributes zero. This evaluates the chosen point; a
+                  proof over an entire flow requires the source’s spatial and time conditions.
                 </p>
               </section>
             )}
+
             {scenario === "capacity" && (
-              <section className="math-control-section">
+              <section className="math-control-section" data-section-focus="sources">
                 <h3>Kelvin–Lamb exponent ceiling</h3>
                 <div className="math-equation">
                   2p + c<sub>R</sub> ≤ 1
                 </div>
                 <p className="math-note">
                   p is an assumed growth exponent for Peᵣ; c_R is an assumed radius-scaling
-                  exponent. The source proves this ceiling under its growth, radius, logarithmic
-                  aspect-factor and integrated-capacity hypotheses.
+                  exponent. Module 31 Theorem 71 proves this ceiling under its growth, radius,
+                  logarithmic aspect-factor, and integrated-capacity hypotheses.
                 </p>
                 <button className="math-secondary" onClick={() => openSources(["lean-capacity"])}>
                   Read the formal statement <ChevronRight size={15} />
@@ -1298,31 +1378,7 @@ export function MathApp() {
                 ))}
               </section>
             )}
-            {picked && isField && (
-              <section className="math-control-section math-picked" aria-live="polite">
-                <h3>
-                  Selected full state{" "}
-                  <button aria-label="Clear selected point" onClick={() => setPicked(null)}>
-                    <X size={14} />
-                  </button>
-                </h3>
-                <dl>
-                  {picked.map((n, i) => (
-                    <div key={i}>
-                      <dt>x{["₁", "₂", "₃", "₄", "₅"][i]}</dt>
-                      <dd>{fmt(n, 6)}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="math-note">Radius in ℝ⁵: {fmt(Math.hypot(...picked))}</p>
-              </section>
-            )}
-            {!picked && isField && (
-              <div className="math-pick-hint">
-                <CircleDot size={18} />
-                <p>Select the surface or a projected point to inspect all five coordinates.</p>
-              </div>
-            )}
+
             {dataset && (
               <div className="math-data-notice">
                 <Database size={15} />
@@ -1345,7 +1401,7 @@ export function MathApp() {
       <footer className="math-footer">
         <span>Full state retained. Views are coordinated.</span>
         <button onClick={() => openSources()}>
-          Module 30 / H3-NearAxis <ChevronRight size={13} />
+          Module 30 &amp; 31 / H3-NearAxis <ChevronRight size={13} />
         </button>
         <a href="/environment?funnel=1">Original environment</a>
         <a href="/research">Full research narrative</a>

@@ -891,8 +891,8 @@ export function MathApp() {
               </div>
               <p className="math-note">
                 Multi-ring / 2D AMR targets. Selecting a target sets ReΓ and ν; field snapshots and
-                convergence records are pending. The curve below remains the reported single-ring
-                reference.
+                convergence records are pending. The curves remain reported analytical references,
+                awaiting comparison data.
               </p>
             </section>
           )}

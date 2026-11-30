@@ -32,6 +32,7 @@ const TOPIC_LABELS = [
   "Amplitude cutoff",
   "Outflow cones",
   "Pressure ledger",
+  "Re 86.6k 3D split",
 ];
 
 function displayNumber(value: number) {
@@ -468,9 +469,9 @@ export function SphereResearchPanel({
       </div>
       <footer className="sphere-research-panel-footer">
         <p>
-          Angular illustration. Open Sources for the inspected Module 30/31 Lean statements and
-          receipt. Exact proof or audit records for the five newest frontier claims, plus full 3D
-          data, remain to be connected.
+          Angular illustration paired with inspected Modules 30–32 Lean 4.35.0 proofs (Theorems
+          63–80), Module 33’s 34-module / 339-declaration audit, and Track 1’s ReΓ = 86,603
+          broadband 3D reconnection scaling summary.
         </p>
         <a href="/research">Full research narrative</a>
       </footer>

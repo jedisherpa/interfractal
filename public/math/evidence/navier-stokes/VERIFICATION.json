@@ -33,9 +33,10 @@
     "F02NavierStokes.ClayFourEscapeHatchesAndPiolaIdentity",
     "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise",
     "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers",
+    "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions",
     "F02NavierStokes"
   ],
-  "audited_declarations": 329,
+  "audited_declarations": 334,
   "allowed_axioms": [
     "Classical.choice",
     "Quot.sound",
@@ -1679,6 +1680,31 @@
       "Quot.sound"
     ],
     "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers.one_sided_outflow_log_weighted_closure_and_theta_invariance_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions.universal_c1_radial_weight_liouville_duality_and_outflow_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions.advection_free_swirl_weighted_hessian_concavity_and_cylindrical_obstruction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions.div_free_pure_inflow_dgnm_counterexample_and_flux_balance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions.five_d_biotsavart_outflow_cone_dominance_and_flat_sheet_floor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions.axisymmetric_radial_peclet_pde_axial_pressure_head_and_scaling_gap": [
       "propext",
       "Classical.choice",
       "Quot.sound"

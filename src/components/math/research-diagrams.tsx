@@ -254,6 +254,69 @@ function PressureLedgerDiagram() {
   );
 }
 
+function Re86kRegimeSplitDiagram() {
+  return (
+    <ConceptFigure caption="Track 1 pure-physical-viscosity 3D DNS at ReΓ = 86,603 (ν = 2.5×10⁻⁶): regime split relative to Fine 2D, plus the broadband m₀ = 6 low-m inverse cascade sustaining a 100.8× 3D dissipation plateau.">
+      <svg
+        viewBox="0 0 540 250"
+        role="img"
+        aria-label="ReGamma 86,603 broadband 3D regime split: Broadband Act I +67.7% (8.41x stretching, foc theta 3.14), Single-sector m0=48 -16.4%, Axisymmetric core -88.7%, and broadband m0=6 inverse cascade with 73.9% in m<=24, 32.0% in m=6, sustaining a 100.8x 3D dissipation plateau."
+      >
+        <text x="20" y="22" className="research-svg-heading">
+          ReΓ = 86,603 (ν = 2.5×10⁻⁶) · High-Re Regime Split
+        </text>
+        {/* Zero baseline */}
+        <path d="M235 38V148" className="research-svg-axis" />
+        <text x="235" y="162" textAnchor="middle" className="research-svg-small">
+          Fine 2D (0%)
+        </text>
+
+        {/* Row 1: Broadband Act I +67.7% */}
+        <text x="20" y="58" className="research-svg-small">
+          Broadband Act I (m₀=6)
+        </text>
+        <rect x="235" y="44" width="115" height="20" rx="4" fill="#f7c77e" fillOpacity="0.88" />
+        <text x="357" y="59" className="research-svg-gold">
+          +67.7% · 8.41× · focθ=3.14
+        </text>
+
+        {/* Row 2: Single-sector m0 = 48 (-16.4%) */}
+        <text x="20" y="96" className="research-svg-small">
+          Single-sector m₀=48
+        </text>
+        <rect x="207" y="82" width="28" height="20" rx="4" fill="#73d8dd" fillOpacity="0.6" />
+        <text x="200" y="97" textAnchor="end" fill="#9dc9d3" className="research-svg-small">
+          −16.4%
+        </text>
+        <text x="243" y="97" className="research-svg-small">
+          viscous quench
+        </text>
+
+        {/* Row 3: Axisymmetric core (-88.7%) */}
+        <text x="20" y="134" className="research-svg-small">
+          Axisymmetric core (m=0)
+        </text>
+        <rect x="135" y="120" width="100" height="20" rx="4" fill="#b7a2ff" fillOpacity="0.72" />
+        <text x="129" y="135" textAnchor="end" fill="#cbb9ff" className="research-svg-small">
+          −88.7%
+        </text>
+        <text x="243" y="135" className="research-svg-small">
+          deep core quench
+        </text>
+
+        {/* Bottom inverse cascade summary strip */}
+        <rect x="20" y="176" width="500" height="62" rx="9" className="research-svg-panel" />
+        <text x="36" y="198" className="research-svg-gold">
+          Broadband m₀ = 6 Secondary Low-m Inverse Cascade
+        </text>
+        <text x="36" y="220" className="research-svg-small">
+          m ≤ 24 band: 73.9%   ·   m = 6 (#1 mode): 32.0%   ·   3D dissipation plateau: 100.8×
+        </text>
+      </svg>
+    </ConceptFigure>
+  );
+}
+
 export function ResultDiagram({ number }: { number: number }) {
   switch (number) {
     case 1:
@@ -266,6 +329,8 @@ export function ResultDiagram({ number }: { number: number }) {
       return <SeparateConstantsDiagram />;
     case 5:
       return <PressureLedgerDiagram />;
+    case 6:
+      return <Re86kRegimeSplitDiagram />;
     default:
       return null;
   }

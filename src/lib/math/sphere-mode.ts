@@ -14,7 +14,7 @@ export const SPHERE_MODE_LIMITS = Object.freeze({
   maximumPhase: 2 * Math.PI,
 });
 
-export const SPHERE_MODE_PRESETS = Object.freeze([1, 4, 16, 64, 128] as const);
+export const SPHERE_MODE_PRESETS = Object.freeze([1, 4, 6, 16, 48, 64, 128] as const);
 
 export interface SphereModeProfilePoint {
   readonly theta: number;

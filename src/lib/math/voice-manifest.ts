@@ -33,6 +33,7 @@ export const VOICE_TRACKS: Readonly<Record<string, VoiceTrackEntry>> = Object.fr
   "outflow-cones": Object.freeze({ src: "/math/voice/outflow-cones.mp3", duration: 39.02 }),
   "pressure-ledger": Object.freeze({ src: "/math/voice/pressure-ledger.mp3", duration: 33.36 }),
   "track-two-3d-bridge": Object.freeze({ src: "/math/voice/track-two-3d-bridge.mp3", duration: 36.0 }),
+  "re86k-broadband-regime-split": Object.freeze({ src: "/math/voice/re86k-broadband-regime-split.mp3", duration: 65.23 }),
   "capacity-bound": Object.freeze({ src: "/math/voice/capacity-bound.mp3", duration: 45.91 }),
   "ring-scaling": Object.freeze({ src: "/math/voice/ring-scaling.mp3", duration: 39.65 }),
   "ring-core-geometry": Object.freeze({ src: "/math/voice/ring-core-geometry.mp3", duration: 35.81 }),
@@ -40,7 +41,8 @@ export const VOICE_TRACKS: Readonly<Record<string, VoiceTrackEntry>> = Object.fr
   "wall-beta-exponent": Object.freeze({ src: "/math/voice/wall-beta-exponent.mp3", duration: 37.7 }),
   "one-sided-outflow": Object.freeze({ src: "/math/voice/one-sided-outflow.mp3", duration: 45.17 }),
   "outflow-viscosity-leverage": Object.freeze({ src: "/math/voice/outflow-viscosity-leverage.mp3", duration: 37.56 }),
-  "reading-the-sources": Object.freeze({ src: "/math/voice/reading-the-sources.mp3", duration: 38.35 }),
+  "reading-the-sources": Object.freeze({ src: "/math/voice/reading-the-sources.mp3", duration: 46.2 }),
+  "module-33-verified-ledger": Object.freeze({ src: "/math/voice/module-33-verified-ledger.mp3", duration: 49.22 }),
   "data-and-reproducibility": Object.freeze({ src: "/math/voice/data-and-reproducibility.mp3", duration: 31.8 }),
   "evidence-and-explore": Object.freeze({ src: "/math/voice/evidence-and-explore.mp3", duration: 33.31 }),
 });

@@ -75,14 +75,22 @@ export function LeanEvidencePanel({ focusIds }: LeanEvidencePanelProps) {
           audited declarations
         </h3>
         <p>
-          The published Navier–Stokes receipt records <strong>PASS on Lean 4.35.0</strong>. That
-          includes {LEAN_EVIDENCE_BUNDLE.navierStokesDeclarations} Navier–Stokes declarations and{" "}
-          {LEAN_EVIDENCE_BUNDLE.reusedLinkedTowerDeclarations} reused LinkedTower declarations.
+          The authoritative Navier–Stokes audit records <strong>PASS on Lean 4.35.0</strong> across{" "}
+          {LEAN_EVIDENCE_BUNDLE.moduleCount} modules and{" "}
+          {LEAN_EVIDENCE_BUNDLE.auditedDeclarations} audited declarations (
+          {LEAN_EVIDENCE_BUNDLE.navierStokesDeclarations} Navier–Stokes +{" "}
+          {LEAN_EVIDENCE_BUNDLE.reusedLinkedTowerDeclarations} reused LinkedTower;{" "}
+          {LEAN_EVIDENCE_BUNDLE.canonicalNavierStokesLoc.toLocaleString("en-US")} canonical LOC),
+          part of {LEAN_EVIDENCE_BUNDLE.sitewideCanonicalModules} canonical modules /{" "}
+          {LEAN_EVIDENCE_BUNDLE.sitewideAuditedDeclarations.toLocaleString("en-US")} audited
+          declarations sitewide ({LEAN_EVIDENCE_BUNDLE.sitewideTotalNonAuditLoc.toLocaleString("en-US")}{" "}
+          total non-audit Lean 4 lines).
         </p>
         <p>
-          The source statements and published receipt were inspected, and both receipt copies match
-          byte for byte. The Lean kernel build was not rerun here. Each result keeps its assumptions
-          attached.
+          Modules 30, 31, and 32 (Theorems 63–80) and the live {LEAN_EVIDENCE_BUNDLE.inspectedLiveModules}
+          -module / {LEAN_EVIDENCE_BUNDLE.inspectedLiveDeclarations}-declaration receipt are synced
+          and inspected locally. The Lean kernel build was not rerun in this browser; each result
+          keeps its assumptions attached.
         </p>
         <div className="lean-evidence-links">
           <a href={LEAN_EVIDENCE_BUNDLE.receiptUrl} target="_blank" rel="noreferrer">

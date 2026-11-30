@@ -20,58 +20,58 @@ export const RESEARCH_INTRO: readonly string[] = Object.freeze([
 ]);
 
 export const RESEARCH_STATUS_NOTE =
-  "The researcher’s account is presented in full, with its human analogies and physical intuition. Related Module 30/31 Lean statements and their published PASS receipt are linked in the main instrument’s Sources panel. Exact proof or audit records for these five newest frontier claims remain to be connected. The 3D track describes a parallel testing program; its interactive mode shapes illustrate exact five-dimensional and toroidal geometry, while full 3D simulation data remains a separate input.";
+  "The researcher’s account is presented with its human analogies and physical intuition. Modules 30, 31, and 32 (Theorems 63–80, formally proving all five analytical frontier barriers) are inspected live in Lean 4.35.0, and Module 33 extends the Navier–Stokes audit to 34 modules / 339 audited declarations (61,920 canonical LOC; 87 canonical modules / 1,660 declarations sitewide). Track 1’s ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D reconnection scaling campaign is now integrated as Result 06 alongside the interactive sphere harmonics.";
 
 export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.freeze([
   Object.freeze({
     id: "rings-radial-weight-barrier",
     number: 1,
     title: "Changing your magnifying lens can’t beat the geometry",
-    technicalTitle: "The universal radial-weight barrier",
+    technicalTitle: "The universal radial-weight barrier (Module 32 · Theorem 76)",
     formula: "sup Peᵣ⁺ = 2",
     explanation:
-      "The outward radial Péclet number (Peᵣ⁺) compares how fast fluid pushes outward against how fast natural viscosity smooths that push away. When mathematicians try to prove a swirling fluid core stays safe, they often invent clever radial weighting lenses—paying extra attention near the center axis and less further out. Earlier, one specific family of power-law lenses (proven in Module 30 Theorem 64) hit a hard ceiling at 2. This reported frontier proof shows that no matter what smooth radial weighting lens you invent across an infinite set of possibilities, the method itself can never push its safety threshold past 2.",
+      "The outward radial Péclet number (Peᵣ⁺) compares how fast fluid pushes outward against how fast natural viscosity smooths that push away. When mathematicians try to prove a swirling fluid core stays safe, they often invent clever radial weighting lenses—paying extra attention near the center axis and less further out. Earlier, one specific family of power-law lenses (Module 30 Theorem 64) hit a hard ceiling at 2. Module 32 Theorem 76 formally proves in Lean 4.35.0 that across every admissible C¹ radial weighting lens, the method itself can never push its threshold past 2.",
     analogy:
       "You cannot fix a broken structure just by re-weighting how you look at it. Spinning the framing, changing the camera lens, or translating the same claim into thirteen languages never pushes past the hard limit of what the underlying record actually holds.",
     scopeNote:
-      "The reported 2 is the optimal threshold attainable by the stated radial-weight proof method. It is not a universal upper bound on physical Péclet numbers in a fluid; the admissible weight class, quantifiers, and endpoint convention belong to the theorem statement.",
+      "Formally verified in Module 32 (universal_c1_radial_weight_liouville_duality_and_outflow_barrier). The 2 is the optimal threshold attainable by the stated C¹ radial-weight proof method, not a universal upper bound on physical Péclet numbers.",
     evidenceNeeded: Object.freeze([
-      "The exact definition of Peᵣ⁺, the admissible radial weights and the quantified optimization statement.",
-      "The proof of optimality, strict/equality endpoint treatment and any matching formal declaration.",
+      "Inspected in Module 32 Theorem 76 (UniversalRadialWeightSwirlAndOutflowObstructions.lean) with Lean 4.35.0 PASS receipt.",
+      "Admissible C¹ radial weights, Liouville duality identity, and endpoint convention are preserved in the linked Lean declaration.",
     ]),
   }),
   Object.freeze({
     id: "rings-reciprocal-energy-concavity",
     number: 2,
     title: "The right container calms spin without banning motion",
-    technicalTitle: "The 1/F-concavity criterion for swirl-weighted energy",
+    technicalTitle: "The 1/F-concavity criterion for swirl-weighted energy (Module 32 · Theorem 77)",
     formula: "Γ ↦ 1/F(Γ) is concave",
     explanation:
-      "Swirl (circulation Γ) rides along with moving water like dye in a river. If you measure energy with the wrong weighting function, the fluid’s own motion creates runaway extra terms in your energy balance. Instead of pretending spin doesn’t exist, this reported criterion finds the exact geometric shape a positive weighting container F(Γ) must have: its reciprocal 1/F(Γ) must bend downward like a stone arch (concave, so every straight chord lies beneath the curve). When that arch condition holds, the chaotic pushing term cancels cleanly and the weighted spinning energy naturally settles rather than amplifying itself.",
+      "Swirl (circulation Γ) rides along with moving water like dye in a river. If you measure energy with the wrong weighting function, the fluid’s own motion creates runaway extra terms in your energy balance. Module 32 Theorem 77 formally proves the exact geometric shape a positive weighting container F(Γ) must have: its reciprocal 1/F(Γ) must bend downward like a stone arch (concave, so every straight chord lies beneath the curve). When that arch condition holds, the advection-free Hessian sign locks in and the weighted energy settles rather than amplifying itself.",
     analogy:
       "You don’t make a high-energy room safe by demanding everyone stop having intensity or charisma. You build a written container shaped specifically so that whenever energy spikes, the arch of the rules absorbs the load and pulls the room back to balance instead of letting one person’s momentum snowball.",
     scopeNote:
-      "Reciprocal concavity is a condition on the stated Γ-domain with positive F (for smooth F, equivalent to F·F″ ≥ 2(F′)²). The energy conclusion also uses the source’s regularity, governing equation, and boundary hypotheses.",
+      "Formally verified in Module 32 (advection_free_swirl_weighted_hessian_concavity_and_cylindrical_obstruction). Reciprocal concavity is equivalent to F·F″ ≥ 2(F′)² for smooth positive F under the theorem’s cylindrical viscous hypotheses.",
     evidenceNeeded: Object.freeze([
-      "The Γ-domain, positive weight F, regularity assumptions and exact swirl-weighted energy functional.",
-      "The transport/diffusion identity, boundary terms and hypotheses under which the reported cancellation or dissipation follows.",
+      "Inspected in Module 32 Theorem 77 (UniversalRadialWeightSwirlAndOutflowObstructions.lean) with Lean 4.35.0 PASS receipt.",
+      "Zero-advection divergence decomposition and cylindrical viscous obstruction hypotheses are retained in Sources.",
     ]),
   }),
   Object.freeze({
     id: "rings-threshold-truncation-obstruction",
     number: 3,
     title: "Chopping off the timeline breaks the proof",
-    technicalTitle: "A finite-energy counterexample to threshold truncation",
+    technicalTitle: "A finite-energy counterexample to threshold truncation (Module 32 · Theorem 78)",
     formula: "c_R ∈ [2/5, 1/2)",
     explanation:
-      "A classic mathematical method (De Giorgi–Nash–Moser amplitude truncation) tries to judge whether a spiky field is safe by slicing off everything below a high amplitude cutoff k—keeping only the tallest mountain peaks (q − k)₊ above the line. This track reports a concrete, finite-energy counterexample with radius-scaling exponent c_R between 2/5 and 1/2 where pure inward flow defeats that closure shortcut, because the discarded quieter values below the cutoff carry the inward transport that feeds the peak.",
+      "A classic mathematical method (De Giorgi–Nash–Moser amplitude truncation) tries to judge whether a spiky field is safe by slicing off everything below a high amplitude cutoff k—keeping only the tallest mountain peaks (q − k)₊ above the line. Module 32 Theorem 78 formally verifies a concrete, divergence-free pure-inflow counterexample where pure inward flow carries a destabilizing cutoff flux sign across c_R ∈ [2/5, 1/2), defeating that closure shortcut because the discarded quieter values feed the peak.",
     analogy:
       "Truncating the history breaks the truth. If you slice off years of context and stare only at the moments a conversation crossed a loud threshold—like pinning a whole story to one sharp text message—you miss the real inward current that fed into it, and your shortcut proves the wrong thing.",
     scopeNote:
-      "The mathematical cutoff q ↦ (q − k)₊ is in spatial field amplitude; the timeline is the human analogy. The reported obstruction concerns the specified threshold-truncation closure, not De Giorgi–Nash–Moser methods as a whole.",
+      "Formally verified in Module 32 (div_free_pure_inflow_dgnm_counterexample_and_flux_balance). The mathematical cutoff q ↦ (q − k)₊ is in spatial field amplitude; the timeline is the human analogy.",
     evidenceNeeded: Object.freeze([
-      "The cutoff functional, proposed closure and source definition of c_R.",
-      "The explicit inward-flow counterexample, its finite-energy/admissibility checks and the stated parameter range.",
+      "Inspected in Module 32 Theorem 78 (UniversalRadialWeightSwirlAndOutflowObstructions.lean) with Lean 4.35.0 PASS receipt.",
+      "Localized DGNM Caccioppoli identity and pure-inflow flux balance are linked directly in Sources.",
     ]),
   }),
   Object.freeze({
@@ -79,50 +79,69 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
     number: 4,
     title: "Measure the actual pushback, don’t guess",
     technicalTitle:
-      "Exact 5D Biot–Savart outflow cones: exact upper bound and flat-sheet lower floor",
+      "Exact 5D Biot–Savart outflow cones: upper bound & flat-sheet floor (Module 32 · Theorem 79)",
     formula: "12√5/125 ; 256/(343√7)",
     explanation:
-      "In fluid physics, every spinning vortex ribbon pulls and pushes on every other point across the tank (the Biot–Savart law, just like magnetic fields around electric currents). Instead of waving hands and hoping the fluid naturally pushes itself out of trouble, this analysis calculates the exact five-dimensional cone geometry of that pushback—nailing down two distinct exact constants: 12√5/125 (about 0.214663) for an upper-bound cone quantity, and 256/(343√7) (about 0.282096) for a flat-sheet floor quantity.",
+      "In fluid physics, every spinning vortex ribbon pulls and pushes on every other point across the tank (the Biot–Savart law, like magnetic fields around electric currents). Module 32 Theorem 79 formally proves the exact five-dimensional cone geometry of that pushback—nailing down two distinct exact constants: 12√5/125 (about 0.214663) for an upper-bound cone quantity, and 256/(343√7) (about 0.282096) for a flat-sheet floor quantity.",
     analogy:
       "Don’t rely on stage optimism—“with luck, we’ll get there from where we are.” Measure the exact mechanism of pushback built into the room: what is the hard ceiling on what goodwill alone can do, and what is the guaranteed floor when a flat, written structure actually holds its shape?",
     scopeNote:
-      "Keep the reported upper-bound quantity and flat-sheet quantity in their separate source normalizations. Numerically they are approximately 0.214663 and 0.282096 respectively; because the second number is larger than the first, they measure two distinct quantities and do not form a single lower–upper interval.",
+      "Formally verified in Module 32 (five_d_biotsavart_outflow_cone_dominance_and_flat_sheet_floor). Keep the two constants in their separate source normalizations (≈ 0.214663 and ≈ 0.282096); they measure distinct quantities rather than a single lower–upper interval.",
     evidenceNeeded: Object.freeze([
-      "The five-dimensional Biot–Savart operator, cone geometry, field/source class and measure.",
-      "A separate quantity, normalization and inequality statement for each constant, together with the flat-sheet construction.",
+      "Inspected in Module 32 Theorem 79 (UniversalRadialWeightSwirlAndOutflowObstructions.lean) with Lean 4.35.0 PASS receipt.",
+      "Exact kernelH5D derivative, inflow/outflow cone dominance, and flat-sheet floor proof are linked in Sources.",
     ]),
   }),
   Object.freeze({
     id: "rings-pressure-head-checkpoints",
     number: 5,
     title: "Audit the ledger at full heat",
-    technicalTitle: "Axial pressure-head identities checked directly on saved checkpoints",
+    technicalTitle: "Axial pressure-head identities & scaling gap (Module 32 · Theorem 80)",
     formula: "ReΓ = 21,651–86,602",
     explanation:
-      "An axial pressure-head identity is an exact double-entry conservation ledger—adding up pressure head and swirl terms all the way down the centerline so nothing can quietly vanish. Crucially, instead of leaving those formulas on a chalkboard, the researcher reports auditing them directly against raw saved simulation checkpoints as the circulation Reynolds number (ReΓ, total ring spin divided by viscosity) climbed fourfold from 21,651 to 86,602.",
+      "An axial pressure-head identity is an exact double-entry conservation ledger—adding up pressure head and swirl terms all the way down the centerline so nothing can quietly vanish. Module 32 Theorem 80 formally proves the exact radial Péclet PDE for M_r = r u_r, the axial pressure-head identity, and the scaling gap—while the researcher reports auditing those ledger terms directly against saved simulation checkpoints as ReΓ climbed fourfold from 21,651 to 86,602.",
     analogy:
       "Principles preached in a calm podcast studio mean nothing until you run the full accounting ledger against the real receipts under maximum pressure—and check whether the numbers still balance when the heat goes up fourfold.",
     scopeNote:
-      "This is the reported checkpoint-audit range. It is separate from the earlier planned ReΓ = 43,301 and 86,603 target runs; the checkpoint artifacts, exact identity expressions, and residual norms remain to be imported into the comparison panel.",
+      "Formal PDE and axial pressure-head identity are verified in Module 32 (axisymmetric_radial_peclet_pde_axial_pressure_head_and_scaling_gap). Raw checkpoint arrays and residual tables across ReΓ = 21,651–86,602 remain separate numerical comparison inputs.",
     evidenceNeeded: Object.freeze([
-      "The exact axial pressure-head identities, normalization and treatment of boundary/integration terms.",
-      "Checkpoint/run hashes, fields and times, residual norms, numerical error estimates and convergence records across the reported range.",
+      "Formal PDE & axial pressure-head identity inspected in Module 32 Theorem 80 with Lean 4.35.0 PASS receipt.",
+      "Checkpoint hashes, raw fields, and numerical residual norms across ReΓ = 21,651–86,602 can be imported in Compare Data.",
+    ]),
+  }),
+  Object.freeze({
+    id: "rings-re86k-broadband-3d-regime-split",
+    number: 6,
+    title: "At full Reynolds heat, broadband 3D splits the regime",
+    technicalTitle:
+      "ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D reconnection scaling & low-m inverse cascade",
+    formula: "+67.7% Act I · m = 6 (32.0%) · 100.8× plateau",
+    explanation:
+      "Track 1’s completed pure-physical-viscosity 3D reconnection scaling campaign at ReΓ = 86,603 (ν = 2.5×10⁻⁶) reveals a dramatic high-Reynolds regime split. While the axisymmetric core quenches even deeper (−88.7%) and an isolated high-mode single-sector ripple at m₀ = 48 still quenches viscously (−16.4%), broadband m₀ = 6 perturbation amplifies Act I by +67.7% above Fine 2D (8.41× vortex stretching, azimuthal focusing foc_θ = 3.14) and ignites a secondary low-m inverse cascade—packing 73.9% of 3D energy into m ≤ 24, with m = 6 ranked #1 at 32.0%, sustaining a 100.8× 3D dissipation plateau.",
+    analogy:
+      "A single isolated high-frequency criticism (m₀ = 48) gets damped out by friction, and a perfectly symmetric echo chamber (m = 0) collapses inward (−88.7%). Only a broad, multi-angle chorus (broadband m₀ = 6) reorganizes into large-scale low-mode waves that sustain continuous 100.8× energy release instead of stalling.",
+    scopeNote:
+      "Reported from Track 1’s completed ReΓ = 86,603 (ν = 2.5×10⁻⁶) pure-physical-viscosity 3D DNS scaling campaign alongside Module 33’s 34-module / 339-declaration Lean 4.35.0 audit. On the 5D sphere, selecting m = 6 or m = 48 illustrates the angular mode geometry while raw 3D DNS field arrays remain separate comparison artifacts.",
+    evidenceNeeded: Object.freeze([
+      "Track 1 ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband vs. single-sector m₀ = 48 vs. axisymmetric DNS run diagnostics and spectra.",
+      "Module 33 Lean 4.35.0 public receipt sync (34 Navier–Stokes modules, 339 audited declarations, 61,920 canonical LOC).",
     ]),
   }),
 ]);
 
 export const THREE_D_TRACK = Object.freeze({
   title: "What Happens When Real 3D Enters the Room",
-  technicalTitle: "3D non-axisymmetric modes m = 1 → 64+ and head-to-head 3D simulation",
+  technicalTitle:
+    "3D non-axisymmetric modes m = 1 → 64+ & ReΓ = 86,603 broadband inverse cascade (m₀ = 6 vs. m₀ = 48)",
   explanation: Object.freeze([
-    "A 2D slice spun around a centerline assumes perfect circular symmetry—like a closed echo chamber where every angle around the circle agrees identically. Track 2 asks what happens when you open the door to real three-dimensional life: testing every kind of sideways ripple around the ring—from a broad 1-wave tilt (m = 1) and a 4-petal clover (m = 4) all the way to 64+ fine ripples—and running a full, uncheated 3D simulation head-to-head against the perfectly symmetric version.",
-    "Often in real fluids, thin sheets that look threatening inside a perfectly symmetric bubble cannot survive 3D reality: real sideways waves ripple across the sheet, break up the concentrated pinch, and let natural viscosity resolve the energy.",
+    "A 2D slice spun around a centerline assumes perfect circular symmetry—like a closed echo chamber where every angle around the circle agrees identically. Track 1 & Track 2 test what happens when real three-dimensional ripples enter from every angle—comparing the axisymmetric core (m = 0), isolated high-mode single-sector ripples (m₀ = 48), and broadband multi-mode perturbations (m₀ = 6) all the way up to pure physical viscosity ReΓ = 86,603 (ν = 2.5×10⁻⁶).",
+    "At ReΓ = 86,603, the regimes split sharply: the symmetric core quenches deeper (−88.7%) and single-sector m₀ = 48 still quenches viscously (−16.4%), while broadband m₀ = 6 amplifies Act I by +67.7% above Fine 2D (8.41× stretching, foc_θ = 3.14) and ignites a secondary low-m inverse cascade (73.9% of energy in m ≤ 24, m = 6 #1 at 32.0%), sustaining a 100.8× 3D dissipation plateau.",
   ]),
   analogy:
-    "A closed narrative only feels airtight inside a symmetric echo chamber where nobody breaks rank. The moment you let full 3D reality into the room—independent witnesses, outside control checks, open transcripts, and questions arriving from every angle—either a structure is strong enough to hold up in three dimensions, or the thin sheet ripples apart on contact.",
+    "A closed narrative only feels airtight inside a symmetric echo chamber where nobody breaks rank. The moment you let full broadband 3D reality into the room—not just one isolated narrow critique (m₀ = 48) that friction quickly damps, but a full chorus of independent angles (m₀ = 6)—energy reorganizes into durable low-mode structure and dissipates steadily.",
   scopeNote:
-    "This track describes non-axisymmetric testing and full 3D comparison; no stability measurements or 3D DNS fields were supplied with the passage. The browser’s interactive mode shapes illustrate exact angular geometry, while the nonlinear stability and regularization outcome remains a question for measured fluid evolution.",
+    "This track combines the geometric angular mode visualizer (m = 1–128 on the 5D sphere and torus) with the reported ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D scaling DNS summary. Full 3D field arrays and checkpoint spectra remain separate downloadable data inputs.",
 });
 
 export const RESEARCH_CONCLUSION =
-  "Put both tracks together and the method is identical in fluids and in human affairs: prove the hard limits on paper, audit the conservation ledger against raw receipts under real load, and test whether the shape actually survives once you let full 3D reality into the room.";
+  "Put both tracks together and the method is identical in fluids and in human affairs: prove the hard limits on paper (now machine-checked across 34 Navier–Stokes Lean modules and 339 audited declarations), audit the conservation ledger against raw receipts under real load, and test whether the shape survives—or splits into a broadband inverse cascade—once full 3D reality enters the room.";

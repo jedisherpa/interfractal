@@ -233,7 +233,10 @@ export function ResearchTrackPage() {
                     >
                       Previous result
                     </button>
-                    <span>{String(result.number).padStart(2, "0")} / 05</span>
+                    <span>
+                      {String(result.number).padStart(2, "0")} /{" "}
+                      {String(ANALYTICAL_RESULTS.length).padStart(2, "0")}
+                    </span>
                     {selectedIndex < ANALYTICAL_RESULTS.length - 1 ? (
                       <button type="button" onClick={() => chooseResult(selectedIndex + 1)}>
                         Next result

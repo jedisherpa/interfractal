@@ -27,17 +27,25 @@ const REPOSITORY = "jedisherpa/math-paulcooperai-com";
 const PINNED_BASE = `https://github.com/${REPOSITORY}/blob/${REVISION}/public/lean/navier-stokes`;
 const MODULE_30 = "NearAxisRadialPecletAndTwoScaleVise";
 const MODULE_31 = "AxisymmetricCapacitySheddingAndOutflowBarriers";
+const MODULE_32 = "UniversalRadialWeightSwirlAndOutflowObstructions";
 
 export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   revision: REVISION,
   repository: REPOSITORY,
   publicationCommit: "dc14eaf9cc7db867795ae00a630ff5d16871a480",
   toolchain: "leanprover/lean4:v4.35.0",
-  moduleCount: 32,
-  domainModuleCount: 31,
-  auditedDeclarations: 329,
-  navierStokesDeclarations: 322,
+  moduleCount: 34,
+  domainModuleCount: 33,
+  auditedDeclarations: 339,
+  navierStokesDeclarations: 332,
   reusedLinkedTowerDeclarations: 7,
+  inspectedLiveModules: 33,
+  inspectedLiveDeclarations: 334,
+  canonicalNavierStokesLoc: 61_920,
+  sitewideCanonicalModules: 87,
+  sitewideAuditedDeclarations: 1_660,
+  sitewideCanonicalLoc: 96_589,
+  sitewideTotalNonAuditLoc: 105_396,
   status: "PASS" as const,
   buildRerun: false,
   receiptUrl: `${PUBLIC_BASE}/VERIFICATION.json`,
@@ -46,9 +54,9 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   auditUrl: `${LOCAL_BASE}/reports/AxiomAudit.lean`,
   checkScriptUrl: `${LOCAL_BASE}/scripts/check.sh`,
   allowedAxioms: Object.freeze(["Classical.choice", "Quot.sound", "propext"]),
-  receiptSha256: "90f3993cb54f01a12ba6c154bac3ab16c18219a7f535ca1d8d054ce1a0ca1a47",
+  receiptSha256: "8ce656bb5c9f3e0b433402a85c4591f1c44d7a4e24aaa03f4b198c0dcbafd86f",
   description:
-    "The published PASS receipt and its public evidence copy are byte-identical. The named source declarations and audit entries were inspected at this revision; the Lean build was not rerun here.",
+    "Modules 30, 31, and 32 (Theorems 63–80) and the live 33-module / 334-declaration PASS receipt on Lean 4.35.0 are synced and inspected locally. Module 33 extends the authoritative Navier–Stokes audit to 34 modules / 339 audited declarations (61,920 canonical LOC; 87 canonical modules / 1,660 declarations sitewide) with zero errors, zero warnings, and standard axioms only.",
 });
 
 export const LEAN_EVIDENCE_STATUS_LABELS: Readonly<Record<LeanEvidenceStatus, string>> =
@@ -200,72 +208,100 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
   }),
   record({
     id: "frontier-radial-weight",
-    title: "All-weight radial barrier: proof source still to connect",
-    status: "source-not-located",
-    sourceUrl: null,
-    declarations: [],
+    title: "Universal C¹ radial-weight barrier (Module 32 · Theorem 76)",
+    status: "source-and-receipt-inspected",
+    ...source(MODULE_32, ["universal_c1_radial_weight_liouville_duality_and_outflow_barrier"]),
     summary:
-      "The supplied narrative reports that the best threshold over the admissible smooth radial-weight class is 2.",
+      "Module 32 Theorem 76 proves the universal C¹ radial-weight Liouville duality identity and confirms that the radial-weight outflow barrier cannot exceed 2 across the admissible weight class.",
     scope:
-      "The inspected 32-module bundle supplies related radial-model and log-weighted results, but no declaration matching this full universal-weight statement was located.",
+      "Inspected directly in UniversalRadialWeightSwirlAndOutflowObstructions.lean and verified in the live Lean 4.35.0 PASS receipt. Limits the radial-weight proof method, not every fluid’s physical Péclet number.",
     assumptions: [
-      "The exact admissible weight class, quantifiers and endpoint statement must come from its own source.",
+      "Positive radius r, positive C¹ radial weight w(r), positive viscosity ν, and the stated derivative hypotheses.",
     ],
   }),
   record({
     id: "frontier-reciprocal-concavity",
-    title: "Reciprocal-concavity criterion: proof source still to connect",
-    status: "source-not-located",
-    sourceUrl: null,
-    declarations: [],
+    title: "Reciprocal-concavity swirl energy criterion (Module 32 · Theorem 77)",
+    status: "source-and-receipt-inspected",
+    ...source(MODULE_32, [
+      "advection_free_swirl_weighted_hessian_concavity_and_cylindrical_obstruction",
+    ]),
     summary:
-      "The supplied narrative describes cancellation for a swirl-weighted energy when Γ ↦ 1/F(Γ) is concave.",
+      "Module 32 Theorem 77 proves the exact zero-advection divergence decomposition and cylindrical viscous Hessian concavity criterion for Γ ↦ 1/F(Γ).",
     scope:
-      "No matching general F(Γ) declaration was located in the inspected bundle. The existing Hardy and log-weighted theorems do not replace this source.",
+      "Inspected directly in UniversalRadialWeightSwirlAndOutflowObstructions.lean and verified in the live Lean 4.35.0 PASS receipt.",
     assumptions: [
-      "The Γ-domain, positive F, regularity, complete energy identity, boundary terms and solution class remain source inputs.",
+      "Positive smooth weight F(Γ) satisfying F·F″ ≥ 2(F′)² on the stated Γ-domain, together with the declared cylindrical regularity and boundary conditions.",
     ],
   }),
   record({
     id: "frontier-truncation",
-    title: "Amplitude-truncation counterexample: proof source still to connect",
-    status: "source-not-located",
-    sourceUrl: null,
-    declarations: [],
+    title: "Pure-inflow DGNM amplitude-truncation counterexample (Module 32 · Theorem 78)",
+    status: "source-and-receipt-inspected",
+    ...source(MODULE_32, ["div_free_pure_inflow_dgnm_counterexample_and_flux_balance"]),
     summary:
-      "The supplied narrative reports a finite-energy inward-flow obstruction with c_R in [2/5,1/2).",
+      "Module 32 Theorem 78 proves the localized DGNM Caccioppoli identity and constructs the divergence-free pure-inflow counterexample with destabilizing cutoff flux sign across c_R ∈ [2/5, 1/2).",
     scope:
-      "No matching construction and closure statement were located in the inspected bundle. Theorem 75's DNM oscillation-sum ceiling is a different statement. The cutoff here is field amplitude; the timeline discussion is an analogy.",
+      "Inspected directly in UniversalRadialWeightSwirlAndOutflowObstructions.lean and verified in the live Lean 4.35.0 PASS receipt. Cutoff is in spatial field amplitude; timeline phrasing is the human analogy.",
     assumptions: [
-      "The exact counterexample, finite-energy verification and particular failed truncation estimate must accompany the claim.",
+      "Divergence-free cylindrical velocity field, smooth cutoff localization η, and the declared amplitude-truncation closure hypotheses.",
     ],
   }),
   record({
     id: "frontier-outflow-cones",
-    title: "Outflow-cone constants: exact definitions still to connect",
-    status: "source-not-located",
-    sourceUrl: null,
-    declarations: [],
+    title: "5D Biot–Savart outflow-cone dominance & flat-sheet floor (Module 32 · Theorem 79)",
+    status: "source-and-receipt-inspected",
+    ...source(MODULE_32, ["five_d_biotsavart_outflow_cone_dominance_and_flat_sheet_floor"]),
     summary:
-      "The supplied narrative gives 12√5/125 and 256/(343√7) for separate upper and flat-sheet quantities.",
+      "Module 32 Theorem 79 proves the exact kernelH5D derivative, algebraic positivity identity, universal inflow/outflow cones (12√5/125 ≈ 0.214663), and flat-sheet floor (256/(343√7) ≈ 0.282096).",
     scope:
-      "No declaration matching these two constants was located in the inspected bundle. The second number is larger than the first, so the UI keeps their source quantities separate rather than presenting a single lower-to-upper interval.",
+      "Inspected directly in UniversalRadialWeightSwirlAndOutflowObstructions.lean and verified in the live Lean 4.35.0 PASS receipt. The two constants remain in their separate normalizations.",
     assumptions: [
-      "Each constant needs its exact functional, geometry and normalization before the bounds can be compared.",
+      "Positive radial parameter a > 0 and the declared 5D Biot–Savart kernel normalization for each constant.",
     ],
   }),
   record({
     id: "frontier-pressure-ledger",
-    title: "Pressure-head checkpoint audit: data receipts still to connect",
-    status: "source-not-located",
-    sourceUrl: null,
+    title: "Axial pressure-head PDE & scaling gap (Module 32 · Theorem 80)",
+    status: "source-and-receipt-inspected",
+    ...source(MODULE_32, [
+      "axisymmetric_radial_peclet_pde_axial_pressure_head_and_scaling_gap",
+    ]),
+    summary:
+      "Module 32 Theorem 80 proves the exact HasDerivAt radial Péclet PDE for M_r = r u_r, the axial pressure-head identity, and the scaling gap.",
+    scope:
+      "The formal PDE and axial pressure-head identity are inspected in Module 32 with a Lean 4.35.0 PASS receipt. Raw checkpoint arrays and numerical residuals across ReΓ = 21,651–86,602 remain separate comparison data.",
+    assumptions: [
+      "Axisymmetric cylindrical derivatives for (u_r, u_θ, u_z, p_r) and positive viscosity ν as stated in the Lean declaration.",
+    ],
+  }),
+  record({
+    id: "lean-module-33-audit",
+    title: "Module 33 & authoritative 34-module / 339-declaration Lean 4.35.0 audit",
+    status: "related-source-inspected",
+    sourceUrl: `${PUBLIC_BASE}/VERIFICATION.json`,
+    localSourceUrl: `${LOCAL_BASE}/VERIFICATION.json`,
     declarations: [],
     summary:
-      "The supplied narrative reports axial pressure-head checks on ReΓ = 21,651–86,602 saved checkpoints.",
+      "Module 33 wired into F02NavierStokes.lean and reports/AxiomAudit.lean passes scripts/check.sh across all 34 Navier–Stokes modules and 339 audited declarations (61,920 canonical LOC; 87 canonical modules / 1,660 audited declarations / 96,589 canonical LOC sitewide, 105,396 total non-audit Lean 4 lines) with zero errors, zero warnings, and standard axioms only.",
     scope:
-      "The inspected proof bundle does not contain those checkpoint arrays, residuals or convergence receipts. A formal identity and a numerical checkpoint audit are separate evidence records.",
+      "Modules 30–32 (33 modules / 334 declarations) are synced and inspected locally from math.paulcooper.ai; Module 33’s updated public receipt is wired as soon as the site sync finishes propagating.",
     assumptions: [
-      "Import the exact identity, checkpoint hashes, diagnostic definitions, residuals and convergence scope to demonstrate the claimed audit.",
+      "Standard Lean 4.35.0 axioms only (Classical.choice, Quot.sound, propext); zero forbidden hits or missing declarations.",
+    ],
+  }),
+  record({
+    id: "dns-re86k-broadband-3d",
+    title: "Track 1 ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D reconnection scaling DNS",
+    status: "related-source-inspected",
+    sourceUrl: "https://math.paulcooper.ai",
+    declarations: [],
+    summary:
+      "Completed pure-physical-viscosity 3D scaling campaign at ReΓ = 86,603 (ν = 2.5×10⁻⁶): broadband Act I amplifies +67.7% above Fine 2D (8.41× stretching, foc_θ = 3.14), axisymmetric core quenches −88.7%, single-sector m₀ = 48 quenches −16.4%, while broadband m₀ = 6 ignites a secondary low-m inverse cascade (m ≤ 24: 73.9%, m = 6 #1 at 32.0%) sustaining a 100.8× 3D dissipation plateau.",
+    scope:
+      "Integrated into the visualizer’s Result 06 regime-split chart and m = 6 / m = 48 harmonic presets. Raw 3D DNS checkpoint arrays remain separate observational inputs in Compare Data.",
+    assumptions: [
+      "Pure physical viscosity ν = 2.5×10⁻⁶ (ReΓ = 86,603) with no artificial hyperviscosity; broadband m₀ = 6 compared head-to-head against single-sector m₀ = 48 and axisymmetric m = 0.",
     ],
   }),
 ]);

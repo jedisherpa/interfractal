@@ -508,6 +508,23 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
     focus: "research",
   }),
   chapter({
+    id: "re86k-broadband-regime-split",
+    title: "Result 06 · The ReΓ = 86,603 broadband 3D regime split & inverse cascade",
+    section: "Act V · The Five Analytical Frontier Questions",
+    spokenText:
+      "Now watch the sphere lock onto mode m equals six as we unveil Track One’s completed pure-physical-viscosity three-dimensional reconnection scaling campaign at circulation Reynolds number eighty-six thousand six hundred three, with viscosity two point five times ten to the minus six. At this full Reynolds heat, the flow splits sharply into competing regimes. The perfectly axisymmetric core quenches even deeper, dropping eighty-eight point seven percent, and an isolated single-sector high-mode ripple at m zero equals forty-eight still quenches viscously by sixteen point four percent. By contrast, a broadband m zero equals six perturbation amplifies Act One by sixty-seven point seven percent above fine two-D—reaching eight point four-one times stretching with azimuthal focusing three point one-four—and ignites a secondary low-mode inverse cascade that packs seventy-three point nine percent of three-D energy into modes twenty-four and below, led by mode six at thirty-two percent, sustaining a one-hundred-point-eight-times three-D dissipation plateau.",
+    caption:
+      "At ReΓ = 86,603 (ν = 2.5×10⁻⁶), axisymmetric (−88.7%) and single-sector m₀ = 48 (−16.4%) quench, while broadband m₀ = 6 amplifies +67.7% and sustains a 100.8× 3D dissipation plateau.",
+    analogy:
+      "A single isolated high-frequency critique (m₀ = 48) is damped by friction, and a sealed symmetric echo chamber (m = 0) collapses inward (−88.7%). Only a broadband chorus of angles (m₀ = 6) organizes into large-scale waves that continuously vent energy instead of stalling.",
+    watchFor:
+      "The sphere locks onto the dominant m = 6 harmonic while the Result 06 regime-split chart compares all three regimes and the 100.8× dissipation plateau.",
+    formula: "+67.7% Act I · 8.41× stretch · m = 6 (32.0%) · 100.8× plateau",
+    keyChange: "Locking sphere to dominant mode m = 6 · ReΓ = 86,603 split",
+    evidenceIds: ["dns-re86k-broadband-3d", "sphere-azimuthal-illustration"],
+    focus: "research",
+  }),
+  chapter({
     id: "capacity-bound",
     title: "The speed-and-pinch budget: reading 2p + c_R ≤ 1 with its assumptions",
     section: "Act VI · The Wider Formal & Diagnostic Models",
@@ -631,16 +648,33 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
     title: "How to read the three levels of evidence in this instrument",
     section: "Act VII · The Evidence Ledger & Your Turn",
     spokenText:
-      "As we return to the main five-dimensional sphere, notice how every chapter has a Math and Evidence button. Opening it shows you which of three distinct levels of evidence backs each visual: first, inspected Lean 4.35.0 source declarations and their published PASS receipt covering thirty-two modules and three hundred twenty-nine audited entries; second, live analytical calibrations computed directly in your browser, like our five-dimensional integrals and smooth harmonic modes; and third, researcher-reported frontier claims or pending simulation checkpoints whose exact source files remain clearly marked to connect.",
+      "As we return to the main five-dimensional sphere, notice how every chapter has a Math and Evidence button. Opening it shows you which distinct level of evidence backs each visual: first, machine-checked Lean 4.35.0 source declarations and their published PASS receipt—now spanning Modules thirty, thirty-one, thirty-two, and thirty-three across thirty-four Navier–Stokes modules and three hundred thirty-nine audited declarations; second, live analytical calibrations computed directly in your browser, like our five-dimensional integrals and smooth harmonic modes; and third, Track One’s completed eighty-six-thousand-six-hundred-three broadband three-D scaling summary alongside pending downloadable checkpoint files.",
     caption:
-      "Every claim carries an explicit badge: inspected Lean 4 source & receipt, live browser calibration, or reported frontier awaiting source/data.",
+      "Every claim carries an explicit badge: machine-checked Lean 4.35.0 source & receipt (Modules 30–33), live browser calibration, or observational DNS summary.",
     analogy:
-      "Like a well-curated museum exhibit that clearly labels which artifacts are carbon-dated originals under glass, which are working scale models you can turn by hand, and which are reserved pedestals awaiting incoming field crates.",
+      "Like a well-curated museum exhibit that clearly labels which artifacts are carbon-dated originals under glass, which are working scale models you can turn by hand, and which are field measurements from the lab.",
     watchFor:
       "The stage returns to the five-dimensional sphere with the research harmonic layer glowing smoothly.",
-    formula: "32 Lean modules · 329 audited declarations · PASS on Lean 4.35.0",
+    formula: "34 Lean modules · 339 audited declarations · PASS on Lean 4.35.0",
     keyChange: "Reviewing proof receipts & provenance categories",
-    evidenceIds: ["lean-bathtub-shell", "lean-capacity", "sphere-azimuthal-illustration"],
+    evidenceIds: ["lean-module-33-audit", "lean-bathtub-shell", "lean-capacity"],
+    focus: "sources",
+  }),
+  chapter({
+    id: "module-33-verified-ledger",
+    title: "Module 32 & Module 33: 34 modules, 339 declarations, zero warnings",
+    section: "Act VII · The Evidence Ledger & Your Turn",
+    spokenText:
+      "Let’s pause for one milestone on the formal verification ledger. All five analytical barriers from Act Five—the universal radial-weight ceiling, reciprocal concavity, the pure-inflow truncation counterexample, the five-dimensional Biot–Savart outflow cones, and the axial pressure-head scaling gap—are now formally proved in Module thirty-two as Theorems seventy-six through eighty. And Module thirty-three extends the authoritative Lean 4.35.0 Navier–Stokes audit to thirty-four modules, three hundred thirty-nine audited declarations, and sixty-one thousand nine hundred twenty canonical lines of code—part of eighty-seven canonical modules and one thousand six hundred sixty audited declarations sitewide—with zero errors, zero warnings, and standard axioms only.",
+    caption:
+      "Module 32 (Theorems 76–80) & Module 33 bring the Navier–Stokes Lean 4.35.0 audit to 34 modules / 339 declarations (61,920 canonical LOC; 1,660 declarations sitewide).",
+    analogy:
+      "Every steel beam in the bridge—from the five-dimensional foundation to the newest broadband reconnection barriers—has passed an automated mathematical inspector with zero unverified welds.",
+    watchFor:
+      "Open Math & Evidence to inspect the linked Module 30–32 Lean declarations and the Module 33 verification summary.",
+    formula: "34 NS modules · 339 decls · 61,920 LOC · 1,660 sitewide decls",
+    keyChange: "Inspecting Module 32 & Module 33 Lean 4.35.0 ledger",
+    evidenceIds: ["lean-module-33-audit", "frontier-radial-weight", "dns-re86k-broadband-3d"],
     focus: "sources",
   }),
   chapter({
@@ -874,6 +908,18 @@ export function sampleGuideFrame(index: number, progress: number): GuideFrame {
       };
       frame.cameraAzimuth = mix(-0.2, 0.35, t);
       break;
+    case "re86k-broadband-regime-split":
+      frame.research = {
+        enabled: true,
+        focus: "rings-re86k-broadband-3d-regime-split",
+        parameters: {
+          mode: 6,
+          amplitude: 0.72,
+          phase: mix(0, Math.PI, t),
+        },
+      };
+      frame.cameraAzimuth = mix(-0.12, 0.25, t);
+      break;
     case "capacity-bound":
       frame.scenario = "capacity";
       frame.cameraAzimuth = mix(0, 0.18, t);
@@ -918,6 +964,14 @@ export function sampleGuideFrame(index: number, progress: number): GuideFrame {
         parameters: { mode: 4, amplitude: 0.45, phase: mix(0, Math.PI / 2, t) },
       };
       frame.cameraAzimuth = mix(0.25, 0, t);
+      break;
+    case "module-33-verified-ledger":
+      frame.research = {
+        enabled: true,
+        focus: "modes",
+        parameters: { mode: 6, amplitude: 0.55, phase: mix(0, Math.PI / 2, t) },
+      };
+      frame.cameraAzimuth = mix(0, 0.3, t);
       break;
     case "data-and-reproducibility":
       frame.shell.capAngle = mix(Math.PI / 3, DEFAULT_SHELL.capAngle, t);

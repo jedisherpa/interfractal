@@ -317,6 +317,64 @@ function Re86kRegimeSplitDiagram() {
   );
 }
 
+function GlobalSectionAuditDiagram() {
+  return (
+    <ConceptFigure caption="Forensic Global Section Audit of Lean Modules 26–33 (Theorems 37–85) and 2D/3D DNS solvers against Module 25’s Zero-Global-Section standard.">
+      <svg
+        viewBox="0 0 540 256"
+        role="img"
+        aria-label="Global Section Audit scorecard: 6 GREEN (12.2%), 24 AMBER (49.0%), 19 RED (38.8%) across 49 theorems in Modules 26 to 33; plus three DNS and local-gauge errata: 0/22 high-Re runs allowed m=±1 or sym_z=False, 4.98e6x E0 reservoir normalization illusion, and Serrin p_harm local-ball sign flip."
+      >
+        <text x="20" y="22" className="research-svg-heading">
+          Global Section Audit · Modules 26–33 (49 Theorems)
+        </text>
+        {/* Stacked horizontal audit bar (total width 500px: 6/49=61px, 24/49=245px, 19/49=194px) */}
+        <rect x="20" y="38" width="61" height="28" rx="4" fill="#5fd3a4" fillOpacity="0.88" />
+        <rect x="84" y="38" width="242" height="28" rx="4" fill="#f7c77e" fillOpacity="0.88" />
+        <rect x="329" y="38" width="191" height="28" rx="4" fill="#ef8a7c" fillOpacity="0.88" />
+        <text x="50" y="57" textAnchor="middle" fill="#071913" fontWeight="600" fontSize="12">
+          6
+        </text>
+        <text x="205" y="57" textAnchor="middle" fill="#1e1708" fontWeight="600" fontSize="12">
+          24 AMBER (49.0%)
+        </text>
+        <text x="424" y="57" textAnchor="middle" fill="#230b09" fontWeight="600" fontSize="12">
+          19 RED (38.8%)
+        </text>
+
+        <text x="20" y="84" className="research-svg-small">
+          6 GREEN (12.2%): Thms 37, 39, 40, 43, 58, 62 — survive Zero-Global-Section Gate cleanly
+        </text>
+
+        {/* Three critical errata boxes */}
+        <rect x="20" y="98" width="500" height="44" rx="8" className="research-svg-panel" />
+        <text x="34" y="116" fill="#ef8a7c" fontSize="12.5" fontWeight="600">
+          1. Solver Blindspot: 0 / 22 high-ReΓ runs allowed m = ±1 or sym_z = False
+        </text>
+        <text x="34" y="133" className="research-svg-small">
+          m = 6 (32%) hit an artificial (6−1)² = 25 centrifugal wall; m = 1 was never scanned at 86k
+        </text>
+
+        <rect x="20" y="149" width="500" height="44" rx="8" className="research-svg-panel" />
+        <text x="34" y="167" className="research-svg-gold" fontSize="12.5" fontWeight="600">
+          2. E₀ Reservoir Illusion: 4.98×10⁶× cosmetic error masking
+        </text>
+        <text x="34" y="184" className="research-svg-small">
+          E_3D / E_tot = 2.01×10⁻⁷; local ball dE/dt can be +13.3|diss| &gt; 0 while global dE/dt &lt; 0
+        </text>
+
+        <rect x="20" y="200" width="500" height="44" rx="8" className="research-svg-panel" />
+        <text x="34" y="218" fill="#73d8dd" fontSize="12.5" fontWeight="600">
+          3. Serrin p_harm Local-Gauge Regression (22 theorems, all of Module 28)
+        </text>
+        <text x="34" y="235" className="research-svg-small">
+          p_harm = (a/2)(x²+y²−2z²) keeps Δp = 2Q to 8.4×10⁻¹⁵ yet flips local Piola &amp; tr(SΠ°) signs
+        </text>
+      </svg>
+    </ConceptFigure>
+  );
+}
+
 export function ResultDiagram({ number }: { number: number }) {
   switch (number) {
     case 1:
@@ -331,6 +389,8 @@ export function ResultDiagram({ number }: { number: number }) {
       return <PressureLedgerDiagram />;
     case 6:
       return <Re86kRegimeSplitDiagram />;
+    case 7:
+      return <GlobalSectionAuditDiagram />;
     default:
       return null;
   }

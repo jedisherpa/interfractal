@@ -121,10 +121,28 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
     analogy:
       "A single isolated high-frequency criticism (m₀ = 48) gets damped out by friction, and a perfectly symmetric echo chamber (m = 0) collapses inward (−88.7%). Only a broad, multi-angle chorus (broadband m₀ = 6) reorganizes into large-scale low-mode waves that sustain continuous 100.8× energy release instead of stalling.",
     scopeNote:
-      "Reported from Track 1’s completed ReΓ = 86,603 (ν = 2.5×10⁻⁶) pure-physical-viscosity 3D DNS scaling campaign alongside Module 33’s 34-module / 339-declaration Lean 4.35.0 audit. On the 5D sphere, selecting m = 6 or m = 48 illustrates the angular mode geometry while raw 3D DNS field arrays remain separate comparison artifacts.",
+      "Global Section Audit errata apply: 0 / 22 high-ReΓ 3D nonlinear DNS runs allowed the smooth axis-crossing mode m = ±1 or broke rigid S-symmetry (sym_z = True), so the broadband m = 6 (32.0%) inverse cascade ran into the solver’s artificial (6 − 1)² = 25 centrifugal wall, while E_bal_err normalized by the outer reservoir E₀ masked a 4.98×10⁶× scale gap (E_3D / E_tot = 2.01×10⁻⁷). An unconstrained m₀ = 1, sym_z = False run is required next.",
     evidenceNeeded: Object.freeze([
-      "Track 1 ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband vs. single-sector m₀ = 48 vs. axisymmetric DNS run diagnostics and spectra.",
-      "Module 33 Lean 4.35.0 public receipt sync (34 Navier–Stokes modules, 339 audited declarations, 61,920 canonical LOC).",
+      "Unconstrained 3D DNS run allowing smooth axis-crossing m = ±1 with sym_z = False and m = 1..5 linear stability scans at ReΓ = 86,603.",
+      "Local CKN ball energy-flux cocycle budgets E_{B_R}(t) rather than dead-reservoir E₀ normalization.",
+    ]),
+  }),
+  Object.freeze({
+    id: "rings-global-section-audit",
+    number: 7,
+    title: "Audit your own coordinates before declaring victory",
+    technicalTitle:
+      "Forensic Global Section Audit of Modules 26–33 (49 theorems) & 2D/3D DNS solvers",
+    formula: "6 GREEN · 24 AMBER · 19 RED · 0/22 m=±1",
+    explanation:
+      "A forensic audit checked every theorem in Modules 26–33 (Theorems 37–85) and every 2D/3D DNS solver against Module 25’s Zero-Global-Section standard. Every Lean theorem remains logically valid under its stated hypotheses, but 24 AMBER and 19 RED theorems smuggled in global-section assumptions—including a Serrin local harmonic pressure regression (p_harm flips local-ball Piola and tr(SΠ°) integrals freely while keeping Δp = 2Q to 8.4×10⁻¹⁵), punctured polar frames in Theorem 83, and eigenframe degeneracy in Theorem 82(b). On the solver side, 0 / 22 high-ReΓ 3D runs allowed m = ±1 or broke rigid sym_z = True, and normalizing energy balance by the dead outer reservoir E₀ created a 4.98×10⁶× cosmetic illusion.",
+    analogy:
+      "Checking whether a compass needle points north does not prove the ship is safe if you nailed the compass housing to the deck—and averaging a tiny cockpit fire over the temperature of the entire ocean makes the thermometer read zero.",
+    scopeNote:
+      "What survives cleanly: the 6 GREEN theorems (Theorems 37, 39, 40, 43, 58, 62), pointwise SO(3)-invariant sub-parts, and obstruction sub-parts (Theorems 75(c), 76(d2,e2), 77(d), 80(c), 81(d), 82(d), 85(c)). Next remediation: Module 34 (chart-safe local barriers) and an unconstrained m₀ = 1, sym_z = False 3D run.",
+    evidenceNeeded: Object.freeze([
+      "Module 34 (ChartSafeLocalBarriersAndGlobalSectionAudit.lean) replacing (c₁², c₃², ξ) with smooth SO(3) invariants (S₂, S₃, W₂, I₁, I₂) and local-ball cutoff flux cocycles.",
+      "Unconstrained m₀ = 1, sym_z = False 3D DNS with basis-free Lagrangian (Q, R, ωᵀSω, |Sω|²) tracking.",
     ]),
   }),
 ]);

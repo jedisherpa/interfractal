@@ -298,16 +298,32 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
   }),
   record({
     id: "dns-re86k-broadband-3d",
-    title: "Track 1 ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D reconnection scaling DNS",
+    title: "Track 1 ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D reconnection scaling DNS (with errata)",
     status: "related-source-inspected",
     sourceUrl: "https://math.paulcooper.ai",
     declarations: [],
     summary:
       "Completed pure-physical-viscosity 3D scaling campaign at ReΓ = 86,603 (ν = 2.5×10⁻⁶): broadband Act I amplifies +67.7% above Fine 2D (8.41× stretching, foc_θ = 3.14), axisymmetric core quenches −88.7%, single-sector m₀ = 48 quenches −16.4%, while broadband m₀ = 6 ignites a secondary low-m inverse cascade (m ≤ 24: 73.9%, m = 6 #1 at 32.0%) sustaining a 100.8× 3D dissipation plateau.",
     scope:
-      "Integrated into the visualizer’s Result 06 regime-split chart and m = 6 / m = 48 harmonic presets. Raw 3D DNS checkpoint arrays remain separate observational inputs in Compare Data.",
+      "Global Section Audit errata: 0 / 22 high-ReΓ 3D runs allowed smooth axis-crossing m = ±1 or broke rigid S-symmetry (sym_z = True), so the m = 6 cascade hit the solver’s artificial (6−1)² = 25 centrifugal wall; and normalizing E_bal_err by the outer reservoir E₀ masked a 4.98×10⁶× scale gap (E_3D / E_tot = 2.01×10⁻⁷). An unconstrained m₀ = 1, sym_z = False run is required next.",
     assumptions: [
-      "Pure physical viscosity ν = 2.5×10⁻⁶ (ReΓ = 86,603) with no artificial hyperviscosity; broadband m₀ = 6 compared head-to-head against single-sector m₀ = 48 and axisymmetric m = 0.",
+      "Pure physical viscosity ν = 2.5×10⁻⁶ (ReΓ = 86,603) inside the sym_z = True cylindrical sector solver (m = ±1 excluded).",
+      "Local CKN ball energy-flux cocycle budgets E_{B_R}(t) are required to replace dead-reservoir E₀ normalization.",
+    ],
+  }),
+  record({
+    id: "global-section-audit-26-33",
+    title: "Forensic Global Section Audit · Modules 26–33 & DNS Solvers",
+    status: "related-source-inspected",
+    sourceUrl: "https://math.paulcooper.ai",
+    declarations: [],
+    summary:
+      "Line-by-line evaluation of all 49 theorems in Modules 26–33 (Theorems 37–85) against Module 25’s Zero-Global-Section standard: 6 GREEN (12.2% — Thms 37, 39, 40, 43, 58, 62), 24 AMBER (49.0%), and 19 RED (38.8%). Every Lean theorem is logically valid under its stated hypotheses, but hidden global frames, eigenframe degeneracies (Thm 82(b)), punctured polar frames (Thm 83), and Serrin local harmonic pressure regressions (22 theorems, including all of Module 28) were identified.",
+    scope:
+      "Establishes the 7-point Zero-Global-Section Gate and motivates Module 34 (ChartSafeLocalBarriersAndGlobalSectionAudit.lean) plus an unconstrained m₀ = 1, sym_z = False 3D DNS run.",
+    assumptions: [
+      "On any finite ball B_R, Serrin’s p_harm = (a/2)(x² + y² − 2z²) preserves Δp = 2Q to 8.4×10⁻¹⁵ while flipping local-ball Piola and tr(SΠ°) integrals freely.",
+      "Global dE/dt < 0 does not prevent local blowup: Demo D shows local dE_{B_R}/dt = +13.3|diss| > 0 while global dE/dt < 0.",
     ],
   }),
 ]);

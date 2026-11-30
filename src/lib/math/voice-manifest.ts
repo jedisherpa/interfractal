@@ -43,6 +43,7 @@ export const VOICE_TRACKS: Readonly<Record<string, VoiceTrackEntry>> = Object.fr
   "outflow-viscosity-leverage": Object.freeze({ src: "/math/voice/outflow-viscosity-leverage.mp3", duration: 37.56 }),
   "reading-the-sources": Object.freeze({ src: "/math/voice/reading-the-sources.mp3", duration: 46.2 }),
   "module-33-verified-ledger": Object.freeze({ src: "/math/voice/module-33-verified-ledger.mp3", duration: 49.22 }),
+  "global-section-audit-errata": Object.freeze({ src: "/math/voice/global-section-audit-errata.mp3", duration: 58.66 }),
   "data-and-reproducibility": Object.freeze({ src: "/math/voice/data-and-reproducibility.mp3", duration: 31.8 }),
   "evidence-and-explore": Object.freeze({ src: "/math/voice/evidence-and-explore.mp3", duration: 33.31 }),
 });

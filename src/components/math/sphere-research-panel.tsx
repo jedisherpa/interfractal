@@ -33,6 +33,7 @@ const TOPIC_LABELS = [
   "Outflow cones",
   "Pressure ledger",
   "Re 86.6k 3D split",
+  "Global section audit",
 ];
 
 function displayNumber(value: number) {

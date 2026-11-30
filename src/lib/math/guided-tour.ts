@@ -678,6 +678,23 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
     focus: "sources",
   }),
   chapter({
+    id: "global-section-audit-errata",
+    title: "Result 07 · The Forensic Global Section Audit: catching hidden frames",
+    section: "Act VII · The Evidence Ledger & Your Turn",
+    spokenText:
+      "Honest science does not stop when a proof passes or a simulation finishes—it audits its own coordinates. A forensic Global Section Evaluation checked all forty-nine Lean theorems in Modules twenty-six through thirty-three against Module twenty-five’s Zero-Global-Section standard. Every theorem is logically valid under its formal hypotheses, yet only six earned a clean green rating, while twenty-four amber and nineteen red theorems smuggled in hidden global frames, Serrin local harmonic pressure gaps, or punctured polar coordinates. Even more strikingly, zero out of twenty-two high-Reynolds three-D runs allowed the smooth axis-crossing mode m equals one—shown here on the sphere—or broke rigid z-symmetry, meaning the m equals six cascade hit an artificial centrifugal wall while dead-reservoir energy normalization masked a five-million-fold scale gap. That audit defines our next step: chart-safe Module thirty-four and an unconstrained m equals one three-D run.",
+    caption:
+      "Forensic audit of Modules 26–33 & DNS: 6 GREEN, 24 AMBER, 19 RED; 0 / 22 high-ReΓ runs allowed m = ±1 or sym_z = False; E₀ normalization masked a 4.98×10⁶× scale gap.",
+    analogy:
+      "Checking a compass needle does not prove a ship is safe if you nailed the compass housing to the deck—and averaging a tiny cockpit fire over the temperature of the whole ocean makes the thermometer read zero.",
+    watchFor:
+      "The sphere switches to the excluded axis-crossing mode m = 1 while the Result 07 Global Section Audit scorecard lists the exact findings and remediation plan.",
+    formula: "6 GREEN · 24 AMBER · 19 RED · 0/22 m = ±1 · 4.98×10⁶× E₀ gap",
+    keyChange: "Switching sphere to excluded mode m = 1 · Global Section Audit",
+    evidenceIds: ["global-section-audit-26-33", "dns-re86k-broadband-3d", "lean-module-33-audit"],
+    focus: "research",
+  }),
+  chapter({
     id: "data-and-reproducibility",
     title: "Comparing observations and exporting a reproducible experiment",
     section: "Act VII · The Evidence Ledger & Your Turn",
@@ -972,6 +989,14 @@ export function sampleGuideFrame(index: number, progress: number): GuideFrame {
         parameters: { mode: 6, amplitude: 0.55, phase: mix(0, Math.PI / 2, t) },
       };
       frame.cameraAzimuth = mix(0, 0.3, t);
+      break;
+    case "global-section-audit-errata":
+      frame.research = {
+        enabled: true,
+        focus: "rings-global-section-audit",
+        parameters: { mode: 1, amplitude: 0.72, phase: mix(0, Math.PI, t) },
+      };
+      frame.cameraAzimuth = mix(-0.1, 0.25, t);
       break;
     case "data-and-reproducibility":
       frame.shell.capAngle = mix(Math.PI / 3, DEFAULT_SHELL.capAngle, t);

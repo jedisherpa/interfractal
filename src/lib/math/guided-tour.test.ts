@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { GUIDE_CHAPTERS, sampleGuideFrame } from "./guided-tour.ts";
 import { evaluateShell, sliceGeometry, validateShellParameters } from "./kernel.ts";
+import { evaluateLocalChart, validateLocalChartParameters } from "./local-chart.ts";
 import { evaluateSelection } from "./selection.ts";
 import {
   parseSphereResearchState,
@@ -36,7 +37,7 @@ function close(actual: number, expected: number, tolerance = 1e-11) {
 describe("guided sphere demonstration", () => {
   it("supplies valid, finite, complete application inputs throughout every chapter", () => {
     const scenarios = new Set<string>();
-    assert.ok(GUIDE_CHAPTERS.length >= 35, "Expanded multi-act walkthrough has at least 35 chapters");
+    assert.ok(GUIDE_CHAPTERS.length >= 43, "Expanded multi-act walkthrough has at least 43 chapters");
     for (let index = 0; index < GUIDE_CHAPTERS.length; index += 1) {
       const chapter = GUIDE_CHAPTERS[index]!;
       assert.ok(chapter.analogy.trim().length > 20, `Chapter ${chapter.id} has a relatable analogy`);
@@ -45,6 +46,7 @@ describe("guided sphere demonstration", () => {
       for (let step = 0; step <= 40; step += 1) {
         const value = sampleGuideFrame(index, step / 40);
         validateShellParameters(value.shell);
+        validateLocalChartParameters(value.localChart);
         parseSphereResearchState(value.research);
         assert.ok(value.selection.massFraction >= 0 && value.selection.massFraction <= 1);
         assert.ok(value.selection.sourceOffset >= 0 && value.selection.sourceOffset <= 3.5);
@@ -74,14 +76,29 @@ describe("guided sphere demonstration", () => {
     }
     assert.deepEqual([...scenarios].sort(), [
       "capacity",
+      "local-chart",
       "outflow",
       "ring",
       "selection",
       "shell",
       "wall",
     ]);
-    assert.equal(sampleGuideFrame(0, 0).scenario, "shell");
+    assert.equal(sampleGuideFrame(0, 0).scenario, "local-chart");
     assert.equal(sampleGuideFrame(GUIDE_CHAPTERS.length - 1, 1).scenario, "shell");
+
+    // Verify Act 0 Edition 03 Zero-Global-Section Local Chart invariants
+    const serrinStart = evaluateLocalChart(frame("serrin-pharm-gauge", 0).localChart);
+    const serrinEnd = evaluateLocalChart(frame("serrin-pharm-gauge", 1).localChart);
+    assert.equal(serrinStart.laplacianResidual, 0);
+    assert.equal(serrinEnd.laplacianResidual, 0);
+    assert.ok(serrinStart.localPiolaIntegral < 0 && serrinEnd.localPiolaIntegral > 0);
+
+    const fluxStart = evaluateLocalChart(frame("local-flux-vs-global-energy", 0).localChart);
+    const fluxEnd = evaluateLocalChart(frame("local-flux-vs-global-energy", 1).localChart);
+    assert.ok(fluxStart.localEnergyRateRatio < 0 && fluxEnd.localEnergyRateRatio > 13);
+
+    assert.equal(frame("axis-crossing-m1-mode", 0).localChart.colorMode, "invariants");
+    assert.equal(frame("axis-crossing-m1-mode", 1).localChart.colorMode, "eigenframe-defect");
   });
 
   it("changes visible slices and camera while retaining the full-domain calculation", () => {

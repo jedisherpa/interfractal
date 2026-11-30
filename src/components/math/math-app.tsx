@@ -50,6 +50,12 @@ import {
   DEFAULT_SPHERE_RESEARCH_STATE,
   type SphereResearchState,
 } from "../../lib/math/sphere-research-state.ts";
+import {
+  DEFAULT_LOCAL_CHART,
+  evaluateLocalChart,
+  type LocalChartColorMode,
+  type LocalChartParameters,
+} from "../../lib/math/local-chart.ts";
 import { useEvaluation } from "./use-evaluation.ts";
 import { DataTable } from "./data-table.tsx";
 import { ComparisonChart } from "./comparison-chart.tsx";
@@ -65,11 +71,20 @@ import "./math.css";
 const MathScene = lazy(() => import("./math-scene.tsx").then((m) => ({ default: m.MathScene })));
 const SCENARIOS = [
   {
+    id: "local-chart",
+    title: "Local chart B_R",
+    icon: CircleDot,
+    subtitle: "Zero-global-section local chart",
+    kind: "Edition 03 · Latest",
+    description:
+      "No pinned North–South spindle or global energy tank. Inspect an isotropic local ball B_R overlapped by neighbor charts, flex Serrin’s harmonic gauge p_harm while Δp = 2Q stays exact, and watch m = ±1 cross the center freely.",
+  },
+  {
     id: "shell",
     title: "Shell & cap",
     icon: Layers3,
     subtitle: "A slice through five dimensions",
-    kind: "Exact calibration",
+    kind: "Edition 02 · Exact calibration",
     description:
       "Slide through the hidden 4th and 5th dimensions like an MRI scanner. Watch the visible 3D slice change size while the full 5D integral underneath stays rock-steady.",
   },
@@ -78,7 +93,7 @@ const SCENARIOS = [
     title: "Optimal selection",
     icon: ScanLine,
     subtitle: "Fill the highest scores first",
-    kind: "Discrete optimum",
+    kind: "Edition 02 · Discrete optimum",
     description:
       "The bathtub principle in 5D: an off-center biharmonic source ranks all 2,048 five-dimensional samples, and the gold region fills the highest scores first until your mass budget is spent.",
   },
@@ -87,7 +102,7 @@ const SCENARIOS = [
     title: "Capacity bound",
     icon: CircleDot,
     subtitle: "The speed-and-pinch exponent budget",
-    kind: "Formal reference",
+    kind: "Edition 02 · Formal reference",
     description:
       "Module 31 Theorem 71 proves that radial intensity growth (p) and radius shrinkage (c_R) share a strict budget (2p + c_R ≤ 1) under the theorem’s capacity hypotheses.",
   },
@@ -96,7 +111,7 @@ const SCENARIOS = [
     title: "Ring shedding",
     icon: Orbit,
     subtitle: "Explore the reported fourth-power law",
-    kind: "Reported prediction",
+    kind: "Edition 02 · Reported prediction",
     description:
       "Under a fourth-power law (Peᵣ* ∝ ReΓ⁴), doubling the circulation Reynolds number multiplies the predicted shedding threshold by sixteen. The torus is a geometric schematic.",
   },
@@ -105,7 +120,7 @@ const SCENARIOS = [
     title: "Wall & turnover",
     icon: Waves,
     subtitle: "Compare relative scales across regimes",
-    kind: "Relative scaling",
+    kind: "Edition 02 · Relative scaling",
     description:
       "Compare two gears from Module 31 Theorem 74: bleed onset grows with the square root of ReΓ, while turnover radius tightens with viscosity ν^(2/β*) at fixed prefactors.",
   },
@@ -114,7 +129,7 @@ const SCENARIOS = [
     title: "One-sided outflow",
     icon: Sparkles,
     subtitle: "The one-way radial check valve",
-    kind: "Local diagnostic",
+    kind: "Edition 02 · Local diagnostic",
     description:
       "In Module 31 Theorem 75, inward motion (uᵣ < 0) is stabilizing and reads zero; only outward radial push (uᵣ > 0) raises the diagnostic toward the strict ceiling of 2.",
   },
@@ -295,7 +310,10 @@ const INTERACTION_KEYS = [
 ];
 
 export function MathApp() {
-  const [manualScenario, setScenario] = useState<MathScenario>("shell");
+  const [manualScenario, setScenario] = useState<MathScenario>("local-chart");
+  const [manualLocalChart, setLocalChart] = useState<LocalChartParameters>({
+    ...DEFAULT_LOCAL_CHART,
+  });
   const [manualResearch, setResearch] = useState<SphereResearchState>(
     DEFAULT_SPHERE_RESEARCH_STATE,
   );
@@ -327,6 +345,7 @@ export function MathApp() {
     ? sampleGuideFrame(tour.index, tour.reducedMotion ? 1 : tour.progress)
     : null;
   const scenario = guide?.scenario ?? manualScenario;
+  const localChart = useStableObject(guide?.localChart ?? manualLocalChart);
   const shell = useStableObject(guide?.shell ?? manualShell);
   const selection = useStableObject(guide?.selection ?? manualSelection);
   const view = useStableObject(guide?.view ?? manualView);
@@ -352,7 +371,9 @@ export function MathApp() {
   const setPicked = (point: Vec5 | null) =>
     setPointSelection(point ? { point, geometryKey } : null);
   const evaluation = useEvaluation(shell, selection);
+  const localChartEval = useMemo(() => evaluateLocalChart(localChart), [localChart]);
   const active = SCENARIOS.find((s) => s.id === scenario)!;
+  const isLocalChart = scenario === "local-chart";
   const isField = scenario === "shell" || scenario === "selection" || scenario === "capacity";
   const researchActive = scenario === "shell" && research.enabled;
   const researchResult = ANALYTICAL_RESULTS.find((result) => result.id === research.focus);
@@ -408,6 +429,7 @@ export function MathApp() {
   function takeControl() {
     if (!guide) return;
     setScenario(guide.scenario);
+    setLocalChart({ ...guide.localChart });
     setShell({ ...guide.shell });
     setSelection({ ...guide.selection });
     setView({ ...guide.view });
@@ -555,6 +577,7 @@ export function MathApp() {
   };
   const reset = () => {
     tour.close();
+    setLocalChart({ ...DEFAULT_LOCAL_CHART });
     setResearch(DEFAULT_SPHERE_RESEARCH_STATE);
     setShell({ ...DEFAULT_SHELL });
     setSelection({ ...DEFAULT_SELECTION });
@@ -644,6 +667,32 @@ export function MathApp() {
         </div>
       </header>
 
+      <div className="math-editions" role="navigation" aria-label="Canonical visualizer editions">
+        <span className="math-editions-label">Canonical editions</span>
+        <button
+          type="button"
+          className={isLocalChart ? "active" : ""}
+          aria-pressed={isLocalChart}
+          onClick={() => chooseScenario("local-chart")}
+        >
+          <strong>Ed. 03</strong> Zero-Global-Section Local Chart
+          <span className="math-edition-tag">Latest</span>
+        </button>
+        <button
+          type="button"
+          className={!isLocalChart ? "active" : ""}
+          aria-pressed={!isLocalChart}
+          onClick={() => {
+            if (isLocalChart) chooseScenario("shell");
+          }}
+        >
+          <strong>Ed. 02</strong> 5D Sphere &amp; Research
+        </button>
+        <a href="/environment?funnel=1" className="math-edition-link">
+          <strong>Ed. 01</strong> Original Hopf Funnel
+        </a>
+      </div>
+
       <nav className="math-scenarios" aria-label="Mathematical scenarios">
         {SCENARIOS.map((s) => (
           <button
@@ -658,8 +707,10 @@ export function MathApp() {
         ))}
       </nav>
 
-      <div className={`math-workspace${scenario === "shell" ? " math-workspace--sphere" : ""}`}>
-        {/* LEFT FLANKING RAIL: Simple Spatial, 5D Slice & Primary Geometry Controls */}
+      <div
+        className={`math-workspace${scenario === "shell" || isLocalChart ? " math-workspace--sphere" : ""}`}
+      >
+        {/* LEFT FLANKING RAIL: Simple Spatial, Local Chart, 5D Slice & Primary Geometry Controls */}
         <aside
           className="math-rail math-rail--left"
           aria-label="Geometry and coordinate controls"
@@ -673,10 +724,60 @@ export function MathApp() {
             <div className="math-controls-heading">
               <h2>
                 <SlidersHorizontal size={17} />
-                {isField ? "5D space & slice" : "Model parameters"}
+                {isLocalChart
+                  ? "Local chart B_R"
+                  : isField
+                    ? "5D space & slice"
+                    : "Model parameters"}
               </h2>
               <button onClick={reset}>Reset</button>
             </div>
+
+            {isLocalChart && (
+              <section className="math-control-section" data-section-focus="geometry">
+                <h3>
+                  Local CKN ball <small>no global pole</small>
+                </h3>
+                <Slider
+                  label="Ball radius R"
+                  value={localChart.ballRadius}
+                  min={0.4}
+                  max={2.2}
+                  step={0.05}
+                  onChange={(v) => setLocalChart((c) => ({ ...c, ballRadius: v }))}
+                />
+                <Slider
+                  label="Axis-crossing m = ±1"
+                  value={localChart.axisCrossingShift}
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  onChange={(v) => setLocalChart((c) => ({ ...c, axisCrossingShift: v }))}
+                />
+                <Slider
+                  label="∂B_R flux inflow (× |diss|)"
+                  value={localChart.boundaryFluxInflow}
+                  min={-2}
+                  max={18}
+                  step={0.1}
+                  onChange={(v) => setLocalChart((c) => ({ ...c, boundaryFluxInflow: v }))}
+                />
+                <label className="math-check">
+                  <input
+                    type="checkbox"
+                    checked={localChart.showNeighbors}
+                    onChange={(e) =>
+                      setLocalChart((c) => ({ ...c, showNeighbors: e.target.checked }))
+                    }
+                  />{" "}
+                  Show overlapping neighbor charts
+                </label>
+                <p className="math-note">
+                  With no pinned cylindrical rod, m = ±1 crosses r = 0 freely (sym_z = False) and
+                  boundary flux drives local energy dE/dt independently of global decay.
+                </p>
+              </section>
+            )}
 
             {isField && (
               <>
@@ -877,6 +978,7 @@ export function MathApp() {
                       wallRelativeScale={bleedScale}
                       outflowValue={outflow}
                       researchPattern={researchActive ? research.parameters : undefined}
+                      localChart={isLocalChart ? localChart : undefined}
                       guidedCameraAzimuth={
                         guide && !tour.reducedMotion ? guide.cameraAzimuth : undefined
                       }
@@ -892,15 +994,23 @@ export function MathApp() {
               </div>
             )}
             <div className="math-stage-label">
-              <span className="cyan-key">{isField ? "5D domain" : "Geometry schematic"}</span>
+              <span className="cyan-key">
+                {isLocalChart
+                  ? "Local ball B_R"
+                  : isField
+                    ? "5D domain"
+                    : "Geometry schematic"}
+              </span>
               <span className="gold-key">
-                {scenario === "selection"
-                  ? "Selected mass"
-                  : scenario === "shell"
-                    ? "Angular cap"
-                    : scenario === "capacity"
-                      ? "Reference shell"
-                      : "Current diagnostic"}
+                {isLocalChart
+                  ? "Flux & m = ±1 crossing"
+                  : scenario === "selection"
+                    ? "Selected mass"
+                    : scenario === "shell"
+                      ? "Angular cap"
+                      : scenario === "capacity"
+                        ? "Reference shell"
+                        : "Current diagnostic"}
               </span>
             </div>
             {researchActive &&
@@ -961,6 +1071,30 @@ export function MathApp() {
             aria-live={tour.running ? "off" : "polite"}
             aria-atomic="true"
           >
+            {isLocalChart && (
+              <>
+                <Metric
+                  label="Δp − 2Q residual"
+                  value={fmt(localChartEval.laplacianResidual, 3)}
+                  detail="Identically 0 under Serrin p_harm"
+                />
+                <Metric
+                  label="Local ∫ tr(SΠ°_harm)"
+                  value={fmt(localChartEval.localPiolaIntegral, 4)}
+                  detail="8π a R³ · flips freely with gauge a"
+                  accent
+                />
+                <Metric
+                  label="Local dE/dt / |diss|"
+                  value={`${localChartEval.localEnergyRateRatio >= 0 ? "+" : ""}${fmt(localChartEval.localEnergyRateRatio, 3)}×`}
+                  detail={
+                    localChartEval.localEnergyRateRatio > 0
+                      ? "Local surge while global dE/dt < 0"
+                      : "Net local dissipation on B_R"
+                  }
+                />
+              </>
+            )}
             {scenario === "shell" && (
               <>
                 <Metric
@@ -1101,7 +1235,7 @@ export function MathApp() {
             </p>
           )}
           <p className="math-explanation">{active.description}</p>
-          {scenario === "shell" && (
+          {(scenario === "shell" || isLocalChart) && (
             <SphereResearchPanel
               state={research}
               onChange={(next) => {
@@ -1135,7 +1269,7 @@ export function MathApp() {
           )}
         </section>
 
-        {/* RIGHT FLANKING RAIL: Guided Walkthrough & Wave / Time / Diagnostic Controls */}
+        {/* RIGHT FLANKING RAIL: Guided Walkthrough & Gauge / Wave / Time / Diagnostic Controls */}
         <aside
           className="math-controls math-rail math-rail--right"
           aria-label="Model and view controls"
@@ -1181,14 +1315,57 @@ export function MathApp() {
             <div className="math-controls-heading">
               <h2>
                 <Waves size={17} />
-                {scenario === "shell"
-                  ? "Waves & time memory"
-                  : scenario === "selection"
-                    ? "Selection budget"
-                    : "Scaling & thresholds"}
+                {isLocalChart
+                  ? "Gauge & invariants"
+                  : scenario === "shell"
+                    ? "Waves & time memory"
+                    : scenario === "selection"
+                      ? "Selection budget"
+                      : "Scaling & thresholds"}
               </h2>
               <button onClick={reset}>Reset all</button>
             </div>
+
+            {isLocalChart && (
+              <section className="math-control-section" data-section-focus="diagnostics">
+                <h3>
+                  Serrin local gauge <span className="math-formula">p_harm</span>
+                </h3>
+                <Slider
+                  label="Harmonic gauge a"
+                  value={localChart.serrinGauge}
+                  min={-3}
+                  max={3}
+                  step={0.05}
+                  onChange={(v) => setLocalChart((c) => ({ ...c, serrinGauge: v }))}
+                />
+                <div className="math-equation">p_harm = (a/2)(x² + y² − 2z²)</div>
+                <div className="math-chart-modes" role="group" aria-label="Local chart surface coloring">
+                  {(
+                    [
+                      ["invariants", "Smooth SO(3) invariants"],
+                      ["serrin-gauge", "Serrin p_harm saddle"],
+                      ["eigenframe-defect", "Z₂ eigenframe seam"],
+                    ] as readonly [LocalChartColorMode, string][]
+                  ).map(([modeId, label]) => (
+                    <button
+                      key={modeId}
+                      type="button"
+                      className="math-secondary"
+                      aria-pressed={localChart.colorMode === modeId}
+                      onClick={() => setLocalChart((c) => ({ ...c, colorMode: modeId }))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="math-note">
+                  Smooth invariants (S₂ = {fmt(localChartEval.invariantS2, 3)}, Q ={" "}
+                  {fmt(localChartEval.invariantQ, 3)}) have zero frame jumps. Switching to the
+                  eigenframe seam reveals the Z₂ cowlick where λ₁ = λ₂.
+                </p>
+              </section>
+            )}
 
             {scenario === "shell" && (
               <>

@@ -13,6 +13,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import type { MathSceneProps, Vec5 } from "../../lib/math/types.ts";
 import { SphereResearchLayer } from "./sphere-research-layer.tsx";
+import { LocalChartScene } from "./local-chart-scene.tsx";
 import {
   capBoundary,
   isSelected,
@@ -739,20 +740,25 @@ export function MathScene(props: MathSceneProps) {
   const ringCore = 1.8 * Math.max(props.ringAspectRatio, 0);
   const wallHeight = wallDisplayHeight(props.wallRelativeScale);
   const outflowExtent = Math.max(outflowDisplayHeight(props.outflowValue), OUTFLOW_BOUNDARY_HEIGHT);
+  const localBallRadius = props.localChart?.ballRadius ?? 1.35;
   const radius = geometric
     ? Math.max(props.shell.outerRadius, 0.5)
-    : props.scenario === "ring"
-      ? 1.8 + ringCore
-      : props.scenario === "wall"
-        ? Math.hypot(2.35, wallHeight / 2 + 0.2, 1.5)
-        : Math.hypot(1.7, outflowExtent / 2 + 0.3);
+    : props.scenario === "local-chart"
+      ? Math.max(localBallRadius * 1.75, 1.4)
+      : props.scenario === "ring"
+        ? 1.8 + ringCore
+        : props.scenario === "wall"
+          ? Math.hypot(2.35, wallHeight / 2 + 0.2, 1.5)
+          : Math.hypot(1.7, outflowExtent / 2 + 0.3);
   const groundY = geometric
     ? -props.shell.outerRadius * 1.12
-    : props.scenario === "ring"
-      ? -ringCore - 0.25
-      : props.scenario === "wall"
-        ? -wallHeight / 2 - 0.11
-        : -outflowExtent / 2 - 0.06;
+    : props.scenario === "local-chart"
+      ? -localBallRadius * 1.38
+      : props.scenario === "ring"
+        ? -ringCore - 0.25
+        : props.scenario === "wall"
+          ? -wallHeight / 2 - 0.11
+          : -outflowExtent / 2 - 0.06;
   const onLost = useCallback(() => setContextLost(true), []);
   const tryAgain = useCallback(() => {
     setContextLost(false);
@@ -799,9 +805,11 @@ export function MathScene(props: MathSceneProps) {
             fallback={<Fallback onRetry={tryAgain} />}
             className="cursor-grab active:cursor-grabbing"
             aria-label={
-              geometric
-                ? "Interactive mathematical slice or projection. Drag to orbit and select a sample to inspect its original five coordinates."
-                : "Interactive schematic diagnostic. Drag to orbit."
+              props.scenario === "local-chart"
+                ? "Interactive zero-global-section local chart ball with overlapping neighbor charts, Serrin harmonic gauge saddle, boundary flux arrows, and smooth axis-crossing m=1 ribbon."
+                : geometric
+                  ? "Interactive mathematical slice or projection. Drag to orbit and select a sample to inspect its original five coordinates."
+                  : "Interactive schematic diagnostic. Drag to orbit."
             }
           >
             <color attach="background" args={[INK]} />
@@ -818,6 +826,9 @@ export function MathScene(props: MathSceneProps) {
               guidedAzimuth={props.guidedCameraAzimuth}
             />
             <ReferenceFrame radius={radius} groundY={groundY} axes={geometric} />
+            {props.scenario === "local-chart" ? (
+              <LocalChartScene params={props.localChart} />
+            ) : null}
             {geometric ? (
               props.view.mode === "projection" ? (
                 <PointCloud

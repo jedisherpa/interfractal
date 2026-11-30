@@ -144,6 +144,82 @@
   font-family: var(--font-mono);
   font-size: 12px;
 }
+.math-editions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 28px;
+  border-bottom: 1px solid var(--m-line);
+  background: #071018;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.math-editions-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7c94a5;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.math-editions button,
+.math-editions .math-edition-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid #253642;
+  background: #0d1822;
+  color: #a6bcc9;
+  font-size: 12.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+.math-editions button strong,
+.math-editions .math-edition-link strong {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--m-cyan);
+  font-weight: 600;
+}
+.math-editions button:hover,
+.math-editions .math-edition-link:hover {
+  background: #152533;
+  color: var(--m-text);
+  border-color: #3d5768;
+}
+.math-editions button.active {
+  background: #14323d;
+  border-color: #63c5cc;
+  color: #e9f8fa;
+}
+.math-edition-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #2f281b;
+  border: 1px solid #6b5635;
+  color: var(--m-gold);
+}
+.math-chart-modes {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+}
+.math-chart-modes button {
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 13px;
+}
+.math-chart-modes button[aria-pressed="true"] {
+  border-color: #65c8cf;
+  background: #15323d;
+  color: #baf4f7;
+}
 .math-scenarios {
   display: flex;
   gap: 6px;

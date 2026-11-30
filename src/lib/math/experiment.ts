@@ -303,6 +303,7 @@ export function parseExperiment(input: string | unknown): RestoredExperiment {
   if (raw.kind !== "interfractal-experiment")
     return fail("kind", "expected interfractal-experiment");
   const scenarios: readonly unknown[] = [
+    "local-chart",
     "shell",
     "selection",
     "capacity",

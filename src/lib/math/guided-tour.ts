@@ -11,6 +11,7 @@ import {
   DEFAULT_SPHERE_RESEARCH_STATE,
   type SphereResearchState,
 } from "./sphere-research-state.ts";
+import { DEFAULT_LOCAL_CHART, type LocalChartParameters } from "./local-chart.ts";
 import { VOICE_TRACKS } from "./voice-manifest.ts";
 
 /** Narration is about the visible calculation, not an inferred fluid trajectory. */
@@ -44,6 +45,7 @@ export interface GuideFrame {
   selection: SelectionParameters;
   view: ViewParameters;
   research: SphereResearchState;
+  localChart: LocalChartParameters;
   reGamma: number;
   ringAspectRatio: number;
   nu: number;
@@ -66,9 +68,77 @@ function chapter(input: Omit<GuideChapter, "seconds">): GuideChapter {
 
 export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
   chapter({
+    id: "meet-local-chart",
+    title: "No pinned poles: stepping inside a local chart ball",
+    section: "Act 0 · Edition 03 · Zero-Global-Section Local Chart",
+    spokenText:
+      "Welcome to Edition Three of Interfractal—the Zero-Global-Section Local Chart. Notice immediately what is missing on stage: there is no permanent North–South spindle, no global latitude–longitude cage, and no fixed symmetry axis nailed to the room. Instead, you are looking at an isotropic local ball B sub R overlapped by neighboring local charts U two and U three. Its colors come purely from smooth, rotation-invariant polynomials—so spinning the camera or changing local coordinates never creates a jump or a cowlick. You can switch back to Canonical Edition Two—the five-dimensional sphere—or Edition One at any time using the edition bar above.",
+    caption:
+      "Edition 03 removes the pinned global axis: an isotropic local ball B_R overlapped by neighbor charts, colored purely by smooth SO(3) invariants.",
+    analogy:
+      "Instead of nailing one giant compass housing to the deck of a ship, you carry overlapping local maps glued cleanly across their borders—with no artificial North Pole distorting the territory.",
+    watchFor:
+      "The camera orbits the local ball B_R and its overlapping neighbor charts U₂ and U₃ with zero polar pinch.",
+    formula: "Smooth SO(3) ring: (S₂, S₃, W₂, Q, R) on B_R",
+    keyChange: "Edition 03 · Orbiting zero-global-section local chart B_R",
+    evidenceIds: ["global-section-audit-26-33", "lean-module-33-audit"],
+    focus: "stage",
+  }),
+  chapter({
+    id: "serrin-pharm-gauge",
+    title: "The Serrin tidal gauge: flipping local pressure without changing Δp = 2Q",
+    section: "Act 0 · Edition 03 · Zero-Global-Section Local Chart",
+    spokenText:
+      "Why can’t you borrow global pressure shortcuts inside a finite local ball? Watch the Serrin harmonic gauge slider sweep from negative two point two to positive two point two. Inside B sub R, we are adding a smooth tidal saddle—p harm equals a over two times x squared plus y squared minus two z squared. Its Laplacian is identically zero, so the pressure-Poisson readout Delta p minus two Q stays rock-steady at exact zero! Yet watch the local Piola integral readout right next to it: it flips completely from a large negative number to a large positive number. Any local barrier that ignores this harmonic gauge freedom can be fooled.",
+    caption:
+      "Adding Serrin’s harmonic saddle p_harm = (a/2)(x² + y² − 2z²) leaves Δp = 2Q identically unchanged (residual 0) while flipping ∫_{B_R} tr(SΠ°) freely from negative to positive.",
+    analogy:
+      "Tilting the entire floor of a room smoothly doesn’t change how bumpy the carpet is locally, yet it completely flips which way a marble rolls across the floor.",
+    watchFor:
+      "The lavender-and-gold saddle flexes inside B_R and the local Piola integral flips sign while Δp − 2Q stays exactly 0.",
+    formula: "p_harm = (a/2)(x²+y²−2z²)  ⇒  Δp_harm = 0,  ∫ tr(SΠ°_harm) = 8πaR³",
+    keyChange: "Driving: Serrin harmonic gauge a (−2.2 → +2.2)",
+    evidenceIds: ["global-section-audit-26-33"],
+    focus: "diagnostics",
+  }),
+  chapter({
+    id: "local-flux-vs-global-energy",
+    title: "Boundary flux vs. the ocean illusion: local energy can surge while the tank cools",
+    section: "Act 0 · Edition 03 · Zero-Global-Section Local Chart",
+    spokenText:
+      "Our forensic audit caught a second blindspot: normalizing energy error by a giant, quiet outer reservoir masked a five-million-fold scale gap. Worse, global energy decay says nothing against local blowup. Watch the boundary flux arrows around B sub R flip from cool cyan outflow to glowing gold inflow, climbing to plus thirteen point three times local dissipation! Even when the whole surrounding tank is losing energy overall, a focused stream pouring across the boundary of a tiny local ball can make local energy surge rapidly upward. That is why chart-safe analysis tracks local boundary-flux cocycles on B sub R.",
+    caption:
+      "Local energy dE_{B_R}/dt can surge to +13.3× local dissipation via boundary inflow across ∂B_R even while total global energy decays (dE/dt < 0).",
+    analogy:
+      "Averaging a tiny cockpit fire over the temperature of the entire ocean makes the thermometer read zero—you have to measure heat crossing the cockpit walls.",
+    watchFor:
+      "The boundary arrows flip from cyan outflow to bright gold inflow across ∂B_R as the local energy rate climbs to +13.3×.",
+    formula: "dE_{B_R}/dt = Flux_{∂B_R} − |E_diss| = +13.3 |E_diss| > 0",
+    keyChange: "Driving: Boundary flux inflow (0.4× → 14.3× dissipation)",
+    evidenceIds: ["global-section-audit-26-33", "dns-re86k-broadband-3d"],
+    focus: "geometry",
+  }),
+  chapter({
+    id: "axis-crossing-m1-mode",
+    title: "Removing the steel rod: smooth m = ±1 crossing and eigenframe cowlicks",
+    section: "Act 0 · Edition 03 · Zero-Global-Section Local Chart",
+    spokenText:
+      "Finally, watch what happens when we remove the artificial cylindrical center rod and let the smooth m equals one axis-crossing ribbon sweep straight through the middle of the ball, breaking top-to-bottom mirror symmetry. And notice the sharp seam that appears when we switch to the eigenframe-defect view: trying to comb a single eigenvector direction smoothly across a sphere where two eigenvalues tie forces a topological cowlick—a Z two monodromy flip. With this chart-safe foundation clear, let’s now step canonically into Edition Two—the five-dimensional sphere—to explore the complete journey from the beginning.",
+    caption:
+      "Without a pinned cylindrical axis, smooth m = ±1 motion crosses r = 0 freely (sym_z = False); trying to comb a global eigenframe creates a Z₂ cowlick seam.",
+    analogy:
+      "You cannot comb a hairy ball completely flat without a cowlick—and you cannot test real 3D stability if your coordinate rod blocks motion straight through the center.",
+    watchFor:
+      "The golden m = ±1 ribbon sweeps across the center, then the surface briefly exposes the Z₂ eigenframe seam before transitioning to Edition 02.",
+    formula: "m = ±1 crosses r = 0 (sym_z = False) · Z₂ eigenframe seam at λ₁ = λ₂",
+    keyChange: "Driving: Axis-crossing m = ±1 ribbon & Z₂ eigenframe defect",
+    evidenceIds: ["global-section-audit-26-33", "dns-re86k-broadband-3d"],
+    focus: "geometry",
+  }),
+  chapter({
     id: "meet-the-sphere",
     title: "Five coordinates, one window",
-    section: "Act I · The Five-Dimensional Window",
+    section: "Act I · Edition 02 · The Five-Dimensional Window",
     spokenText:
       "Welcome to Interfractal. What you see on stage is a three-dimensional window looking into a five-dimensional mathematical room. Three coordinates—x one, x two, and x three—draw the glowing sphere in front of you. Two additional hidden coordinates—x four and x five—choose which slice of that five-dimensional world appears on screen. Watch as the camera orbits around the stage: the picture turns, yet the mathematical readouts below do not budge by a single digit. Changing how you look at a calculation never alters the full five-dimensional reality underneath.",
     caption:
@@ -751,6 +821,7 @@ function baseFrame(): GuideFrame {
       enabled: false,
       parameters: { ...DEFAULT_SPHERE_RESEARCH_STATE.parameters },
     },
+    localChart: { ...DEFAULT_LOCAL_CHART },
     reGamma: 12,
     ringAspectRatio: 0.2,
     nu: 0.01,
@@ -775,6 +846,54 @@ export function sampleGuideFrame(index: number, progress: number): GuideFrame {
   const frame = baseFrame();
   const id = GUIDE_CHAPTERS[index].id;
   switch (id) {
+    case "meet-local-chart":
+      frame.scenario = "local-chart";
+      frame.localChart = {
+        ...DEFAULT_LOCAL_CHART,
+        colorMode: "invariants",
+        serrinGauge: 0,
+        axisCrossingShift: 0.45,
+        boundaryFluxInflow: 6.5,
+        showNeighbors: true,
+      };
+      frame.cameraAzimuth = mix(0, 0.75, t);
+      break;
+    case "serrin-pharm-gauge":
+      frame.scenario = "local-chart";
+      frame.localChart = {
+        ...DEFAULT_LOCAL_CHART,
+        colorMode: "serrin-gauge",
+        serrinGauge: mix(-2.2, 2.2, t),
+        axisCrossingShift: 0.25,
+        boundaryFluxInflow: 1.0,
+        showNeighbors: false,
+      };
+      frame.cameraAzimuth = mix(0.1, 0.35, t);
+      break;
+    case "local-flux-vs-global-energy":
+      frame.scenario = "local-chart";
+      frame.localChart = {
+        ...DEFAULT_LOCAL_CHART,
+        colorMode: "invariants",
+        serrinGauge: 0.3,
+        axisCrossingShift: 0.4,
+        boundaryFluxInflow: mix(0.4, 14.3, t),
+        showNeighbors: true,
+      };
+      frame.cameraAzimuth = mix(-0.15, 0.3, t);
+      break;
+    case "axis-crossing-m1-mode":
+      frame.scenario = "local-chart";
+      frame.localChart = {
+        ...DEFAULT_LOCAL_CHART,
+        colorMode: p < 0.58 ? "invariants" : "eigenframe-defect",
+        serrinGauge: 0,
+        axisCrossingShift: mix(0.05, 0.95, movement(p, 0.1, 0.55)),
+        boundaryFluxInflow: 1.0,
+        showNeighbors: p < 0.58,
+      };
+      frame.cameraAzimuth = mix(0, 0.6, t);
+      break;
     case "meet-the-sphere":
       frame.cameraAzimuth = mix(0, 0.7, t);
       break;

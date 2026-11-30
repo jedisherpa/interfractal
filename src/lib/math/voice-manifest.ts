@@ -7,6 +7,10 @@ export interface VoiceTrackEntry {
 export const VOICE_TRACK_LABEL = "Andrew Neural (Studio Track)";
 
 export const VOICE_TRACKS: Readonly<Record<string, VoiceTrackEntry>> = Object.freeze({
+  "meet-local-chart": Object.freeze({ src: "/math/voice/meet-local-chart.mp3", duration: 40.58 }),
+  "serrin-pharm-gauge": Object.freeze({ src: "/math/voice/serrin-pharm-gauge.mp3", duration: 39.62 }),
+  "local-flux-vs-global-energy": Object.freeze({ src: "/math/voice/local-flux-vs-global-energy.mp3", duration: 37.97 }),
+  "axis-crossing-m1-mode": Object.freeze({ src: "/math/voice/axis-crossing-m1-mode.mp3", duration: 35.35 }),
   "meet-the-sphere": Object.freeze({ src: "/math/voice/meet-the-sphere.mp3", duration: 34.06 }),
   "why-five-dimensions": Object.freeze({ src: "/math/voice/why-five-dimensions.mp3", duration: 41.21 }),
   "hollow-shell": Object.freeze({ src: "/math/voice/hollow-shell.mp3", duration: 33.77 }),

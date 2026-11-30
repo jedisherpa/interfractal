@@ -269,7 +269,9 @@ export function GuidedWalkthrough({
 
       <details className="guided-walkthrough__details">
         <summary>
-          <span>Choose a chapter ({chapters.length} stops across 7 acts)</span>
+          <span>
+            Choose a chapter ({chapters.length} stops across {groups.length} acts)
+          </span>
           <ChevronDown size={17} aria-hidden="true" />
         </summary>
         <nav aria-label="Walkthrough chapters">

@@ -767,7 +767,7 @@ export function MathScene(props: MathSceneProps) {
   const localBallRadius = props.localChart?.ballRadius ?? 1.35;
   const radius =
     props.scenario === "local-chart"
-      ? Math.max(props.shell.outerRadius, localBallRadius * 1.75, 1.4)
+      ? Math.max(props.shell.outerRadius, localBallRadius * 1.98, 1.4)
       : geometric
         ? Math.max(props.shell.outerRadius, 0.5)
         : props.scenario === "ring"

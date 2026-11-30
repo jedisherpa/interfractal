@@ -458,6 +458,65 @@ function RotatingNeighborCharts({
   );
 }
 
+/**
+ * Module 35 concentric nested dyadic screening shells (B_r ⊂ B_{2r} ⊂ B_{4r}).
+ * Visually shows 4⁻ᵏ / 16⁻ᵏ geometric screening: the immediate neighbor annulus
+ * B_{2r} \ B_r carries the dominant tidal glow while outer shell B_{4r} \ B_{2r}
+ * attenuates sharply inward.
+ */
+function NestedScreeningShells({
+  radius,
+  gauge,
+}: {
+  radius: number;
+  gauge: number;
+}) {
+  const r2 = radius * 1.44;
+  const r4 = radius * 1.88;
+  const tideIntensity = Math.min(1, 0.35 + Math.abs(gauge) * 0.3);
+  const tideColor = gauge >= 0 ? GOLD : LAVENDER;
+
+  return (
+    <group>
+      {/* Immediate neighbor annulus B_{2r} \ B_r — dominant tidal source */}
+      <mesh>
+        <icosahedronGeometry args={[r2, 3]} />
+        <meshBasicMaterial
+          color={tideColor}
+          wireframe
+          transparent
+          opacity={0.075 + tideIntensity * 0.085}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh>
+        <icosahedronGeometry args={[r2 * 0.996, 3]} />
+        <meshStandardMaterial
+          color={tideColor}
+          emissive={gauge >= 0 ? "#8a5a18" : "#4a3880"}
+          emissiveIntensity={0.22 * tideIntensity}
+          transparent
+          opacity={0.045 + tideIntensity * 0.035}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Outer dyadic shell B_{4r} \ B_{2r} — geometrically screened (4⁻² / 16⁻¹) */}
+      <mesh>
+        <icosahedronGeometry args={[r4, 2]} />
+        <meshBasicMaterial
+          color={CYAN}
+          wireframe
+          transparent
+          opacity={0.055}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function LocalChartScene({
   params = DEFAULT_LOCAL_CHART,
 }: {
@@ -485,6 +544,9 @@ export function LocalChartScene({
           gauge={params.serrinGauge}
         />
         <BoundaryFluxArrows radius={params.ballRadius} inflow={params.boundaryFluxInflow} />
+        {params.showNeighbors ? (
+          <NestedScreeningShells radius={params.ballRadius} gauge={params.serrinGauge} />
+        ) : null}
       </group>
       {params.showNeighbors ? (
         <RotatingNeighborCharts
@@ -494,13 +556,29 @@ export function LocalChartScene({
         />
       ) : null}
       <ChartLabel position={[0, params.ballRadius * 1.18, 0]} color="#e7f3f7">
-        local chart B_R
+        local chart B_r
       </ChartLabel>
+      {params.showNeighbors ? (
+        <>
+          <ChartLabel
+            position={[-params.ballRadius * 1.25, params.ballRadius * 0.92, 0]}
+            color="#f5ca82"
+          >
+            B_2r (neighbor tide · 4⁻¹)
+          </ChartLabel>
+          <ChartLabel
+            position={[params.ballRadius * 1.48, -params.ballRadius * 1.12, 0]}
+            color="#88cdd6"
+          >
+            B_4r (screened · 16⁻¹)
+          </ChartLabel>
+        </>
+      ) : null}
       <ChartLabel
         position={[0, -params.ballRadius * 1.34, 0]}
         color={netRate >= 0 ? GOLD : CYAN}
       >
-        ∂B_R flux: dE/dt = {netRate >= 0 ? "+" : ""}
+        ∂B_r flux: dE/dt = {netRate >= 0 ? "+" : ""}
         {netRate.toFixed(1)}× |diss|
       </ChartLabel>
     </group>

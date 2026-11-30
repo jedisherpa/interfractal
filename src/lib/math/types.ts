@@ -1,6 +1,6 @@
 import type { SphereModeParameters } from "./sphere-mode.ts";
 import type { LocalChartParameters } from "./local-chart.ts";
-import type { CelestialSnapshot } from "./celestial.ts";
+import type { CelestialSnapshot, CelestialVantage } from "./celestial.ts";
 
 /** Full-state contracts. Display transforms never supply integration weights. */
 export type Vec3 = readonly [number, number, number];
@@ -82,6 +82,10 @@ export interface MathSceneProps {
   localChart?: LocalChartParameters;
   /** Live celestial ephemeris snapshot for the 3D space view. */
   celestialSnapshot?: CelestialSnapshot;
+  /** Reference center for the 3D space view (geocentric, heliocentric, or galactocentric). */
+  celestialVantage?: CelestialVantage;
+  /** Whether the 3D space simulation is actively playing. */
+  celestialPlaying?: boolean;
   /** Narrated camera orbit offset; changes the view only, never model coordinates. */
   guidedCameraAzimuth?: number;
   /** Display scale only; source laws and physical trajectories are identified separately. */

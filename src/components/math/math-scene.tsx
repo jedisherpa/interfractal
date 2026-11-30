@@ -902,7 +902,11 @@ export function MathScene(props: MathSceneProps) {
               <LocalChartScene params={props.localChart} />
             ) : null}
             {props.scenario === "celestial" ? (
-              <CelestialScene snapshot={props.celestialSnapshot} />
+              <CelestialScene
+                snapshot={props.celestialSnapshot}
+                vantage={props.celestialVantage}
+                playing={props.celestialPlaying}
+              />
             ) : null}
             {props.scenario === "ring" ? (
               <RingScene aspect={props.ringAspectRatio} wireframe={props.view.showWireframe} />

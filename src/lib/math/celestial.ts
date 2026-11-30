@@ -2,14 +2,20 @@ import * as Astronomy from "astronomy-engine";
 
 export type ZodiacFrame = "tropical" | "sidereal";
 
+export type CelestialVantage = "geocentric" | "heliocentric" | "galactocentric";
+
 export interface CelestialBodyState {
   readonly id: string;
   readonly name: string;
   readonly symbol: string;
-  /** Ecliptic longitude in degrees [0, 360) in the selected frame. */
+  /** Ecliptic longitude in degrees [0, 360) in the selected frame (geocentric). */
   readonly longitudeDeg: number;
   /** Geocentric distance in AU. */
   readonly distanceAu: number;
+  /** Heliocentric ecliptic longitude in degrees [0, 360) (0 for Sun). */
+  readonly helioLongitudeDeg: number;
+  /** Heliocentric distance from the Sun in AU (0 for Sun). */
+  readonly helioDistanceAu: number;
   /** Zodiac sign label in the selected frame. */
   readonly sign: string;
   /** Degree within the 30° sign [0, 30). */
@@ -49,6 +55,18 @@ export interface CelestialSnapshot {
   readonly ayanamsaDeg: number;
   /** Greenwich Mean Sidereal Time angle (Local Horizon ↔ Equatorial SO(3) spin, degrees). */
   readonly gmstDeg: number;
+  /** Earth's heliocentric ecliptic longitude in degrees [0, 360). */
+  readonly earthHelioLongitudeDeg: number;
+  /** Earth's heliocentric distance from the Sun in AU. */
+  readonly earthHelioDistanceAu: number;
+  /** Sun's orbital azimuth around Sagittarius A* (degrees; 1 rev ≈ 225 Myr). */
+  readonly galacticOrbitDeg: number;
+  /** Sun's vertical height above the Milky Way midplane in parsecs (≈ +20.8 pc today, ±70 pc oscillation). */
+  readonly galacticZpc: number;
+  /** Sun's galactocentric orbital speed in km/s (≈ 230 km/s). */
+  readonly galacticSpeedKmS: number;
+  /** Distance from Sun to Sagittarius A* in kpc (GRAVITY 2019: 8.178 kpc). */
+  readonly solarCircleKpc: number;
   readonly bodies: readonly CelestialBodyState[];
   readonly harmonics: readonly CelestialHarmonicEntry[];
   readonly dominantHarmonic: CelestialHarmonicEntry;
@@ -180,6 +198,11 @@ export function evaluateCelestialSnapshot(
   const gmstDeg = wrapDeg(Astronomy.SiderealTime(time) * 15);
   const frameShift = frame === "sidereal" ? ayanamsaDeg : 0;
 
+  const earthHelioVec = Astronomy.HelioVector(Astronomy.Body.Earth, time);
+  const earthHelioEcl = Astronomy.Ecliptic(earthHelioVec);
+  const earthHelioLongitudeDeg = wrapDeg(earthHelioEcl.elon - frameShift);
+  const earthHelioDistanceAu = Math.hypot(earthHelioVec.x, earthHelioVec.y, earthHelioVec.z);
+
   const rawBodies = BODIES.map((spec) => {
     const vec = Astronomy.GeoVector(spec.body, time, true);
     const ecl = Astronomy.Ecliptic(vec);
@@ -189,10 +212,28 @@ export function evaluateCelestialSnapshot(
     const tidalRaw = (2 * spec.gmKm3s2) / (distKm * distKm * distKm);
     const lon = wrapDeg(ecl.elon - frameShift);
     const signIndex = Math.floor(lon / 30) % 12;
+
+    let helioLongitudeDeg = 0;
+    let helioDistanceAu = 0;
+    if (spec.body === Astronomy.Body.Sun) {
+      helioLongitudeDeg = 0;
+      helioDistanceAu = 0;
+    } else if (spec.body === Astronomy.Body.Moon) {
+      helioLongitudeDeg = earthHelioLongitudeDeg;
+      helioDistanceAu = earthHelioDistanceAu;
+    } else {
+      const hVec = Astronomy.HelioVector(spec.body, time);
+      const hEcl = Astronomy.Ecliptic(hVec);
+      helioLongitudeDeg = wrapDeg(hEcl.elon - frameShift);
+      helioDistanceAu = Math.hypot(hVec.x, hVec.y, hVec.z);
+    }
+
     return {
       spec,
       lon,
       distAu,
+      helioLongitudeDeg,
+      helioDistanceAu,
       tidalRaw,
       sign: ZODIAC_SIGNS[signIndex] ?? "Aries",
       degreeInSign: lon - signIndex * 30,
@@ -208,6 +249,8 @@ export function evaluateCelestialSnapshot(
     symbol: b.spec.symbol,
     longitudeDeg: b.lon,
     distanceAu: b.distAu,
+    helioLongitudeDeg: b.helioLongitudeDeg,
+    helioDistanceAu: b.helioDistanceAu,
     sign: b.sign,
     degreeInSign: b.degreeInSign,
     tidalRelativeToMoon: b.tidalRaw / moonTidal,
@@ -271,12 +314,24 @@ export function evaluateCelestialSnapshot(
   // cos(2 Δλ) = +1 at New/Full Moon (spring tide alignment), -1 at Quarter Moon (neap quadrature)
   const springTideGauge = Number((1.65 * Math.cos((2 * sunMoonElongationDeg * Math.PI) / 180)).toFixed(2));
 
+  // Sun's galactocentric orbit around Sagittarius A* (GRAVITY 2019: R_0 = 8.178 kpc, v_0 ≈ 230 km/s,
+  // galactic year ≈ 225 Myr, vertical oscillation ±70 pc with ~64 Myr period, currently +20.8 pc north).
+  const yearsSinceJ2000 = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / (365.25 * 86400_000);
+  const galacticOrbitDeg = wrapDeg(270 + (yearsSinceJ2000 / 225_000_000) * 360);
+  const galacticZpc = 70 * Math.sin(0.302 + (2 * Math.PI * yearsSinceJ2000) / 64_000_000);
+
   return {
     isoDate: date.toISOString(),
     frame,
     obliquityDeg,
     ayanamsaDeg,
     gmstDeg,
+    earthHelioLongitudeDeg,
+    earthHelioDistanceAu,
+    galacticOrbitDeg,
+    galacticZpc,
+    galacticSpeedKmS: 230,
+    solarCircleKpc: 8.178,
     bodies,
     harmonics,
     dominantHarmonic,

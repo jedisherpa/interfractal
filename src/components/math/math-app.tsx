@@ -72,6 +72,7 @@ import { CelestialPanel } from "./celestial-panel.tsx";
 import {
   CELESTIAL_PRESETS,
   evaluateCelestialSnapshot,
+  type CelestialVantage,
   type ZodiacFrame,
 } from "../../lib/math/celestial.ts";
 import "./math.css";
@@ -346,6 +347,7 @@ export function MathApp() {
   const [celestialOpen, setCelestialOpen] = useState(false);
   const [celestialDate, setCelestialDate] = useState<string>(() => new Date().toISOString());
   const [celestialFrame, setCelestialFrame] = useState<ZodiacFrame>("tropical");
+  const [celestialVantage, setCelestialVantage] = useState<CelestialVantage>("geocentric");
   const [celestialPlaying, setCelestialPlaying] = useState(true);
   const [celestialDaysPerSec, setCelestialDaysPerSec] = useState(1 / 24);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -857,6 +859,28 @@ export function MathApp() {
             {scenario === "celestial" && (
               <section className="math-control-section">
                 <h3>
+                  Reference center <small>vantage</small>
+                </h3>
+                <div className="math-chart-modes" role="group" aria-label="Celestial reference center">
+                  {(
+                    [
+                      ["geocentric", "Geocentric · Earth"],
+                      ["heliocentric", "Heliocentric · Sun"],
+                      ["galactocentric", "Galactic · Milky Way (Sgr A*)"],
+                    ] as const
+                  ).map(([v, label]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className="math-quiet"
+                      aria-pressed={celestialVantage === v}
+                      onClick={() => setCelestialVantage(v)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <h3>
                   Celestial time{" "}
                   <small>{celestialDate.slice(0, 19).replace("T", " ")} UTC</small>
                 </h3>
@@ -1175,6 +1199,8 @@ export function MathApp() {
                       researchPattern={researchActive ? research.parameters : undefined}
                       localChart={isLocalChart ? localChart : undefined}
                       celestialSnapshot={scenario === "celestial" ? celestialSnapshot : undefined}
+                      celestialVantage={scenario === "celestial" ? celestialVantage : undefined}
+                      celestialPlaying={scenario === "celestial" ? celestialPlaying : undefined}
                       guidedCameraAzimuth={
                         guide && !tour.reducedMotion ? guide.cameraAzimuth : undefined
                       }
@@ -1214,7 +1240,11 @@ export function MathApp() {
             <div className="math-stage-label">
               <span className="cyan-key">
                 {scenario === "celestial"
-                  ? "Equatorial plane (g₁₂)"
+                  ? celestialVantage === "heliocentric"
+                    ? "Earth + Moon orbit (1 AU)"
+                    : celestialVantage === "galactocentric"
+                      ? "Earth & Jupiter helical wakes (60.2° tilt)"
+                      : "Equatorial plane (g₁₂)"
                   : isLocalChart
                     ? "Local ball B_R"
                     : isField
@@ -1223,7 +1253,11 @@ export function MathApp() {
               </span>
               <span className="gold-key">
                 {scenario === "celestial"
-                  ? "Ecliptic, ℓ=2 tide & aspects"
+                  ? celestialVantage === "heliocentric"
+                    ? "Sun-centered VSOP87 & 230 km/s apex"
+                    : celestialVantage === "galactocentric"
+                      ? "Sgr A* & 8.178 kpc Solar Circle"
+                      : "Ecliptic, ℓ=2 tide & aspects"
                   : isLocalChart
                     ? "Flux & linked Hopf fibers"
                     : scenario === "selection"
@@ -1263,6 +1297,23 @@ export function MathApp() {
                 <span className="math-celestial-hud-clock">
                   {celestialDate.slice(0, 19).replace("T", " ")} UTC
                 </span>
+                {(
+                  [
+                    ["geocentric", "Earth"],
+                    ["heliocentric", "Sun"],
+                    ["galactocentric", "Galaxy"],
+                  ] as const
+                ).map(([v, label]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={celestialVantage === v}
+                    onClick={() => setCelestialVantage(v)}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <span className="math-celestial-hud-sep" aria-hidden="true" />
                 {(
                   [
                     [1 / 86400, "Live 1×"],

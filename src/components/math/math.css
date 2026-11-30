@@ -482,6 +482,12 @@
   border-left: 1px solid #263947;
   border-right: 1px solid #263947;
 }
+.math-celestial-hud-sep {
+  width: 1px;
+  height: 16px;
+  background: #263947;
+  margin: 0 2px;
+}
 .math-gesture {
   position: absolute;
   bottom: 12px;

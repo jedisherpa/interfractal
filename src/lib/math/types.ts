@@ -1,11 +1,13 @@
 import type { SphereModeParameters } from "./sphere-mode.ts";
 import type { LocalChartParameters } from "./local-chart.ts";
+import type { CelestialSnapshot } from "./celestial.ts";
 
 /** Full-state contracts. Display transforms never supply integration weights. */
 export type Vec3 = readonly [number, number, number];
 export type Vec5 = readonly [number, number, number, number, number];
 export type MathScenario =
   | "local-chart"
+  | "celestial"
   | "shell"
   | "selection"
   | "capacity"
@@ -78,6 +80,8 @@ export interface MathSceneProps {
   researchPattern?: SphereModeParameters;
   /** Edition 03 Zero-Global-Section local chart parameters. */
   localChart?: LocalChartParameters;
+  /** Live celestial ephemeris snapshot for the 3D space view. */
+  celestialSnapshot?: CelestialSnapshot;
   /** Narrated camera orbit offset; changes the view only, never model coordinates. */
   guidedCameraAzimuth?: number;
   /** Display scale only; source laws and physical trajectories are identified separately. */

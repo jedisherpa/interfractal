@@ -67,6 +67,11 @@ import { GuidedWalkthrough } from "./guided-walkthrough.tsx";
 import { useGuidedTour } from "./use-guided-tour.ts";
 import { ResultDiagram } from "./research-diagrams.tsx";
 import { CelestialPanel } from "./celestial-panel.tsx";
+import {
+  CELESTIAL_PRESETS,
+  evaluateCelestialSnapshot,
+  type ZodiacFrame,
+} from "../../lib/math/celestial.ts";
 import "./math.css";
 
 const MathScene = lazy(() => import("./math-scene.tsx").then((m) => ({ default: m.MathScene })));
@@ -78,7 +83,16 @@ const SCENARIOS = [
     subtitle: "5D sphere & zero-global-section local chart",
     kind: "Edition 03 · Latest blended view",
     description:
-      "The 5D sphere slice (or 5D projection) and the zero-global-section local chart ball B_R blended in one stage. Slice through x₄ and x₅, paint Hₘ harmonics on the 5D outer shell, and simultaneously flex Serrin’s p_harm gauge, ∂B_R boundary flux, and smooth m = ±1 axis-crossing inside B_R.",
+      "The 5D sphere slice (or 5D projection) and the zero-global-section local chart ball B_R blended in one stage. Slice through x₄ and x₅, paint Hₘ harmonics on the 5D outer shell, and simultaneously flex Serrin’s p_harm gauge, ∂B_R boundary flux, and linked Hopf fiber bundles inside B_R.",
+  },
+  {
+    id: "celestial",
+    title: "Celestial space",
+    icon: Orbit,
+    subtitle: "Live 3D solar system, lunar–solar tides & aspect harmonics",
+    kind: "Live ephemeris · Poisson gravity & SO(3) frames",
+    description:
+      "Real-time 3D positions of the Moon, Sun, and planets from VSOP87/ELP2000 ephemerides. Earth sits inside its live ℓ = 2 lunar–solar quadrupole tidal bulge surrounded by the gold ecliptic zodiac ring, the cyan equatorial plane tilted by ε ≈ 23.44° (g₁₂), and glowing SO(3)-invariant planetary aspect chords.",
   },
   {
     id: "shell",
@@ -328,6 +342,15 @@ export function MathApp() {
   const [mounted, setMounted] = useState(false);
   const [panel, setPanel] = useState<"sources" | "data" | null>(null);
   const [celestialOpen, setCelestialOpen] = useState(false);
+  const [celestialDate, setCelestialDate] = useState<string>(() => new Date().toISOString());
+  const [celestialFrame, setCelestialFrame] = useState<ZodiacFrame>("tropical");
+  const celestialSnapshot = useMemo(() => {
+    const parsed = new Date(celestialDate);
+    return evaluateCelestialSnapshot(
+      Number.isNaN(parsed.getTime()) ? new Date() : parsed,
+      celestialFrame,
+    );
+  }, [celestialDate, celestialFrame]);
   const [dataset, setDataset] = useState<DnsDataset | null>(null);
   const [dataError, setDataError] = useState("");
   const [importMessage, setImportMessage] = useState("");
@@ -645,10 +668,11 @@ export function MathApp() {
           </button>
           <button
             className="math-quiet"
-            aria-label="Celestial and harmonic comparison"
+            aria-label="Celestial space and harmonic comparison"
+            aria-pressed={scenario === "celestial"}
             onClick={() => {
-              tour.pause();
-              setCelestialOpen(true);
+              takeControl();
+              setScenario("celestial");
             }}
           >
             <Orbit size={16} />
@@ -789,6 +813,60 @@ export function MathApp() {
                 <p className="math-note">
                   Linked Hopf fibers weave freely across r = 0 (sym_z = False) while boundary flux
                   drives local energy dE/dt independently of global decay.
+                </p>
+              </section>
+            )}
+
+            {scenario === "celestial" && (
+              <section className="math-control-section">
+                <h3>
+                  Celestial frame <small>VSOP87 · SO(3)</small>
+                </h3>
+                <div className="math-chart-modes" role="group" aria-label="Zodiac coordinate frame">
+                  {(["tropical", "sidereal"] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      className="math-quiet"
+                      aria-pressed={celestialFrame === f}
+                      onClick={() => setCelestialFrame(f)}
+                    >
+                      {f === "tropical"
+                        ? "Tropical (Equinox)"
+                        : `Sidereal (−${celestialSnapshot.ayanamsaDeg.toFixed(1)}°)`}
+                    </button>
+                  ))}
+                </div>
+                <div className="math-chart-modes" role="group" aria-label="Astronomical presets">
+                  {CELESTIAL_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="math-quiet"
+                      onClick={() =>
+                        setCelestialDate(
+                          preset.isoDate
+                            ? new Date(preset.isoDate).toISOString()
+                            : new Date().toISOString(),
+                        )
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="math-export"
+                  style={{ width: "100%", justifyContent: "center", marginTop: 8 }}
+                  onClick={() => setCelestialOpen(true)}
+                >
+                  Open full ephemeris &amp; harmonic table
+                </button>
+                <p className="math-note">
+                  Toggle Tropical ↔ Sidereal to watch the zodiac ring rotate by g₁₃ ={" "}
+                  {celestialSnapshot.ayanamsaDeg.toFixed(2)}° while every planetary aspect chord
+                  and Moon–Sun tidal bulge stays identically invariant.
                 </p>
               </section>
             )}
@@ -993,6 +1071,7 @@ export function MathApp() {
                       outflowValue={outflow}
                       researchPattern={researchActive ? research.parameters : undefined}
                       localChart={isLocalChart ? localChart : undefined}
+                      celestialSnapshot={scenario === "celestial" ? celestialSnapshot : undefined}
                       guidedCameraAzimuth={
                         guide && !tour.reducedMotion ? guide.cameraAzimuth : undefined
                       }
@@ -1009,22 +1088,26 @@ export function MathApp() {
             )}
             <div className="math-stage-label">
               <span className="cyan-key">
-                {isLocalChart
-                  ? "Local ball B_R"
-                  : isField
-                    ? "5D domain"
-                    : "Geometry schematic"}
+                {scenario === "celestial"
+                  ? "Equatorial plane (g₁₂)"
+                  : isLocalChart
+                    ? "Local ball B_R"
+                    : isField
+                      ? "5D domain"
+                      : "Geometry schematic"}
               </span>
               <span className="gold-key">
-                {isLocalChart
-                  ? "Flux & m = ±1 crossing"
-                  : scenario === "selection"
-                    ? "Selected mass"
-                    : scenario === "shell"
-                      ? "Angular cap"
-                      : scenario === "capacity"
-                        ? "Reference shell"
-                        : "Current diagnostic"}
+                {scenario === "celestial"
+                  ? "Ecliptic, ℓ=2 tide & aspects"
+                  : isLocalChart
+                    ? "Flux & linked Hopf fibers"
+                    : scenario === "selection"
+                      ? "Selected mass"
+                      : scenario === "shell"
+                        ? "Angular cap"
+                        : scenario === "capacity"
+                          ? "Reference shell"
+                          : "Current diagnostic"}
               </span>
             </div>
             {researchActive &&
@@ -1106,6 +1189,26 @@ export function MathApp() {
                       ? "Local surge while global dE/dt < 0"
                       : "Net local dissipation on B_R"
                   }
+                />
+              </>
+            )}
+            {scenario === "celestial" && (
+              <>
+                <Metric
+                  label="Moon + Sun ℓ=2 tide"
+                  value={`${(((celestialSnapshot.bodies[0]?.tidalShare ?? 0) + (celestialSnapshot.bodies[1]?.tidalShare ?? 0)) * 100).toFixed(2)}%`}
+                  detail="Outer planets geometrically screened (<0.01%)"
+                />
+                <Metric
+                  label="Dominant harmonic"
+                  value={`m = ${celestialSnapshot.dominantHarmonic.mode} (${celestialSnapshot.dominantHarmonic.amplitude.toFixed(2)})`}
+                  detail={`${celestialSnapshot.dominantHarmonic.aspectName} · SO(3)-invariant`}
+                  accent
+                />
+                <Metric
+                  label="g₁₂ tilt / g₁₃ shift"
+                  value={`${celestialSnapshot.obliquityDeg.toFixed(2)}° / ${celestialSnapshot.ayanamsaDeg.toFixed(2)}°`}
+                  detail={`Equatorial obliquity · ${celestialSnapshot.frame} frame`}
                 />
               </>
             )}

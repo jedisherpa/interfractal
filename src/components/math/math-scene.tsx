@@ -14,6 +14,7 @@ import * as THREE from "three";
 import type { MathSceneProps, Vec5 } from "../../lib/math/types.ts";
 import { SphereResearchLayer } from "./sphere-research-layer.tsx";
 import { LocalChartScene } from "./local-chart-scene.tsx";
+import { CelestialScene } from "./celestial-scene.tsx";
 import {
   capBoundary,
   isSelected,
@@ -766,8 +767,10 @@ export function MathScene(props: MathSceneProps) {
   const outflowExtent = Math.max(outflowDisplayHeight(props.outflowValue), OUTFLOW_BOUNDARY_HEIGHT);
   const localBallRadius = props.localChart?.ballRadius ?? 1.35;
   const radius =
-    props.scenario === "local-chart"
-      ? Math.max(props.shell.outerRadius, localBallRadius * 1.98, 1.4)
+    props.scenario === "celestial"
+      ? 3.85
+      : props.scenario === "local-chart"
+        ? Math.max(props.shell.outerRadius, localBallRadius * 1.98, 1.4)
       : geometric
         ? Math.max(props.shell.outerRadius, 0.5)
         : props.scenario === "ring"
@@ -824,22 +827,31 @@ export function MathScene(props: MathSceneProps) {
       ) : (
         <SceneBoundary key={retry} onRetry={tryAgain}>
           <Canvas
-            frameloop={props.scenario === "local-chart" ? "always" : "demand"}
+            frameloop={
+              props.scenario === "local-chart" || props.scenario === "celestial"
+                ? "always"
+                : "demand"
+            }
             dpr={[1, 1.75]}
             camera={{ fov: 42, near: 0.01, far: 200, position: [6, 4.8, 7] }}
             gl={{ antialias: true, alpha: false, powerPreference: "default" }}
             fallback={<Fallback onRetry={tryAgain} />}
             className="cursor-grab active:cursor-grabbing"
             aria-label={
-              props.scenario === "local-chart"
-                ? "Blended 5D sphere slice and zero-global-section local chart atlas with independently rotating neighbor charts, curved Hopf-twisted filaments, and curved 3D Serrin tidal quadrupole."
-                : geometric
-                  ? "Interactive mathematical slice or projection. Drag to orbit and select a sample to inspect its original five coordinates."
-                  : "Interactive schematic diagnostic. Drag to orbit."
+              props.scenario === "celestial"
+                ? "Interactive 3D celestial space showing Earth with live lunar-solar quadrupole tidal bulge, tilted equatorial and ecliptic rings, live planets, and planetary aspect chords."
+                : props.scenario === "local-chart"
+                  ? "Blended 5D sphere slice and zero-global-section local chart atlas with independently rotating neighbor charts, linked Hopf fiber bundles, and nested screening shells."
+                  : geometric
+                    ? "Interactive mathematical slice or projection. Drag to orbit and select a sample to inspect its original five coordinates."
+                    : "Interactive schematic diagnostic. Drag to orbit."
             }
           >
-            <color attach="background" args={[INK]} />
-            <fog attach="fog" args={[INK, radius * 7, radius * 16]} />
+            <color attach="background" args={[props.scenario === "celestial" ? "#040a14" : INK]} />
+            <fog
+              attach="fog"
+              args={[props.scenario === "celestial" ? "#040a14" : INK, radius * 7, radius * 16]}
+            />
             <ambientLight intensity={0.8} />
             <hemisphereLight args={["#c3f1f5", "#112439", 1.4]} />
             <directionalLight position={[5, 8, 5]} color="#e6fcff" intensity={2.2} />
@@ -851,7 +863,7 @@ export function MathScene(props: MathSceneProps) {
               onReady={props.onResetCameraReady}
               guidedAzimuth={props.guidedCameraAzimuth}
             />
-            {!geometric ? (
+            {!geometric && props.scenario !== "celestial" ? (
               <ReferenceFrame radius={radius} groundY={groundY} axes={false} />
             ) : null}
             {geometric ? (
@@ -882,6 +894,9 @@ export function MathScene(props: MathSceneProps) {
             ) : null}
             {props.scenario === "local-chart" ? (
               <LocalChartScene params={props.localChart} />
+            ) : null}
+            {props.scenario === "celestial" ? (
+              <CelestialScene snapshot={props.celestialSnapshot} />
             ) : null}
             {props.scenario === "ring" ? (
               <RingScene aspect={props.ringAspectRatio} wireframe={props.view.showWireframe} />

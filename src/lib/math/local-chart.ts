@@ -6,6 +6,16 @@
 
 export type LocalChartColorMode = "invariants" | "serrin-gauge" | "eigenframe-defect";
 
+export type KelvinSnapshotId = "h1-064" | "h1-080" | "h4-080";
+
+export const KELVIN_SNAPSHOTS: Readonly<
+  Record<KelvinSnapshotId, { label: string; residualPct: number; ratioText: string }>
+> = Object.freeze({
+  "h1-064": { label: "H1 t=0.064", residualPct: 12.1, ratioText: "5.94 / 49.13" },
+  "h1-080": { label: "H1 t=0.080", residualPct: 3.7, ratioText: "2.00 / 54.22" },
+  "h4-080": { label: "H4 t=0.080", residualPct: 9.6, ratioText: "hardened run" },
+});
+
 export interface LocalChartParameters {
   /** Radius R of the primary local CKN ball B_R. */
   ballRadius: number;
@@ -19,6 +29,10 @@ export interface LocalChartParameters {
   colorMode: LocalChartColorMode;
   /** Render overlapping neighboring local charts and transition overlap rings. */
   showNeighbors: boolean;
+  /** Render Module 37 2:1 resist-vs-help asymmetry vectors and Kelvin-image residual shell. */
+  showKelvinAsymmetry?: boolean;
+  /** Active hardened DNS snapshot for Kelvin-image Frobenius tensor residual. */
+  kelvinSnapshot?: KelvinSnapshotId;
 }
 
 export interface LocalChartEvaluation {
@@ -44,6 +58,8 @@ export const DEFAULT_LOCAL_CHART: LocalChartParameters = {
   boundaryFluxInflow: 14.3,
   colorMode: "invariants",
   showNeighbors: true,
+  showKelvinAsymmetry: true,
+  kelvinSnapshot: "h1-080",
 };
 
 export function validateLocalChartParameters(params: LocalChartParameters): void {

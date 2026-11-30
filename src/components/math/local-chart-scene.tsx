@@ -4,7 +4,9 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import {
   DEFAULT_LOCAL_CHART,
+  KELVIN_SNAPSHOTS,
   sampleLocalChartField,
+  type KelvinSnapshotId,
   type LocalChartParameters,
 } from "../../lib/math/local-chart.ts";
 
@@ -12,6 +14,7 @@ const CYAN = "#70dce8";
 const GOLD = "#f2bb65";
 const LAVENDER = "#b7a2ff";
 const CORAL = "#ef8a7c";
+const EMERALD = "#5fd3a4";
 
 function ChartLabel({
   position,
@@ -517,6 +520,98 @@ function NestedScreeningShells({
   );
 }
 
+/**
+ * Module 37 · 3D WebGL Layer:
+ * 1) Theorem 102(a) 2:1 directional asymmetry (M ∈ [-12, +24] in -2 ωᵀ T ω):
+ *    Emerald inward compression vectors (+24, 2× length) along the polar axis vs.
+ *    Coral outward extension-assist vectors (-12, 1× length) around the equatorial plane.
+ * 2) Kelvin-image reflected quadrupole shell across ∂B_r + Frobenius tensor residual halo
+ *    whose radial gap & opacity track the true DNS residual (12.1% / 3.7% / 9.6%).
+ */
+function Module37KelvinLayer({
+  radius,
+  snapshotId,
+}: {
+  radius: number;
+  snapshotId: KelvinSnapshotId;
+}) {
+  const snap = KELVIN_SNAPSHOTS[snapshotId];
+  const resFrac = snap.residualPct / 100; // 0.121, 0.037, or 0.096
+  const resistLen = radius * 0.54; // 2× length (+24 resist/compress)
+  const helpLen = radius * 0.27; // 1× length (-12 help/extend)
+  const kelvinR = radius * 1.18;
+  // Residual halo gap scales directly with true Frobenius residual
+  const residualR = kelvinR * (1 + 0.04 + resFrac * 0.95);
+
+  const helpAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+
+  return (
+    <group>
+      {/* +24 RESIST / COMPRESS (2× leverage): bold emerald inward arrows along ±Y polar axis */}
+      {[1, -1].map((sign) => (
+        <group key={`resist-${sign}`} position={[0, sign * (radius * 1.06 + resistLen * 0.5), 0]}>
+          <mesh>
+            <cylinderGeometry args={[0.02, 0.02, resistLen, 12]} />
+            <meshBasicMaterial color={EMERALD} transparent opacity={0.9} />
+          </mesh>
+          <mesh
+            position={[0, -sign * (resistLen * 0.5 + 0.06), 0]}
+            rotation={[sign > 0 ? Math.PI : 0, 0, 0]}
+          >
+            <coneGeometry args={[0.065, 0.16, 14]} />
+            <meshBasicMaterial color={EMERALD} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* −12 HELP / EXTEND (1× leverage): coral outward arrows around equatorial ring */}
+      {helpAngles.map((ang, idx) => {
+        const startR = radius * 1.02 + helpLen * 0.5;
+        return (
+          <group
+            key={`help-${idx}`}
+            position={[Math.cos(ang) * startR, 0, Math.sin(ang) * startR]}
+            rotation={[0, -ang, -Math.PI / 2]}
+          >
+            <mesh>
+              <cylinderGeometry args={[0.015, 0.015, helpLen, 10]} />
+              <meshBasicMaterial color={CORAL} transparent opacity={0.85} />
+            </mesh>
+            <mesh position={[0, helpLen * 0.5 + 0.045, 0]}>
+              <coneGeometry args={[0.048, 0.11, 12]} />
+              <meshBasicMaterial color={CORAL} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Kelvin-image reflected quadrupole shell (Π°_Kelvin across ∂B_r) */}
+      <mesh scale={[1.12, 0.82, 1.12]}>
+        <icosahedronGeometry args={[kelvinR, 3]} />
+        <meshBasicMaterial
+          color={EMERALD}
+          wireframe
+          transparent
+          opacity={0.16}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* True Frobenius tensor residual halo (‖Π_rem° − Π_Kelvin°‖_F / ‖Π_rem°‖_F) */}
+      <mesh scale={[1.12, 0.82, 1.12]}>
+        <icosahedronGeometry args={[residualR, 2]} />
+        <meshBasicMaterial
+          color={CORAL}
+          wireframe
+          transparent
+          opacity={0.14 + resFrac * 1.4}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function LocalChartScene({
   params = DEFAULT_LOCAL_CHART,
 }: {
@@ -524,6 +619,9 @@ export function LocalChartScene({
 }) {
   const netRate = params.boundaryFluxInflow - 1;
   const chartGroupRef = useRef<THREE.Group>(null);
+  const showKelvin = params.showKelvinAsymmetry ?? true;
+  const kelvinSnapId: KelvinSnapshotId = params.kelvinSnapshot ?? "h1-080";
+  const kelvinSnap = KELVIN_SNAPSHOTS[kelvinSnapId];
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -544,6 +642,9 @@ export function LocalChartScene({
           gauge={params.serrinGauge}
         />
         <BoundaryFluxArrows radius={params.ballRadius} inflow={params.boundaryFluxInflow} />
+        {showKelvin ? (
+          <Module37KelvinLayer radius={params.ballRadius} snapshotId={kelvinSnapId} />
+        ) : null}
         {params.showNeighbors ? (
           <NestedScreeningShells radius={params.ballRadius} gauge={params.serrinGauge} />
         ) : null}
@@ -558,6 +659,16 @@ export function LocalChartScene({
       <ChartLabel position={[0, params.ballRadius * 1.18, 0]} color="#e7f3f7">
         local chart B_r
       </ChartLabel>
+      {showKelvin ? (
+        <>
+          <ChartLabel position={[0, params.ballRadius * 1.66, 0]} color={EMERALD}>
+            +24 resist (2×) · Kelvin Rem {kelvinSnap.residualPct.toFixed(1)}% ({kelvinSnap.label})
+          </ChartLabel>
+          <ChartLabel position={[params.ballRadius * 1.48, 0.08, 0]} color={CORAL}>
+            −12 help (1×)
+          </ChartLabel>
+        </>
+      ) : null}
       {params.showNeighbors ? (
         <>
           <ChartLabel

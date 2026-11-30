@@ -55,6 +55,8 @@ import {
 import {
   DEFAULT_LOCAL_CHART,
   evaluateLocalChart,
+  KELVIN_SNAPSHOTS,
+  type KelvinSnapshotId,
   type LocalChartColorMode,
   type LocalChartParameters,
 } from "../../lib/math/local-chart.ts";
@@ -912,9 +914,44 @@ export function MathApp() {
                   />{" "}
                   Show overlapping neighbor charts
                 </label>
+                <label className="math-check">
+                  <input
+                    type="checkbox"
+                    checked={localChart.showKelvinAsymmetry ?? true}
+                    onChange={(e) =>
+                      setLocalChart((c) => ({ ...c, showKelvinAsymmetry: e.target.checked }))
+                    }
+                  />{" "}
+                  Module 37: 2:1 resist/help &amp; Kelvin image
+                </label>
+                {(localChart.showKelvinAsymmetry ?? true) && (
+                  <div
+                    className="math-chart-modes"
+                    style={{ gridTemplateColumns: "1fr", gap: 5, marginTop: 6 }}
+                    role="group"
+                    aria-label="Kelvin-image DNS snapshot"
+                  >
+                    {(Object.keys(KELVIN_SNAPSHOTS) as KelvinSnapshotId[]).map((id) => {
+                      const s = KELVIN_SNAPSHOTS[id];
+                      const activeSnap = (localChart.kelvinSnapshot ?? "h1-080") === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="math-quiet"
+                          style={{ fontSize: 11.5, padding: "5px 8px" }}
+                          aria-pressed={activeSnap}
+                          onClick={() => setLocalChart((c) => ({ ...c, kelvinSnapshot: id }))}
+                        >
+                          {s.label} · Rem {s.residualPct.toFixed(1)}% ({s.ratioText})
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <p className="math-note">
-                  Linked Hopf fibers weave freely across r = 0 (sym_z = False) while boundary flux
-                  drives local energy dE/dt independently of global decay.
+                  Emerald polar arrows (+24) show 2× compressive resistance vs. coral equatorial
+                  assist (−12); the coral halo scales with the true Kelvin-image tensor residual.
                 </p>
               </section>
             )}

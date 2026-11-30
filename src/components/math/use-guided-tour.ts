@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GUIDE_CHAPTERS } from "../../lib/math/guided-tour.ts";
+import { GUIDE_CHAPTERS, type GuideChapter } from "../../lib/math/guided-tour.ts";
 import { VOICE_TRACKS, VOICE_TRACK_LABEL } from "../../lib/math/voice-manifest.ts";
 
 interface Playback {
@@ -17,12 +17,14 @@ const INITIAL: Playback = { open: false, running: false, index: 0, progress: 0 }
  * directly to HTMLAudioElement), with automatic fallback to browser SpeechSynthesis
  * and caption-driven timing if an audio track cannot play.
  */
-export function useGuidedTour() {
+export function useGuidedTour(chapters: readonly GuideChapter[] = GUIDE_CHAPTERS) {
   const [playback, setPlayback] = useState<Playback>(INITIAL);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [voiceStatus, setVoiceStatus] = useState("Press Play for studio voice narration.");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [playbackRate, setPlaybackRateState] = useState(1);
+  const chaptersRef = useRef(chapters);
+  chaptersRef.current = chapters;
   const current = useRef(playback);
   const voiceOn = useRef(true);
   const rateRef = useRef(1);
@@ -41,8 +43,8 @@ export function useGuidedTour() {
   const beginRef = useRef<(index: number, running: boolean, resume?: boolean) => void>(() => {});
 
   const totalTourSeconds = useMemo(
-    () => GUIDE_CHAPTERS.reduce((sum, chapter) => sum + chapter.seconds, 0),
-    [],
+    () => chapters.reduce((sum, chapter) => sum + chapter.seconds, 0),
+    [chapters],
   );
 
   const update = useCallback((next: Playback) => {
@@ -97,7 +99,7 @@ export function useGuidedTour() {
         return;
       }
       const synth = window.speechSynthesis;
-      const sentences = GUIDE_CHAPTERS[index].spokenText.split(/(?<=[.!?])\s+/u);
+      const sentences = chaptersRef.current[index].spokenText.split(/(?<=[.!?])\s+/u);
       const stopSpeech = (message: string, expected?: SpeechSynthesisUtterance) => {
         if (
           generation.current !== token ||
@@ -220,7 +222,7 @@ export function useGuidedTour() {
         setVoiceStatus("Voice off · captions and animation continue.");
         return;
       }
-      const chapter = GUIDE_CHAPTERS[index];
+      const chapter = chaptersRef.current[index];
       const track = chapter ? VOICE_TRACKS[chapter.id] : undefined;
       if (!track || typeof Audio === "undefined") {
         speakBrowserFallback(index, token);
@@ -228,7 +230,7 @@ export function useGuidedTour() {
       }
 
       // Preload the next chapter track in the background for seamless transitions.
-      const nextChapter = GUIDE_CHAPTERS[index + 1];
+      const nextChapter = chaptersRef.current[index + 1];
       const nextTrack = nextChapter ? VOICE_TRACKS[nextChapter.id] : undefined;
       if (nextTrack) {
         try {
@@ -319,14 +321,14 @@ export function useGuidedTour() {
 
   const begin = useCallback(
     (index: number, running: boolean, resume = false) => {
-      if (!Number.isInteger(index) || index < 0 || index >= GUIDE_CHAPTERS.length) return;
+      if (!Number.isInteger(index) || index < 0 || index >= chaptersRef.current.length) return;
       cancel();
       const token = generation.current;
       if (!resume) {
         elapsed.current = 0;
         sentenceIndex.current = 0;
       }
-      const duration = GUIDE_CHAPTERS[index].seconds;
+      const duration = chaptersRef.current[index].seconds;
       const progress = Math.min(1, elapsed.current / duration);
       update({ open: true, running, index, progress });
       if (!running) {
@@ -351,7 +353,7 @@ export function useGuidedTour() {
         previous = now;
         const fraction = Math.min(1, elapsed.current / duration);
         if (fraction >= 1 && speechComplete.current) {
-          if (index < GUIDE_CHAPTERS.length - 1) beginRef.current(index + 1, true);
+          if (index < chaptersRef.current.length - 1) beginRef.current(index + 1, true);
           else {
             update({ open: true, running: false, index, progress: 1 });
             setVoiceStatus("Walkthrough complete. Choose a chapter or take control.");
@@ -388,7 +390,7 @@ export function useGuidedTour() {
       if (!Number.isFinite(progress)) return;
       const clamped = Math.min(1, Math.max(0, progress));
       const idx = current.current.index;
-      const chapter = GUIDE_CHAPTERS[idx];
+      const chapter = chaptersRef.current[idx];
       if (!chapter) return;
       const wasRunning = current.current.running;
       cancel();
@@ -443,11 +445,11 @@ export function useGuidedTour() {
     };
   }, [cancel, pause]);
 
-  const chapterSeconds = GUIDE_CHAPTERS[playback.index]?.seconds ?? 0;
+  const chapterSeconds = chaptersRef.current[playback.index]?.seconds ?? 0;
   const overallElapsedSeconds = useMemo(() => {
     let before = 0;
     for (let i = 0; i < playback.index; i += 1) {
-      before += GUIDE_CHAPTERS[i]?.seconds ?? 0;
+      before += chaptersRef.current[i]?.seconds ?? 0;
     }
     return before + playback.progress * chapterSeconds;
   }, [playback.index, playback.progress, chapterSeconds]);
@@ -461,7 +463,10 @@ export function useGuidedTour() {
     chapterSeconds,
     overallElapsedSeconds,
     totalTourSeconds,
-    start: () => begin(0, true),
+    start: (overrideChapters?: readonly GuideChapter[]) => {
+      if (overrideChapters) chaptersRef.current = overrideChapters;
+      begin(0, true);
+    },
     close: () => {
       cancel();
       update({ ...current.current, open: false, running: false });
@@ -476,7 +481,7 @@ export function useGuidedTour() {
     },
     next: () =>
       begin(
-        Math.min(GUIDE_CHAPTERS.length - 1, current.current.index + 1),
+        Math.min(chaptersRef.current.length - 1, current.current.index + 1),
         current.current.running,
       ),
     previous: () => begin(Math.max(0, current.current.index - 1), current.current.running),

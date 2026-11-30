@@ -12,6 +12,7 @@ import {
   type SphereResearchState,
 } from "./sphere-research-state.ts";
 import { DEFAULT_LOCAL_CHART, type LocalChartParameters } from "./local-chart.ts";
+import type { CelestialScaleMode, CelestialVantage, ZodiacFrame } from "./celestial.ts";
 import { VOICE_TRACKS } from "./voice-manifest.ts";
 
 /** Narration is about the visible calculation, not an inferred fluid trajectory. */
@@ -39,6 +40,14 @@ export interface GuideChapter {
   readonly seconds: number;
 }
 
+export interface GuidedCelestialOverride {
+  vantage: CelestialVantage;
+  scaleMode: CelestialScaleMode;
+  frame: ZodiacFrame;
+  galacticMyr: number;
+  playing: boolean;
+}
+
 export interface GuideFrame {
   scenario: MathScenario;
   shell: ShellParameters;
@@ -54,6 +63,12 @@ export interface GuideFrame {
   radius: number;
   /** Camera offset in radians from the existing reset view; never a physical rotation. */
   cameraAzimuth: number;
+  /** Optional guided camera distance from origin (smooth zoom choreography). */
+  cameraDistance?: number;
+  /** Optional guided camera elevation in radians. */
+  cameraElevation?: number;
+  /** Optional celestial vantage/scale/epoch overrides for cosmic walkthrough chapters. */
+  celestial?: GuidedCelestialOverride;
 }
 
 function chapter(input: Omit<GuideChapter, "seconds">): GuideChapter {

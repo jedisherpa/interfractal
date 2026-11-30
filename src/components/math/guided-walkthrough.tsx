@@ -18,6 +18,7 @@ import type { GuideChapter } from "../../lib/math/guided-tour.ts";
 import "./guided-walkthrough.css";
 
 export interface GuidedWalkthroughProps {
+  title?: string;
   chapters: readonly GuideChapter[];
   index: number;
   progress: number;
@@ -50,6 +51,7 @@ function formatClock(seconds: number): string {
 
 /** Presentation only: playback, audio and scientific parameters remain root-owned. */
 export function GuidedWalkthrough({
+  title = "Guided walkthrough",
   chapters,
   index,
   progress,
@@ -100,7 +102,7 @@ export function GuidedWalkthrough({
       <div className="guided-walkthrough__heading">
         <h2 id={headingId}>
           <AudioLines size={18} aria-hidden="true" />
-          Guided walkthrough
+          {title}
         </h2>
         <div className="guided-walkthrough__heading-meta">
           {totalTourSeconds > 0 && (

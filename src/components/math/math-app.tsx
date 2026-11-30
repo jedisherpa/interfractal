@@ -64,6 +64,7 @@ import { ComparisonChart } from "./comparison-chart.tsx";
 import { AmrPlan } from "./amr-plan.tsx";
 import { SphereResearchControls, SphereResearchPanel } from "./sphere-research-panel.tsx";
 import { GUIDE_CHAPTERS, sampleGuideFrame } from "../../lib/math/guided-tour.ts";
+import { COSMIC_TOUR_CHAPTERS, sampleCosmicTourFrame } from "../../lib/math/cosmic-tour.ts";
 import { LeanEvidencePanel } from "./lean-evidence-panel.tsx";
 import { GuidedWalkthrough } from "./guided-walkthrough.tsx";
 import { useGuidedTour } from "./use-guided-tour.ts";
@@ -377,11 +378,25 @@ export function MathApp() {
   const stageRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const tour = useGuidedTour();
+  const [activeTour, setActiveTour] = useState<"guide" | "cosmic">("guide");
+  const tourChapters = activeTour === "cosmic" ? COSMIC_TOUR_CHAPTERS : GUIDE_CHAPTERS;
+  const tour = useGuidedTour(tourChapters);
   const guide = tour.open
-    ? sampleGuideFrame(tour.index, tour.reducedMotion ? 1 : tour.progress)
+    ? activeTour === "cosmic"
+      ? sampleCosmicTourFrame(
+          Math.min(tour.index, COSMIC_TOUR_CHAPTERS.length - 1),
+          tour.reducedMotion ? 1 : tour.progress,
+        )
+      : sampleGuideFrame(
+          Math.min(tour.index, GUIDE_CHAPTERS.length - 1),
+          tour.reducedMotion ? 1 : tour.progress,
+        )
     : null;
   const scenario = guide?.scenario ?? manualScenario;
+  const effectiveCelestialVantage = guide?.celestial?.vantage ?? celestialVantage;
+  const effectiveCelestialScaleMode = guide?.celestial?.scaleMode ?? celestialScaleMode;
+  const effectiveGalacticMyr = guide?.celestial?.galacticMyr ?? galacticMyr;
+  const effectiveCelestialPlaying = guide?.celestial?.playing ?? celestialPlaying;
   useEffect(() => {
     const onFsChange = () => {
       setIsFullscreen(document.fullscreenElement === stageRef.current);
@@ -397,14 +412,16 @@ export function MathApp() {
     }
   };
   useEffect(() => {
-    if (!celestialPlaying || scenario !== "celestial") return;
+    if (!effectiveCelestialPlaying || scenario !== "celestial") return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
       const dtSec = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (celestialVantage === "galactocentric" || celestialVantage === "local-group") {
-        setGalacticMyr((prev) => prev + dtSec * galacticMyrPerSec);
+      if (effectiveCelestialVantage === "galactocentric" || effectiveCelestialVantage === "local-group") {
+        if (!guide?.celestial) {
+          setGalacticMyr((prev) => prev + dtSec * galacticMyrPerSec);
+        }
       } else {
         setCelestialDate((prev) => {
           const ms = Date.parse(prev);
@@ -416,7 +433,14 @@ export function MathApp() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [celestialPlaying, celestialDaysPerSec, galacticMyrPerSec, celestialVantage, scenario]);
+  }, [
+    effectiveCelestialPlaying,
+    celestialDaysPerSec,
+    galacticMyrPerSec,
+    effectiveCelestialVantage,
+    scenario,
+    guide?.celestial,
+  ]);
   const localChart = useStableObject(guide?.localChart ?? manualLocalChart);
   const shell = useStableObject(guide?.shell ?? manualShell);
   const selection = useStableObject(guide?.selection ?? manualSelection);
@@ -428,7 +452,7 @@ export function MathApp() {
   const beta = guide?.beta ?? manualBeta;
   const radialVelocity = guide?.radialVelocity ?? manualRadialVelocity;
   const radius = guide?.radius ?? manualRadius;
-  const chapter = GUIDE_CHAPTERS[tour.index];
+  const chapter = tourChapters[Math.min(tour.index, tourChapters.length - 1)]!;
   const [evidenceFocus, setEvidenceFocus] = useState<readonly string[] | null>(null);
   const geometryKey = JSON.stringify([
     scenario,
@@ -513,6 +537,13 @@ export function MathApp() {
     setBeta(guide.beta);
     setRadialVelocity(guide.radialVelocity);
     setRadius(guide.radius);
+    if (guide.celestial) {
+      setCelestialVantage(guide.celestial.vantage);
+      setCelestialScaleMode(guide.celestial.scaleMode);
+      setCelestialFrame(guide.celestial.frame);
+      setGalacticMyr(guide.celestial.galacticMyr);
+      setCelestialPlaying(guide.celestial.playing);
+    }
     tour.close();
   }
   const handleManualKeyCapture = (event: React.KeyboardEvent) => {
@@ -521,7 +552,15 @@ export function MathApp() {
   const startTour = () => {
     setPlaying(false);
     setPanel(null);
-    tour.start();
+    setActiveTour("guide");
+    tour.start(GUIDE_CHAPTERS);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  const startCosmicTour = () => {
+    setPlaying(false);
+    setPanel(null);
+    setActiveTour("cosmic");
+    tour.start(COSMIC_TOUR_CHAPTERS);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
   const revealTourStage = () => {
@@ -685,11 +724,27 @@ export function MathApp() {
         <div className="math-header-actions">
           <button
             className="math-tour-trigger"
-            onClick={tour.open ? tour.close : startTour}
-            aria-label={tour.open ? "End guided tour and restore my settings" : "Start guided tour"}
+            onClick={tour.open && activeTour === "cosmic" ? tour.close : startCosmicTour}
+            aria-label={
+              tour.open && activeTour === "cosmic"
+                ? "End cosmic tour and restore my settings"
+                : "Start Attenborough-style cosmic and math tour"
+            }
           >
-            {tour.open ? <X size={16} /> : <Play size={16} />}
-            <span>{tour.open ? "End tour" : "Guide me"}</span>
+            {tour.open && activeTour === "cosmic" ? <X size={16} /> : <Orbit size={16} />}
+            <span>{tour.open && activeTour === "cosmic" ? "End cosmic tour" : "Cosmic tour"}</span>
+          </button>
+          <button
+            className="math-secondary"
+            onClick={tour.open && activeTour === "guide" ? tour.close : startTour}
+            aria-label={
+              tour.open && activeTour === "guide"
+                ? "End guided tour and restore my settings"
+                : "Start guided tour"
+            }
+          >
+            {tour.open && activeTour === "guide" ? <X size={16} /> : <Play size={16} />}
+            <span>{tour.open && activeTour === "guide" ? "End tour" : "Guide me"}</span>
           </button>
           {tour.open && (
             <button
@@ -1293,12 +1348,24 @@ export function MathApp() {
                       researchPattern={researchActive ? research.parameters : undefined}
                       localChart={isLocalChart ? localChart : undefined}
                       celestialSnapshot={scenario === "celestial" ? celestialSnapshot : undefined}
-                      celestialVantage={scenario === "celestial" ? celestialVantage : undefined}
-                      celestialScaleMode={scenario === "celestial" ? celestialScaleMode : undefined}
-                      galacticMyr={scenario === "celestial" ? galacticMyr : undefined}
-                      celestialPlaying={scenario === "celestial" ? celestialPlaying : undefined}
+                      celestialVantage={
+                        scenario === "celestial" ? effectiveCelestialVantage : undefined
+                      }
+                      celestialScaleMode={
+                        scenario === "celestial" ? effectiveCelestialScaleMode : undefined
+                      }
+                      galacticMyr={scenario === "celestial" ? effectiveGalacticMyr : undefined}
+                      celestialPlaying={
+                        scenario === "celestial" ? effectiveCelestialPlaying : undefined
+                      }
                       guidedCameraAzimuth={
                         guide && !tour.reducedMotion ? guide.cameraAzimuth : undefined
+                      }
+                      guidedCameraDistance={
+                        guide && !tour.reducedMotion ? guide.cameraDistance : undefined
+                      }
+                      guidedCameraElevation={
+                        guide && !tour.reducedMotion ? guide.cameraElevation : undefined
                       }
                     />
                   )}
@@ -1515,7 +1582,7 @@ export function MathApp() {
             <div className="math-guide-caption" aria-live="polite" aria-atomic="true">
               <div className="math-guide-caption__header">
                 <span>
-                  {tour.index + 1} / {GUIDE_CHAPTERS.length} · {chapter.section} · {chapter.title}
+                  {tour.index + 1} / {tourChapters.length} · {chapter.section} · {chapter.title}
                 </span>
                 <span className="math-guide-caption__pill">{chapter.keyChange}</span>
               </div>
@@ -1753,7 +1820,8 @@ export function MathApp() {
         >
           {tour.open && (
             <GuidedWalkthrough
-              chapters={GUIDE_CHAPTERS}
+              title={activeTour === "cosmic" ? "Cosmic tour · Naturalist" : "Guided walkthrough"}
+              chapters={tourChapters}
               index={tour.index}
               progress={tour.progress}
               running={tour.running}
@@ -1777,7 +1845,7 @@ export function MathApp() {
                 revealTourStage();
               }}
               onVoiceToggle={tour.toggleVoice}
-              onRestart={startTour}
+              onRestart={activeTour === "cosmic" ? startCosmicTour : startTour}
               onEvidence={() => openSources(chapter.evidenceIds)}
               onSeek={tour.seek}
               onPlaybackRateChange={tour.setPlaybackRate}

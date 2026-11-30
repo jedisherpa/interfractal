@@ -322,7 +322,7 @@ function SpaceLabel({
   color?: string;
 }) {
   return (
-    <Html position={position} center distanceFactor={11} style={{ pointerEvents: "none" }}>
+    <Html position={position} center style={{ pointerEvents: "none" }}>
       <span
         style={{
           color,

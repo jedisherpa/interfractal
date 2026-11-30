@@ -96,6 +96,10 @@ export interface MathSceneProps {
   celestialPlaying?: boolean;
   /** Narrated camera orbit offset; changes the view only, never model coordinates. */
   guidedCameraAzimuth?: number;
+  /** Narrated camera distance from origin (used for smooth zoom-out tours). */
+  guidedCameraDistance?: number;
+  /** Narrated camera elevation angle in radians. */
+  guidedCameraElevation?: number;
   /** Display scale only; source laws and physical trajectories are identified separately. */
   /** Schematic core radius divided by the ring centerline radius. */
   ringAspectRatio: number;

@@ -95,11 +95,15 @@ function CameraControls({
   scenario,
   onReady,
   guidedAzimuth,
+  guidedDistance,
+  guidedElevation,
 }: {
   radius: number;
   scenario: string;
   onReady?: MathSceneProps["onResetCameraReady"];
   guidedAzimuth?: number;
+  guidedDistance?: number;
+  guidedElevation?: number;
 }) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const invalidate = useThree((state) => state.invalidate);
@@ -151,25 +155,43 @@ function CameraControls({
     previousRadius.current = radius;
   }, [aspect, camera, invalidate, radius, reset, scenario]);
   useEffect(() => {
-    if (guidedAzimuth === undefined) return;
+    if (
+      guidedAzimuth === undefined &&
+      guidedDistance === undefined &&
+      guidedElevation === undefined
+    ) {
+      return;
+    }
     const verticalHalf = THREE.MathUtils.degToRad(camera.fov / 2);
     const limitingHalf = Math.min(verticalHalf, Math.atan(Math.tan(verticalHalf) * aspect));
-    const distance = (radius / Math.sin(limitingHalf)) * 1.12;
-    const direction = new THREE.Vector3(0.95, 0.68, 1.2).normalize();
-    direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), guidedAzimuth);
+    const minD = scenario === "celestial" ? 0.32 : radius * 0.35;
+    const defaultD = (radius / Math.sin(limitingHalf)) * 1.12;
+    const distance =
+      guidedDistance !== undefined
+        ? THREE.MathUtils.clamp(guidedDistance, minD, radius * 16)
+        : defaultD;
+    const direction = new THREE.Vector3();
+    if (guidedElevation !== undefined) {
+      const az = Math.atan2(0.95, 1.2) + (guidedAzimuth ?? 0);
+      const el = THREE.MathUtils.clamp(guidedElevation, -PI / 2 + 0.03, PI / 2 - 0.03);
+      direction.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
+    } else {
+      direction.set(0.95, 0.68, 1.2).normalize();
+      direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), guidedAzimuth ?? 0);
+    }
     camera.position.copy(direction.multiplyScalar(distance));
     camera.lookAt(0, 0, 0);
     controls.current?.target.set(0, 0, 0);
     controls.current?.update();
     invalidate();
-  }, [aspect, camera, guidedAzimuth, invalidate, radius, scenario]);
+  }, [aspect, camera, guidedAzimuth, guidedDistance, guidedElevation, invalidate, radius, scenario]);
   return (
     <OrbitControls
       ref={controls}
       makeDefault
       enableDamping={false}
       enablePan
-      minDistance={scenario === "celestial" ? 0.65 : radius * 0.35}
+      minDistance={scenario === "celestial" ? 0.32 : radius * 0.35}
       maxDistance={radius * 16}
       minPolarAngle={0.025}
       maxPolarAngle={PI - 0.025}
@@ -866,6 +888,8 @@ export function MathScene(props: MathSceneProps) {
               scenario={props.scenario}
               onReady={props.onResetCameraReady}
               guidedAzimuth={props.guidedCameraAzimuth}
+              guidedDistance={props.guidedCameraDistance}
+              guidedElevation={props.guidedCameraElevation}
             />
             {!geometric && props.scenario !== "celestial" ? (
               <ReferenceFrame radius={radius} groundY={groundY} axes={false} />

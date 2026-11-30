@@ -80,7 +80,6 @@ describe("guided sphere demonstration", () => {
       "outflow",
       "ring",
       "selection",
-      "shell",
       "wall",
     ]);
     assert.equal(sampleGuideFrame(0, 0).scenario, "local-chart");

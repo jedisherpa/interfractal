@@ -551,7 +551,7 @@ function mix(from: number, to: number, progress: number): number {
 
 function baseFrame(): GuideFrame {
   return {
-    scenario: "shell",
+    scenario: "local-chart",
     shell: { ...DEFAULT_SHELL },
     selection: { ...DEFAULT_SELECTION },
     view: { ...DEFAULT_VIEW },
@@ -560,7 +560,13 @@ function baseFrame(): GuideFrame {
       enabled: false,
       parameters: { ...DEFAULT_SPHERE_RESEARCH_STATE.parameters },
     },
-    localChart: { ...DEFAULT_LOCAL_CHART },
+    localChart: {
+      ...DEFAULT_LOCAL_CHART,
+      serrinGauge: 0,
+      boundaryFluxInflow: 1.0,
+      axisCrossingShift: 0.42,
+      showNeighbors: true,
+    },
     reGamma: 12,
     ringAspectRatio: 0.2,
     nu: 0.01,

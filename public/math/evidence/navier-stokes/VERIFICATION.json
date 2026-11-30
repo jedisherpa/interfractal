@@ -34,9 +34,10 @@
     "F02NavierStokes.NearAxisRadialPecletAndTwoScaleVise",
     "F02NavierStokes.AxisymmetricCapacitySheddingAndOutflowBarriers",
     "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions",
+    "F02NavierStokes.ThreeDReconnectionFocusingAndQuenchingBarriers",
     "F02NavierStokes"
   ],
-  "audited_declarations": 334,
+  "audited_declarations": 339,
   "allowed_axioms": [
     "Classical.choice",
     "Quot.sound",
@@ -1705,6 +1706,31 @@
       "Quot.sound"
     ],
     "F02NavierStokes.UniversalRadialWeightSwirlAndOutflowObstructions.axisymmetric_radial_peclet_pde_axial_pressure_head_and_scaling_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeDReconnectionFocusingAndQuenchingBarriers.azimuthal_wavepacket_focusing_and_quartic_dissipation_tax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeDReconnectionFocusingAndQuenchingBarriers.topological_reconnection_flip_and_restricted_euler_spiral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeDReconnectionFocusingAndQuenchingBarriers.cylindrical_helical_diagonalization_bessel_floor_and_subharmonic_advantage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeDReconnectionFocusingAndQuenchingBarriers.cylindrical_azimuthal_triads_s_symmetry_and_viscous_cutoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "F02NavierStokes.ThreeDReconnectionFocusingAndQuenchingBarriers.stretched_tube_viscous_memory_quenching_and_multigen_dichotomy": [
       "propext",
       "Classical.choice",
       "Quot.sound"

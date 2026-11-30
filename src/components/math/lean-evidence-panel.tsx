@@ -87,10 +87,11 @@ export function LeanEvidencePanel({ focusIds }: LeanEvidencePanelProps) {
           total non-audit Lean 4 lines).
         </p>
         <p>
-          Modules 30, 31, and 32 (Theorems 63–80) and the live {LEAN_EVIDENCE_BUNDLE.inspectedLiveModules}
-          -module / {LEAN_EVIDENCE_BUNDLE.inspectedLiveDeclarations}-declaration receipt are synced
-          and inspected locally. The Lean kernel build was not rerun in this browser; each result
-          keeps its assumptions attached.
+          Complete Modules 30, 31, 32, and 33 (Theorems 63–85) and the byte-identical{" "}
+          {LEAN_EVIDENCE_BUNDLE.inspectedLiveModules}-module /{" "}
+          {LEAN_EVIDENCE_BUNDLE.inspectedLiveDeclarations}-declaration receipt are synced and
+          inspected locally. The Lean kernel build was not rerun in this browser; each result keeps
+          its assumptions attached.
         </p>
         <div className="lean-evidence-links">
           <a href={LEAN_EVIDENCE_BUNDLE.receiptUrl} target="_blank" rel="noreferrer">

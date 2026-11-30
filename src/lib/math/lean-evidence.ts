@@ -28,6 +28,7 @@ const PINNED_BASE = `https://github.com/${REPOSITORY}/blob/${REVISION}/public/le
 const MODULE_30 = "NearAxisRadialPecletAndTwoScaleVise";
 const MODULE_31 = "AxisymmetricCapacitySheddingAndOutflowBarriers";
 const MODULE_32 = "UniversalRadialWeightSwirlAndOutflowObstructions";
+const MODULE_33 = "ThreeDReconnectionFocusingAndQuenchingBarriers";
 
 export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   revision: REVISION,
@@ -39,8 +40,8 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   auditedDeclarations: 339,
   navierStokesDeclarations: 332,
   reusedLinkedTowerDeclarations: 7,
-  inspectedLiveModules: 33,
-  inspectedLiveDeclarations: 334,
+  inspectedLiveModules: 34,
+  inspectedLiveDeclarations: 339,
   canonicalNavierStokesLoc: 61_920,
   sitewideCanonicalModules: 87,
   sitewideAuditedDeclarations: 1_660,
@@ -54,9 +55,9 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   auditUrl: `${LOCAL_BASE}/reports/AxiomAudit.lean`,
   checkScriptUrl: `${LOCAL_BASE}/scripts/check.sh`,
   allowedAxioms: Object.freeze(["Classical.choice", "Quot.sound", "propext"]),
-  receiptSha256: "8ce656bb5c9f3e0b433402a85c4591f1c44d7a4e24aaa03f4b198c0dcbafd86f",
+  receiptSha256: "b1b6a70a45114e3f65128982678abea25930d3a22aa8b67601e85df8fee2791c",
   description:
-    "Modules 30, 31, and 32 (Theorems 63–80) and the live 33-module / 334-declaration PASS receipt on Lean 4.35.0 are synced and inspected locally. Module 33 extends the authoritative Navier–Stokes audit to 34 modules / 339 audited declarations (61,920 canonical LOC; 87 canonical modules / 1,660 declarations sitewide) with zero errors, zero warnings, and standard axioms only.",
+    "Complete Modules 30, 31, 32, and 33 (Theorems 63–85) and the byte-identical 34-module / 339-declaration PASS receipt on Lean 4.35.0 (61,920 canonical LOC; 87 canonical modules / 1,660 audited declarations sitewide) are synced and inspected locally with zero errors, zero warnings, and standard axioms only.",
 });
 
 export const LEAN_EVIDENCE_STATUS_LABELS: Readonly<Record<LeanEvidenceStatus, string>> =
@@ -277,17 +278,22 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
   }),
   record({
     id: "lean-module-33-audit",
-    title: "Module 33 & authoritative 34-module / 339-declaration Lean 4.35.0 audit",
-    status: "related-source-inspected",
-    sourceUrl: `${PUBLIC_BASE}/VERIFICATION.json`,
-    localSourceUrl: `${LOCAL_BASE}/VERIFICATION.json`,
-    declarations: [],
+    title: "Module 33 · 3D Reconnection Focusing & Quenching Barriers (Theorems 81–85)",
+    status: "source-and-receipt-inspected",
+    ...source(MODULE_33, [
+      "azimuthal_wavepacket_focusing_and_quartic_dissipation_tax",
+      "topological_reconnection_flip_and_restricted_euler_spiral",
+      "cylindrical_helical_diagonalization_bessel_floor_and_subharmonic_advantage",
+      "cylindrical_azimuthal_triads_s_symmetry_and_viscous_cutoff",
+      "stretched_tube_viscous_memory_quenching_and_multigen_dichotomy",
+    ]),
     summary:
-      "Module 33 wired into F02NavierStokes.lean and reports/AxiomAudit.lean passes scripts/check.sh across all 34 Navier–Stokes modules and 339 audited declarations (61,920 canonical LOC; 87 canonical modules / 1,660 audited declarations / 96,589 canonical LOC sitewide, 105,396 total non-audit Lean 4 lines) with zero errors, zero warnings, and standard axioms only.",
+      "Module 33 (Theorems 81–85) formally proves in 3D cylindrical space (r, θ, z): the quartic azimuthal dissipation tax, the Restricted-Euler topological flip spiral, helical Bessel–Hardy floors and >4×/>16× subharmonic survival advantage, azimuthal triads and exact S-symmetry, and Burgers–Lundgren stretched-tube viscous-memory quenching. Audited across all 34 Navier–Stokes modules / 339 declarations (61,920 canonical LOC; 87 modules / 1,660 declarations sitewide).",
     scope:
-      "Modules 30–32 (33 modules / 334 declarations) are synced and inspected locally from math.paulcooper.ai; Module 33’s updated public receipt is wired as soon as the site sync finishes propagating.",
+      "Inspected directly in ThreeDReconnectionFocusingAndQuenchingBarriers.lean and verified in the synced 34-module / 339-declaration Lean 4.35.0 PASS receipt with zero errors, zero warnings, and standard axioms only.",
     assumptions: [
-      "Standard Lean 4.35.0 axioms only (Classical.choice, Quot.sound, propext); zero forbidden hits or missing declarations.",
+      "3D cylindrical coordinates (r, θ, z) with positive viscosity ν and standard Lean 4.35.0 axioms only (Classical.choice, Quot.sound, propext).",
+      "Individual theorem hypotheses—including the adversarial localized 3D scale-collapse witness and r → ∞ radial-escape caveat—remain attached inside each declaration.",
     ],
   }),
   record({

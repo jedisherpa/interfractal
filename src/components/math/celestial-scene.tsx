@@ -4,11 +4,15 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import {
   evaluateCelestialSnapshot,
+  galacticToThree,
+  LOCAL_GROUP_CMB_DIPOLE,
+  LOCAL_GROUP_GALAXIES,
   sampleHeliocentricOrbit3D,
   sampleMoonOrbit3D,
   type CelestialScaleMode,
   type CelestialSnapshot,
   type CelestialVantage,
+  type LocalGroupGalaxySpec,
   type OrbitSample3D,
 } from "../../lib/math/celestial.ts";
 import { EARTH_LANDMASSES } from "../../lib/math/earth-coastlines.ts";
@@ -1286,6 +1290,299 @@ function GeocentricScene({
   );
 }
 
+/** 3D tilted, spinning spiral/dwarf/elliptical galaxy oriented along its true Galactic (l, b) spin pole. */
+function SpinningSpiralGalaxy({
+  spec,
+  position,
+  visualRadius,
+  galacticMyr,
+}: {
+  spec: LocalGroupGalaxySpec;
+  position: [number, number, number];
+  visualRadius: number;
+  galacticMyr: number;
+}) {
+  const spinQuat = useMemo(() => {
+    const [nx, ny, nz] = galacticToThree(spec.spinPoleL, spec.spinPoleB, 1);
+    const pole = new THREE.Vector3(nx, ny, nz).normalize();
+    return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pole);
+  }, [spec.spinPoleL, spec.spinPoleB]);
+
+  const { positions, colors } = useMemo(() => {
+    const count = spec.kind === "spiral" ? 900 : spec.kind === "dwarf-spiral" ? 240 : 180;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const core = new THREE.Color(spec.coreColor);
+    const armCol = new THREE.Color(spec.armColor);
+    let seed = spec.id.split("").reduce((a, c) => a + c.charCodeAt(0) * 197, 31337);
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    const arms = Math.max(1, spec.armCount);
+    for (let i = 0; i < count; i += 1) {
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      let t = 0;
+
+      if (spec.kind === "elliptical" || i < count * 0.24) {
+        const u = rand() * 2 - 1;
+        const phi = rand() * Math.PI * 2;
+        const r = Math.pow(rand(), 1.7) * visualRadius * (spec.kind === "elliptical" ? 0.9 : 0.34);
+        const s = Math.sqrt(Math.max(0, 1 - u * u));
+        x = r * s * Math.cos(phi);
+        y = r * u * (spec.kind === "elliptical" ? 0.65 : 0.45);
+        z = r * s * Math.sin(phi);
+        t = r / Math.max(visualRadius, 0.05);
+      } else {
+        const arm = i % arms;
+        const rNorm = 0.14 + Math.pow(rand(), 0.72) * 0.86;
+        const r = rNorm * visualRadius;
+        const spiral = Math.log(rNorm / 0.14 + 0.2) * 2.1;
+        const scatter = (rand() - 0.5) * (0.48 + rNorm * 0.16);
+        const theta = (arm / arms) * Math.PI * 2 + spiral + scatter;
+        x = r * Math.cos(theta);
+        z = -r * Math.sin(theta);
+        y = (rand() - 0.5) * visualRadius * 0.08 * (1.2 - rNorm * 0.6);
+        t = rNorm;
+      }
+
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+
+      const c = core.clone().lerp(armCol, Math.min(1, t));
+      col[i * 3] = c.r;
+      col[i * 3 + 1] = c.g;
+      col[i * 3 + 2] = c.b;
+    }
+    return { positions: pos, colors: col };
+  }, [spec, visualRadius]);
+
+  const axisLine = useMemo(() => {
+    const h = visualRadius * 0.72;
+    return new Float32Array([0, -h, 0, 0, h, 0]);
+  }, [visualRadius]);
+
+  // Clockwise spin around local +Y spin pole → trailing logarithmic arms
+  const spinAngle = -((2 * Math.PI * galacticMyr) / spec.rotationPeriodMyr);
+
+  return (
+    <group position={position}>
+      <group quaternion={spinQuat}>
+        {/* Spin axis indicator showing 3D galactic angular momentum vector */}
+        <lineSegments>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[axisLine, 3]} />
+          </bufferGeometry>
+          <lineBasicMaterial color={CYAN} transparent opacity={0.38} depthWrite={false} />
+        </lineSegments>
+        {/* Spinning galaxy disk & bulge */}
+        <group rotation={[0, spinAngle, 0]}>
+          <mesh>
+            <sphereGeometry args={[visualRadius * 0.14, 18, 14]} />
+            <meshBasicMaterial color={spec.coreColor} transparent opacity={0.92} />
+          </mesh>
+          <points>
+            <bufferGeometry>
+              <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+              <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+            </bufferGeometry>
+            <pointsMaterial
+              size={spec.kind === "spiral" ? 0.044 : 0.036}
+              vertexColors
+              transparent
+              opacity={0.86}
+              sizeAttenuation
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </points>
+        </group>
+      </group>
+      <SpaceLabel
+        position={[0, spec.kind === "spiral" ? visualRadius * 0.62 + 0.2 : -visualRadius * 0.7 - 0.12, 0]}
+        color={spec.coreColor}
+      >
+        {spec.kind === "spiral"
+          ? `${spec.name} · ${spec.diameterKpc} kpc (T=${spec.rotationPeriodMyr.toFixed(0)} Myr)`
+          : spec.id === "lmc"
+            ? "LMC"
+            : spec.id === "smc"
+              ? "SMC"
+              : spec.id === "ngc6822"
+                ? "NGC 6822"
+                : spec.name}
+      </SpaceLabel>
+    </group>
+  );
+}
+
+/**
+ * Local Group view (1–2 Mpc scale): centered on the MW–M31 Barycenter.
+ * Shows spinning tilted Milky Way + LMC/SMC, Andromeda (M31) + M110, Triangulum (M33), NGC 6822,
+ * mutual 110 km/s MW–M31 infall toward pericenter (~4.5 Gyr), and the 627 km/s CMB bulk flow toward Shapley.
+ */
+function LocalGroupScene({ galacticMyr }: { galacticMyr: number }) {
+  const kpcPerUnit = 220; // 1 scene unit = 220 kpc → MW–M31 (778 kpc) = 3.54 units, 1 Mpc = 4.55 units
+
+  const mwSpec = LOCAL_GROUP_GALAXIES.find((g) => g.id === "milky-way")!;
+  const m31Spec = LOCAL_GROUP_GALAXIES.find((g) => g.id === "andromeda")!;
+
+  // Compute barycenter in MW-centered Galactic Cartesian kpc
+  const { baryKpc, m31UnitDir, mwMassFrac, m31MassFrac } = useMemo(() => {
+    const m31Raw = galacticToThree(m31Spec.lDeg, m31Spec.bDeg, m31Spec.distKpc);
+    const mTot = mwSpec.mass1e12Msun + m31Spec.mass1e12Msun;
+    const fM31 = m31Spec.mass1e12Msun / mTot; // ~0.566
+    const fMw = mwSpec.mass1e12Msun / mTot; // ~0.434
+    const bary: [number, number, number] = [m31Raw[0] * fM31, m31Raw[1] * fM31, m31Raw[2] * fM31];
+    const d = Math.hypot(m31Raw[0], m31Raw[1], m31Raw[2]) || 1;
+    return {
+      baryKpc: bary,
+      m31UnitDir: [m31Raw[0] / d, m31Raw[1] / d, m31Raw[2] / d] as [number, number, number],
+      mwMassFrac: fMw,
+      m31MassFrac: fM31,
+    };
+  }, [mwSpec, m31Spec]);
+
+  // Smooth mutual infall closure (v_rel = 110 km/s ≈ 0.1125 kpc/Myr → ~4.5 Gyr to first passage)
+  // Oscillates smoothly past pericenter if user runs beyond 4.5 Gyr
+  const infallFrac = Math.sin((Math.PI * Math.min(galacticMyr, 9000)) / 9000) * 0.72;
+  const shiftKpc = m31Spec.distKpc * infallFrac;
+
+  const galaxyPositions = useMemo(() => {
+    const map = new Map<string, [number, number, number]>();
+    const toScene = (kpc: [number, number, number]): [number, number, number] => [
+      (kpc[0] - baryKpc[0]) / kpcPerUnit,
+      (kpc[1] - baryKpc[1]) / kpcPerUnit,
+      (kpc[2] - baryKpc[2]) / kpcPerUnit,
+    ];
+
+    // MW moves toward M31 by m31MassFrac * shiftKpc; M31 moves toward MW by mwMassFrac * shiftKpc
+    const mwKpc: [number, number, number] = [
+      m31UnitDir[0] * shiftKpc * m31MassFrac,
+      m31UnitDir[1] * shiftKpc * m31MassFrac,
+      m31UnitDir[2] * shiftKpc * m31MassFrac,
+    ];
+    const m31Base = galacticToThree(m31Spec.lDeg, m31Spec.bDeg, m31Spec.distKpc);
+    const m31Kpc: [number, number, number] = [
+      m31Base[0] - m31UnitDir[0] * shiftKpc * mwMassFrac,
+      m31Base[1] - m31UnitDir[1] * shiftKpc * mwMassFrac,
+      m31Base[2] - m31UnitDir[2] * shiftKpc * mwMassFrac,
+    ];
+
+    map.set("milky-way", toScene(mwKpc));
+    map.set("andromeda", toScene(m31Kpc));
+
+    for (const g of LOCAL_GROUP_GALAXIES) {
+      if (g.id === "milky-way" || g.id === "andromeda") continue;
+      const base = galacticToThree(g.lDeg, g.bDeg, g.distKpc);
+      if (g.id === "lmc" || g.id === "smc") {
+        // Orbit around moving Milky Way (~1.5 Gyr orbital period)
+        const orbAng = -((2 * Math.PI * galacticMyr) / (g.id === "lmc" ? 1500 : 1900));
+        const rx = base[0];
+        const ry = base[1];
+        const rz = base[2];
+        const rotX = rx * Math.cos(orbAng) - rz * Math.sin(orbAng);
+        const rotZ = rx * Math.sin(orbAng) + rz * Math.cos(orbAng);
+        // Magnify close satellite separation slightly (2.4×) so LMC/SMC stay clear of MW's magnified disk
+        map.set(g.id, toScene([mwKpc[0] + rotX * 2.4, mwKpc[1] + ry * 2.4, mwKpc[2] + rotZ * 2.4]));
+      } else if (g.id === "triangulum" || g.id === "m110") {
+        // Orbit around moving Andromeda (M31)
+        const rel: [number, number, number] = [
+          base[0] - m31Base[0],
+          base[1] - m31Base[1],
+          base[2] - m31Base[2],
+        ];
+        const orbAng = -((2 * Math.PI * galacticMyr) / (g.id === "triangulum" ? 3200 : 1200));
+        const rotX = rel[0] * Math.cos(orbAng) - rel[2] * Math.sin(orbAng);
+        const rotZ = rel[0] * Math.sin(orbAng) + rel[2] * Math.cos(orbAng);
+        const pad = g.id === "m110" ? 2.8 : 1.15;
+        map.set(
+          g.id,
+          toScene([m31Kpc[0] + rotX * pad, m31Kpc[1] + rel[1] * pad, m31Kpc[2] + rotZ * pad]),
+        );
+      } else {
+        map.set(g.id, toScene(base));
+      }
+    }
+    return map;
+  }, [baryKpc, m31UnitDir, mwMassFrac, m31MassFrac, shiftKpc, m31Spec, galacticMyr]);
+
+  // MW–M31 mutual infall line
+  const infallLine = useMemo(() => {
+    const pMw = galaxyPositions.get("milky-way") ?? [0, 0, 0];
+    const pM31 = galaxyPositions.get("andromeda") ?? [0, 0, 0];
+    return new Float32Array([pMw[0], pMw[1], pMw[2], pM31[0], pM31[1], pM31[2]]);
+  }, [galaxyPositions]);
+
+  // Exact CMB dipole bulk-flow vector (627 km/s toward l=276°, b=+30° — Shapley / Great Attractor)
+  const { cmbLine, cmbLabelPos } = useMemo(() => {
+    const [vx, vy, vz] = galacticToThree(LOCAL_GROUP_CMB_DIPOLE.lDeg, LOCAL_GROUP_CMB_DIPOLE.bDeg, 2.35);
+    return {
+      cmbLine: new Float32Array([0, 0, 0, vx, vy, vz]),
+      cmbLabelPos: [vx * 1.06, vy + 0.16, vz * 1.06] as [number, number, number],
+    };
+  }, []);
+
+  return (
+    <group>
+      <Starfield />
+
+      {/* Local Group Barycenter marker + 500 kpc / 1 Mpc reference rings */}
+      <mesh>
+        <octahedronGeometry args={[0.055, 0]} />
+        <meshBasicMaterial color={GOLD} wireframe />
+      </mesh>
+      <SpaceLabel position={[0, -0.22, 0]} color={GOLD}>
+        Local Group Barycenter (MW–M31 · 778 kpc sep)
+      </SpaceLabel>
+      <OrbitRing radius={500 / kpcPerUnit} color="#3a526a" opacity={0.28} />
+      <OrbitRing radius={1000 / kpcPerUnit} color={GOLD} opacity={0.3} />
+      <SpaceLabel position={[0, 0.08, -(1000 / kpcPerUnit) - 0.16]} color="#9fb6c8">
+        1.0 Mpc radius (3.26 million light-years)
+      </SpaceLabel>
+
+      {/* Mutual MW–M31 gravitational infall chord (110 km/s radial approach) */}
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[infallLine, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color={GOLD} transparent opacity={0.45} depthWrite={false} />
+      </lineSegments>
+
+      {/* Local Group bulk velocity vector relative to CMB (627 km/s toward Shapley / Great Attractor) */}
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[cmbLine, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color={LAVENDER} transparent opacity={0.68} depthWrite={false} />
+      </lineSegments>
+      <SpaceLabel position={cmbLabelPos} color={LAVENDER}>
+        CMB bulk flow · {LOCAL_GROUP_CMB_DIPOLE.speedKmS} km/s → Shapley / Great Attractor (l=276°, b=+30°)
+      </SpaceLabel>
+
+      {/* All spinning, 3D-tilted Local Group galaxies */}
+      {LOCAL_GROUP_GALAXIES.map((g) => {
+        const pos = galaxyPositions.get(g.id) ?? [0, 0, 0];
+        // Disk radii magnified proportionally (~4.5× for MW/M31, monotonic by true diameterKpc)
+        const visR = Math.max(0.14, Math.pow(g.diameterKpc / 32, 0.62) * 0.54);
+        return (
+          <SpinningSpiralGalaxy
+            key={g.id}
+            spec={g}
+            position={pos}
+            visualRadius={visR}
+            galacticMyr={galacticMyr}
+          />
+        );
+      })}
+    </group>
+  );
+}
+
 export function CelestialScene({
   snapshot,
   vantage = "geocentric",
@@ -1305,6 +1602,9 @@ export function CelestialScene({
   }
   if (vantage === "galactocentric") {
     return <GalactocentricScene snap={snap} galacticMyr={galacticMyr} />;
+  }
+  if (vantage === "local-group") {
+    return <LocalGroupScene galacticMyr={galacticMyr} />;
   }
   return <GeocentricScene snap={snap} scaleMode={scaleMode} />;
 }

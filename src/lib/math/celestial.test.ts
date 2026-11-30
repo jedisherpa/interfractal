@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   evaluateCelestialSnapshot,
+  galacticToThree,
+  LOCAL_GROUP_CMB_DIPOLE,
+  LOCAL_GROUP_GALAXIES,
   sampleHeliocentricOrbit3D,
   sampleMoonOrbit3D,
 } from "./celestial.ts";
@@ -87,5 +90,20 @@ describe("celestial mechanics & azimuthal harmonic comparison", () => {
     const moonOrbit = sampleMoonOrbit3D(epoch, "tropical", 72);
     const maxMoonLat = Math.max(...moonOrbit.map((p) => Math.abs(p.latDeg)));
     assert.ok(maxMoonLat > 4.8 && maxMoonLat < 5.5, `Moon inclination expected ~5.14°, got ${maxMoonLat}`);
+  });
+
+  it("models Local Group 3D coordinates, MW-M31 separation, and right-handed galactic frame", () => {
+    const mw = LOCAL_GROUP_GALAXIES.find((g) => g.id === "milky-way")!;
+    const m31 = LOCAL_GROUP_GALAXIES.find((g) => g.id === "andromeda")!;
+    assert.equal(mw.distKpc, 0);
+    assert.equal(m31.distKpc, 778);
+    assert.ok(m31.diameterKpc > mw.diameterKpc);
+    assert.equal(LOCAL_GROUP_CMB_DIPOLE.speedKmS, 627);
+
+    // Right-handed galactic frame: l=0° → -X, l=90° → +Z (CW from +Y), b=+90° → +Y
+    const gc = galacticToThree(0, 0, 1);
+    const l90 = galacticToThree(90, 0, 1);
+    const ngp = galacticToThree(0, 90, 1);
+    assert.ok(Math.abs(gc[0] + 1) < 1e-12 && Math.abs(l90[2] - 1) < 1e-12 && Math.abs(ngp[1] - 1) < 1e-12);
   });
 });

@@ -403,7 +403,7 @@ export function MathApp() {
     const tick = (now: number) => {
       const dtSec = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (celestialVantage === "galactocentric") {
+      if (celestialVantage === "galactocentric" || celestialVantage === "local-group") {
         setGalacticMyr((prev) => prev + dtSec * galacticMyrPerSec);
       } else {
         setCelestialDate((prev) => {
@@ -875,6 +875,7 @@ export function MathApp() {
                       ["geocentric", "Geocentric · Earth"],
                       ["heliocentric", "Heliocentric · Sun"],
                       ["galactocentric", "Galactic · Milky Way (Sgr A*)"],
+                      ["local-group", "Local Group · Galaxies (Mpc)"],
                     ] as const
                   ).map(([v, label]) => (
                     <button
@@ -882,40 +883,51 @@ export function MathApp() {
                       type="button"
                       className="math-quiet"
                       aria-pressed={celestialVantage === v}
-                      onClick={() => setCelestialVantage(v)}
+                      onClick={() => {
+                        setCelestialVantage(v);
+                        if (v === "local-group" && galacticMyrPerSec < 25) {
+                          setGalacticMyrPerSec(50);
+                        } else if (v === "galactocentric" && galacticMyrPerSec > 25) {
+                          setGalacticMyrPerSec(5);
+                        }
+                      }}
                     >
                       {label}
                     </button>
                   ))}
                 </div>
+                {celestialVantage !== "galactocentric" && celestialVantage !== "local-group" && (
+                  <>
+                    <h3>
+                      Scale &amp; size mode <small>3D orbits</small>
+                    </h3>
+                    <div className="math-chart-modes" role="group" aria-label="Celestial scale mode">
+                      {(
+                        [
+                          ["schematic", "Power-law 3D (monotonic radii)"],
+                          ["log-relative", "Log-AU · True planet ratio"],
+                          ...(celestialVantage === "heliocentric"
+                            ? ([["true-au", "True 3D AU distances"]] as const)
+                            : []),
+                        ] as const
+                      ).map(([mode, label]) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          className="math-quiet"
+                          aria-pressed={celestialScaleMode === mode}
+                          onClick={() => setCelestialScaleMode(mode)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
                 <h3>
-                  Scale &amp; size mode <small>3D orbits</small>
-                </h3>
-                <div className="math-chart-modes" role="group" aria-label="Celestial scale mode">
-                  {(
-                    [
-                      ["schematic", "Power-law 3D (monotonic radii)"],
-                      ["log-relative", "Log-AU · True planet ratio"],
-                      ...(celestialVantage === "heliocentric"
-                        ? ([["true-au", "True 3D AU distances"]] as const)
-                        : []),
-                    ] as const
-                  ).map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      className="math-quiet"
-                      aria-pressed={celestialScaleMode === mode}
-                      onClick={() => setCelestialScaleMode(mode)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <h3>
-                  {celestialVantage === "galactocentric" ? (
+                  {celestialVantage === "galactocentric" || celestialVantage === "local-group" ? (
                     <>
-                      Galactic epoch <small>J2000 +{galacticMyr.toFixed(1)} Myr</small>
+                      Cosmic epoch <small>J2000 +{galacticMyr.toFixed(0)} Myr</small>
                     </>
                   ) : (
                     <>
@@ -934,34 +946,42 @@ export function MathApp() {
                   {celestialPlaying ? <Pause size={15} /> : <Play size={15} />}
                   <span>
                     {celestialPlaying
-                      ? celestialVantage === "galactocentric"
-                        ? "Pause galactic orbit"
-                        : celestialDaysPerSec <= 1 / 86400 + 1e-9
-                          ? "Pause live sky"
-                          : "Pause orbits"
+                      ? celestialVantage === "local-group"
+                        ? "Pause galactic spin"
+                        : celestialVantage === "galactocentric"
+                          ? "Pause galactic orbit"
+                          : celestialDaysPerSec <= 1 / 86400 + 1e-9
+                            ? "Pause live sky"
+                            : "Pause orbits"
                       : "Play orbits"}
                   </span>
                 </button>
-                {celestialVantage === "galactocentric" ? (
+                {celestialVantage === "galactocentric" || celestialVantage === "local-group" ? (
                   <div
                     className="math-chart-modes"
                     style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 14 }}
                     role="group"
-                    aria-label="Galactic playback speed"
+                    aria-label="Cosmic playback speed"
                   >
-                    {(
-                      [
-                        [1, "1Myr/s"],
-                        [5, "5Myr/s"],
-                        [10, "10Myr/s"],
-                        [25, "25Myr/s"],
-                      ] as const
+                    {(celestialVantage === "local-group"
+                      ? ([
+                          [10, "10Myr/s"],
+                          [50, "50Myr/s"],
+                          [100, "100Myr/s"],
+                          [250, "250Myr/s"],
+                        ] as const)
+                      : ([
+                          [1, "1Myr/s"],
+                          [5, "5Myr/s"],
+                          [10, "10Myr/s"],
+                          [25, "25Myr/s"],
+                        ] as const)
                     ).map(([rate, label]) => (
                       <button
                         key={label}
                         type="button"
                         className="math-quiet"
-                        style={{ justifyContent: "center", padding: "6px 2px", fontSize: 11 }}
+                        style={{ justifyContent: "center", padding: "6px 2px", fontSize: 10.5 }}
                         aria-pressed={galacticMyrPerSec === rate}
                         onClick={() => {
                           setGalacticMyrPerSec(rate);
@@ -1316,11 +1336,13 @@ export function MathApp() {
             <div className="math-stage-label">
               <span className="cyan-key">
                 {scenario === "celestial"
-                  ? celestialVantage === "heliocentric"
-                    ? "Earth + Moon orbit (1 AU)"
-                    : celestialVantage === "galactocentric"
-                      ? "Earth & Jupiter helical wakes (60.2° tilt)"
-                      : "Equatorial plane (g₁₂)"
+                  ? celestialVantage === "local-group"
+                    ? "Spin axes & tilted disks (MW, M31, M33)"
+                    : celestialVantage === "heliocentric"
+                      ? "Earth + Moon orbit (1 AU)"
+                      : celestialVantage === "galactocentric"
+                        ? "Earth & Jupiter helical wakes (60.2° tilt)"
+                        : "Equatorial plane (g₁₂)"
                   : isLocalChart
                     ? "Local ball B_R"
                     : isField
@@ -1329,11 +1351,13 @@ export function MathApp() {
               </span>
               <span className="gold-key">
                 {scenario === "celestial"
-                  ? celestialVantage === "heliocentric"
-                    ? "Sun-centered VSOP87 & 230 km/s apex"
-                    : celestialVantage === "galactocentric"
-                      ? "Sgr A* & 8.178 kpc Solar Circle"
-                      : "Ecliptic, ℓ=2 tide & aspects"
+                  ? celestialVantage === "local-group"
+                    ? "Barycenter, 110 km/s infall & 627 km/s CMB flow"
+                    : celestialVantage === "heliocentric"
+                      ? "Sun-centered VSOP87 & 230 km/s apex"
+                      : celestialVantage === "galactocentric"
+                        ? "Sgr A* & 8.178 kpc Solar Circle"
+                        : "Ecliptic, ℓ=2 tide & aspects"
                   : isLocalChart
                     ? "Flux & linked Hopf fibers"
                     : scenario === "selection"
@@ -1371,8 +1395,8 @@ export function MathApp() {
                   <span>{celestialPlaying ? "Pause" : "Play"}</span>
                 </button>
                 <span className="math-celestial-hud-clock">
-                  {celestialVantage === "galactocentric"
-                    ? `J2000 +${galacticMyr.toFixed(1)} Myr`
+                  {celestialVantage === "galactocentric" || celestialVantage === "local-group"
+                    ? `J2000 +${galacticMyr.toFixed(0)} Myr`
                     : `${celestialDate.slice(0, 19).replace("T", " ")} UTC`}
                 </span>
                 {(
@@ -1380,26 +1404,40 @@ export function MathApp() {
                     ["geocentric", "Earth"],
                     ["heliocentric", "Sun"],
                     ["galactocentric", "Galaxy"],
+                    ["local-group", "Group"],
                   ] as const
                 ).map(([v, label]) => (
                   <button
                     key={v}
                     type="button"
                     aria-pressed={celestialVantage === v}
-                    onClick={() => setCelestialVantage(v)}
+                    onClick={() => {
+                      setCelestialVantage(v);
+                      if (v === "local-group" && galacticMyrPerSec < 25) {
+                        setGalacticMyrPerSec(50);
+                      } else if (v === "galactocentric" && galacticMyrPerSec > 25) {
+                        setGalacticMyrPerSec(5);
+                      }
+                    }}
                   >
                     {label}
                   </button>
                 ))}
                 <span className="math-celestial-hud-sep" aria-hidden="true" />
-                {celestialVantage === "galactocentric"
-                  ? (
-                      [
-                        [1, "1Myr/s"],
-                        [5, "5Myr/s"],
-                        [10, "10Myr/s"],
-                        [25, "25Myr/s"],
-                      ] as const
+                {celestialVantage === "galactocentric" || celestialVantage === "local-group"
+                  ? (celestialVantage === "local-group"
+                      ? ([
+                          [10, "10Myr/s"],
+                          [50, "50Myr/s"],
+                          [100, "100Myr/s"],
+                          [250, "250Myr/s"],
+                        ] as const)
+                      : ([
+                          [1, "1Myr/s"],
+                          [5, "5Myr/s"],
+                          [10, "10Myr/s"],
+                          [25, "25Myr/s"],
+                        ] as const)
                     ).map(([rate, label]) => (
                       <button
                         key={label}

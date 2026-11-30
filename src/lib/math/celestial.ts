@@ -2,7 +2,11 @@ import * as Astronomy from "astronomy-engine";
 
 export type ZodiacFrame = "tropical" | "sidereal";
 
-export type CelestialVantage = "geocentric" | "heliocentric" | "galactocentric";
+export type CelestialVantage =
+  | "geocentric"
+  | "heliocentric"
+  | "galactocentric"
+  | "local-group";
 
 export type CelestialScaleMode = "schematic" | "log-relative" | "true-au";
 
@@ -122,6 +126,162 @@ export const CELESTIAL_PRESETS: readonly CelestialPreset[] = Object.freeze([
     note: "Standard IAU astronomical reference frame epoch.",
   },
 ]);
+
+export interface LocalGroupGalaxySpec {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: "spiral" | "dwarf-spiral" | "elliptical";
+  /** Galactic longitude l (deg) from Milky Way. */
+  readonly lDeg: number;
+  /** Galactic latitude b (deg) from Milky Way. */
+  readonly bDeg: number;
+  /** Distance from Milky Way center in kpc (McConnachie 2012 / van der Marel et al.). */
+  readonly distKpc: number;
+  /** Optical disk diameter in kpc. */
+  readonly diameterKpc: number;
+  /** Virial mass estimate in 10^12 solar masses. */
+  readonly mass1e12Msun: number;
+  /** Spin-axis pole in Galactic coordinates (l, b) degrees. */
+  readonly spinPoleL: number;
+  readonly spinPoleB: number;
+  /** Characteristic outer-disk rotation period in Myr. */
+  readonly rotationPeriodMyr: number;
+  readonly armCount: number;
+  readonly coreColor: string;
+  readonly armColor: string;
+}
+
+/** Real 3D Local Group catalog (positions in Galactic coordinates, shifted to barycenter in 3D scene). */
+export const LOCAL_GROUP_GALAXIES: readonly LocalGroupGalaxySpec[] = Object.freeze([
+  {
+    id: "milky-way",
+    name: "Milky Way",
+    kind: "spiral",
+    lDeg: 0,
+    bDeg: 0,
+    distKpc: 0,
+    diameterKpc: 32,
+    mass1e12Msun: 1.15,
+    spinPoleL: 0,
+    spinPoleB: 90, // Defines Galactic Plane (clockwise viewed from +Y NGP)
+    rotationPeriodMyr: 218.4,
+    armCount: 4,
+    coreColor: "#ffdca0",
+    armColor: "#78c8ff",
+  },
+  {
+    id: "andromeda",
+    name: "Andromeda (M31)",
+    kind: "spiral",
+    lDeg: 121.2,
+    bDeg: -21.6,
+    distKpc: 778,
+    diameterKpc: 46.5,
+    mass1e12Msun: 1.5,
+    spinPoleL: 240,
+    spinPoleB: -25, // Sharply tilted disk relative to Milky Way plane
+    rotationPeriodMyr: 260,
+    armCount: 2,
+    coreColor: "#ffe4b5",
+    armColor: "#a8c6ff",
+  },
+  {
+    id: "triangulum",
+    name: "Triangulum (M33)",
+    kind: "spiral",
+    lDeg: 133.6,
+    bDeg: -31.3,
+    distKpc: 859,
+    diameterKpc: 18.7,
+    mass1e12Msun: 0.05,
+    spinPoleL: 315,
+    spinPoleB: 42,
+    rotationPeriodMyr: 175,
+    armCount: 2,
+    coreColor: "#d9ecff",
+    armColor: "#70e2f0",
+  },
+  {
+    id: "lmc",
+    name: "Large Magellanic Cloud",
+    kind: "dwarf-spiral",
+    lDeg: 280.5,
+    bDeg: -32.9,
+    distKpc: 49.6,
+    diameterKpc: 9.8,
+    mass1e12Msun: 0.14,
+    spinPoleL: 185,
+    spinPoleB: -45,
+    rotationPeriodMyr: 140,
+    armCount: 2,
+    coreColor: "#d8e6ff",
+    armColor: "#8ec5ff",
+  },
+  {
+    id: "smc",
+    name: "Small Magellanic Cloud",
+    kind: "dwarf-spiral",
+    lDeg: 302.8,
+    bDeg: -44.3,
+    distKpc: 62.4,
+    diameterKpc: 5.8,
+    mass1e12Msun: 0.01,
+    spinPoleL: 210,
+    spinPoleB: -20,
+    rotationPeriodMyr: 160,
+    armCount: 2,
+    coreColor: "#cfe0ff",
+    armColor: "#9eb8e8",
+  },
+  {
+    id: "m110",
+    name: "M110",
+    kind: "elliptical",
+    lDeg: 120.7,
+    bDeg: -21.1,
+    distKpc: 820,
+    diameterKpc: 5.2,
+    mass1e12Msun: 0.004,
+    spinPoleL: 120,
+    spinPoleB: 10,
+    rotationPeriodMyr: 320,
+    armCount: 0,
+    coreColor: "#f3d8b0",
+    armColor: "#d9b98c",
+  },
+  {
+    id: "ngc6822",
+    name: "NGC 6822 (Barnard's)",
+    kind: "dwarf-spiral",
+    lDeg: 25.3,
+    bDeg: -18.4,
+    distKpc: 490,
+    diameterKpc: 2.8,
+    mass1e12Msun: 0.003,
+    spinPoleL: 70,
+    spinPoleB: 30,
+    rotationPeriodMyr: 190,
+    armCount: 2,
+    coreColor: "#c8e0f5",
+    armColor: "#89b7e0",
+  },
+]);
+
+/** Local Group bulk velocity relative to the Cosmic Microwave Background (Kogut et al. / Planck): 627 km/s toward Shapley / Great Attractor. */
+export const LOCAL_GROUP_CMB_DIPOLE = Object.freeze({
+  lDeg: 276,
+  bDeg: 30,
+  speedKmS: 627,
+  mwM31ApproachKmS: 110, // van der Marel et al. (HST): ~110 km/s radial infall → ~4.5 Gyr first passage
+});
+
+/** Right-handed Galactic (l, b, r) → Three.js (+Y = NGP b=+90°, -X = l=0°, +Z = l=90° CW). */
+export function galacticToThree(lDeg: number, bDeg: number, r: number): [number, number, number] {
+  const l = (lDeg * Math.PI) / 180;
+  const b = (bDeg * Math.PI) / 180;
+  const cosB = Math.cos(b);
+  return [-r * cosB * Math.cos(l), r * Math.sin(b), r * cosB * Math.sin(l)];
+}
 
 const AU_KM = 149_597_870.7;
 

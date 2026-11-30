@@ -439,7 +439,15 @@ function CapSide({ data }: { data: SurfaceData | null }) {
   ) : null;
 }
 
-function SliceScene({ props, onPick }: { props: MathSceneProps; onPick: (point: Vec5) => void }) {
+function SliceScene({
+  props,
+  onPick,
+  isotropic = false,
+}: {
+  props: MathSceneProps;
+  onPick: (point: Vec5) => void;
+  isotropic?: boolean;
+}) {
   const { shell, selection, view, scenario, threshold } = props;
   const { innerRadius, outerRadius, capAngle } = shell;
   const { hidden4, hidden5 } = view;
@@ -508,7 +516,20 @@ function SliceScene({ props, onPick }: { props: MathSceneProps; onPick: (point: 
               />
             </mesh>
             {view.showWireframe ? (
-              <Graticule radius={radius} opacity={i === 0 ? 0.24 : 0.15} />
+              isotropic ? (
+                <mesh>
+                  <icosahedronGeometry args={[radius * 1.001, 3]} />
+                  <meshBasicMaterial
+                    color={CYAN}
+                    wireframe
+                    transparent
+                    opacity={i === 0 ? 0.14 : 0.09}
+                    depthWrite={false}
+                  />
+                </mesh>
+              ) : (
+                <Graticule radius={radius} opacity={i === 0 ? 0.24 : 0.15} />
+              )
             ) : null}
             <GoldBand
               radius={radius}
@@ -803,7 +824,7 @@ export function MathScene(props: MathSceneProps) {
       ) : (
         <SceneBoundary key={retry} onRetry={tryAgain}>
           <Canvas
-            frameloop="demand"
+            frameloop={props.scenario === "local-chart" ? "always" : "demand"}
             dpr={[1, 1.75]}
             camera={{ fov: 42, near: 0.01, far: 200, position: [6, 4.8, 7] }}
             gl={{ antialias: true, alpha: false, powerPreference: "default" }}
@@ -811,7 +832,7 @@ export function MathScene(props: MathSceneProps) {
             className="cursor-grab active:cursor-grabbing"
             aria-label={
               props.scenario === "local-chart"
-                ? "Blended 5D sphere slice and zero-global-section local chart ball with overlapping neighbor charts, Serrin harmonic gauge saddle, boundary flux arrows, and smooth axis-crossing m=1 ribbon."
+                ? "Blended 5D sphere slice and zero-global-section local chart atlas with independently rotating neighbor charts, curved Hopf-twisted filaments, and curved 3D Serrin tidal quadrupole."
                 : geometric
                   ? "Interactive mathematical slice or projection. Drag to orbit and select a sample to inspect its original five coordinates."
                   : "Interactive schematic diagnostic. Drag to orbit."
@@ -830,11 +851,9 @@ export function MathScene(props: MathSceneProps) {
               onReady={props.onResetCameraReady}
               guidedAzimuth={props.guidedCameraAzimuth}
             />
-            <ReferenceFrame
-              radius={radius}
-              groundY={groundY}
-              axes={geometric && props.scenario !== "local-chart"}
-            />
+            {props.scenario !== "local-chart" ? (
+              <ReferenceFrame radius={radius} groundY={groundY} axes={geometric} />
+            ) : null}
             {geometric ? (
               props.view.mode === "projection" ? (
                 <PointCloud
@@ -848,6 +867,7 @@ export function MathScene(props: MathSceneProps) {
                     props.scenario === "local-chart" ? { ...props, scenario: "shell" } : props
                   }
                   onPick={props.onPick}
+                  isotropic={props.scenario === "local-chart"}
                 />
               )
             ) : null}

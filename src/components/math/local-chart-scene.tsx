@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import {
@@ -34,11 +35,43 @@ function ChartLabel({
 }
 
 /**
- * Geodesic local chart ball B_R with smooth vertex colors (no lat/lon polar pinch!).
+ * Subtle orthogonal local basis triad inside a chart U_i, showing that each chart
+ * carries its own independent orientation with no shared global frame.
+ */
+function LocalFrameTriad({
+  scale,
+  color = CYAN,
+  opacity = 0.55,
+}: {
+  scale: number;
+  color?: string;
+  opacity?: number;
+}) {
+  const positions = useMemo(
+    () =>
+      new Float32Array([
+        0, 0, 0, scale, 0, 0,
+        0, 0, 0, 0, scale, 0,
+        0, 0, 0, 0, 0, scale,
+      ]),
+    [scale],
+  );
+  return (
+    <lineSegments>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
+    </lineSegments>
+  );
+}
+
+/**
+ * Geodesic local chart ball B_R with smooth vertex colors (zero lat/lon polar pinch)
+ * that gently precesses in its own local frame.
  */
 function LocalChartBall({ params }: { params: LocalChartParameters }) {
   const geometry = useMemo(() => {
-    // Icosahedron detail=5 gives a smooth isotropic geodesic sphere with zero polar pinch.
     const geo = new THREE.IcosahedronGeometry(params.ballRadius, 5);
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
@@ -82,47 +115,69 @@ function LocalChartBall({ params }: { params: LocalChartParameters }) {
         <meshStandardMaterial
           vertexColors
           transparent
-          opacity={0.44}
+          opacity={0.42}
           roughness={0.38}
           metalness={0.18}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
       </mesh>
-      {/* Isotropic geodesic mesh — visibly no pinned North–South spindle */}
       <mesh>
         <icosahedronGeometry args={[params.ballRadius * 1.003, 2]} />
         <meshBasicMaterial color={CYAN} wireframe transparent opacity={0.16} depthWrite={false} />
       </mesh>
+      <LocalFrameTriad scale={params.ballRadius * 0.34} color="#8fe8f2" opacity={0.5} />
     </group>
   );
 }
 
 /**
- * Smooth axis-crossing m = ±1 streamtube ribbon sweeping directly through the center r = 0
- * (breaking rigid sym_z = True and demonstrating that r = 0 has no artificial wall).
+ * Curved Hopf-twisted m = ±1 vortex filament inside U_1 (B_R).
+ * Replaces any flat Euclidean straight line: it sweeps smoothly through r = 0
+ * (breaking sym_z) and curves along a 3D geodesic / helical arc with torsion
+ * controlled by the shift and Serrin tidal gauge.
  */
-function AxisCrossingRibbon({
+function CurvedChartFilament({
   radius,
   shift,
+  gauge,
+  color = GOLD,
+  emissive = "#a86a1f",
+  phase = 0,
+  showLabel = true,
 }: {
   radius: number;
   shift: number;
+  gauge: number;
+  color?: string;
+  emissive?: string;
+  phase?: number;
+  showLabel?: boolean;
 }) {
   const geometry = useMemo(() => {
     const pts: THREE.Vector3[] = [];
-    const count = 48;
+    const count = 64;
+    const twist = 1.65 + 0.55 * Math.tanh(gauge * 0.5);
     for (let i = 0; i <= count; i += 1) {
       const s = (i / count) * 2 - 1; // [-1, 1]
-      const x = s * radius * 1.18;
-      // Asymmetric S-curve crossing straight through x=0, z=0 with sym_z broken
-      const y = shift * radius * (0.38 * Math.cos(s * Math.PI * 0.5) + 0.14 * s);
-      const z = shift * radius * (0.28 * Math.sin(s * Math.PI * 0.85));
+      const absS = Math.abs(s);
+      // Curved 3D Hopf-like arc passing smoothly through the origin (s = 0)
+      // and bending onto a twisted spherical shell rather than a straight line.
+      const theta = s * Math.PI * 0.72 + phase;
+      const phi = twist * s * Math.PI * 0.62 + 0.45 * shift * Math.sin(s * Math.PI);
+      const radial = radius * (0.14 * shift + 0.84 * Math.sin(absS * Math.PI * 0.5));
+      const x = radial * Math.sin(theta) * Math.cos(phi) + s * radius * 0.16 * Math.cos(phase);
+      const y =
+        radial * Math.cos(theta) * Math.sin(phi * 0.85) +
+        shift * radius * 0.22 * Math.cos(s * Math.PI * 0.65);
+      const z =
+        radial * Math.sin(theta) * Math.sin(phi) +
+        shift * radius * 0.26 * Math.sin(s * Math.PI * 0.9 + 0.35);
       pts.push(new THREE.Vector3(x, y, z));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    return new THREE.TubeGeometry(curve, 64, Math.max(0.028, radius * 0.032), 14, false);
-  }, [radius, shift]);
+    return new THREE.TubeGeometry(curve, 72, Math.max(0.022, radius * 0.026), 14, false);
+  }, [radius, shift, gauge, phase]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -131,38 +186,46 @@ function AxisCrossingRibbon({
     <group>
       <mesh geometry={geometry}>
         <meshStandardMaterial
-          color={GOLD}
-          emissive="#a86a1f"
-          emissiveIntensity={0.45}
+          color={color}
+          emissive={emissive}
+          emissiveIntensity={0.48}
           roughness={0.28}
           metalness={0.25}
           transparent
-          opacity={Math.min(0.92, 0.35 + shift * 0.6)}
+          opacity={Math.min(0.92, 0.38 + shift * 0.55)}
         />
       </mesh>
-      <ChartLabel position={[radius * 0.95, shift * radius * 0.45 + 0.18, 0]} color="#f7c77e">
-        m = ±1 crosses center (sym_z off)
-      </ChartLabel>
+      {showLabel ? (
+        <ChartLabel position={[radius * 0.52, shift * radius * 0.42 + 0.22, 0]} color="#f7c77e">
+          curved m = ±1 filament (g_ij twist)
+        </ChartLabel>
+      ) : null}
     </group>
   );
 }
 
 /**
- * Serrin harmonic tidal saddle p_harm = (a/2)(x² + y² - 2z²) rendered inside B_R.
+ * Frame-free 3D Serrin harmonic tidal quadrupole p_harm = (a/2)(x'² + y'² - 2z'²)
+ * rendered as a curved geodesic spherical-harmonic shell inside U_1's tilted local
+ * frame (replacing any flat horizontal plane locked to a global vertical axis).
  */
-function SerrinSaddleMesh({ radius, gauge }: { radius: number; gauge: number }) {
+function SerrinTidalShell({ radius, gauge }: { radius: number; gauge: number }) {
   const geometry = useMemo(() => {
-    const segs = 28;
-    const geo = new THREE.PlaneGeometry(radius * 1.35, radius * 1.35, segs, segs);
+    const geo = new THREE.IcosahedronGeometry(radius * 0.64, 3);
     const pos = geo.attributes.position;
+    const amp = 0.16 * Math.tanh(gauge * 0.6);
     for (let i = 0; i < pos.count; i += 1) {
       const x = pos.getX(i);
-      const z = pos.getY(i);
-      const r2 = x * x + z * z;
-      const clamp = Math.exp(-r2 / (radius * radius * 0.85));
-      // Hyperbolic saddle height scaled by Serrin gauge a
-      const y = 0.22 * gauge * ((x * x - z * z) / Math.max(radius, 0.4)) * clamp;
-      pos.setXYZ(i, x, y, z);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const r = Math.hypot(x, y, z) || 1;
+      const ux = x / r;
+      const uy = y / r;
+      const uz = z / r;
+      // Spherical harmonic Y_20 quadrupole in the chart's own local coordinates
+      const quad = ux * ux + uy * uy - 2 * uz * uz;
+      const scale = 1 + amp * quad;
+      pos.setXYZ(i, x * scale, y * scale, z * scale);
     }
     geo.computeVertexNormals();
     return geo;
@@ -172,12 +235,12 @@ function SerrinSaddleMesh({ radius, gauge }: { radius: number; gauge: number }) 
 
   if (Math.abs(gauge) < 0.05) return null;
   return (
-    <mesh geometry={geometry}>
+    <mesh geometry={geometry} rotation={[0.52, 0.34, -0.41]}>
       <meshBasicMaterial
         color={gauge >= 0 ? GOLD : LAVENDER}
         wireframe
         transparent
-        opacity={Math.min(0.42, 0.12 + Math.abs(gauge) * 0.1)}
+        opacity={Math.min(0.36, 0.11 + Math.abs(gauge) * 0.09)}
         depthWrite={false}
       />
     </mesh>
@@ -185,7 +248,8 @@ function SerrinSaddleMesh({ radius, gauge }: { radius: number; gauge: number }) 
 }
 
 /**
- * Boundary energy-flux arrows arrayed around ∂B_R showing inflow (gold) vs outflow (cyan).
+ * Boundary energy-flux arrows arrayed isotropically around ∂B_R (icosahedral vertices,
+ * no global polar clustering) showing inflow (gold) vs outflow (cyan).
  */
 function BoundaryFluxArrows({
   radius,
@@ -247,36 +311,111 @@ function BoundaryFluxArrows({
 }
 
 /**
- * Overlapping neighboring local chart balls demonstrating chart-to-chart transition overlaps.
+ * Independent rotating & orbiting neighbor charts (U₂, U₃).
+ * Each chart carries its own tilted SO(3) local frame, precesses independently around B_R
+ * on non-coplanar tilted orbits, and bends its own local vortex filament under the
+ * transition rotation g_ij on the overlap U₁ ∩ U_i.
  */
-function NeighborCharts({ radius }: { radius: number }) {
-  const n1Pos: [number, number, number] = [radius * 1.18, radius * 0.32, -radius * 0.48];
-  const n2Pos: [number, number, number] = [-radius * 1.12, -radius * 0.38, radius * 0.52];
+function RotatingNeighborCharts({
+  radius,
+  shift,
+  gauge,
+}: {
+  radius: number;
+  shift: number;
+  gauge: number;
+}) {
+  const u2OrbitRef = useRef<THREE.Group>(null);
+  const u2FrameRef = useRef<THREE.Group>(null);
+  const u3OrbitRef = useRef<THREE.Group>(null);
+  const u3FrameRef = useRef<THREE.Group>(null);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    // U₂ and U₃ orbit on tilted, non-coplanar paths and precess in independent local frames
+    if (u2OrbitRef.current) {
+      u2OrbitRef.current.rotation.y += dt * 0.22;
+      u2OrbitRef.current.rotation.z += dt * 0.07;
+    }
+    if (u2FrameRef.current) {
+      u2FrameRef.current.rotation.x += dt * 0.42;
+      u2FrameRef.current.rotation.y -= dt * 0.28;
+    }
+    if (u3OrbitRef.current) {
+      u3OrbitRef.current.rotation.y -= dt * 0.18;
+      u3OrbitRef.current.rotation.x += dt * 0.09;
+    }
+    if (u3FrameRef.current) {
+      u3FrameRef.current.rotation.z += dt * 0.36;
+      u3FrameRef.current.rotation.y += dt * 0.31;
+    }
+  });
+
+  const r2 = radius * 0.68;
+  const r3 = radius * 0.62;
+
   return (
     <group>
-      <group position={n1Pos}>
-        <mesh>
-          <icosahedronGeometry args={[radius * 0.72, 2]} />
-          <meshBasicMaterial color={CYAN} wireframe transparent opacity={0.14} depthWrite={false} />
-        </mesh>
-        <ChartLabel position={[0, radius * 0.82, 0]} color="#89d8de">
-          neighbor chart U₂
-        </ChartLabel>
+      {/* Neighbor chart U₂ on an inclined orbital plane */}
+      <group ref={u2OrbitRef} rotation={[0.38, 0.2, -0.26]}>
+        <group position={[radius * 1.18, radius * 0.28, -radius * 0.38]}>
+          <group ref={u2FrameRef} rotation={[0.72, -0.45, 0.58]}>
+            <mesh>
+              <icosahedronGeometry args={[r2, 2]} />
+              <meshBasicMaterial
+                color={CYAN}
+                wireframe
+                transparent
+                opacity={0.18}
+                depthWrite={false}
+              />
+            </mesh>
+            <LocalFrameTriad scale={r2 * 0.45} color={CYAN} opacity={0.65} />
+            <CurvedChartFilament
+              radius={r2 * 0.92}
+              shift={shift}
+              gauge={gauge}
+              color="#9be9f2"
+              emissive="#1e6f7d"
+              phase={0.85}
+              showLabel={false}
+            />
+          </group>
+          <ChartLabel position={[0, r2 + 0.16, 0]} color="#89d8de">
+            U₂ · g₁₂
+          </ChartLabel>
+        </group>
       </group>
-      <group position={n2Pos}>
-        <mesh>
-          <icosahedronGeometry args={[radius * 0.66, 2]} />
-          <meshBasicMaterial
-            color={LAVENDER}
-            wireframe
-            transparent
-            opacity={0.14}
-            depthWrite={false}
-          />
-        </mesh>
-        <ChartLabel position={[0, -radius * 0.76, 0]} color="#c7b5ff">
-          neighbor chart U₃
-        </ChartLabel>
+
+      {/* Neighbor chart U₃ on a distinct counter-inclined orbital plane */}
+      <group ref={u3OrbitRef} rotation={[-0.44, -0.35, 0.32]}>
+        <group position={[-radius * 1.12, -radius * 0.32, radius * 0.46]}>
+          <group ref={u3FrameRef} rotation={[-0.64, 0.82, -0.48]}>
+            <mesh>
+              <icosahedronGeometry args={[r3, 2]} />
+              <meshBasicMaterial
+                color={LAVENDER}
+                wireframe
+                transparent
+                opacity={0.18}
+                depthWrite={false}
+              />
+            </mesh>
+            <LocalFrameTriad scale={r3 * 0.45} color={LAVENDER} opacity={0.65} />
+            <CurvedChartFilament
+              radius={r3 * 0.92}
+              shift={shift}
+              gauge={-gauge}
+              color="#d4c4ff"
+              emissive="#5c4299"
+              phase={-1.05}
+              showLabel={false}
+            />
+          </group>
+          <ChartLabel position={[0, -r3 - 0.16, 0]} color="#c7b5ff">
+            U₃ · g₁₃
+          </ChartLabel>
+        </group>
       </group>
     </group>
   );
@@ -288,18 +427,41 @@ export function LocalChartScene({
   params?: LocalChartParameters;
 }) {
   const netRate = params.boundaryFluxInflow - 1;
+  const chartGroupRef = useRef<THREE.Group>(null);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    // Gentle non-axial precession of U₁'s local chart frame so no global vertical axis is privileged
+    if (chartGroupRef.current) {
+      chartGroupRef.current.rotation.y += dt * 0.11;
+      chartGroupRef.current.rotation.x += dt * 0.045;
+    }
+  });
+
   return (
     <group>
-      <LocalChartBall params={params} />
-      <SerrinSaddleMesh radius={params.ballRadius} gauge={params.serrinGauge} />
-      <AxisCrossingRibbon radius={params.ballRadius} shift={params.axisCrossingShift} />
-      <BoundaryFluxArrows radius={params.ballRadius} inflow={params.boundaryFluxInflow} />
-      {params.showNeighbors ? <NeighborCharts radius={params.ballRadius} /> : null}
-      <ChartLabel position={[0, params.ballRadius * 1.16, 0]} color="#e7f3f7">
-        local ball B_R (no global pole)
+      <group ref={chartGroupRef} rotation={[0.24, -0.18, 0.14]}>
+        <LocalChartBall params={params} />
+        <SerrinTidalShell radius={params.ballRadius} gauge={params.serrinGauge} />
+        <CurvedChartFilament
+          radius={params.ballRadius}
+          shift={params.axisCrossingShift}
+          gauge={params.serrinGauge}
+        />
+        <BoundaryFluxArrows radius={params.ballRadius} inflow={params.boundaryFluxInflow} />
+      </group>
+      {params.showNeighbors ? (
+        <RotatingNeighborCharts
+          radius={params.ballRadius}
+          shift={params.axisCrossingShift}
+          gauge={params.serrinGauge}
+        />
+      ) : null}
+      <ChartLabel position={[0, params.ballRadius * 1.18, 0]} color="#e7f3f7">
+        local ball B_R (zero global section)
       </ChartLabel>
       <ChartLabel
-        position={[0, -params.ballRadius * 1.18, 0]}
+        position={[0, -params.ballRadius * 1.34, 0]}
         color={netRate >= 0 ? GOLD : CYAN}
       >
         ∂B_R flux: dE/dt = {netRate >= 0 ? "+" : ""}

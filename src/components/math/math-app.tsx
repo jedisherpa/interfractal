@@ -344,6 +344,8 @@ export function MathApp() {
   const [celestialOpen, setCelestialOpen] = useState(false);
   const [celestialDate, setCelestialDate] = useState<string>(() => new Date().toISOString());
   const [celestialFrame, setCelestialFrame] = useState<ZodiacFrame>("tropical");
+  const [celestialPlaying, setCelestialPlaying] = useState(false);
+  const [celestialDaysPerSec, setCelestialDaysPerSec] = useState(7);
   const celestialSnapshot = useMemo(() => {
     const parsed = new Date(celestialDate);
     return evaluateCelestialSnapshot(
@@ -370,6 +372,23 @@ export function MathApp() {
     ? sampleGuideFrame(tour.index, tour.reducedMotion ? 1 : tour.progress)
     : null;
   const scenario = guide?.scenario ?? manualScenario;
+  useEffect(() => {
+    if (!celestialPlaying || scenario !== "celestial") return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dtSec = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      setCelestialDate((prev) => {
+        const ms = Date.parse(prev);
+        const base = Number.isNaN(ms) ? Date.now() : ms;
+        return new Date(base + dtSec * celestialDaysPerSec * 86_400_000).toISOString();
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [celestialPlaying, celestialDaysPerSec, scenario]);
   const localChart = useStableObject(guide?.localChart ?? manualLocalChart);
   const shell = useStableObject(guide?.shell ?? manualShell);
   const selection = useStableObject(guide?.selection ?? manualSelection);
@@ -820,6 +839,45 @@ export function MathApp() {
             {scenario === "celestial" && (
               <section className="math-control-section">
                 <h3>
+                  Celestial time <small>{celestialDate.slice(0, 10)} UTC</small>
+                </h3>
+                <button
+                  type="button"
+                  className={celestialPlaying ? "math-tour-trigger" : "math-export"}
+                  style={{ width: "100%", justifyContent: "center", marginBottom: 8 }}
+                  onClick={() => setCelestialPlaying((v) => !v)}
+                  aria-pressed={celestialPlaying}
+                >
+                  {celestialPlaying ? <Pause size={15} /> : <Play size={15} />}
+                  <span>{celestialPlaying ? "Pause orbits" : "Play orbits"}</span>
+                </button>
+                <div
+                  className="math-chart-modes"
+                  style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 14 }}
+                  role="group"
+                  aria-label="Orbit playback speed"
+                >
+                  {(
+                    [
+                      [1, "1d/s"],
+                      [7, "7d/s"],
+                      [30, "30d/s"],
+                      [365, "1yr/s"],
+                    ] as const
+                  ).map(([rate, label]) => (
+                    <button
+                      key={rate}
+                      type="button"
+                      className="math-quiet"
+                      style={{ justifyContent: "center", padding: "6px 4px", fontSize: 11.5 }}
+                      aria-pressed={celestialDaysPerSec === rate}
+                      onClick={() => setCelestialDaysPerSec(rate)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <h3>
                   Celestial frame <small>VSOP87 · SO(3)</small>
                 </h3>
                 <div className="math-chart-modes" role="group" aria-label="Zodiac coordinate frame">
@@ -843,13 +901,14 @@ export function MathApp() {
                       key={preset.id}
                       type="button"
                       className="math-quiet"
-                      onClick={() =>
+                      onClick={() => {
+                        setCelestialPlaying(false);
                         setCelestialDate(
                           preset.isoDate
                             ? new Date(preset.isoDate).toISOString()
                             : new Date().toISOString(),
-                        )
-                      }
+                        );
+                      }}
                     >
                       {preset.label}
                     </button>
@@ -857,16 +916,16 @@ export function MathApp() {
                 </div>
                 <button
                   type="button"
-                  className="math-export"
+                  className="math-quiet"
                   style={{ width: "100%", justifyContent: "center", marginTop: 8 }}
                   onClick={() => setCelestialOpen(true)}
                 >
                   Open full ephemeris &amp; harmonic table
                 </button>
                 <p className="math-note">
-                  Toggle Tropical ↔ Sidereal to watch the zodiac ring rotate by g₁₃ ={" "}
-                  {celestialSnapshot.ayanamsaDeg.toFixed(2)}° while every planetary aspect chord
-                  and Moon–Sun tidal bulge stays identically invariant.
+                  Hit Play to watch the Moon, planets, aspect chords, and lunar–solar tidal bulge
+                  evolve in real time — or toggle Tropical ↔ Sidereal to see the g₁₃ ={" "}
+                  {celestialSnapshot.ayanamsaDeg.toFixed(2)}° frame shift.
                 </p>
               </section>
             )}

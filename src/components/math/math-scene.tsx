@@ -169,7 +169,7 @@ function CameraControls({
       makeDefault
       enableDamping={false}
       enablePan
-      minDistance={radius * 0.35}
+      minDistance={scenario === "celestial" ? 0.65 : radius * 0.35}
       maxDistance={radius * 16}
       minPolarAngle={0.025}
       maxPolarAngle={PI - 0.025}
@@ -852,9 +852,15 @@ export function MathScene(props: MathSceneProps) {
               attach="fog"
               args={[props.scenario === "celestial" ? "#040a14" : INK, radius * 7, radius * 16]}
             />
-            <ambientLight intensity={0.8} />
-            <hemisphereLight args={["#c3f1f5", "#112439", 1.4]} />
-            <directionalLight position={[5, 8, 5]} color="#e6fcff" intensity={2.2} />
+            <ambientLight intensity={props.scenario === "celestial" ? 0.34 : 0.8} />
+            <hemisphereLight
+              args={["#c3f1f5", "#112439", props.scenario === "celestial" ? 0.45 : 1.4]}
+            />
+            <directionalLight
+              position={[5, 8, 5]}
+              color="#e6fcff"
+              intensity={props.scenario === "celestial" ? 0.35 : 2.2}
+            />
             <directionalLight position={[-4, 2, -3]} color="#7a9cc7" intensity={0.7} />
             <ContextMonitor onLost={onLost} />
             <CameraControls

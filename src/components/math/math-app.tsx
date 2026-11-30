@@ -17,6 +17,8 @@ import {
   CircleHelp,
   Database,
   Layers3,
+  Maximize2,
+  Minimize2,
   Orbit,
   Pause,
   Play,
@@ -344,8 +346,9 @@ export function MathApp() {
   const [celestialOpen, setCelestialOpen] = useState(false);
   const [celestialDate, setCelestialDate] = useState<string>(() => new Date().toISOString());
   const [celestialFrame, setCelestialFrame] = useState<ZodiacFrame>("tropical");
-  const [celestialPlaying, setCelestialPlaying] = useState(false);
-  const [celestialDaysPerSec, setCelestialDaysPerSec] = useState(7);
+  const [celestialPlaying, setCelestialPlaying] = useState(true);
+  const [celestialDaysPerSec, setCelestialDaysPerSec] = useState(1 / 24);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const celestialSnapshot = useMemo(() => {
     const parsed = new Date(celestialDate);
     return evaluateCelestialSnapshot(
@@ -365,6 +368,7 @@ export function MathApp() {
   const [manualRadius, setRadius] = useState(1);
   const [exported, setExported] = useState(false);
   const resetCamera = useRef<(() => void) | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const tour = useGuidedTour();
@@ -372,6 +376,20 @@ export function MathApp() {
     ? sampleGuideFrame(tour.index, tour.reducedMotion ? 1 : tour.progress)
     : null;
   const scenario = guide?.scenario ?? manualScenario;
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === stageRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else if (stageRef.current?.requestFullscreen) {
+      void stageRef.current.requestFullscreen();
+    }
+  };
   useEffect(() => {
     if (!celestialPlaying || scenario !== "celestial") return;
     let raf = 0;
@@ -839,7 +857,8 @@ export function MathApp() {
             {scenario === "celestial" && (
               <section className="math-control-section">
                 <h3>
-                  Celestial time <small>{celestialDate.slice(0, 10)} UTC</small>
+                  Celestial time{" "}
+                  <small>{celestialDate.slice(0, 19).replace("T", " ")} UTC</small>
                 </h3>
                 <button
                   type="button"
@@ -849,16 +868,24 @@ export function MathApp() {
                   aria-pressed={celestialPlaying}
                 >
                   {celestialPlaying ? <Pause size={15} /> : <Play size={15} />}
-                  <span>{celestialPlaying ? "Pause orbits" : "Play orbits"}</span>
+                  <span>
+                    {celestialPlaying
+                      ? celestialDaysPerSec <= 1 / 86400 + 1e-9
+                        ? "Pause live sky"
+                        : "Pause orbits"
+                      : "Play orbits"}
+                  </span>
                 </button>
                 <div
                   className="math-chart-modes"
-                  style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 14 }}
+                  style={{ gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginBottom: 14 }}
                   role="group"
                   aria-label="Orbit playback speed"
                 >
                   {(
                     [
+                      [1 / 86400, "Live 1×"],
+                      [1 / 24, "1hr/s"],
                       [1, "1d/s"],
                       [7, "7d/s"],
                       [30, "30d/s"],
@@ -866,12 +893,18 @@ export function MathApp() {
                     ] as const
                   ).map(([rate, label]) => (
                     <button
-                      key={rate}
+                      key={label}
                       type="button"
                       className="math-quiet"
                       style={{ justifyContent: "center", padding: "6px 4px", fontSize: 11.5 }}
-                      aria-pressed={celestialDaysPerSec === rate}
-                      onClick={() => setCelestialDaysPerSec(rate)}
+                      aria-pressed={Math.abs(celestialDaysPerSec - rate) < 1e-9}
+                      onClick={() => {
+                        setCelestialDaysPerSec(rate);
+                        if (rate <= 1 / 86400 + 1e-9) {
+                          setCelestialDate(new Date().toISOString());
+                        }
+                        setCelestialPlaying(true);
+                      }}
                     >
                       {label}
                     </button>
@@ -1087,19 +1120,30 @@ export function MathApp() {
               <span className="math-eyebrow">{active.kind}</span>
               <h1>{active.subtitle}</h1>
             </div>
-            <button
-              className="math-icon"
-              aria-label="Reset camera"
-              title="Reset camera"
-              onClick={() => {
-                takeControl();
-                resetCamera.current?.();
-              }}
-            >
-              <RotateCcw size={17} />
-            </button>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button
+                className="math-icon"
+                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen view"}
+                title={isFullscreen ? "Exit fullscreen" : "Fullscreen view"}
+                onClick={toggleFullscreen}
+              >
+                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </button>
+              <button
+                className="math-icon"
+                aria-label="Reset camera"
+                title="Reset camera"
+                onClick={() => {
+                  takeControl();
+                  resetCamera.current?.();
+                }}
+              >
+                <RotateCcw size={17} />
+              </button>
+            </div>
           </div>
           <div
+            ref={stageRef}
             className={`math-stage${tour.open && researchResult ? " math-stage--teaching" : ""}`}
             data-testid="math-stage"
           >
@@ -1139,6 +1183,28 @@ export function MathApp() {
                 </Suspense>
               </SceneBoundary>
             </div>
+            {isFullscreen && (
+              <div className="math-stage-fs-actions">
+                <button
+                  type="button"
+                  className="math-icon"
+                  aria-label="Reset camera"
+                  title="Reset camera"
+                  onClick={() => resetCamera.current?.()}
+                >
+                  <RotateCcw size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="math-icon"
+                  aria-label="Exit fullscreen"
+                  title="Exit fullscreen"
+                  onClick={toggleFullscreen}
+                >
+                  <Minimize2 size={16} />
+                </button>
+              </div>
+            )}
             {tour.open && researchResult && (
               <div className="math-guide-diagram" aria-label="Current chapter diagram">
                 <span>Research concept · Result 0{researchResult.number}</span>
@@ -1181,6 +1247,53 @@ export function MathApp() {
               <div className="math-research-focus" aria-label="Selected analytical reference">
                 <small>Reported analytical reference</small>
                 <span>{researchResult.formula}</span>
+              </div>
+            )}
+            {scenario === "celestial" && (
+              <div className="math-celestial-hud" role="group" aria-label="Live sky controls">
+                <button
+                  type="button"
+                  aria-pressed={celestialPlaying}
+                  onClick={() => setCelestialPlaying((v) => !v)}
+                  title={celestialPlaying ? "Pause sky" : "Play sky"}
+                >
+                  {celestialPlaying ? <Pause size={13} /> : <Play size={13} />}
+                  <span>{celestialPlaying ? "Pause" : "Play"}</span>
+                </button>
+                <span className="math-celestial-hud-clock">
+                  {celestialDate.slice(0, 19).replace("T", " ")} UTC
+                </span>
+                {(
+                  [
+                    [1 / 86400, "Live 1×"],
+                    [1 / 24, "1hr/s"],
+                    [1, "1d/s"],
+                    [30, "30d/s"],
+                  ] as const
+                ).map(([rate, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={Math.abs(celestialDaysPerSec - rate) < 1e-9}
+                    onClick={() => {
+                      setCelestialDaysPerSec(rate);
+                      if (rate <= 1 / 86400 + 1e-9) {
+                        setCelestialDate(new Date().toISOString());
+                      }
+                      setCelestialPlaying(true);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                >
+                  {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </button>
               </div>
             )}
             {isField && (

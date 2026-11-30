@@ -9,19 +9,197 @@ const GOLD = "#f2bb65";
 const CORAL = "#ef8a7c";
 const LAVENDER = "#b7a2ff";
 
-const BODY_STYLE: Record<string, { orbitR: number; size: number; color: string; emissive: string }> = {
-  moon: { orbitR: 0.72, size: 0.068, color: "#e5edf5", emissive: "#5f7185" },
-  sun: { orbitR: 1.18, size: 0.145, color: "#ffd275", emissive: "#d98218" },
-  mercury: { orbitR: 1.52, size: 0.055, color: "#c2b6a8", emissive: "#52493f" },
-  venus: { orbitR: 1.82, size: 0.075, color: "#f5d7a3", emissive: "#8a6830" },
-  mars: { orbitR: 2.12, size: 0.068, color: "#e87c5d", emissive: "#7c2d19" },
-  jupiter: { orbitR: 2.48, size: 0.125, color: "#e6b88a", emissive: "#7a532c" },
-  saturn: { orbitR: 2.84, size: 0.105, color: "#ebd09c", emissive: "#735d35" },
-  uranus: { orbitR: 3.16, size: 0.082, color: "#8ce2ed", emissive: "#236c78" },
-  neptune: { orbitR: 3.44, size: 0.082, color: "#6c9eff", emissive: "#20408c" },
+const BODY_STYLE: Record<string, { orbitR: number; size: number; color: string; spinRate: number }> = {
+  moon: { orbitR: 0.78, size: 0.072, color: "#e5edf5", spinRate: 0.08 },
+  sun: { orbitR: 1.28, size: 0.17, color: "#ffd275", spinRate: 0.18 },
+  mercury: { orbitR: 1.66, size: 0.056, color: "#c2b6a8", spinRate: 0.12 },
+  venus: { orbitR: 1.98, size: 0.082, color: "#f5d7a3", spinRate: -0.09 },
+  mars: { orbitR: 2.3, size: 0.074, color: "#e87c5d", spinRate: 0.42 },
+  jupiter: { orbitR: 2.68, size: 0.15, color: "#e6b88a", spinRate: 0.85 },
+  saturn: { orbitR: 3.08, size: 0.125, color: "#ebd09c", spinRate: 0.72 },
+  uranus: { orbitR: 3.42, size: 0.092, color: "#8ce2ed", spinRate: -0.5 },
+  neptune: { orbitR: 3.74, size: 0.092, color: "#6c9eff", spinRate: 0.52 },
 };
 
 const ZODIAC_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+
+function createCanvasTexture(
+  width: number,
+  height: number,
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  draw(ctx, width, height);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Procedural Earth texture: deep oceans, stylized continents, deserts, polar ice caps. */
+function makeEarthTexture(): THREE.CanvasTexture | null {
+  return createCanvasTexture(512, 256, (ctx, w, h) => {
+    // Ocean base gradient
+    const ocean = ctx.createLinearGradient(0, 0, 0, h);
+    ocean.addColorStop(0, "#1d4f7a");
+    ocean.addColorStop(0.18, "#0f3d68");
+    ocean.addColorStop(0.5, "#0b3158");
+    ocean.addColorStop(0.82, "#0f3d68");
+    ocean.addColorStop(1, "#1d4f7a");
+    ctx.fillStyle = ocean;
+    ctx.fillRect(0, 0, w, h);
+
+    const blob = (cx: number, cy: number, rx: number, ry: number, rot: number, color: string) => {
+      ctx.save();
+      ctx.translate(cx * w, cy * h);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * w, ry * h, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // North America
+    blob(0.22, 0.32, 0.085, 0.11, -0.3, "#2f7d4d");
+    blob(0.19, 0.25, 0.06, 0.06, 0.1, "#3b8a57");
+    blob(0.25, 0.43, 0.03, 0.05, 0.4, "#4b8c52");
+    // Greenland
+    blob(0.36, 0.17, 0.04, 0.055, -0.2, "#d8e6ee");
+    // South America
+    blob(0.31, 0.65, 0.048, 0.14, 0.15, "#2b7a48");
+    blob(0.3, 0.59, 0.035, 0.06, -0.1, "#3d8d54");
+    // Europe
+    blob(0.52, 0.28, 0.055, 0.065, -0.15, "#3a8552");
+    // Africa
+    blob(0.54, 0.55, 0.065, 0.14, -0.05, "#42844c");
+    blob(0.53, 0.44, 0.055, 0.05, 0.05, "#c5a66c"); // Sahara
+    // Asia
+    blob(0.71, 0.32, 0.14, 0.11, 0.08, "#387f4f");
+    blob(0.68, 0.37, 0.06, 0.04, 0.1, "#b89c66"); // Central Asian steppe/desert
+    blob(0.74, 0.46, 0.04, 0.06, -0.1, "#2d7847"); // India / SE Asia
+    // Australia
+    blob(0.84, 0.69, 0.052, 0.065, -0.1, "#b7834e");
+    blob(0.86, 0.68, 0.025, 0.04, 0.2, "#4a8450");
+
+    // Polar ice caps
+    ctx.fillStyle = "#e6f1f7";
+    ctx.fillRect(0, 0, w, h * 0.075);
+    ctx.fillRect(0, h * 0.91, w, h * 0.09);
+  });
+}
+
+/** Procedural translucent Earth cloud layer. */
+function makeCloudTexture(): THREE.CanvasTexture | null {
+  return createCanvasTexture(512, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    let seed = 9137;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < 160; i += 1) {
+      const x = rand() * w;
+      const y = (0.1 + rand() * 0.8) * h;
+      const rx = 14 + rand() * 44;
+      const ry = 4 + rand() * 11;
+      const alpha = 0.08 + rand() * 0.22;
+      ctx.fillStyle = `rgba(235, 246, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, (rand() - 0.5) * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+/** Procedural planet surface textures (banded gas giants, cratered Moon/Mercury, fiery Sun, Mars). */
+function makePlanetTexture(id: string): THREE.CanvasTexture | null {
+  return createCanvasTexture(256, 128, (ctx, w, h) => {
+    let seed = id.split("").reduce((a, c) => a + c.charCodeAt(0) * 131, 777);
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    if (id === "sun") {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#ffae38");
+      g.addColorStop(0.5, "#ffe484");
+      g.addColorStop(1, "#ff9e24");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 180; i += 1) {
+        ctx.fillStyle = rand() > 0.5 ? "rgba(255,250,210,0.3)" : "rgba(210,95,12,0.22)";
+        ctx.beginPath();
+        ctx.arc(rand() * w, rand() * h, 2 + rand() * 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
+    if (id === "jupiter" || id === "saturn" || id === "uranus" || id === "neptune" || id === "venus") {
+      const palettes: Record<string, string[]> = {
+        jupiter: ["#d8b58a", "#b87a4b", "#efe0c4", "#c98b5b", "#9e623d", "#e5cba3"],
+        saturn: ["#e8d19e", "#d4b57a", "#f2e2b8", "#c2a167", "#dfca96"],
+        venus: ["#f2d89d", "#e3be76", "#f7e5b7", "#d4ac64"],
+        uranus: ["#9be8f2", "#7ad7e6", "#b2f0f7", "#6ac4d4"],
+        neptune: ["#4c7ee8", "#345dc4", "#6898f5", "#294da8"],
+      };
+      const pal = palettes[id] ?? ["#ccc"];
+      const bands = 14;
+      for (let i = 0; i < bands; i += 1) {
+        ctx.fillStyle = pal[i % pal.length]!;
+        ctx.fillRect(0, (i / bands) * h, w, h / bands + 1);
+      }
+      if (id === "jupiter") {
+        // Great Red Spot
+        ctx.fillStyle = "#c45638";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.62, h * 0.62, 16, 9, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
+    if (id === "mars") {
+      ctx.fillStyle = "#c96242";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 55; i += 1) {
+        ctx.fillStyle = rand() > 0.4 ? "rgba(128,44,24,0.28)" : "rgba(232,148,104,0.25)";
+        ctx.beginPath();
+        ctx.ellipse(rand() * w, rand() * h, 6 + rand() * 20, 4 + rand() * 12, rand(), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#eef4f8";
+      ctx.fillRect(0, 0, w, h * 0.07);
+      ctx.fillRect(0, h * 0.93, w, h * 0.07);
+      return;
+    }
+
+    // Moon & Mercury: cratered regolith
+    ctx.fillStyle = id === "moon" ? "#cfd7e0" : "#b8ada0";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 75; i += 1) {
+      const r = 2 + rand() * 11;
+      const x = rand() * w;
+      const y = rand() * h;
+      ctx.fillStyle = "rgba(68, 74, 84, 0.25)";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 248, 252, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  });
+}
 
 function SpaceLabel({
   position,
@@ -46,8 +224,9 @@ function SpaceLabel({
 
 /** Deterministic deep-space starfield on a large celestial sphere. */
 function Starfield() {
+  const starRef = useRef<THREE.Points>(null);
   const geometry = useMemo(() => {
-    const count = 720;
+    const count = 900;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     let seed = 4219;
@@ -59,7 +238,7 @@ function Starfield() {
     for (let i = 0; i < count; i += 1) {
       const u = rand() * 2 - 1;
       const phi = rand() * Math.PI * 2;
-      const r = 18 + rand() * 14;
+      const r = 20 + rand() * 16;
       const s = Math.sqrt(Math.max(0, 1 - u * u));
       positions[i * 3] = r * s * Math.cos(phi);
       positions[i * 3 + 1] = r * u;
@@ -80,8 +259,8 @@ function Starfield() {
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
-    <points geometry={geometry}>
-      <pointsMaterial size={0.11} vertexColors transparent opacity={0.85} depthWrite={false} />
+    <points ref={starRef} geometry={geometry}>
+      <pointsMaterial size={0.11} vertexColors transparent opacity={0.88} depthWrite={false} />
     </points>
   );
 }
@@ -123,49 +302,95 @@ function OrbitRing({
   );
 }
 
-/** Earth at center (B_r) wrapped in the live lunar-solar quadrupole tidal bulge. */
+/**
+ * Textured Earth at center (B_r) with continents, drifting clouds, atmospheric glow,
+ * true axial tilt ε ≈ 23.44°, live GMST sidereal rotation, and lunar-solar ℓ=2 tidal bulge.
+ */
 function EarthAndTidalBulge({
   moonLonDeg,
   springTideGauge,
+  obliquityDeg,
+  gmstDeg,
 }: {
   moonLonDeg: number;
   springTideGauge: number;
+  obliquityDeg: number;
+  gmstDeg: number;
 }) {
-  const earthRef = useRef<THREE.Mesh>(null);
+  const cloudsRef = useRef<THREE.Mesh>(null);
+  const earthTex = useMemo(() => makeEarthTexture(), []);
+  const cloudTex = useMemo(() => makeCloudTexture(), []);
+
+  useEffect(
+    () => () => {
+      earthTex?.dispose();
+      cloudTex?.dispose();
+    },
+    [earthTex, cloudTex],
+  );
+
   useFrame((_, delta) => {
-    if (earthRef.current) earthRef.current.rotation.y += Math.min(delta, 0.05) * 0.25;
+    if (cloudsRef.current) {
+      cloudsRef.current.rotation.y += Math.min(delta, 0.05) * 0.08;
+    }
   });
 
+  const obliquityRad = (obliquityDeg * Math.PI) / 180;
+  const gmstRad = (gmstDeg * Math.PI) / 180;
   const moonRad = (moonLonDeg * Math.PI) / 180;
   const stretch = 1.24 + 0.14 * Math.tanh(springTideGauge * 0.7);
   const squeeze = 1 / Math.sqrt(stretch);
 
   return (
     <group>
-      {/* Earth */}
-      <mesh ref={earthRef}>
-        <sphereGeometry args={[0.24, 36, 28]} />
-        <meshStandardMaterial
-          color="#2c84c4"
-          emissive="#0d3559"
-          emissiveIntensity={0.55}
-          roughness={0.42}
-          metalness={0.18}
-        />
-      </mesh>
+      {/* Earth tilted by true axial obliquity ε and rotated by live GMST */}
+      <group rotation={[obliquityRad, 0, 0]}>
+        <mesh rotation={[0, gmstRad, 0]}>
+          <sphereGeometry args={[0.3, 48, 36]} />
+          <meshStandardMaterial
+            map={earthTex ?? undefined}
+            color={earthTex ? "#ffffff" : "#2c84c4"}
+            roughness={0.62}
+            metalness={0.08}
+          />
+        </mesh>
+        {/* Drifting cloud layer */}
+        <mesh ref={cloudsRef} rotation={[0, gmstRad * 1.03, 0]}>
+          <sphereGeometry args={[0.307, 36, 28]} />
+          <meshStandardMaterial
+            map={cloudTex ?? undefined}
+            transparent
+            opacity={0.78}
+            depthWrite={false}
+            roughness={0.9}
+          />
+        </mesh>
+        {/* Soft atmospheric rim glow */}
+        <mesh>
+          <sphereGeometry args={[0.328, 32, 24]} />
+          <meshBasicMaterial
+            color="#68c8ff"
+            transparent
+            opacity={0.14}
+            side={THREE.BackSide}
+            depthWrite={false}
+          />
+        </mesh>
+      </group>
+
       {/* Live lunar-solar quadrupole tidal ellipsoid (ℓ = 2, aligned with Moon-Sun tide) */}
       <mesh rotation={[0, moonRad, 0]} scale={[stretch, squeeze, squeeze]}>
-        <icosahedronGeometry args={[0.36, 3]} />
+        <icosahedronGeometry args={[0.42, 3]} />
         <meshBasicMaterial
           color={springTideGauge >= 0 ? GOLD : LAVENDER}
           wireframe
           transparent
-          opacity={0.34}
+          opacity={0.28}
           depthWrite={false}
         />
       </mesh>
-      <SpaceLabel position={[0, -0.44, 0]} color="#8fd8f2">
-        Earth (B_r · ℓ=2 tide)
+      <SpaceLabel position={[0, -0.52, 0]} color="#8fd8f2">
+        Earth (B_r · GMST {gmstDeg.toFixed(0)}°)
       </SpaceLabel>
     </group>
   );
@@ -173,7 +398,7 @@ function EarthAndTidalBulge({
 
 /** 12-division ecliptic zodiac wheel + tilted equatorial plane (g_12 SO(3) obliquity). */
 function ReferencePlanes({ obliquityDeg, frame }: { obliquityDeg: number; frame: string }) {
-  const outerR = 3.72;
+  const outerR = 4.02;
   const tickPositions = useMemo(() => {
     const arr = new Float32Array(12 * 6);
     for (let i = 0; i < 12; i += 1) {
@@ -192,13 +417,12 @@ function ReferencePlanes({ obliquityDeg, frame }: { obliquityDeg: number; frame:
 
   return (
     <group>
-      {/* Ecliptic zodiac ring (gold) */}
-      <OrbitRing radius={outerR} color={GOLD} opacity={0.45} />
+      <OrbitRing radius={outerR} color={GOLD} opacity={0.44} />
       <lineSegments>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[tickPositions, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial color={GOLD} transparent opacity={0.42} depthWrite={false} />
+        <lineBasicMaterial color={GOLD} transparent opacity={0.4} depthWrite={false} />
       </lineSegments>
       {ZODIAC_GLYPHS.map((glyph, i) => {
         const mid = ((i + 0.5) / 12) * Math.PI * 2;
@@ -213,13 +437,92 @@ function ReferencePlanes({ obliquityDeg, frame }: { obliquityDeg: number; frame:
         );
       })}
 
-      {/* Tilted Equatorial ring (cyan, exact obliquity ε ≈ 23.44° = g_12 frame shift) */}
       <OrbitRing radius={outerR * 0.94} color={CYAN} opacity={0.34} tiltX={obliquityRad} />
       <SpaceLabel
-        position={[0, outerR * 0.94 * Math.sin(obliquityRad) + 0.22, -outerR * 0.94 * Math.cos(obliquityRad)]}
+        position={[
+          0,
+          outerR * 0.94 * Math.sin(obliquityRad) + 0.22,
+          -outerR * 0.94 * Math.cos(obliquityRad),
+        ]}
         color={CYAN}
       >
         Equatorial plane (g₁₂ · ε = {obliquityDeg.toFixed(2)}° · {frame})
+      </SpaceLabel>
+    </group>
+  );
+}
+
+function TexturedPlanet({
+  id,
+  name,
+  symbol,
+  position,
+  style,
+}: {
+  id: string;
+  name: string;
+  symbol: string;
+  position: [number, number, number];
+  style: { orbitR: number; size: number; color: string; spinRate: number };
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const tex = useMemo(() => makePlanetTexture(id), [id]);
+
+  useEffect(() => () => tex?.dispose(), [tex]);
+
+  useFrame((_, delta) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.y += Math.min(delta, 0.05) * style.spinRate;
+    }
+  });
+
+  const isSun = id === "sun";
+  return (
+    <group position={position}>
+      <mesh ref={meshRef}>
+        <sphereGeometry args={[style.size, 32, 24]} />
+        {isSun ? (
+          <meshBasicMaterial map={tex ?? undefined} color={tex ? "#ffffff" : "#ffd275"} />
+        ) : (
+          <meshStandardMaterial
+            map={tex ?? undefined}
+            color={tex ? "#ffffff" : style.color}
+            roughness={0.72}
+            metalness={0.05}
+          />
+        )}
+      </mesh>
+      {isSun ? (
+        <>
+          {/* Soft solar corona halo */}
+          <mesh>
+            <sphereGeometry args={[style.size * 1.45, 24, 18]} />
+            <meshBasicMaterial
+              color="#ffb84d"
+              transparent
+              opacity={0.22}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+          {/* Real solar point light giving Earth & planets an authentic day/night terminator */}
+          <pointLight color="#fff2d6" intensity={4.2} distance={18} decay={1.2} />
+        </>
+      ) : null}
+      {id === "saturn" ? (
+        <group rotation={[Math.PI / 2.6, 0.25, 0]}>
+          <mesh>
+            <ringGeometry args={[style.size * 1.38, style.size * 1.92, 48]} />
+            <meshBasicMaterial color="#e6c88e" side={THREE.DoubleSide} transparent opacity={0.68} />
+          </mesh>
+          <mesh>
+            <ringGeometry args={[style.size * 2.02, style.size * 2.48, 48]} />
+            <meshBasicMaterial color="#cbb07c" side={THREE.DoubleSide} transparent opacity={0.48} />
+          </mesh>
+        </group>
+      ) : null}
+      <SpaceLabel position={[0, style.size + 0.16, 0]} color={style.color}>
+        {symbol} {name}
       </SpaceLabel>
     </group>
   );
@@ -231,7 +534,7 @@ export function CelestialScene({ snapshot }: { snapshot?: CelestialSnapshot }) {
   const bodyCoords = useMemo(() => {
     const map = new Map<string, [number, number, number]>();
     for (const b of snap.bodies) {
-      const style = BODY_STYLE[b.id] ?? { orbitR: 2, size: 0.07, color: "#fff", emissive: "#444" };
+      const style = BODY_STYLE[b.id] ?? { orbitR: 2, size: 0.07, color: "#fff", spinRate: 0.2 };
       const rad = (b.longitudeDeg * Math.PI) / 180;
       map.set(b.name, [style.orbitR * Math.cos(rad), 0, -style.orbitR * Math.sin(rad)]);
     }
@@ -243,12 +546,16 @@ export function CelestialScene({ snapshot }: { snapshot?: CelestialSnapshot }) {
   return (
     <group>
       <Starfield />
-      <EarthAndTidalBulge moonLonDeg={moonLon} springTideGauge={snap.springTideGauge} />
+      <EarthAndTidalBulge
+        moonLonDeg={moonLon}
+        springTideGauge={snap.springTideGauge}
+        obliquityDeg={snap.obliquityDeg}
+        gmstDeg={snap.gmstDeg}
+      />
       <ReferencePlanes obliquityDeg={snap.obliquityDeg} frame={snap.frame} />
 
-      {/* Planets & orbital rings */}
       {snap.bodies.map((b) => {
-        const style = BODY_STYLE[b.id] ?? { orbitR: 2, size: 0.07, color: "#fff", emissive: "#444" };
+        const style = BODY_STYLE[b.id] ?? { orbitR: 2, size: 0.07, color: "#fff", spinRate: 0.2 };
         const pos = bodyCoords.get(b.name) ?? [style.orbitR, 0, 0];
         return (
           <group key={b.id}>
@@ -257,32 +564,13 @@ export function CelestialScene({ snapshot }: { snapshot?: CelestialSnapshot }) {
               color={b.id === "moon" || b.id === "sun" ? GOLD : "#2a475a"}
               opacity={b.id === "moon" || b.id === "sun" ? 0.36 : 0.2}
             />
-            <group position={pos}>
-              <mesh>
-                <sphereGeometry args={[style.size, 24, 18]} />
-                <meshStandardMaterial
-                  color={style.color}
-                  emissive={style.emissive}
-                  emissiveIntensity={b.id === "sun" ? 1.15 : 0.45}
-                  roughness={0.35}
-                  metalness={0.15}
-                />
-              </mesh>
-              {b.id === "saturn" ? (
-                <mesh rotation={[Math.PI / 2.6, 0.25, 0]}>
-                  <ringGeometry args={[style.size * 1.4, style.size * 2.35, 36]} />
-                  <meshBasicMaterial
-                    color="#e6c88e"
-                    side={THREE.DoubleSide}
-                    transparent
-                    opacity={0.62}
-                  />
-                </mesh>
-              ) : null}
-              <SpaceLabel position={[0, style.size + 0.16, 0]} color={style.color}>
-                {b.symbol} {b.name}
-              </SpaceLabel>
-            </group>
+            <TexturedPlanet
+              id={b.id}
+              name={b.name}
+              symbol={b.symbol}
+              position={pos}
+              style={style}
+            />
           </group>
         );
       })}

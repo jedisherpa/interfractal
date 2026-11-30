@@ -324,6 +324,21 @@
   isolation: isolate;
   overflow: hidden;
 }
+.math-stage:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  background: #050a10;
+}
+.math-stage-fs-actions {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
 .math-stage canvas {
   touch-action: none;
 }
@@ -418,6 +433,54 @@
 .math-view-switch button[aria-pressed="true"] {
   background: #283a47;
   color: var(--m-text);
+}
+.math-celestial-hud {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 24px);
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 1px solid #2e4354;
+  background: #071019e6;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.math-celestial-hud button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--m-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.math-celestial-hud button:hover {
+  color: var(--m-text);
+  background: #172734;
+}
+.math-celestial-hud button[aria-pressed="true"] {
+  background: #163642;
+  border-color: #5bc6cd;
+  color: #baf4f7;
+}
+.math-celestial-hud-clock {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--m-gold);
+  padding: 0 7px;
+  border-left: 1px solid #263947;
+  border-right: 1px solid #263947;
 }
 .math-gesture {
   position: absolute;

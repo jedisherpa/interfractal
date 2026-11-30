@@ -72,12 +72,12 @@ const MathScene = lazy(() => import("./math-scene.tsx").then((m) => ({ default: 
 const SCENARIOS = [
   {
     id: "local-chart",
-    title: "Local chart B_R",
+    title: "5D + Local chart",
     icon: CircleDot,
-    subtitle: "Zero-global-section local chart",
-    kind: "Edition 03 · Latest",
+    subtitle: "5D sphere & zero-global-section local chart",
+    kind: "Edition 03 · Latest blended view",
     description:
-      "No pinned North–South spindle or global energy tank. Inspect an isotropic local ball B_R overlapped by neighbor charts, flex Serrin’s harmonic gauge p_harm while Δp = 2Q stays exact, and watch m = ±1 cross the center freely.",
+      "The 5D sphere slice (or 5D projection) and the zero-global-section local chart ball B_R blended in one stage. Slice through x₄ and x₅, paint Hₘ harmonics on the 5D outer shell, and simultaneously flex Serrin’s p_harm gauge, ∂B_R boundary flux, and smooth m = ±1 axis-crossing inside B_R.",
   },
   {
     id: "shell",
@@ -374,8 +374,9 @@ export function MathApp() {
   const localChartEval = useMemo(() => evaluateLocalChart(localChart), [localChart]);
   const active = SCENARIOS.find((s) => s.id === scenario)!;
   const isLocalChart = scenario === "local-chart";
-  const isField = scenario === "shell" || scenario === "selection" || scenario === "capacity";
-  const researchActive = scenario === "shell" && research.enabled;
+  const isField =
+    isLocalChart || scenario === "shell" || scenario === "selection" || scenario === "capacity";
+  const researchActive = (scenario === "shell" || isLocalChart) && research.enabled;
   const researchResult = ANALYTICAL_RESULTS.find((result) => result.id === research.focus);
   const referenceRe = dataset?.metadata.bleedReferenceReGamma ?? 10,
     referenceNu = 0.01;
@@ -404,7 +405,7 @@ export function MathApp() {
     dialog.current?.showModal();
   }, [panel]);
   useEffect(() => {
-    if (!playing || scenario !== "shell") return;
+    if (!playing || (scenario !== "shell" && scenario !== "local-chart")) return;
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
@@ -633,7 +634,7 @@ export function MathApp() {
             aria-pressed={researchActive}
             onClick={() => {
               takeControl();
-              if (scenario !== "shell") openSphereResearch();
+              if (scenario !== "shell" && !isLocalChart) openSphereResearch();
               else setResearch((current) => ({ ...current, enabled: !current.enabled }));
             }}
           >
@@ -675,7 +676,7 @@ export function MathApp() {
           aria-pressed={isLocalChart}
           onClick={() => chooseScenario("local-chart")}
         >
-          <strong>Ed. 03</strong> Zero-Global-Section Local Chart
+          <strong>Ed. 03</strong> Blended 5D Sphere &amp; Local Chart
           <span className="math-edition-tag">Latest</span>
         </button>
         <button
@@ -799,7 +800,7 @@ export function MathApp() {
                     max={4}
                     onChange={(v) => setShell((s) => ({ ...s, outerRadius: v }))}
                   />
-                  {scenario === "shell" && (
+                  {(scenario === "shell" || isLocalChart) && (
                     <Slider
                       label="Cap angle"
                       value={(shell.capAngle * 180) / Math.PI}
@@ -1095,7 +1096,7 @@ export function MathApp() {
                 />
               </>
             )}
-            {scenario === "shell" && (
+            {(scenario === "shell" || isLocalChart) && (
               <>
                 <Metric
                   label="S⁴ cap fraction"
@@ -1367,7 +1368,7 @@ export function MathApp() {
               </section>
             )}
 
-            {scenario === "shell" && (
+            {(scenario === "shell" || isLocalChart) && (
               <>
                 <SphereResearchControls state={research} onChange={setResearch} />
                 <section className="math-control-section" data-section-focus="time">

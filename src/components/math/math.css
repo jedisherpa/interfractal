@@ -467,8 +467,12 @@
   min-width: 0;
   border-right: 1px solid var(--m-line);
 }
-.math-metric:last-child {
+.math-metric:last-child,
+.math-metric:nth-child(3n) {
   border-right: 0;
+}
+.math-metric:nth-child(n + 4) {
+  border-top: 1px solid var(--m-line);
 }
 .math-metric > span {
   display: block;

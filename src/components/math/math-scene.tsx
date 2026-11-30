@@ -733,7 +733,10 @@ function OutflowScene({ value }: { value: number }) {
 /** A render-only instrument. All numerical weights and readouts remain in the core. */
 export function MathScene(props: MathSceneProps) {
   const geometric =
-    props.scenario === "shell" || props.scenario === "selection" || props.scenario === "capacity";
+    props.scenario === "local-chart" ||
+    props.scenario === "shell" ||
+    props.scenario === "selection" ||
+    props.scenario === "capacity";
   const [retry, setRetry] = useState(0);
   const [contextLost, setContextLost] = useState(false);
   const bounds = sliceBounds(props.shell, props.view);
@@ -741,24 +744,26 @@ export function MathScene(props: MathSceneProps) {
   const wallHeight = wallDisplayHeight(props.wallRelativeScale);
   const outflowExtent = Math.max(outflowDisplayHeight(props.outflowValue), OUTFLOW_BOUNDARY_HEIGHT);
   const localBallRadius = props.localChart?.ballRadius ?? 1.35;
-  const radius = geometric
-    ? Math.max(props.shell.outerRadius, 0.5)
-    : props.scenario === "local-chart"
-      ? Math.max(localBallRadius * 1.75, 1.4)
-      : props.scenario === "ring"
-        ? 1.8 + ringCore
-        : props.scenario === "wall"
-          ? Math.hypot(2.35, wallHeight / 2 + 0.2, 1.5)
-          : Math.hypot(1.7, outflowExtent / 2 + 0.3);
-  const groundY = geometric
-    ? -props.shell.outerRadius * 1.12
-    : props.scenario === "local-chart"
-      ? -localBallRadius * 1.38
-      : props.scenario === "ring"
-        ? -ringCore - 0.25
-        : props.scenario === "wall"
-          ? -wallHeight / 2 - 0.11
-          : -outflowExtent / 2 - 0.06;
+  const radius =
+    props.scenario === "local-chart"
+      ? Math.max(props.shell.outerRadius, localBallRadius * 1.75, 1.4)
+      : geometric
+        ? Math.max(props.shell.outerRadius, 0.5)
+        : props.scenario === "ring"
+          ? 1.8 + ringCore
+          : props.scenario === "wall"
+            ? Math.hypot(2.35, wallHeight / 2 + 0.2, 1.5)
+            : Math.hypot(1.7, outflowExtent / 2 + 0.3);
+  const groundY =
+    props.scenario === "local-chart"
+      ? -Math.max(props.shell.outerRadius * 1.12, localBallRadius * 1.38)
+      : geometric
+        ? -props.shell.outerRadius * 1.12
+        : props.scenario === "ring"
+          ? -ringCore - 0.25
+          : props.scenario === "wall"
+            ? -wallHeight / 2 - 0.11
+            : -outflowExtent / 2 - 0.06;
   const onLost = useCallback(() => setContextLost(true), []);
   const tryAgain = useCallback(() => {
     setContextLost(false);
@@ -775,7 +780,7 @@ export function MathScene(props: MathSceneProps) {
             ...sample,
             selector: isSelected(
               sample.position,
-              props.scenario,
+              props.scenario === "local-chart" ? "shell" : props.scenario,
               props.shell,
               props.selection,
               props.threshold,
@@ -806,7 +811,7 @@ export function MathScene(props: MathSceneProps) {
             className="cursor-grab active:cursor-grabbing"
             aria-label={
               props.scenario === "local-chart"
-                ? "Interactive zero-global-section local chart ball with overlapping neighbor charts, Serrin harmonic gauge saddle, boundary flux arrows, and smooth axis-crossing m=1 ribbon."
+                ? "Blended 5D sphere slice and zero-global-section local chart ball with overlapping neighbor charts, Serrin harmonic gauge saddle, boundary flux arrows, and smooth axis-crossing m=1 ribbon."
                 : geometric
                   ? "Interactive mathematical slice or projection. Drag to orbit and select a sample to inspect its original five coordinates."
                   : "Interactive schematic diagnostic. Drag to orbit."
@@ -825,10 +830,11 @@ export function MathScene(props: MathSceneProps) {
               onReady={props.onResetCameraReady}
               guidedAzimuth={props.guidedCameraAzimuth}
             />
-            <ReferenceFrame radius={radius} groundY={groundY} axes={geometric} />
-            {props.scenario === "local-chart" ? (
-              <LocalChartScene params={props.localChart} />
-            ) : null}
+            <ReferenceFrame
+              radius={radius}
+              groundY={groundY}
+              axes={geometric && props.scenario !== "local-chart"}
+            />
             {geometric ? (
               props.view.mode === "projection" ? (
                 <PointCloud
@@ -837,15 +843,25 @@ export function MathScene(props: MathSceneProps) {
                   onPick={props.onPick}
                 />
               ) : (
-                <SliceScene props={props} onPick={props.onPick} />
+                <SliceScene
+                  props={
+                    props.scenario === "local-chart" ? { ...props, scenario: "shell" } : props
+                  }
+                  onPick={props.onPick}
+                />
               )
             ) : null}
-            {props.scenario === "shell" && props.view.mode === "slice" && props.researchPattern ? (
+            {(props.scenario === "shell" || props.scenario === "local-chart") &&
+            props.view.mode === "slice" &&
+            props.researchPattern ? (
               <SphereResearchLayer
                 shell={props.shell}
                 view={props.view}
                 parameters={props.researchPattern}
               />
+            ) : null}
+            {props.scenario === "local-chart" ? (
+              <LocalChartScene params={props.localChart} />
             ) : null}
             {props.scenario === "ring" ? (
               <RingScene aspect={props.ringAspectRatio} wireframe={props.view.showWireframe} />

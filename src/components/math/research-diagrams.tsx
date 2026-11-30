@@ -375,6 +375,50 @@ function GlobalSectionAuditDiagram() {
   );
 }
 
+function CartesianTidalScreeningDiagram() {
+  return (
+    <ConceptFigure caption="5-run pure-3D Cartesian tidal-source DNS (64³/96³/128³, ReΓ = 1,200 → 4,000, zero symmetry locks) verifying Module 35 Theorem 91 screening and universal positive tidal alignment.">
+      <svg
+        viewBox="0 0 540 250"
+        role="img"
+        aria-label="Module 35 and pure-Cartesian tidal-source DNS summary: immediate neighbor annulus A0 supplies 93.3% to 99.7% of exterior tidal energy; harmonic tidal stretching is 100% positive at +53% to +67% of the sharp sqrt(2/3) ceiling; cancels 94.9% to 97.7% of isotropic pressure braking leaving a 2.3% to 5.1% residual brake."
+      >
+        <text x="20" y="22" className="research-svg-heading">
+          Pure-3D Cartesian Tidal-Source DNS · Module 35 (5/5 GREEN)
+        </text>
+        <text x="20" y="40" className="research-svg-small">
+          64³/96³/128³ · ReΓ = 1,200 → 4,000 · Thm 91 screening: 7.8e−15 · const-70: 1.5e−16
+        </text>
+
+        {/* Row 1: Neighbor annulus A0 dominance */}
+        <rect x="20" y="54" width="500" height="52" rx="8" className="research-svg-panel" />
+        <text x="34" y="72" className="research-svg-gold" fontSize="12.5" fontWeight="600">
+          1. Immediate Neighbor Annulus A₀ = B_2r \ B_r: 93.3%–99.7% of tidal energy
+        </text>
+        <rect x="34" y="82" width="470" height="12" rx="6" fill="#132533" />
+        <rect x="34" y="82" width="454" height="12" rx="6" fill="#f2bb65" fillOpacity="0.9" />
+
+        {/* Row 2: Universal positive tidal alignment */}
+        <rect x="20" y="116" width="500" height="52" rx="8" className="research-svg-panel" />
+        <text x="34" y="134" fill="#70dce8" fontSize="12.5" fontWeight="600">
+          2. −2ωᵀΠ°_harmω: 100% universally positive (+53%–+67% of √(2/3) ceiling)
+        </text>
+        <rect x="34" y="144" width="470" height="12" rx="6" fill="#132533" />
+        <rect x="34" y="144" width="305" height="12" rx="6" fill="#70dce8" fillOpacity="0.88" />
+
+        {/* Row 3: Braking cancellation */}
+        <rect x="20" y="178" width="500" height="56" rx="8" className="research-svg-panel" />
+        <text x="34" y="196" fill="#ef8a7c" fontSize="12.5" fontWeight="600">
+          3. Cancels 94.9%–97.7% of isotropic pressure braking → 2.3%–5.1% residual
+        </text>
+        <rect x="34" y="206" width="470" height="12" rx="6" fill="#132533" />
+        <rect x="34" y="206" width="452" height="12" rx="6" fill="#ef8a7c" fillOpacity="0.85" />
+        <rect x="486" y="206" width="18" height="12" rx="4" fill="#5fd3a4" fillOpacity="0.95" />
+      </svg>
+    </ConceptFigure>
+  );
+}
+
 export function ResultDiagram({ number }: { number: number }) {
   switch (number) {
     case 1:
@@ -391,6 +435,8 @@ export function ResultDiagram({ number }: { number: number }) {
       return <Re86kRegimeSplitDiagram />;
     case 7:
       return <GlobalSectionAuditDiagram />;
+    case 8:
+      return <CartesianTidalScreeningDiagram />;
     default:
       return null;
   }

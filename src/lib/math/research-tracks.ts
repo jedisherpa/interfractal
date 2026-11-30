@@ -145,6 +145,24 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
       "Unconstrained m₀ = 1, sym_z = False 3D DNS with basis-free Lagrangian (Q, R, ωᵀSω, |Sω|²) tracking.",
     ]),
   }),
+  Object.freeze({
+    id: "rings-cartesian-tidal-screening",
+    number: 8,
+    title: "The immediate neighbor shell supplies 93%–99.7% of the tide",
+    technicalTitle:
+      "Module 35 Nested-Ball Screening (Theorems 91–95) & 5-Run Pure-Cartesian Tidal-Source DNS",
+    formula: "A₀: 93.3–99.7% · −2ωᵀΠ°_harmω > 0 (100%) · 2.3–5.1% net brake",
+    explanation:
+      "A 5-run multi-scale pure-3D Cartesian DNS campaign (64³/96³/128³, ReΓ = 1,200 → 4,000 antiparallel tubes plus 96³ oblique asymmetric colliding rings — zero cylindrical poles, zero symmetry locks, all 12 audit checks passing) verified Module 35 Theorem 91’s θ^(2(ℓ−2)) solid-harmonic screening to 7.8×10⁻¹⁵ and the constant-70 identity to 1.5×10⁻¹⁶. The immediate neighbor annulus A₀ = B_{2r} \\ B_r supplies 93.3%–99.7% of all exterior tidal energy. Crucially, the basis-free harmonic tidal stretching term −2ωᵀΠ°_harmω is 100% universally positive (+53%–+67% of the sharp √(2/3) ceiling, not shrinking with ReΓ), cancelling 94.9%–97.7% of isotropic pressure braking while leaving a razor-thin 2.3%–5.1% residual pressure brake at higher ReΓ.",
+    analogy:
+      "Wrap the spinning core in nested Russian-doll shells: far-away water fades out fast, while the water right next door supplies almost all of the tidal pull—and systematically aligns to help stretch the core, cancelling 95%–98% of the local pressure brake.",
+    scopeNote:
+      "Module 35’s nested-ball blueprint (Theorems 91–95) passed 620/620 numerical checks (max residual 2.84×10⁻¹⁴) and scored 5/5 GREEN on the Zero-Global-Section Gate; its Lean 4.35.0 ./scripts/check.sh formalization is currently compiling and will be synced into the PASS receipt once published.",
+    evidenceNeeded: Object.freeze([
+      "Completed Lean 4.35.0 ./scripts/check.sh PASS receipt for Module 35 (NestedBallTidalCouplingAndCKNBarriers.lean, Theorems 91–95).",
+      "Downloadable multi-scale Cartesian checkpoint spectra (multiscale_tidal_dns_results.md) linked to the 36-module Local Barrier Monograph.",
+    ]),
+  }),
 ]);
 
 export const THREE_D_TRACK = Object.freeze({

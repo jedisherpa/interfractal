@@ -34,6 +34,7 @@ const TOPIC_LABELS = [
   "Pressure ledger",
   "Re 86.6k 3D split",
   "Global section audit",
+  "Nested-ball tide",
 ];
 
 function displayNumber(value: number) {

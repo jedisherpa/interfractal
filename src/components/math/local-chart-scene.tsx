@@ -564,7 +564,7 @@ export function LocalChartScene({
             position={[-params.ballRadius * 1.25, params.ballRadius * 0.92, 0]}
             color="#f5ca82"
           >
-            B_2r (neighbor tide · 4⁻¹)
+            B_2r (93.3–99.7% tide)
           </ChartLabel>
           <ChartLabel
             position={[params.ballRadius * 1.48, -params.ballRadius * 1.12, 0]}

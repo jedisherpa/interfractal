@@ -66,6 +66,7 @@ import { LeanEvidencePanel } from "./lean-evidence-panel.tsx";
 import { GuidedWalkthrough } from "./guided-walkthrough.tsx";
 import { useGuidedTour } from "./use-guided-tour.ts";
 import { ResultDiagram } from "./research-diagrams.tsx";
+import { CelestialPanel } from "./celestial-panel.tsx";
 import "./math.css";
 
 const MathScene = lazy(() => import("./math-scene.tsx").then((m) => ({ default: m.MathScene })));
@@ -326,6 +327,7 @@ export function MathApp() {
   const [playing, setPlaying] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [panel, setPanel] = useState<"sources" | "data" | null>(null);
+  const [celestialOpen, setCelestialOpen] = useState(false);
   const [dataset, setDataset] = useState<DnsDataset | null>(null);
   const [dataError, setDataError] = useState("");
   const [importMessage, setImportMessage] = useState("");
@@ -640,6 +642,17 @@ export function MathApp() {
           >
             <Waves size={16} />
             <span>Research layer</span>
+          </button>
+          <button
+            className="math-quiet"
+            aria-label="Celestial and harmonic comparison"
+            onClick={() => {
+              tour.pause();
+              setCelestialOpen(true);
+            }}
+          >
+            <Orbit size={16} />
+            <span>Celestial</span>
           </button>
           <button className="math-quiet" aria-label="Sources" onClick={() => openSources()}>
             <CircleHelp size={16} />
@@ -1696,6 +1709,24 @@ export function MathApp() {
           </div>
         )}
       </dialog>
+      <CelestialPanel
+        open={celestialOpen}
+        onClose={() => setCelestialOpen(false)}
+        onSyncToSphere={({ mode, phase, serrinGauge }) => {
+          takeControl();
+          setScenario("local-chart");
+          setResearch((current) => ({
+            ...current,
+            enabled: true,
+            focus: "modes",
+            parameters: { ...current.parameters, mode, phase, amplitude: 0.55 },
+          }));
+          setLocalChart((current) => ({
+            ...current,
+            serrinGauge,
+          }));
+        }}
+      />
     </main>
   );
 }

@@ -346,6 +346,7 @@ export function MathApp() {
     null,
   );
   const [playing, setPlaying] = useState(false);
+  const [kelvinPlaying, setKelvinPlaying] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [panel, setPanel] = useState<"sources" | "data" | null>(null);
   const [celestialOpen, setCelestialOpen] = useState(false);
@@ -513,6 +514,18 @@ export function MathApp() {
     }, 100);
     return () => window.clearInterval(id);
   }, [playing, scenario]);
+  useEffect(() => {
+    if (!kelvinPlaying || !isLocalChart) return;
+    const order: KelvinSnapshotId[] = ["h1-064", "h1-080", "h4-080"];
+    const id = window.setInterval(() => {
+      setLocalChart((c) => {
+        const curr = order.indexOf(c.kelvinSnapshot ?? "h1-080");
+        const next = order[(curr + 1) % order.length]!;
+        return { ...c, showKelvinAsymmetry: true, kelvinSnapshot: next };
+      });
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [kelvinPlaying, isLocalChart]);
   useEffect(() => {
     if (shell.duration >= 10) setPlaying(false);
   }, [shell.duration]);
@@ -925,29 +938,44 @@ export function MathApp() {
                   Module 37: 2:1 resist/help &amp; Kelvin image
                 </label>
                 {(localChart.showKelvinAsymmetry ?? true) && (
-                  <div
-                    className="math-chart-modes"
-                    style={{ gridTemplateColumns: "1fr", gap: 5, marginTop: 6 }}
-                    role="group"
-                    aria-label="Kelvin-image DNS snapshot"
-                  >
-                    {(Object.keys(KELVIN_SNAPSHOTS) as KelvinSnapshotId[]).map((id) => {
-                      const s = KELVIN_SNAPSHOTS[id];
-                      const activeSnap = (localChart.kelvinSnapshot ?? "h1-080") === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          className="math-quiet"
-                          style={{ fontSize: 11.5, padding: "5px 8px" }}
-                          aria-pressed={activeSnap}
-                          onClick={() => setLocalChart((c) => ({ ...c, kelvinSnapshot: id }))}
-                        >
-                          {s.label} · Rem {s.residualPct.toFixed(1)}% ({s.ratioText})
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <>
+                    <button
+                      type="button"
+                      className={kelvinPlaying ? "math-tour-trigger" : "math-secondary"}
+                      style={{ width: "100%", justifyContent: "center", marginTop: 6 }}
+                      onClick={() => setKelvinPlaying((v) => !v)}
+                      aria-pressed={kelvinPlaying}
+                    >
+                      {kelvinPlaying ? <Pause size={14} /> : <Play size={14} />}
+                      <span>{kelvinPlaying ? "Pause M37 sequence" : "Play M37 sequence"}</span>
+                    </button>
+                    <div
+                      className="math-chart-modes"
+                      style={{ gridTemplateColumns: "1fr", gap: 5, marginTop: 6 }}
+                      role="group"
+                      aria-label="Kelvin-image DNS snapshot"
+                    >
+                      {(Object.keys(KELVIN_SNAPSHOTS) as KelvinSnapshotId[]).map((id) => {
+                        const s = KELVIN_SNAPSHOTS[id];
+                        const activeSnap = (localChart.kelvinSnapshot ?? "h1-080") === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            className="math-quiet"
+                            style={{ fontSize: 11.5, padding: "5px 8px" }}
+                            aria-pressed={activeSnap}
+                            onClick={() => {
+                              setKelvinPlaying(false);
+                              setLocalChart((c) => ({ ...c, kelvinSnapshot: id }));
+                            }}
+                          >
+                            {s.label} · Rem {s.residualPct.toFixed(1)}% ({s.ratioText})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
                 <p className="math-note">
                   Emerald polar arrows (+24) show 2× compressive resistance vs. coral equatorial
@@ -1654,6 +1682,26 @@ export function MathApp() {
                       : "Net local dissipation on B_R"
                   }
                 />
+                {(localChart.showKelvinAsymmetry ?? true) && (
+                  <>
+                    <Metric
+                      label="Mod 37 Thm 102(a)"
+                      value="M ∈ [−12, +24]"
+                      detail="Resists (+24) 2× harder than it helps (−12)"
+                      accent
+                    />
+                    <Metric
+                      label="Kelvin tensor residual"
+                      value={`${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].residualPct.toFixed(1)}%`}
+                      detail={`${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].label} · ${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].ratioText}`}
+                    />
+                    <Metric
+                      label="Mod 35 Thm 95(c)"
+                      value="2 I₂ ≤ (4/3) S₂ W₂"
+                      detail="Proved in NestedBallTidalCouplingAndCKNBarriers.lean"
+                    />
+                  </>
+                )}
               </>
             )}
             {scenario === "celestial" && (

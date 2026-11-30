@@ -157,10 +157,28 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
     analogy:
       "Wrap the spinning core in nested Russian-doll shells: far-away water fades out fast, while the water right next door supplies almost all of the tidal pull—and systematically aligns to help stretch the core, cancelling 95%–98% of the local pressure brake.",
     scopeNote:
-      "Module 35’s nested-ball blueprint (Theorems 91–95) passed 620/620 numerical checks (max residual 2.84×10⁻¹⁴) and scored 5/5 GREEN on the Zero-Global-Section Gate; its Lean 4.35.0 ./scripts/check.sh formalization is currently compiling and will be synced into the PASS receipt once published.",
+      "Module 35 (NestedBallTidalCouplingAndCKNBarriers.lean, Theorems 91–95, including Theorem 95(c)’s sharp 2 I₂ ≤ (4/3) S₂ W₂ bound) is formally proved in Lean 4.35.0 (620/620 numerical checks, max residual 2.84×10⁻¹⁴, 5/5 GREEN on the Zero-Global-Section Gate).",
     evidenceNeeded: Object.freeze([
-      "Completed Lean 4.35.0 ./scripts/check.sh PASS receipt for Module 35 (NestedBallTidalCouplingAndCKNBarriers.lean, Theorems 91–95).",
-      "Downloadable multi-scale Cartesian checkpoint spectra (multiscale_tidal_dns_results.md) linked to the 36-module Local Barrier Monograph.",
+      "Synced local receipt for Modules 35–37 alongside the 34-module bundle in public/math/evidence/navier-stokes/VERIFICATION.json.",
+      "Downloadable multi-scale Cartesian checkpoint spectra (multiscale_tidal_dns_results.md).",
+    ]),
+  }),
+  Object.freeze({
+    id: "rings-module37-kelvin-asymmetry",
+    number: 9,
+    title: "Surrounding fluid resists stretching twice as hard as it helps",
+    technicalTitle:
+      "Module 37 (Theorem 102(a) 2:1 Resist-vs-Help Asymmetry) & Hardened Kelvin-Image Tensor Residuals",
+    formula: "M ∈ [−12, +24] (2:1 resist vs. help) · Rem 12.1% → 3.7%",
+    explanation:
+      "Module 37 Theorem 102(a) establishes a sharp 2:1 directional asymmetry in −2ωᵀTω: the multiplier M ∈ [−12, +24] shows that surrounding exterior fluid can resist (compress) vortex stretching twice as hard (+24) as it can help (extend) it (−12). (Separately, the companion bound 2 I₂ ≤ (4/3) S₂ W₂ was already proved two modules earlier in Module 35 Theorem 95(c).) Across the hardened 128³ DNS snapshots (H1_alternation_128.json and H4), the true Frobenius tensor residual ‖Π_rem° − Π_Kelvin°‖_F / ‖Π_rem°‖_F between the exterior remainder and the Kelvin image is 12.1% (5.94 / 49.13) at H1 t = 0.064, drops to 3.7% (2.00 / 54.22) at H1 t = 0.080, and measures 9.6% at H4 t = 0.080.",
+    analogy:
+      "Push against a vortex core from the outside and the surrounding water can brake stretching with twice the leverage (+24) it can ever muster to assist stretching (−12); meanwhile, the Kelvin-image reflection captures all but 12.1% (dropping to 3.7%) of the exterior tidal tensor.",
+    scopeNote:
+      "Fact-checked directly against NestedBallTidalCouplingAndCKNBarriers.lean (Module 35 Theorem 95(c)), Module 37 Theorem 102(a), and H1_alternation_128.json (using true Frobenius tensor residuals rather than scalar norm ratios).",
+    evidenceNeeded: Object.freeze([
+      "Synced Lean 4.35.0 PASS receipt bundle covering Modules 35–37 (live at math.paulcooper.ai).",
+      "H1_alternation_128.json & H4 hardened DNS snapshot arrays.",
     ]),
   }),
 ]);

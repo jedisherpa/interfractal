@@ -42,6 +42,6 @@ export const VOICE_TRACKS: Readonly<Record<string, VoiceTrack>> = Object.freeze(
   "cosmic-06-local-chart": { src: "/math/voice/cosmic-06-local-chart.mp3", duration: 34.1 },
   "cosmic-07-module-35": { src: "/math/voice/cosmic-07-module-35.mp3", duration: 37.9 },
   "cosmic-08-diagnostics": { src: "/math/voice/cosmic-08-diagnostics.mp3", duration: 38.64 },
-  "cosmic-09-lean-proofs": { src: "/math/voice/cosmic-09-lean-proofs.mp3", duration: 37.44 },
+  "cosmic-09-lean-proofs": { src: "/math/voice/cosmic-09-lean-proofs.mp3", duration: 38.47 },
   "cosmic-10-invitation": { src: "/math/voice/cosmic-10-invitation.mp3", duration: 30.48 },
 });

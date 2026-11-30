@@ -419,6 +419,73 @@ function CartesianTidalScreeningDiagram() {
   );
 }
 
+function Module37AsymmetryDiagram() {
+  return (
+    <ConceptFigure
+      caption={
+        <>
+          Module 37 Theorem 102(a) 2:1 directional asymmetry (M ∈ [−12, +24] in −2ωᵀTω) and true
+          Kelvin-image Frobenius tensor residuals ‖Π_rem° − Π_Kelvin°‖_F / ‖Π_rem°‖_F.
+        </>
+      }
+    >
+      <svg
+        viewBox="0 0 540 245"
+        role="img"
+        aria-label="Two-to-one resist versus help asymmetry (+24 vs -12) and true Kelvin-image tensor residuals of 12.1%, 3.7%, and 9.6%."
+      >
+        <text x="24" y="24" className="research-svg-heading">
+          Module 37 · 2:1 Resist-vs-Help Asymmetry &amp; Kelvin Tensor Residuals
+        </text>
+        <rect x="20" y="38" width="500" height="72" rx="8" className="research-svg-panel" />
+        <text x="34" y="58" fill="#73d8dd" fontSize="12.5" fontWeight="600">
+          1. Theorem 102(a): M ∈ [−12, +24] — resists (+24) 2× harder than it helps (−12)
+        </text>
+        <rect x="34" y="70" width="150" height="16" rx="5" fill="#ef8a7c" fillOpacity="0.82" />
+        <text x="109" y="82" textAnchor="middle" fill="#09131c" fontSize="10.5" fontWeight="700">
+          −12 (helps stretch)
+        </text>
+        <line x1="190" y1="66" x2="190" y2="92" stroke="#e8f3f8" strokeWidth="1.5" />
+        <rect x="196" y="70" width="300" height="16" rx="5" fill="#5fd3a4" fillOpacity="0.88" />
+        <text x="346" y="82" textAnchor="middle" fill="#09131c" fontSize="10.5" fontWeight="700">
+          +24 (resists / compresses · 2× leverage)
+        </text>
+
+        <rect x="20" y="122" width="500" height="110" rx="8" className="research-svg-panel" />
+        <text x="34" y="142" fill="#f7c77e" fontSize="12.5" fontWeight="600">
+          2. True Frobenius Tensor Residual ‖Π_rem° − Π_Kelvin°‖_F / ‖Π_rem°‖_F
+        </text>
+        <text x="34" y="166" fill="#cde1ec" fontSize="11.5">
+          H1 t = 0.064 (5.94 / 49.13)
+        </text>
+        <rect x="235" y="155" width="260" height="12" rx="6" fill="#132533" />
+        <rect x="235" y="155" width="32" height="12" rx="6" fill="#f7c77e" />
+        <text x="502" y="166" textAnchor="end" fill="#f7c77e" fontSize="11.5" fontWeight="600">
+          12.1%
+        </text>
+
+        <text x="34" y="191" fill="#cde1ec" fontSize="11.5">
+          H1 t = 0.080 (2.00 / 54.22)
+        </text>
+        <rect x="235" y="180" width="260" height="12" rx="6" fill="#132533" />
+        <rect x="235" y="180" width="10" height="12" rx="5" fill="#5fd3a4" />
+        <text x="502" y="191" textAnchor="end" fill="#5fd3a4" fontSize="11.5" fontWeight="600">
+          3.7%
+        </text>
+
+        <text x="34" y="216" fill="#cde1ec" fontSize="11.5">
+          H4 t = 0.080 (hardened run)
+        </text>
+        <rect x="235" y="205" width="260" height="12" rx="6" fill="#132533" />
+        <rect x="235" y="205" width="25" height="12" rx="6" fill="#73d8dd" />
+        <text x="502" y="216" textAnchor="end" fill="#73d8dd" fontSize="11.5" fontWeight="600">
+          9.6%
+        </text>
+      </svg>
+    </ConceptFigure>
+  );
+}
+
 export function ResultDiagram({ number }: { number: number }) {
   switch (number) {
     case 1:
@@ -437,6 +504,8 @@ export function ResultDiagram({ number }: { number: number }) {
       return <GlobalSectionAuditDiagram />;
     case 8:
       return <CartesianTidalScreeningDiagram />;
+    case 9:
+      return <Module37AsymmetryDiagram />;
     default:
       return null;
   }

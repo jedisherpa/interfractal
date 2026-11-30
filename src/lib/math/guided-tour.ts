@@ -67,40 +67,40 @@ function chapter(input: Omit<GuideChapter, "seconds">): GuideChapter {
 }
 
 export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
-  // ── Act I · Prologue: The Unpinned Atlas (Edition 03) ──────────────────────
+  // ── Act I · Prologue: The Local Atlas & Linked Hopf Fibers ─────────────────
   chapter({
     id: "meet-local-chart",
-    title: "No flat floor, no pinned pole: inside the blended local atlas",
-    section: "Act I · Prologue: The Unpinned Atlas",
+    title: "Overlapping local charts and linked Hopf fiber bundles",
+    section: "Act I · Prologue: The Local Atlas",
     spokenText:
-      "Look closely at what isn’t here. No flat floor. No steel rod. No North Pole nailed to the room. Welcome to Edition Three of Interfractal. A floating five-dimensional geodesic sphere wraps softly around three independently rotating local charts—B sub R, U two, and U three—threaded by curved, Hopf-twisted filaments. Every color tracks smooth, frame-free local invariants, so turning your view never creates a seam. If nature has no global pole, why did mathematicians climb into five dimensions—and what broke when they stayed there?",
+      "Welcome to Interfractal. Floating in front of you is a five-dimensional geodesic sphere wrapped around three independently rotating local charts—B sub R, U two, and U three. Look inside each chart: interlocking closed loops weave through one another as linked Hopf fiber bundles, each ring linked with every neighbor and twisted cleanly across overlapping frames. Every color tracks smooth, rotation-invariant local quantities—free of coordinate seams. Why do mathematicians pair a five-dimensional sphere with overlapping local charts? Let’s trace the geometry.",
     caption:
-      "Edition 03 blends the isotropic 5D geodesic sphere with independently rotating local charts (B_R, U₂, U₃), curved Hopf-twisted filaments, and zero flat floor or pinned pole.",
+      "An isotropic 5D geodesic sphere surrounds independently rotating local charts (B_R, U₂, U₃), each carrying stereographically projected, mutually linked closed Hopf fiber bundles.",
     analogy:
-      "Instead of nailing one giant compass housing to a ship’s deck, you carry overlapping local maps glued across their borders by smooth rotations—with no artificial pole distorting the territory.",
+      "Instead of forcing one global map over a curved world, overlapping local charts glue cleanly across their borders by smooth rotations—while interlocking rings weave through the interior without ever colliding.",
     watchFor:
-      "The outer 5D geodesic sphere wraps around B_R while neighbor charts U₂ and U₃ orbit and precess in independent local frames.",
-    formula: "Atlas (B_R, U₂, U₃) · g_ij ∈ SO(3) · Smooth ring (S₂, S₃, W₂, Q, R)",
-    keyChange: "Edition 03 · Blended 5D geodesic sphere & rotating local atlas",
+      "Linked closed Hopf fibers weave through B_R while neighbor charts U₂ and U₃ orbit and precess with their own local fiber bundles.",
+    formula: "Atlas (B_R, U₂, U₃) · Hopf fibers S¹ ↪ S³ → S² · g_ij ∈ SO(3)",
+    keyChange: "Orbiting blended 5D geodesic sphere & linked Hopf fiber atlas",
     evidenceIds: ["global-section-audit-26-33", "lean-module-33-audit"],
     focus: "stage",
   }),
 
-  // ── Act II · The 5D Lift & 6D Space–Time Calibration (Edition 02) ──────────
+  // ── Act II · The 5D Lift & 6D Space–Time Calibration ───────────────────────
   chapter({
     id: "why-five-dimensions",
     title: "Why a 3D smoke ring speaks a 5D language",
     section: "Act II · The 5D Lift & 6D Space–Time Calibration",
     spokenText:
-      "Peel away the local atlas to inspect the five-dimensional calibration on its own. Physical fluid lives in three space dimensions plus time—never flat five-dimensional space. Yet when a smoke ring spins symmetrically around an axis, dividing its streamfunction by r squared—proved in Lean Module Thirty, Theorem Sixty-Three—turns the curved cylindrical operator into the five-dimensional Laplacian, Delta five. Two extra mathematical dimensions absorb the ring’s curvature. Turning the camera changes your window, never the five-dimensional totals below.",
+      "Now focus directly on the five-dimensional calibration sphere. Physical fluid lives in three space dimensions plus time—never five-dimensional physical space. Yet when a vortex ring spins symmetrically around an axis, dividing its streamfunction by r squared—proved in Lean Module Thirty, Theorem Sixty-Three—turns the curved cylindrical operator into the five-dimensional Laplacian, Delta five. Two extra mathematical dimensions absorb the ring’s curvature. Turning your viewpoint rotates the window, never the five-dimensional totals below.",
     caption:
-      "Module 30 Theorem 63 transforms axisymmetric 3D swirl (ψ₁ = ψ/r²) into the 5D operator Δ₅—a coordinate lift, not physical flat 5D space. Note cylindrical r differs from 5D |x|.",
+      "Module 30 Theorem 63 transforms axisymmetric 3D swirl (ψ₁ = ψ/r²) into the 5D operator Δ₅—an exact mathematical lift, not physical 5D space. Cylindrical r differs from 5D |x|.",
     analogy:
-      "Like adding two extra bookkeeping columns to untangle a curved spiral into clean geometry—a mathematical lift, not a claim that the room itself has five walls.",
+      "Like adding two extra bookkeeping dimensions to untangle a curved spiral into clean geometry—a mathematical coordinate lift, not a claim that physical space has five walls.",
     watchFor:
-      "The camera orbits the isolated 5D sphere calibration while the S⁴ cap percentage and space–time integral stay rock-steady.",
+      "The camera orbits the isotropic 5D sphere calibration while the S⁴ cap percentage and space–time integral stay rock-steady.",
     formula: "ωθ = −r Δ₅ψ₁,  ψ₁ = ψ/r²,  Δ₅ = ∂rr + (3/r)∂r + ∂zz",
-    keyChange: "Isolating the 5D Δ₅ coordinate calibration",
+    keyChange: "Inspecting the 5D Δ₅ coordinate calibration",
     evidenceIds: ["lean-geometry-calibration", "free-space-calibration"],
     focus: "stage",
   }),
@@ -457,11 +457,11 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
     title: "Result 07 · The Forensic Global Section Audit: catching hidden frames",
     section: "Act VI · Climax: The Coordinate Reckoning",
     spokenText:
-      "Here is where science gets brave: it audits its own coordinates. Checking all forty-nine Lean theorems in Modules Twenty-Six through Thirty-Three against Module Twenty-Five’s Zero-Global-Section standard found six clean green, twenty-four amber, and nineteen red—valid proofs that still smuggled in global frames, Serrin pressure gaps, or polar punctures. In 3D DNS, zero of twenty-two high-Reynolds runs allowed smooth mode-one crossing, while reservoir scaling hid a five-million-fold gap. Now watch those three failures live on Edition Three.",
+      "Here is where science gets brave: it audits its own coordinates. Checking all forty-nine Lean theorems in Modules Twenty-Six through Thirty-Three against Module Twenty-Five’s Zero-Global-Section standard found six clean green, twenty-four amber, and nineteen red—valid proofs that still smuggled in global frames, Serrin pressure gaps, or polar punctures. In 3D DNS, zero of twenty-two high-Reynolds runs allowed smooth mode-one crossing, while reservoir scaling hid a five-million-fold gap. Now watch those three coordinate effects live inside the local chart atlas.",
     caption:
       "Forensic audit of Modules 26–33 & DNS: 6 GREEN, 24 AMBER, 19 RED; 0/22 high-ReΓ runs allowed m = ±1 or sym_z = False; E₀ normalization masked a 4.98×10⁶× scale gap.",
     analogy:
-      "Checking a compass needle proves nothing if you nailed the compass housing to the deck—auditing the frame itself is what unlocks the next breakthrough.",
+      "Checking a compass needle proves nothing if you assumed a single global frame everywhere—auditing the coordinates themselves is what unlocks the next breakthrough.",
     watchFor:
       "The sphere switches to the excluded mode m = 1 while Result 07 displays the exact Global Section Audit scorecard.",
     formula: "6 GREEN · 24 AMBER · 19 RED · 0/22 m = ±1 · 4.98×10⁶× E₀ gap",
@@ -474,7 +474,7 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
     title: "Reckoning 1 · The Serrin tidal gauge inside a local ball",
     section: "Act VI · Climax: The Coordinate Reckoning",
     spokenText:
-      "Return to Edition Three’s blended local atlas for Reckoning One. Sweep the Serrin harmonic gauge inside B sub R, and a curved three-dimensional tidal quadrupole flexes in U one’s tilted local frame. Its Laplacian is identically zero—so the pressure-Poisson readout stays locked at exact zero! Yet for the biaxial test strain, the local Piola integral flips completely from negative to positive. Any local barrier that borrows global pressure inversion can be fooled.",
+      "Step back into the blended local atlas for Reckoning One. Sweep the Serrin harmonic gauge inside B sub R, and a curved three-dimensional tidal quadrupole flexes in U one’s tilted local frame. Its Laplacian is identically zero—so the pressure-Poisson readout stays locked at exact zero! Yet for the biaxial test strain, the local Piola integral flips completely from negative to positive. Any local barrier that borrows global pressure inversion can be fooled.",
     caption:
       "Adding Serrin’s harmonic gauge p_harm = (a/2)(x'²+y'²−2z'²) leaves Δp = 2Q unchanged (residual 0) while flipping ∫_{B_R} tr(SΠ°_harm) = 8πaR³ (for biaxial S = diag(1,1,−2)).",
     analogy:
@@ -505,18 +505,18 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
   }),
   chapter({
     id: "axis-crossing-m1-mode",
-    title: "Reckoning 3 · Curved m = ±1 filaments and Z₂ eigenframe seams",
+    title: "Reckoning 3 · Linked Hopf fibers and Z₂ eigenframe seams",
     section: "Act VI · Climax: The Coordinate Reckoning",
     spokenText:
-      "Reckoning Three: pull out the cylindrical steel rod. Inside B sub R, a curved, Hopf-twisted mode-one filament sweeps smoothly across the center with mirror symmetry broken, bending under local transition rotations g one-two and g one-three inside the orbiting neighbor charts. Then toggle the eigenframe view: forcing one eigenvector direction across a sphere where two eigenvalues tie tears a projective Z-two seam. Smooth polynomial invariants avoid that seam completely.",
+      "Reckoning Three: linked fiber topology and eigenframe seams. Inside B sub R, mutually linked closed Hopf fibers weave freely across the center with mirror symmetry broken, mirrored by tilted fiber bundles under transition rotations g one-two and g one-three inside the orbiting neighbor charts. Then toggle the eigenframe view: forcing one continuous eigenvector direction across a sphere where two eigenvalues tie tears a projective Z-two seam. Smooth polynomial invariants avoid that seam completely.",
     caption:
-      "With no cylindrical rod, curved Hopf-twisted m = ±1 filaments cross r = 0 (sym_z = False) and bend across U₂ · g₁₂ and U₃ · g₁₃; eigenframes tear a projective Z₂ seam at λ₁ = λ₂.",
+      "Mutually linked Hopf fibers weave freely across r = 0 (sym_z = False) and twist across U₂ · g₁₂ and U₃ · g₁₃; eigenframes tear a projective Z₂ seam at λ₁ = λ₂.",
     analogy:
-      "You cannot force a single unbroken compass direction across a curved ball without tearing a seam—and you cannot test real 3D stability if a coordinate rod blocks the center.",
+      "You cannot force a single unbroken direction across a curved ball where two principal axes tie without tearing a seam—smooth invariants read the geometry cleanly everywhere.",
     watchFor:
-      "The curved Hopf-twisted filament sweeps across r = 0 while U₂ and U₃ orbit, then the ball exposes the projective Z₂ eigenframe seam.",
-    formula: "Curved m = ±1 (g_ij twist, sym_z = False) · Z₂ seam at λ₁ = λ₂",
-    keyChange: "Driving: Curved m = ±1 filament & Z₂ eigenframe defect",
+      "Linked closed Hopf fibers weave across r = 0 while U₂ and U₃ orbit, then the ball exposes the projective Z₂ eigenframe seam.",
+    formula: "Linked Hopf fibers (g_ij twist, sym_z = False) · Z₂ seam at λ₁ = λ₂",
+    keyChange: "Driving: Linked Hopf fibers & Z₂ eigenframe defect",
     evidenceIds: ["global-section-audit-26-33", "dns-re86k-broadband-3d"],
     focus: "geometry",
   }),
@@ -525,15 +525,15 @@ export const GUIDE_CHAPTERS: readonly GuideChapter[] = Object.freeze([
     title: "Full circle: compare receipts, export, and take the controls",
     section: "Act VI · Climax: The Coordinate Reckoning",
     spokenText:
-      "We come full circle—back to Edition Three, where the five-dimensional geodesic sphere floats free around its rotating local charts and Hopf-twisted filaments. You’ve seen five dimensions lift a ring, six-dimensional space–time accumulate memory, formal Lean proofs pass, and a forensic audit catch its own frames. Use Compare Data to overlay measurements, or Export to save a reproducible JSON receipt. Now the cockpit is yours—move any slider, and watch what actually changes.",
+      "We come full circle—back to the blended five-dimensional geodesic sphere wrapped around its independently rotating local charts and linked Hopf fiber bundles. You’ve seen five dimensions lift a vortex ring, six-dimensional space–time accumulate memory, formal Lean proofs pass, and a forensic audit inspect its own coordinates. Use Compare Data to overlay measurements, or Export to save a reproducible JSON receipt. Now the cockpit is yours—move any slider, and watch what actually changes.",
     caption:
-      "Tour complete on Edition 03: use Compare Data to overlay observations, Export for a reproducible JSON receipt, or touch any slider to take live control.",
+      "Tour complete: use Compare Data to overlay observations, Export for a reproducible JSON receipt, or touch any slider to explore the blended 5D sphere and local-chart atlas.",
     analogy:
       "The guided flight is complete and the cockpit is yours—every dial on both rails is live, wired to the blended 5D sphere and local-chart engine.",
     watchFor:
-      "The tour rests on the blended Edition 03 stage with all six live readouts ready for your own exploration.",
+      "The tour rests on the blended 5D sphere and local-chart atlas with all six live readouts ready for your exploration.",
     formula: "Prove in Lean · Audit the frame · Explore in 5D & B_R",
-    keyChange: "Returning to blended Edition 03 · Ready for exploration",
+    keyChange: "Returning to blended 5D & local-chart atlas · Ready for exploration",
     evidenceIds: ["global-section-audit-26-33", "lean-module-33-audit", "free-space-calibration"],
     focus: "sources",
   }),

@@ -7,8 +7,8 @@ export interface VoiceTrack {
 }
 
 export const VOICE_TRACKS: Readonly<Record<string, VoiceTrack>> = Object.freeze({
-  "meet-local-chart": { src: "/math/voice/meet-local-chart.mp3", duration: 34.56 },
-  "why-five-dimensions": { src: "/math/voice/why-five-dimensions.mp3", duration: 33.5 },
+  "meet-local-chart": { src: "/math/voice/meet-local-chart.mp3", duration: 34.46 },
+  "why-five-dimensions": { src: "/math/voice/why-five-dimensions.mp3", duration: 33.24 },
   "hollow-shell": { src: "/math/voice/hollow-shell.mp3", duration: 28.51 },
   "hidden-slice": { src: "/math/voice/hidden-slice.mp3", duration: 26.81 },
   "slice-and-projection": { src: "/math/voice/slice-and-projection.mp3", duration: 26.86 },
@@ -29,9 +29,9 @@ export const VOICE_TRACKS: Readonly<Record<string, VoiceTrack>> = Object.freeze(
   "pressure-ledger": { src: "/math/voice/pressure-ledger.mp3", duration: 25.44 },
   "re86k-broadband-regime-split": { src: "/math/voice/re86k-broadband-regime-split.mp3", duration: 32.38 },
   "module-33-verified-ledger": { src: "/math/voice/module-33-verified-ledger.mp3", duration: 34.3 },
-  "global-section-audit-errata": { src: "/math/voice/global-section-audit-errata.mp3", duration: 33.98 },
-  "serrin-pharm-gauge": { src: "/math/voice/serrin-pharm-gauge.mp3", duration: 28.63 },
+  "global-section-audit-errata": { src: "/math/voice/global-section-audit-errata.mp3", duration: 35.26 },
+  "serrin-pharm-gauge": { src: "/math/voice/serrin-pharm-gauge.mp3", duration: 28.1 },
   "local-flux-vs-global-energy": { src: "/math/voice/local-flux-vs-global-energy.mp3", duration: 30.31 },
-  "axis-crossing-m1-mode": { src: "/math/voice/axis-crossing-m1-mode.mp3", duration: 29.98 },
-  "evidence-and-explore": { src: "/math/voice/evidence-and-explore.mp3", duration: 29.45 },
+  "axis-crossing-m1-mode": { src: "/math/voice/axis-crossing-m1-mode.mp3", duration: 31.87 },
+  "evidence-and-explore": { src: "/math/voice/evidence-and-explore.mp3", duration: 30.14 },
 });

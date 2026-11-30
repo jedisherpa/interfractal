@@ -35,13 +35,13 @@ function ChartLabel({
 }
 
 /**
- * Subtle orthogonal local basis triad inside a chart U_i, showing that each chart
- * carries its own independent orientation with no shared global frame.
+ * Subtle orthogonal local basis triad inside a chart U_i, showing each chart's
+ * independent local SO(3) orientation.
  */
 function LocalFrameTriad({
   scale,
   color = CYAN,
-  opacity = 0.55,
+  opacity = 0.5,
 }: {
   scale: number;
   color?: string;
@@ -67,8 +67,35 @@ function LocalFrameTriad({
 }
 
 /**
- * Geodesic local chart ball B_R with smooth vertex colors (zero lat/lon polar pinch)
- * that gently precesses in its own local frame.
+ * Exact stereographic projection of a single closed Hopf fiber S¹ ⊂ S³ → ℝ³
+ * over base point (eta, xi) ∈ S². Every pair of distinct fibers has exact
+ * linking number ±1, forming mutually linked Villarceau circles.
+ */
+function buildHopfFiberGeometry(
+  eta: number,
+  xi: number,
+  scale: number,
+  tubeRadius: number,
+  segments = 64,
+): THREE.TubeGeometry {
+  const pts: THREE.Vector3[] = [];
+  const cosH = Math.cos(eta * 0.5);
+  const sinH = Math.sin(eta * 0.5);
+  for (let i = 0; i < segments; i += 1) {
+    const t = (i / segments) * Math.PI * 2;
+    const a = cosH * Math.cos(t + xi * 0.5);
+    const b = cosH * Math.sin(t + xi * 0.5);
+    const c = sinH * Math.cos(t - xi * 0.5);
+    const d = sinH * Math.sin(t - xi * 0.5);
+    const denom = Math.max(0.32, 1 - d);
+    pts.push(new THREE.Vector3((a / denom) * scale, (c / denom) * scale, (b / denom) * scale));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true, "centripetal");
+  return new THREE.TubeGeometry(curve, segments, tubeRadius, 10, true);
+}
+
+/**
+ * Geodesic local chart ball B_R with smooth vertex colors and isotropic triangulation.
  */
 function LocalChartBall({ params }: { params: LocalChartParameters }) {
   const geometry = useMemo(() => {
@@ -115,7 +142,7 @@ function LocalChartBall({ params }: { params: LocalChartParameters }) {
         <meshStandardMaterial
           vertexColors
           transparent
-          opacity={0.42}
+          opacity={0.38}
           roughness={0.38}
           metalness={0.18}
           side={THREE.DoubleSide}
@@ -124,80 +151,93 @@ function LocalChartBall({ params }: { params: LocalChartParameters }) {
       </mesh>
       <mesh>
         <icosahedronGeometry args={[params.ballRadius * 1.003, 2]} />
-        <meshBasicMaterial color={CYAN} wireframe transparent opacity={0.16} depthWrite={false} />
+        <meshBasicMaterial color={CYAN} wireframe transparent opacity={0.15} depthWrite={false} />
       </mesh>
-      <LocalFrameTriad scale={params.ballRadius * 0.34} color="#8fe8f2" opacity={0.5} />
+      <LocalFrameTriad scale={params.ballRadius * 0.3} color="#8fe8f2" opacity={0.45} />
     </group>
   );
 }
 
 /**
- * Curved Hopf-twisted m = ±1 vortex filament inside U_1 (B_R).
- * Replaces any flat Euclidean straight line: it sweeps smoothly through r = 0
- * (breaking sym_z) and curves along a 3D geodesic / helical arc with torsion
- * controlled by the shift and Serrin tidal gauge.
+ * Mutually linked closed Hopf fiber bundle (stereographically projected Villarceau circles
+ * with linking number 1) weaving smoothly through and around the local chart ball.
  */
-function CurvedChartFilament({
+function LinkedHopfBundle({
   radius,
   shift,
   gauge,
-  color = GOLD,
-  emissive = "#a86a1f",
-  phase = 0,
+  primaryColor = GOLD,
+  secondaryColor = "#f8d99b",
+  emissive = "#8f5616",
+  fiberCount = 6,
+  phaseOffset = 0,
   showLabel = true,
 }: {
   radius: number;
   shift: number;
   gauge: number;
-  color?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
   emissive?: string;
-  phase?: number;
+  fiberCount?: number;
+  phaseOffset?: number;
   showLabel?: boolean;
 }) {
-  const geometry = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    const count = 64;
-    const twist = 1.65 + 0.55 * Math.tanh(gauge * 0.5);
-    for (let i = 0; i <= count; i += 1) {
-      const s = (i / count) * 2 - 1; // [-1, 1]
-      const absS = Math.abs(s);
-      // Curved 3D Hopf-like arc passing smoothly through the origin (s = 0)
-      // and bending onto a twisted spherical shell rather than a straight line.
-      const theta = s * Math.PI * 0.72 + phase;
-      const phi = twist * s * Math.PI * 0.62 + 0.45 * shift * Math.sin(s * Math.PI);
-      const radial = radius * (0.14 * shift + 0.84 * Math.sin(absS * Math.PI * 0.5));
-      const x = radial * Math.sin(theta) * Math.cos(phi) + s * radius * 0.16 * Math.cos(phase);
-      const y =
-        radial * Math.cos(theta) * Math.sin(phi * 0.85) +
-        shift * radius * 0.22 * Math.cos(s * Math.PI * 0.65);
-      const z =
-        radial * Math.sin(theta) * Math.sin(phi) +
-        shift * radius * 0.26 * Math.sin(s * Math.PI * 0.9 + 0.35);
-      pts.push(new THREE.Vector3(x, y, z));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    return new THREE.TubeGeometry(curve, 72, Math.max(0.022, radius * 0.026), 14, false);
-  }, [radius, shift, gauge, phase]);
+  const fibers = useMemo(() => {
+    const scale = radius * 0.44;
+    const tubeR = Math.max(0.011, radius * 0.013);
+    const etaOuter = 0.92 + 0.14 * Math.tanh(gauge * 0.5);
+    const etaInner = 0.52 + 0.08 * shift;
+    const list: { geo: THREE.TubeGeometry; inner: boolean }[] = [];
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
+    for (let i = 0; i < fiberCount; i += 1) {
+      const xi = phaseOffset + (i / fiberCount) * Math.PI * 2;
+      list.push({
+        geo: buildHopfFiberGeometry(etaOuter, xi, scale, tubeR, 60),
+        inner: false,
+      });
+    }
+    const innerCount = Math.max(2, Math.floor(fiberCount / 2));
+    for (let i = 0; i < innerCount; i += 1) {
+      const xi = phaseOffset + ((i + 0.5) / innerCount) * Math.PI * 2;
+      list.push({
+        geo: buildHopfFiberGeometry(etaInner, xi, scale * 0.88, tubeR * 0.88, 52),
+        inner: true,
+      });
+    }
+    return list;
+  }, [radius, shift, gauge, fiberCount, phaseOffset]);
+
+  useEffect(() => {
+    return () => {
+      for (const f of fibers) f.geo.dispose();
+    };
+  }, [fibers]);
 
   if (shift < 0.04) return null;
+
+  const tiltX = 0.35 * shift;
+  const tiltZ = -0.28 * shift + 0.12 * Math.tanh(gauge * 0.6);
+  const opacity = Math.min(0.92, 0.42 + shift * 0.5);
+
   return (
-    <group>
-      <mesh geometry={geometry}>
-        <meshStandardMaterial
-          color={color}
-          emissive={emissive}
-          emissiveIntensity={0.48}
-          roughness={0.28}
-          metalness={0.25}
-          transparent
-          opacity={Math.min(0.92, 0.38 + shift * 0.55)}
-        />
-      </mesh>
+    <group rotation={[tiltX, phaseOffset * 0.4, tiltZ]}>
+      {fibers.map((fiber, idx) => (
+        <mesh key={idx} geometry={fiber.geo}>
+          <meshStandardMaterial
+            color={fiber.inner ? secondaryColor : primaryColor}
+            emissive={emissive}
+            emissiveIntensity={fiber.inner ? 0.55 : 0.38}
+            roughness={0.26}
+            metalness={0.3}
+            transparent
+            opacity={opacity}
+          />
+        </mesh>
+      ))}
       {showLabel ? (
-        <ChartLabel position={[radius * 0.52, shift * radius * 0.42 + 0.22, 0]} color="#f7c77e">
-          curved m = ±1 filament (g_ij twist)
+        <ChartLabel position={[radius * 0.6, radius * 0.42, 0]} color="#f7c77e">
+          linked Hopf fibers (m = ±1)
         </ChartLabel>
       ) : null}
     </group>
@@ -205,9 +245,8 @@ function CurvedChartFilament({
 }
 
 /**
- * Frame-free 3D Serrin harmonic tidal quadrupole p_harm = (a/2)(x'² + y'² - 2z'²)
- * rendered as a curved geodesic spherical-harmonic shell inside U_1's tilted local
- * frame (replacing any flat horizontal plane locked to a global vertical axis).
+ * Curved 3D Serrin harmonic tidal quadrupole p_harm = (a/2)(x'² + y'² - 2z'²)
+ * rendered as a geodesic spherical-harmonic shell inside U₁'s local frame.
  */
 function SerrinTidalShell({ radius, gauge }: { radius: number; gauge: number }) {
   const geometry = useMemo(() => {
@@ -222,7 +261,6 @@ function SerrinTidalShell({ radius, gauge }: { radius: number; gauge: number }) 
       const ux = x / r;
       const uy = y / r;
       const uz = z / r;
-      // Spherical harmonic Y_20 quadrupole in the chart's own local coordinates
       const quad = ux * ux + uy * uy - 2 * uz * uz;
       const scale = 1 + amp * quad;
       pos.setXYZ(i, x * scale, y * scale, z * scale);
@@ -240,7 +278,7 @@ function SerrinTidalShell({ radius, gauge }: { radius: number; gauge: number }) 
         color={gauge >= 0 ? GOLD : LAVENDER}
         wireframe
         transparent
-        opacity={Math.min(0.36, 0.11 + Math.abs(gauge) * 0.09)}
+        opacity={Math.min(0.32, 0.1 + Math.abs(gauge) * 0.08)}
         depthWrite={false}
       />
     </mesh>
@@ -248,8 +286,8 @@ function SerrinTidalShell({ radius, gauge }: { radius: number; gauge: number }) 
 }
 
 /**
- * Boundary energy-flux arrows arrayed isotropically around ∂B_R (icosahedral vertices,
- * no global polar clustering) showing inflow (gold) vs outflow (cyan).
+ * Boundary energy-flux arrows arrayed isotropically around ∂B_R (icosahedral vertices)
+ * showing inflow (gold) vs outflow (cyan).
  */
 function BoundaryFluxArrows({
   radius,
@@ -311,10 +349,8 @@ function BoundaryFluxArrows({
 }
 
 /**
- * Independent rotating & orbiting neighbor charts (U₂, U₃).
- * Each chart carries its own tilted SO(3) local frame, precesses independently around B_R
- * on non-coplanar tilted orbits, and bends its own local vortex filament under the
- * transition rotation g_ij on the overlap U₁ ∩ U_i.
+ * Independent orbiting & precessing neighbor charts (U₂, U₃), each carrying its own
+ * tilted SO(3) local frame and linked Hopf fiber bundle transformed by g₁₂ / g₁₃.
  */
 function RotatingNeighborCharts({
   radius,
@@ -332,7 +368,6 @@ function RotatingNeighborCharts({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    // U₂ and U₃ orbit on tilted, non-coplanar paths and precess in independent local frames
     if (u2OrbitRef.current) {
       u2OrbitRef.current.rotation.y += dt * 0.22;
       u2OrbitRef.current.rotation.z += dt * 0.07;
@@ -356,7 +391,6 @@ function RotatingNeighborCharts({
 
   return (
     <group>
-      {/* Neighbor chart U₂ on an inclined orbital plane */}
       <group ref={u2OrbitRef} rotation={[0.38, 0.2, -0.26]}>
         <group position={[radius * 1.18, radius * 0.28, -radius * 0.38]}>
           <group ref={u2FrameRef} rotation={[0.72, -0.45, 0.58]}>
@@ -370,14 +404,16 @@ function RotatingNeighborCharts({
                 depthWrite={false}
               />
             </mesh>
-            <LocalFrameTriad scale={r2 * 0.45} color={CYAN} opacity={0.65} />
-            <CurvedChartFilament
-              radius={r2 * 0.92}
+            <LocalFrameTriad scale={r2 * 0.4} color={CYAN} opacity={0.6} />
+            <LinkedHopfBundle
+              radius={r2 * 0.94}
               shift={shift}
               gauge={gauge}
-              color="#9be9f2"
-              emissive="#1e6f7d"
-              phase={0.85}
+              primaryColor="#8be7f2"
+              secondaryColor="#d2f8fc"
+              emissive="#1a6c7a"
+              fiberCount={4}
+              phaseOffset={0.65}
               showLabel={false}
             />
           </group>
@@ -387,7 +423,6 @@ function RotatingNeighborCharts({
         </group>
       </group>
 
-      {/* Neighbor chart U₃ on a distinct counter-inclined orbital plane */}
       <group ref={u3OrbitRef} rotation={[-0.44, -0.35, 0.32]}>
         <group position={[-radius * 1.12, -radius * 0.32, radius * 0.46]}>
           <group ref={u3FrameRef} rotation={[-0.64, 0.82, -0.48]}>
@@ -401,14 +436,16 @@ function RotatingNeighborCharts({
                 depthWrite={false}
               />
             </mesh>
-            <LocalFrameTriad scale={r3 * 0.45} color={LAVENDER} opacity={0.65} />
-            <CurvedChartFilament
-              radius={r3 * 0.92}
+            <LocalFrameTriad scale={r3 * 0.4} color={LAVENDER} opacity={0.6} />
+            <LinkedHopfBundle
+              radius={r3 * 0.94}
               shift={shift}
               gauge={-gauge}
-              color="#d4c4ff"
-              emissive="#5c4299"
-              phase={-1.05}
+              primaryColor="#c6b4ff"
+              secondaryColor="#e8e0ff"
+              emissive="#543b91"
+              fiberCount={4}
+              phaseOffset={-0.85}
               showLabel={false}
             />
           </group>
@@ -431,7 +468,6 @@ export function LocalChartScene({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    // Gentle non-axial precession of U₁'s local chart frame so no global vertical axis is privileged
     if (chartGroupRef.current) {
       chartGroupRef.current.rotation.y += dt * 0.11;
       chartGroupRef.current.rotation.x += dt * 0.045;
@@ -443,7 +479,7 @@ export function LocalChartScene({
       <group ref={chartGroupRef} rotation={[0.24, -0.18, 0.14]}>
         <LocalChartBall params={params} />
         <SerrinTidalShell radius={params.ballRadius} gauge={params.serrinGauge} />
-        <CurvedChartFilament
+        <LinkedHopfBundle
           radius={params.ballRadius}
           shift={params.axisCrossingShift}
           gauge={params.serrinGauge}
@@ -458,7 +494,7 @@ export function LocalChartScene({
         />
       ) : null}
       <ChartLabel position={[0, params.ballRadius * 1.18, 0]} color="#e7f3f7">
-        local ball B_R (zero global section)
+        local chart B_R
       </ChartLabel>
       <ChartLabel
         position={[0, -params.ballRadius * 1.34, 0]}

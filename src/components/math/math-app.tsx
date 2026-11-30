@@ -774,8 +774,8 @@ export function MathApp() {
                   Show overlapping neighbor charts
                 </label>
                 <p className="math-note">
-                  With no pinned cylindrical rod, m = ±1 crosses r = 0 freely (sym_z = False) and
-                  boundary flux drives local energy dE/dt independently of global decay.
+                  Linked Hopf fibers weave freely across r = 0 (sym_z = False) while boundary flux
+                  drives local energy dE/dt independently of global decay.
                 </p>
               </section>
             )}
@@ -1345,7 +1345,7 @@ export function MathApp() {
                   {(
                     [
                       ["invariants", "Smooth SO(3) invariants"],
-                      ["serrin-gauge", "Serrin p_harm saddle"],
+                      ["serrin-gauge", "Serrin p_harm quadrupole"],
                       ["eigenframe-defect", "Z₂ eigenframe seam"],
                     ] as readonly [LocalChartColorMode, string][]
                   ).map(([modeId, label]) => (

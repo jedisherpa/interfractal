@@ -851,8 +851,8 @@ export function MathScene(props: MathSceneProps) {
               onReady={props.onResetCameraReady}
               guidedAzimuth={props.guidedCameraAzimuth}
             />
-            {props.scenario !== "local-chart" ? (
-              <ReferenceFrame radius={radius} groundY={groundY} axes={geometric} />
+            {!geometric ? (
+              <ReferenceFrame radius={radius} groundY={groundY} axes={false} />
             ) : null}
             {geometric ? (
               props.view.mode === "projection" ? (
@@ -867,7 +867,7 @@ export function MathScene(props: MathSceneProps) {
                     props.scenario === "local-chart" ? { ...props, scenario: "shell" } : props
                   }
                   onPick={props.onPick}
-                  isotropic={props.scenario === "local-chart"}
+                  isotropic
                 />
               )
             ) : null}

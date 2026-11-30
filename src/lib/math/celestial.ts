@@ -4,18 +4,26 @@ export type ZodiacFrame = "tropical" | "sidereal";
 
 export type CelestialVantage = "geocentric" | "heliocentric" | "galactocentric";
 
+export type CelestialScaleMode = "schematic" | "log-relative" | "true-au";
+
 export interface CelestialBodyState {
   readonly id: string;
   readonly name: string;
   readonly symbol: string;
   /** Ecliptic longitude in degrees [0, 360) in the selected frame (geocentric). */
   readonly longitudeDeg: number;
+  /** Ecliptic latitude in degrees [-90, 90] (geocentric). */
+  readonly latitudeDeg: number;
   /** Geocentric distance in AU. */
   readonly distanceAu: number;
   /** Heliocentric ecliptic longitude in degrees [0, 360) (0 for Sun). */
   readonly helioLongitudeDeg: number;
+  /** Heliocentric ecliptic latitude in degrees [-90, 90] (0 for Sun). */
+  readonly helioLatitudeDeg: number;
   /** Heliocentric distance from the Sun in AU (0 for Sun). */
   readonly helioDistanceAu: number;
+  /** True physical equatorial radius in Earth radii (R_Earth = 1). */
+  readonly radiusEarthUnits: number;
   /** Zodiac sign label in the selected frame. */
   readonly sign: string;
   /** Degree within the 30° sign [0, 30). */
@@ -30,7 +38,7 @@ export interface CelestialHarmonicEntry {
   readonly mode: number;
   readonly aspectName: string;
   readonly angleDeg: number;
-  /** Frame-invariant azimuthal harmonic amplitude A_m = (1/N) |Σ e^{i m λ_k}| ∈ [0, 1]. */
+  /** Frame-invariant SO(2) ecliptic-azimuthal harmonic amplitude A_m = (1/N) |Σ e^{i m λ_k}| ∈ [0, 1]. */
   readonly amplitude: number;
   /** Phase in radians [0, 2π) in the selected frame. */
   readonly phaseRad: number;
@@ -51,15 +59,17 @@ export interface CelestialSnapshot {
   readonly frame: ZodiacFrame;
   /** Obliquity of the ecliptic ε (Equatorial ↔ Ecliptic SO(3) tilt, degrees). */
   readonly obliquityDeg: number;
-  /** Precession / Lahiri ayanamsa ψ (Tropical ↔ Sidereal SO(3) shift, degrees). */
+  /** Precession / Lahiri ayanamsa ψ (Tropical ↔ Sidereal SO(2) shift, degrees). */
   readonly ayanamsaDeg: number;
   /** Greenwich Mean Sidereal Time angle (Local Horizon ↔ Equatorial SO(3) spin, degrees). */
   readonly gmstDeg: number;
   /** Earth's heliocentric ecliptic longitude in degrees [0, 360). */
   readonly earthHelioLongitudeDeg: number;
+  /** Earth's heliocentric ecliptic latitude in degrees [-90, 90]. */
+  readonly earthHelioLatitudeDeg: number;
   /** Earth's heliocentric distance from the Sun in AU. */
   readonly earthHelioDistanceAu: number;
-  /** Sun's orbital azimuth around Sagittarius A* (degrees; 1 rev ≈ 225 Myr). */
+  /** Sun's orbital azimuth around Sagittarius A* (degrees). */
   readonly galacticOrbitDeg: number;
   /** Sun's vertical height above the Milky Way midplane in parsecs (≈ +20.8 pc today, ±70 pc oscillation). */
   readonly galacticZpc: number;
@@ -67,6 +77,8 @@ export interface CelestialSnapshot {
   readonly galacticSpeedKmS: number;
   /** Distance from Sun to Sagittarius A* in kpc (GRAVITY 2019: 8.178 kpc). */
   readonly solarCircleKpc: number;
+  /** Algebraically self-consistent galactic orbital period T = 2π R_0 / v_0 in Myr (218.4 Myr). */
+  readonly galacticPeriodMyr: number;
   readonly bodies: readonly CelestialBodyState[];
   readonly harmonics: readonly CelestialHarmonicEntry[];
   readonly dominantHarmonic: CelestialHarmonicEntry;
@@ -135,18 +147,22 @@ interface BodySpec {
   readonly body: Astronomy.Body;
   /** Standard gravitational parameter GM in km³/s² (IAU / JPL DE440). */
   readonly gmKm3s2: number;
+  /** True equatorial radius in Earth radii (R_Earth = 6,378.137 km). */
+  readonly radiusEarthUnits: number;
+  /** Sidereal orbital period in days (for 3D closed orbit sampling). */
+  readonly orbitalPeriodDays: number;
 }
 
 const BODIES: readonly BodySpec[] = [
-  { id: "moon", name: "Moon", symbol: "☽", body: Astronomy.Body.Moon, gmKm3s2: 4_902.8001 },
-  { id: "sun", name: "Sun", symbol: "☉", body: Astronomy.Body.Sun, gmKm3s2: 1.3271244e11 },
-  { id: "mercury", name: "Mercury", symbol: "☿", body: Astronomy.Body.Mercury, gmKm3s2: 22_031.8686 },
-  { id: "venus", name: "Venus", symbol: "♀", body: Astronomy.Body.Venus, gmKm3s2: 324_858.592 },
-  { id: "mars", name: "Mars", symbol: "♂", body: Astronomy.Body.Mars, gmKm3s2: 42_828.3752 },
-  { id: "jupiter", name: "Jupiter", symbol: "♃", body: Astronomy.Body.Jupiter, gmKm3s2: 126_686_534 },
-  { id: "saturn", name: "Saturn", symbol: "♄", body: Astronomy.Body.Saturn, gmKm3s2: 37_931_207.7 },
-  { id: "uranus", name: "Uranus", symbol: "♅", body: Astronomy.Body.Uranus, gmKm3s2: 5_793_951.3 },
-  { id: "neptune", name: "Neptune", symbol: "♆", body: Astronomy.Body.Neptune, gmKm3s2: 6_835_099.5 },
+  { id: "moon", name: "Moon", symbol: "☽", body: Astronomy.Body.Moon, gmKm3s2: 4_902.8001, radiusEarthUnits: 0.2727, orbitalPeriodDays: 27.32166 },
+  { id: "sun", name: "Sun", symbol: "☉", body: Astronomy.Body.Sun, gmKm3s2: 1.3271244e11, radiusEarthUnits: 109.1, orbitalPeriodDays: 0 },
+  { id: "mercury", name: "Mercury", symbol: "☿", body: Astronomy.Body.Mercury, gmKm3s2: 22_031.8686, radiusEarthUnits: 0.3829, orbitalPeriodDays: 87.9691 },
+  { id: "venus", name: "Venus", symbol: "♀", body: Astronomy.Body.Venus, gmKm3s2: 324_858.592, radiusEarthUnits: 0.9499, orbitalPeriodDays: 224.701 },
+  { id: "mars", name: "Mars", symbol: "♂", body: Astronomy.Body.Mars, gmKm3s2: 42_828.3752, radiusEarthUnits: 0.532, orbitalPeriodDays: 686.98 },
+  { id: "jupiter", name: "Jupiter", symbol: "♃", body: Astronomy.Body.Jupiter, gmKm3s2: 126_686_534, radiusEarthUnits: 11.209, orbitalPeriodDays: 4332.59 },
+  { id: "saturn", name: "Saturn", symbol: "♄", body: Astronomy.Body.Saturn, gmKm3s2: 37_931_207.7, radiusEarthUnits: 9.449, orbitalPeriodDays: 10759.22 },
+  { id: "uranus", name: "Uranus", symbol: "♅", body: Astronomy.Body.Uranus, gmKm3s2: 5_793_951.3, radiusEarthUnits: 4.007, orbitalPeriodDays: 30688.5 },
+  { id: "neptune", name: "Neptune", symbol: "♆", body: Astronomy.Body.Neptune, gmKm3s2: 6_835_099.5, radiusEarthUnits: 3.883, orbitalPeriodDays: 60195 },
 ];
 
 const HARMONIC_SPECS: readonly { mode: number; aspectName: string; angleDeg: number }[] = [
@@ -188,6 +204,69 @@ export function meanObliquityDeg(date: Date): number {
   return 23.4392911 - 0.0130042 * centuries;
 }
 
+export interface OrbitSample3D {
+  readonly lonDeg: number;
+  readonly latDeg: number;
+  readonly distAu: number;
+}
+
+/** Sample a body's true 3D inclined, eccentric heliocentric orbit directly from VSOP87. */
+export function sampleHeliocentricOrbit3D(
+  bodyId: string,
+  epoch: Date,
+  frame: ZodiacFrame = "tropical",
+  steps = 96,
+): readonly OrbitSample3D[] {
+  const frameShift = frame === "sidereal" ? lahiriAyanamsaDeg(epoch) : 0;
+  let body: Astronomy.Body;
+  let periodDays: number;
+  if (bodyId === "earth") {
+    body = Astronomy.Body.Earth;
+    periodDays = 365.25636;
+  } else {
+    const spec = BODIES.find((b) => b.id === bodyId);
+    if (!spec || spec.orbitalPeriodDays <= 0 || spec.id === "moon") return [];
+    body = spec.body;
+    periodDays = spec.orbitalPeriodDays;
+  }
+  const baseMs = epoch.getTime();
+  const pts: OrbitSample3D[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = Astronomy.MakeTime(new Date(baseMs + (i / steps) * periodDays * 86400_000));
+    const hVec = Astronomy.HelioVector(body, t);
+    const hEcl = Astronomy.Ecliptic(hVec);
+    pts.push({
+      lonDeg: wrapDeg(hEcl.elon - frameShift),
+      latDeg: hEcl.elat,
+      distAu: Math.hypot(hVec.x, hVec.y, hVec.z),
+    });
+  }
+  return pts;
+}
+
+/** Sample the Moon's true 3D 5.145°-inclined elliptical geocentric orbit from ELP2000. */
+export function sampleMoonOrbit3D(
+  epoch: Date,
+  frame: ZodiacFrame = "tropical",
+  steps = 72,
+): readonly OrbitSample3D[] {
+  const frameShift = frame === "sidereal" ? lahiriAyanamsaDeg(epoch) : 0;
+  const periodDays = 27.32166;
+  const baseMs = epoch.getTime();
+  const pts: OrbitSample3D[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = Astronomy.MakeTime(new Date(baseMs + (i / steps) * periodDays * 86400_000));
+    const vec = Astronomy.GeoVector(Astronomy.Body.Moon, t, true);
+    const ecl = Astronomy.Ecliptic(vec);
+    pts.push({
+      lonDeg: wrapDeg(ecl.elon - frameShift),
+      latDeg: ecl.elat,
+      distAu: Math.hypot(vec.x, vec.y, vec.z),
+    });
+  }
+  return pts;
+}
+
 export function evaluateCelestialSnapshot(
   date: Date = new Date(),
   frame: ZodiacFrame = "tropical",
@@ -201,6 +280,7 @@ export function evaluateCelestialSnapshot(
   const earthHelioVec = Astronomy.HelioVector(Astronomy.Body.Earth, time);
   const earthHelioEcl = Astronomy.Ecliptic(earthHelioVec);
   const earthHelioLongitudeDeg = wrapDeg(earthHelioEcl.elon - frameShift);
+  const earthHelioLatitudeDeg = earthHelioEcl.elat;
   const earthHelioDistanceAu = Math.hypot(earthHelioVec.x, earthHelioVec.y, earthHelioVec.z);
 
   const rawBodies = BODIES.map((spec) => {
@@ -211,28 +291,35 @@ export function evaluateCelestialSnapshot(
     // Quadrupole tidal acceleration gradient 2 GM / d³ (in s⁻²)
     const tidalRaw = (2 * spec.gmKm3s2) / (distKm * distKm * distKm);
     const lon = wrapDeg(ecl.elon - frameShift);
+    const lat = ecl.elat;
     const signIndex = Math.floor(lon / 30) % 12;
 
     let helioLongitudeDeg = 0;
+    let helioLatitudeDeg = 0;
     let helioDistanceAu = 0;
     if (spec.body === Astronomy.Body.Sun) {
       helioLongitudeDeg = 0;
+      helioLatitudeDeg = 0;
       helioDistanceAu = 0;
     } else if (spec.body === Astronomy.Body.Moon) {
       helioLongitudeDeg = earthHelioLongitudeDeg;
+      helioLatitudeDeg = earthHelioLatitudeDeg;
       helioDistanceAu = earthHelioDistanceAu;
     } else {
       const hVec = Astronomy.HelioVector(spec.body, time);
       const hEcl = Astronomy.Ecliptic(hVec);
       helioLongitudeDeg = wrapDeg(hEcl.elon - frameShift);
+      helioLatitudeDeg = hEcl.elat;
       helioDistanceAu = Math.hypot(hVec.x, hVec.y, hVec.z);
     }
 
     return {
       spec,
       lon,
+      lat,
       distAu,
       helioLongitudeDeg,
+      helioLatitudeDeg,
       helioDistanceAu,
       tidalRaw,
       sign: ZODIAC_SIGNS[signIndex] ?? "Aries",
@@ -248,16 +335,19 @@ export function evaluateCelestialSnapshot(
     name: b.spec.name,
     symbol: b.spec.symbol,
     longitudeDeg: b.lon,
+    latitudeDeg: b.lat,
     distanceAu: b.distAu,
     helioLongitudeDeg: b.helioLongitudeDeg,
+    helioLatitudeDeg: b.helioLatitudeDeg,
     helioDistanceAu: b.helioDistanceAu,
+    radiusEarthUnits: b.spec.radiusEarthUnits,
     sign: b.sign,
     degreeInSign: b.degreeInSign,
     tidalRelativeToMoon: b.tidalRaw / moonTidal,
     tidalShare: b.tidalRaw / totalTidal,
   }));
 
-  // Azimuthal harmonic spectrum A_m = (1/N) |Σ e^{i m λ_k}| (strictly SO(3) / frame-shift invariant)
+  // Azimuthal harmonic spectrum A_m = (1/N) |Σ e^{i m λ_k}| (strictly SO(2) ecliptic-azimuthal invariant)
   const harmonics: CelestialHarmonicEntry[] = HARMONIC_SPECS.map((h) => {
     let re = 0;
     let im = 0;
@@ -283,7 +373,7 @@ export function evaluateCelestialSnapshot(
     harmonics[0]!,
   );
 
-  // Pairwise major aspects within tight orbs (strictly invariant under Tropical ↔ Sidereal)
+  // Pairwise major longitudinal aspects within tight orbs (strictly invariant under Tropical ↔ Sidereal SO(2) shift)
   const aspects: PlanetaryAspect[] = [];
   for (let i = 0; i < bodies.length; i += 1) {
     for (let j = i + 1; j < bodies.length; j += 1) {
@@ -314,10 +404,16 @@ export function evaluateCelestialSnapshot(
   // cos(2 Δλ) = +1 at New/Full Moon (spring tide alignment), -1 at Quarter Moon (neap quadrature)
   const springTideGauge = Number((1.65 * Math.cos((2 * sunMoonElongationDeg * Math.PI) / 180)).toFixed(2));
 
-  // Sun's galactocentric orbit around Sagittarius A* (GRAVITY 2019: R_0 = 8.178 kpc, v_0 ≈ 230 km/s,
-  // galactic year ≈ 225 Myr, vertical oscillation ±70 pc with ~64 Myr period, currently +20.8 pc north).
+  // Sun's galactocentric orbit around Sagittarius A* (GRAVITY 2019: R_0 = 8.178 kpc, v_0 = 230 km/s →
+  // algebraically consistent T = 2π R_0 / v_0 = 218.4 Myr; vertical oscillation ±70 pc with ~64 Myr period,
+  // currently +20.8 pc north of midplane per Bennett & Bovy 2019).
+  const solarCircleKpc = 8.178;
+  const galacticSpeedKmS = 230;
+  const galacticPeriodMyr =
+    (2 * Math.PI * solarCircleKpc * 3.08567758e16) / (galacticSpeedKmS * 3.15576e13);
   const yearsSinceJ2000 = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / (365.25 * 86400_000);
-  const galacticOrbitDeg = wrapDeg(270 + (yearsSinceJ2000 / 225_000_000) * 360);
+  // Clockwise viewed from North Galactic Pole → decreasing azimuth
+  const galacticOrbitDeg = wrapDeg(270 - (yearsSinceJ2000 / (galacticPeriodMyr * 1e6)) * 360);
   const galacticZpc = 70 * Math.sin(0.302 + (2 * Math.PI * yearsSinceJ2000) / 64_000_000);
 
   return {
@@ -327,11 +423,13 @@ export function evaluateCelestialSnapshot(
     ayanamsaDeg,
     gmstDeg,
     earthHelioLongitudeDeg,
+    earthHelioLatitudeDeg,
     earthHelioDistanceAu,
     galacticOrbitDeg,
     galacticZpc,
-    galacticSpeedKmS: 230,
-    solarCircleKpc: 8.178,
+    galacticSpeedKmS,
+    solarCircleKpc,
+    galacticPeriodMyr,
     bodies,
     harmonics,
     dominantHarmonic,

@@ -852,16 +852,14 @@ export function MathScene(props: MathSceneProps) {
               attach="fog"
               args={[props.scenario === "celestial" ? "#040a14" : INK, radius * 7, radius * 16]}
             />
-            <ambientLight intensity={props.scenario === "celestial" ? 0.34 : 0.8} />
-            <hemisphereLight
-              args={["#c3f1f5", "#112439", props.scenario === "celestial" ? 0.45 : 1.4]}
-            />
-            <directionalLight
-              position={[5, 8, 5]}
-              color="#e6fcff"
-              intensity={props.scenario === "celestial" ? 0.35 : 2.2}
-            />
-            <directionalLight position={[-4, 2, -3]} color="#7a9cc7" intensity={0.7} />
+            <ambientLight intensity={props.scenario === "celestial" ? 0.14 : 0.8} />
+            {props.scenario !== "celestial" ? (
+              <>
+                <hemisphereLight args={["#c3f1f5", "#112439", 1.4]} />
+                <directionalLight position={[5, 8, 5]} color="#e6fcff" intensity={2.2} />
+                <directionalLight position={[-4, 2, -3]} color="#7a9cc7" intensity={0.7} />
+              </>
+            ) : null}
             <ContextMonitor onLost={onLost} />
             <CameraControls
               radius={radius}
@@ -905,6 +903,8 @@ export function MathScene(props: MathSceneProps) {
               <CelestialScene
                 snapshot={props.celestialSnapshot}
                 vantage={props.celestialVantage}
+                scaleMode={props.celestialScaleMode}
+                galacticMyr={props.galacticMyr}
                 playing={props.celestialPlaying}
               />
             ) : null}
@@ -929,6 +929,20 @@ export function MathScene(props: MathSceneProps) {
           </Canvas>
         </SceneBoundary>
       )}
+      {!contextLost && props.scenario === "celestial" ? (
+        <div
+          className="pointer-events-none absolute text-xs leading-relaxed"
+          style={{ left: 26, top: 38, maxWidth: "calc(100% - 52px)", color: "#93adba" }}
+        >
+          {props.celestialVantage === "galactocentric"
+            ? "Schematic galactic scale · 1 unit = 3.21 kpc · Solar System inset magnified ~1.6×10⁸× · Exact 60.2° tilt & CW rotation"
+            : props.celestialScaleMode === "true-au" && props.celestialVantage === "heliocentric"
+              ? "True 3D Cartesian AU distances (1 AU = 0.22 units, exact inclinations & eccentricities) · Planet radii enlarged for visibility"
+              : props.celestialScaleMode === "log-relative"
+                ? "Log-AU 3D orbits · True relative planet radii (Sun 109× R⊕ capped) · Exact VSOP87 3D angles, ε & GMST"
+                : "Power-law 3D orbits & monotonic radii (R^0.32) · Exact VSOP87 3D inclinations, ε & GMST · Tidal bulge ~3×10⁶×"}
+        </div>
+      ) : null}
       {!contextLost && (props.scenario === "wall" || props.scenario === "outflow") ? (
         <div
           className="pointer-events-none absolute text-xs leading-relaxed"

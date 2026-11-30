@@ -72,6 +72,7 @@ import { CelestialPanel } from "./celestial-panel.tsx";
 import {
   CELESTIAL_PRESETS,
   evaluateCelestialSnapshot,
+  type CelestialScaleMode,
   type CelestialVantage,
   type ZodiacFrame,
 } from "../../lib/math/celestial.ts";
@@ -348,8 +349,11 @@ export function MathApp() {
   const [celestialDate, setCelestialDate] = useState<string>(() => new Date().toISOString());
   const [celestialFrame, setCelestialFrame] = useState<ZodiacFrame>("tropical");
   const [celestialVantage, setCelestialVantage] = useState<CelestialVantage>("geocentric");
+  const [celestialScaleMode, setCelestialScaleMode] = useState<CelestialScaleMode>("schematic");
   const [celestialPlaying, setCelestialPlaying] = useState(true);
   const [celestialDaysPerSec, setCelestialDaysPerSec] = useState(1 / 24);
+  const [galacticMyr, setGalacticMyr] = useState(0);
+  const [galacticMyrPerSec, setGalacticMyrPerSec] = useState(5);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const celestialSnapshot = useMemo(() => {
     const parsed = new Date(celestialDate);
@@ -399,16 +403,20 @@ export function MathApp() {
     const tick = (now: number) => {
       const dtSec = Math.min(0.1, (now - last) / 1000);
       last = now;
-      setCelestialDate((prev) => {
-        const ms = Date.parse(prev);
-        const base = Number.isNaN(ms) ? Date.now() : ms;
-        return new Date(base + dtSec * celestialDaysPerSec * 86_400_000).toISOString();
-      });
+      if (celestialVantage === "galactocentric") {
+        setGalacticMyr((prev) => prev + dtSec * galacticMyrPerSec);
+      } else {
+        setCelestialDate((prev) => {
+          const ms = Date.parse(prev);
+          const base = Number.isNaN(ms) ? Date.now() : ms;
+          return new Date(base + dtSec * celestialDaysPerSec * 86_400_000).toISOString();
+        });
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [celestialPlaying, celestialDaysPerSec, scenario]);
+  }, [celestialPlaying, celestialDaysPerSec, galacticMyrPerSec, celestialVantage, scenario]);
   const localChart = useStableObject(guide?.localChart ?? manualLocalChart);
   const shell = useStableObject(guide?.shell ?? manualShell);
   const selection = useStableObject(guide?.selection ?? manualSelection);
@@ -881,8 +889,40 @@ export function MathApp() {
                   ))}
                 </div>
                 <h3>
-                  Celestial time{" "}
-                  <small>{celestialDate.slice(0, 19).replace("T", " ")} UTC</small>
+                  Scale &amp; size mode <small>3D orbits</small>
+                </h3>
+                <div className="math-chart-modes" role="group" aria-label="Celestial scale mode">
+                  {(
+                    [
+                      ["schematic", "Power-law 3D (monotonic radii)"],
+                      ["log-relative", "Log-AU · True planet ratio"],
+                      ...(celestialVantage === "heliocentric"
+                        ? ([["true-au", "True 3D AU distances"]] as const)
+                        : []),
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      className="math-quiet"
+                      aria-pressed={celestialScaleMode === mode}
+                      onClick={() => setCelestialScaleMode(mode)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <h3>
+                  {celestialVantage === "galactocentric" ? (
+                    <>
+                      Galactic epoch <small>J2000 +{galacticMyr.toFixed(1)} Myr</small>
+                    </>
+                  ) : (
+                    <>
+                      Celestial time{" "}
+                      <small>{celestialDate.slice(0, 19).replace("T", " ")} UTC</small>
+                    </>
+                  )}
                 </h3>
                 <button
                   type="button"
@@ -894,46 +934,80 @@ export function MathApp() {
                   {celestialPlaying ? <Pause size={15} /> : <Play size={15} />}
                   <span>
                     {celestialPlaying
-                      ? celestialDaysPerSec <= 1 / 86400 + 1e-9
-                        ? "Pause live sky"
-                        : "Pause orbits"
+                      ? celestialVantage === "galactocentric"
+                        ? "Pause galactic orbit"
+                        : celestialDaysPerSec <= 1 / 86400 + 1e-9
+                          ? "Pause live sky"
+                          : "Pause orbits"
                       : "Play orbits"}
                   </span>
                 </button>
-                <div
-                  className="math-chart-modes"
-                  style={{ gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginBottom: 14 }}
-                  role="group"
-                  aria-label="Orbit playback speed"
-                >
-                  {(
-                    [
-                      [1 / 86400, "Live 1×"],
-                      [1 / 24, "1hr/s"],
-                      [1, "1d/s"],
-                      [7, "7d/s"],
-                      [30, "30d/s"],
-                      [365, "1yr/s"],
-                    ] as const
-                  ).map(([rate, label]) => (
-                    <button
-                      key={label}
-                      type="button"
-                      className="math-quiet"
-                      style={{ justifyContent: "center", padding: "6px 4px", fontSize: 11.5 }}
-                      aria-pressed={Math.abs(celestialDaysPerSec - rate) < 1e-9}
-                      onClick={() => {
-                        setCelestialDaysPerSec(rate);
-                        if (rate <= 1 / 86400 + 1e-9) {
-                          setCelestialDate(new Date().toISOString());
-                        }
-                        setCelestialPlaying(true);
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                {celestialVantage === "galactocentric" ? (
+                  <div
+                    className="math-chart-modes"
+                    style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 14 }}
+                    role="group"
+                    aria-label="Galactic playback speed"
+                  >
+                    {(
+                      [
+                        [1, "1Myr/s"],
+                        [5, "5Myr/s"],
+                        [10, "10Myr/s"],
+                        [25, "25Myr/s"],
+                      ] as const
+                    ).map(([rate, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className="math-quiet"
+                        style={{ justifyContent: "center", padding: "6px 2px", fontSize: 11 }}
+                        aria-pressed={galacticMyrPerSec === rate}
+                        onClick={() => {
+                          setGalacticMyrPerSec(rate);
+                          setCelestialPlaying(true);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="math-chart-modes"
+                    style={{ gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginBottom: 14 }}
+                    role="group"
+                    aria-label="Orbit playback speed"
+                  >
+                    {(
+                      [
+                        [1 / 86400, "Live 1×"],
+                        [1 / 24, "1hr/s"],
+                        [1, "1d/s"],
+                        [7, "7d/s"],
+                        [30, "30d/s"],
+                        [365, "1yr/s"],
+                      ] as const
+                    ).map(([rate, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className="math-quiet"
+                        style={{ justifyContent: "center", padding: "6px 4px", fontSize: 11.5 }}
+                        aria-pressed={Math.abs(celestialDaysPerSec - rate) < 1e-9}
+                        onClick={() => {
+                          setCelestialDaysPerSec(rate);
+                          if (rate <= 1 / 86400 + 1e-9) {
+                            setCelestialDate(new Date().toISOString());
+                          }
+                          setCelestialPlaying(true);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <h3>
                   Celestial frame <small>VSOP87 · SO(3)</small>
                 </h3>
@@ -1200,6 +1274,8 @@ export function MathApp() {
                       localChart={isLocalChart ? localChart : undefined}
                       celestialSnapshot={scenario === "celestial" ? celestialSnapshot : undefined}
                       celestialVantage={scenario === "celestial" ? celestialVantage : undefined}
+                      celestialScaleMode={scenario === "celestial" ? celestialScaleMode : undefined}
+                      galacticMyr={scenario === "celestial" ? galacticMyr : undefined}
                       celestialPlaying={scenario === "celestial" ? celestialPlaying : undefined}
                       guidedCameraAzimuth={
                         guide && !tour.reducedMotion ? guide.cameraAzimuth : undefined
@@ -1295,7 +1371,9 @@ export function MathApp() {
                   <span>{celestialPlaying ? "Pause" : "Play"}</span>
                 </button>
                 <span className="math-celestial-hud-clock">
-                  {celestialDate.slice(0, 19).replace("T", " ")} UTC
+                  {celestialVantage === "galactocentric"
+                    ? `J2000 +${galacticMyr.toFixed(1)} Myr`
+                    : `${celestialDate.slice(0, 19).replace("T", " ")} UTC`}
                 </span>
                 {(
                   [
@@ -1314,29 +1392,50 @@ export function MathApp() {
                   </button>
                 ))}
                 <span className="math-celestial-hud-sep" aria-hidden="true" />
-                {(
-                  [
-                    [1 / 86400, "Live 1×"],
-                    [1 / 24, "1hr/s"],
-                    [1, "1d/s"],
-                    [30, "30d/s"],
-                  ] as const
-                ).map(([rate, label]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={Math.abs(celestialDaysPerSec - rate) < 1e-9}
-                    onClick={() => {
-                      setCelestialDaysPerSec(rate);
-                      if (rate <= 1 / 86400 + 1e-9) {
-                        setCelestialDate(new Date().toISOString());
-                      }
-                      setCelestialPlaying(true);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
+                {celestialVantage === "galactocentric"
+                  ? (
+                      [
+                        [1, "1Myr/s"],
+                        [5, "5Myr/s"],
+                        [10, "10Myr/s"],
+                        [25, "25Myr/s"],
+                      ] as const
+                    ).map(([rate, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-pressed={galacticMyrPerSec === rate}
+                        onClick={() => {
+                          setGalacticMyrPerSec(rate);
+                          setCelestialPlaying(true);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))
+                  : (
+                      [
+                        [1 / 86400, "Live 1×"],
+                        [1 / 24, "1hr/s"],
+                        [1, "1d/s"],
+                        [30, "30d/s"],
+                      ] as const
+                    ).map(([rate, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-pressed={Math.abs(celestialDaysPerSec - rate) < 1e-9}
+                        onClick={() => {
+                          setCelestialDaysPerSec(rate);
+                          if (rate <= 1 / 86400 + 1e-9) {
+                            setCelestialDate(new Date().toISOString());
+                          }
+                          setCelestialPlaying(true);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
                 <button
                   type="button"
                   onClick={toggleFullscreen}

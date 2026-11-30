@@ -4,33 +4,99 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import {
   evaluateCelestialSnapshot,
+  sampleHeliocentricOrbit3D,
+  sampleMoonOrbit3D,
+  type CelestialScaleMode,
   type CelestialSnapshot,
   type CelestialVantage,
+  type OrbitSample3D,
 } from "../../lib/math/celestial.ts";
+import { EARTH_LANDMASSES } from "../../lib/math/earth-coastlines.ts";
 
 const CYAN = "#70dce8";
 const GOLD = "#f2bb65";
 const CORAL = "#ef8a7c";
 const LAVENDER = "#b7a2ff";
 
-const BODY_STYLE: Record<string, { orbitR: number; size: number; color: string; spinRate: number }> = {
-  moon: { orbitR: 0.78, size: 0.072, color: "#e5edf5", spinRate: 0.08 },
-  sun: { orbitR: 1.28, size: 0.17, color: "#ffd275", spinRate: 0.18 },
-  mercury: { orbitR: 1.66, size: 0.056, color: "#c2b6a8", spinRate: 0.12 },
-  venus: { orbitR: 1.98, size: 0.082, color: "#f5d7a3", spinRate: -0.09 },
-  mars: { orbitR: 2.3, size: 0.074, color: "#e87c5d", spinRate: 0.42 },
-  jupiter: { orbitR: 2.68, size: 0.15, color: "#e6b88a", spinRate: 0.85 },
-  saturn: { orbitR: 3.08, size: 0.125, color: "#ebd09c", spinRate: 0.72 },
-  uranus: { orbitR: 3.42, size: 0.092, color: "#8ce2ed", spinRate: -0.5 },
-  neptune: { orbitR: 3.74, size: 0.092, color: "#6c9eff", spinRate: 0.52 },
+interface PlanetPhysicsSpec {
+  readonly color: string;
+  readonly radiusEarth: number;
+  /** Axial obliquity to orbit in degrees (IAU: Venus 177.36°, Uranus 97.77° are retrograde). */
+  readonly obliquityDeg: number;
+  /** Positive local prograde spin rate (retrograde emerges naturally from obliquity > 90°). */
+  readonly spinRate: number;
+}
+
+const PLANET_SPECS: Record<string, PlanetPhysicsSpec> = {
+  moon: { color: "#e5edf5", radiusEarth: 0.2727, obliquityDeg: 6.68, spinRate: 0 },
+  sun: { color: "#ffd275", radiusEarth: 109.1, obliquityDeg: 7.25, spinRate: 0.16 },
+  mercury: { color: "#c2b6a8", radiusEarth: 0.3829, obliquityDeg: 0.03, spinRate: 0.1 },
+  venus: { color: "#f5d7a3", radiusEarth: 0.9499, obliquityDeg: 177.36, spinRate: 0.06 },
+  earth: { color: "#5cb8e6", radiusEarth: 1.0, obliquityDeg: 23.44, spinRate: 0.5 },
+  mars: { color: "#e87c5d", radiusEarth: 0.532, obliquityDeg: 25.19, spinRate: 0.44 },
+  jupiter: { color: "#e6b88a", radiusEarth: 11.209, obliquityDeg: 3.13, spinRate: 0.92 },
+  saturn: { color: "#ebd09c", radiusEarth: 9.449, obliquityDeg: 26.73, spinRate: 0.8 },
+  uranus: { color: "#8ce2ed", radiusEarth: 4.007, obliquityDeg: 97.77, spinRate: 0.56 },
+  neptune: { color: "#6c9eff", radiusEarth: 3.883, obliquityDeg: 28.32, spinRate: 0.58 },
 };
 
 const ZODIAC_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+
+/** Strictly monotonic visual body radius preserving Moon < Mercury < Mars < Venus < Earth < Neptune < Uranus < Saturn < Jupiter < Sun. */
+function visualBodyRadius(
+  id: string,
+  scaleMode: CelestialScaleMode,
+  vantage: CelestialVantage,
+): number {
+  const rE = PLANET_SPECS[id]?.radiusEarth ?? 1;
+  if (scaleMode === "log-relative") {
+    if (id === "sun") return 0.36; // Capped (true Sun is 109.1 R_Earth = 9.7x Jupiter)
+    // True relative planetary radii scaled to Jupiter = 0.22, with tiny floor for Moon/Mercury visibility
+    return Math.max(0.022, (rE / 11.209) * 0.22);
+  }
+  if (scaleMode === "true-au" && vantage === "heliocentric") {
+    if (id === "sun") return 0.11;
+    return Math.max(0.022, 0.032 * Math.pow(rE, 0.28));
+  }
+  // Schematic: strictly monotonic power law R^0.32
+  if (vantage === "geocentric" && id === "earth") return 0.16;
+  return 0.072 * Math.pow(rE, 0.32);
+}
+
+/** Monotonic 3D radial compression for heliocentric distances in AU. */
+function helioVisualDistance(distAu: number, scaleMode: CelestialScaleMode): number {
+  if (scaleMode === "true-au") {
+    return distAu * 0.22; // Uniform AU scale: 1 AU = 0.22, Neptune 30 AU = 6.60
+  }
+  if (scaleMode === "log-relative") {
+    return 0.52 + 1.02 * Math.log10(1 + distAu * 18);
+  }
+  // Schematic power-law preserving perihelion/aphelion breathing & Mars→Jupiter gap
+  return 0.42 + 1.04 * Math.pow(Math.max(distAu, 0.01), 0.38);
+}
+
+/** Monotonic 3D radial compression for geocentric distances in AU. */
+function geoVisualDistance(id: string, distAu: number, scaleMode: CelestialScaleMode): number {
+  if (id === "moon") return scaleMode === "log-relative" ? 0.54 : 0.62;
+  if (scaleMode === "log-relative") {
+    return 0.82 + 1.95 * Math.log10(1 + distAu * 4.5);
+  }
+  return 0.85 + 1.12 * Math.pow(Math.max(distAu, 0.05), 0.36);
+}
+
+/** Convert ecliptic (lonDeg, latDeg, R) to right-handed Three.js coordinates (+X=0°, +Y=Ecliptic North, -Z=90°). */
+function eclipticToThree(lonDeg: number, latDeg: number, r: number): [number, number, number] {
+  const lon = (lonDeg * Math.PI) / 180;
+  const lat = (latDeg * Math.PI) / 180;
+  const cosLat = Math.cos(lat);
+  return [r * cosLat * Math.cos(lon), r * Math.sin(lat), -r * cosLat * Math.sin(lon)];
+}
 
 function createCanvasTexture(
   width: number,
   height: number,
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+  srgb = true,
 ): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
@@ -40,67 +106,99 @@ function createCanvasTexture(
   if (!ctx) return null;
   draw(ctx, width, height);
   const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.needsUpdate = true;
   return tex;
 }
 
-/** Procedural Earth texture: deep oceans, stylized continents, deserts, polar ice caps. */
-function makeEarthTexture(): THREE.CanvasTexture | null {
-  return createCanvasTexture(512, 256, (ctx, w, h) => {
-    // Ocean base gradient
+const BIOME_COLORS: Record<string, string> = {
+  forest: "#2f6b47",
+  temperate: "#3b8250",
+  tropical: "#267342",
+  desert: "#c2a167",
+  ice: "#e4f0f7",
+};
+
+/** High-resolution (1024×512) Natural Earth equirectangular albedo & ocean roughness maps. */
+function makeEarthTextures(): {
+  albedo: THREE.CanvasTexture | null;
+  roughness: THREE.CanvasTexture | null;
+} {
+  const project = (lon: number, lat: number, w: number, h: number): [number, number] => [
+    ((lon + 180) / 360) * w,
+    ((90 - lat) / 180) * h,
+  ];
+
+  const albedo = createCanvasTexture(1024, 512, (ctx, w, h) => {
     const ocean = ctx.createLinearGradient(0, 0, 0, h);
-    ocean.addColorStop(0, "#1d4f7a");
-    ocean.addColorStop(0.18, "#0f3d68");
-    ocean.addColorStop(0.5, "#0b3158");
-    ocean.addColorStop(0.82, "#0f3d68");
-    ocean.addColorStop(1, "#1d4f7a");
+    ocean.addColorStop(0, "#1c4a73");
+    ocean.addColorStop(0.16, "#0d3962");
+    ocean.addColorStop(0.5, "#092b4f");
+    ocean.addColorStop(0.84, "#0d3962");
+    ocean.addColorStop(1, "#1c4a73");
     ctx.fillStyle = ocean;
     ctx.fillRect(0, 0, w, h);
 
-    const blob = (cx: number, cy: number, rx: number, ry: number, rot: number, color: string) => {
-      ctx.save();
-      ctx.translate(cx * w, cy * h);
-      ctx.rotate(rot);
-      ctx.fillStyle = color;
+    // Subtle equirectangular graticule (Equator + Greenwich Prime Meridian 0°E)
+    ctx.strokeStyle = "rgba(145, 210, 240, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.moveTo(w / 2, 0);
+    ctx.lineTo(w / 2, h);
+    ctx.stroke();
+
+    for (const poly of EARTH_LANDMASSES) {
+      if (poly.points.length < 3) continue;
+      ctx.fillStyle = BIOME_COLORS[poly.biome] ?? "#3b8250";
       ctx.beginPath();
-      ctx.ellipse(0, 0, rx * w, ry * h, 0, 0, Math.PI * 2);
+      poly.points.forEach(([lon, lat], i) => {
+        const [x, y] = project(lon, lat, w, h);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
       ctx.fill();
-      ctx.restore();
-    };
+      ctx.strokeStyle = "rgba(210, 232, 220, 0.15)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
 
-    // North America
-    blob(0.22, 0.32, 0.085, 0.11, -0.3, "#2f7d4d");
-    blob(0.19, 0.25, 0.06, 0.06, 0.1, "#3b8a57");
-    blob(0.25, 0.43, 0.03, 0.05, 0.4, "#4b8c52");
-    // Greenland
-    blob(0.36, 0.17, 0.04, 0.055, -0.2, "#d8e6ee");
-    // South America
-    blob(0.31, 0.65, 0.048, 0.14, 0.15, "#2b7a48");
-    blob(0.3, 0.59, 0.035, 0.06, -0.1, "#3d8d54");
-    // Europe
-    blob(0.52, 0.28, 0.055, 0.065, -0.15, "#3a8552");
-    // Africa
-    blob(0.54, 0.55, 0.065, 0.14, -0.05, "#42844c");
-    blob(0.53, 0.44, 0.055, 0.05, 0.05, "#c5a66c"); // Sahara
-    // Asia
-    blob(0.71, 0.32, 0.14, 0.11, 0.08, "#387f4f");
-    blob(0.68, 0.37, 0.06, 0.04, 0.1, "#b89c66"); // Central Asian steppe/desert
-    blob(0.74, 0.46, 0.04, 0.06, -0.1, "#2d7847"); // India / SE Asia
-    // Australia
-    blob(0.84, 0.69, 0.052, 0.065, -0.1, "#b7834e");
-    blob(0.86, 0.68, 0.025, 0.04, 0.2, "#4a8450");
-
-    // Polar ice caps
-    ctx.fillStyle = "#e6f1f7";
-    ctx.fillRect(0, 0, w, h * 0.075);
-    ctx.fillRect(0, h * 0.91, w, h * 0.09);
+    // Arctic sea-ice cap above 82°N
+    ctx.fillStyle = "rgba(232, 244, 250, 0.85)";
+    ctx.fillRect(0, 0, w, h * (8 / 180));
   });
+
+  // Ocean = smooth specular (0.28), Land = matte (0.88)
+  const roughness = createCanvasTexture(
+    512,
+    256,
+    (ctx, w, h) => {
+      ctx.fillStyle = "rgb(72, 72, 72)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgb(228, 228, 228)";
+      for (const poly of EARTH_LANDMASSES) {
+        if (poly.points.length < 3) continue;
+        ctx.beginPath();
+        poly.points.forEach(([lon, lat], i) => {
+          const [x, y] = project(lon, lat, w, h);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+    },
+    false,
+  );
+
+  return { albedo, roughness };
 }
 
-/** Procedural translucent Earth cloud layer. */
+/** Seamless wrap-around translucent Earth cloud layer (drawn at x, x-w, x+w to eliminate ±180° seam). */
 function makeCloudTexture(): THREE.CanvasTexture | null {
   return createCanvasTexture(512, 256, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
@@ -109,16 +207,19 @@ function makeCloudTexture(): THREE.CanvasTexture | null {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
-    for (let i = 0; i < 160; i += 1) {
+    for (let i = 0; i < 150; i += 1) {
       const x = rand() * w;
       const y = (0.1 + rand() * 0.8) * h;
-      const rx = 14 + rand() * 44;
-      const ry = 4 + rand() * 11;
-      const alpha = 0.08 + rand() * 0.22;
+      const rx = 14 + rand() * 40;
+      const ry = 4 + rand() * 10;
+      const rot = (rand() - 0.5) * 0.35;
+      const alpha = 0.08 + rand() * 0.2;
       ctx.fillStyle = `rgba(235, 246, 255, ${alpha.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, (rand() - 0.5) * 0.4, 0, Math.PI * 2);
-      ctx.fill();
+      for (const dx of [-w, 0, w]) {
+        ctx.beginPath();
+        ctx.ellipse(x + dx, y, rx, ry, rot, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   });
 }
@@ -142,65 +243,67 @@ function makePlanetTexture(id: string): THREE.CanvasTexture | null {
       for (let i = 0; i < 180; i += 1) {
         ctx.fillStyle = rand() > 0.5 ? "rgba(255,250,210,0.3)" : "rgba(210,95,12,0.22)";
         ctx.beginPath();
-        ctx.arc(rand() * w, rand() * h, 2 + rand() * 9, 0, Math.PI * 2);
+        ctx.arc(rand() * w, rand() * h, 2 + rand() * 8, 0, Math.PI * 2);
         ctx.fill();
       }
       return;
     }
 
-    if (id === "jupiter" || id === "saturn" || id === "uranus" || id === "neptune" || id === "venus") {
-      const palettes: Record<string, string[]> = {
-        jupiter: ["#d8b58a", "#b87a4b", "#efe0c4", "#c98b5b", "#9e623d", "#e5cba3"],
-        saturn: ["#e8d19e", "#d4b57a", "#f2e2b8", "#c2a167", "#dfca96"],
-        venus: ["#f2d89d", "#e3be76", "#f7e5b7", "#d4ac64"],
-        uranus: ["#9be8f2", "#7ad7e6", "#b2f0f7", "#6ac4d4"],
-        neptune: ["#4c7ee8", "#345dc4", "#6898f5", "#294da8"],
-      };
-      const pal = palettes[id] ?? ["#ccc"];
-      const bands = 14;
-      for (let i = 0; i < bands; i += 1) {
-        ctx.fillStyle = pal[i % pal.length]!;
-        ctx.fillRect(0, (i / bands) * h, w, h / bands + 1);
-      }
-      if (id === "jupiter") {
-        // Great Red Spot
-        ctx.fillStyle = "#c45638";
-        ctx.beginPath();
-        ctx.ellipse(w * 0.62, h * 0.62, 16, 9, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    if (id === "jupiter") {
+      const bands = ["#d9b58b", "#b67e52", "#e8d2b4", "#a96c45", "#dfbe96", "#c48a5b", "#e3caa7"];
+      bands.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, (i / bands.length) * h, w, h / bands.length + 1);
+      });
+      ctx.fillStyle = "#c9583c";
+      ctx.beginPath();
+      ctx.ellipse(w * 0.62, h * 0.64, 18, 9, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (id === "saturn") {
+      const bands = ["#e6cfa2", "#d2b47c", "#ecdcb6", "#c9ab73", "#e2c897", "#d4b781"];
+      bands.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(0, (i / bands.length) * h, w, h / bands.length + 1);
+      });
       return;
     }
 
     if (id === "mars") {
       ctx.fillStyle = "#c96242";
       ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 55; i += 1) {
-        ctx.fillStyle = rand() > 0.4 ? "rgba(128,44,24,0.28)" : "rgba(232,148,104,0.25)";
+      for (let i = 0; i < 65; i += 1) {
+        ctx.fillStyle = rand() > 0.45 ? "rgba(115,44,24,0.3)" : "rgba(235,148,108,0.22)";
         ctx.beginPath();
-        ctx.ellipse(rand() * w, rand() * h, 6 + rand() * 20, 4 + rand() * 12, rand(), 0, Math.PI * 2);
+        ctx.ellipse(rand() * w, rand() * h, 6 + rand() * 20, 4 + rand() * 10, rand(), 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = "#eef4f8";
-      ctx.fillRect(0, 0, w, h * 0.07);
+      ctx.fillStyle = "#f2f6fa";
+      ctx.fillRect(0, 0, w, h * 0.08);
       ctx.fillRect(0, h * 0.93, w, h * 0.07);
       return;
     }
 
-    // Moon & Mercury: cratered regolith
-    ctx.fillStyle = id === "moon" ? "#cfd7e0" : "#b8ada0";
+    if (id === "moon" || id === "mercury") {
+      ctx.fillStyle = id === "moon" ? "#cfd7e0" : "#afa497";
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 85; i += 1) {
+        ctx.fillStyle = rand() > 0.4 ? "rgba(70,76,84,0.28)" : "rgba(245,248,252,0.2)";
+        ctx.beginPath();
+        ctx.arc(rand() * w, rand() * h, 2 + rand() * 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+
+    const base = PLANET_SPECS[id]?.color ?? "#a8c7e0";
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 75; i += 1) {
-      const r = 2 + rand() * 11;
-      const x = rand() * w;
-      const y = rand() * h;
-      ctx.fillStyle = "rgba(68, 74, 84, 0.25)";
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(245, 248, 252, 0.22)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
+    for (let i = 0; i < 14; i += 1) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.12)" : "rgba(15,35,60,0.14)";
+      ctx.fillRect(0, (i / 14) * h, w, h / 14);
     }
   });
 }
@@ -208,567 +311,27 @@ function makePlanetTexture(id: string): THREE.CanvasTexture | null {
 function SpaceLabel({
   position,
   children,
-  color = "#b8d2de",
+  color = "#d6e9f2",
 }: {
   position: [number, number, number];
   children: React.ReactNode;
   color?: string;
 }) {
   return (
-    <Html position={position} center style={{ pointerEvents: "none", userSelect: "none" }}>
+    <Html position={position} center distanceFactor={11} style={{ pointerEvents: "none" }}>
       <span
-        className="whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[10px]"
-        style={{ color, background: "rgba(5,12,21,.76)" }}
+        style={{
+          color,
+          fontSize: 10.5,
+          fontFamily: "var(--font-mono), monospace",
+          whiteSpace: "nowrap",
+          textShadow: "0 1px 6px rgba(4,10,16,0.95)",
+          letterSpacing: "0.02em",
+        }}
       >
         {children}
       </span>
     </Html>
-  );
-}
-
-/** Deterministic deep-space starfield on a large celestial sphere. */
-function Starfield() {
-  const starRef = useRef<THREE.Points>(null);
-  const geometry = useMemo(() => {
-    const count = 900;
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    let seed = 4219;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-    const tmp = new THREE.Color();
-    for (let i = 0; i < count; i += 1) {
-      const u = rand() * 2 - 1;
-      const phi = rand() * Math.PI * 2;
-      const r = 20 + rand() * 16;
-      const s = Math.sqrt(Math.max(0, 1 - u * u));
-      positions[i * 3] = r * s * Math.cos(phi);
-      positions[i * 3 + 1] = r * u;
-      positions[i * 3 + 2] = r * s * Math.sin(phi);
-      const tint = rand();
-      tmp.set(tint < 0.25 ? "#bfeaff" : tint < 0.45 ? "#ffe3b0" : "#e8f2f8");
-      const bright = 0.45 + rand() * 0.55;
-      colors[i * 3] = tmp.r * bright;
-      colors[i * 3 + 1] = tmp.g * bright;
-      colors[i * 3 + 2] = tmp.b * bright;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    return geo;
-  }, []);
-
-  useEffect(() => () => geometry.dispose(), [geometry]);
-
-  return (
-    <points ref={starRef} geometry={geometry}>
-      <pointsMaterial size={0.11} vertexColors transparent opacity={0.88} depthWrite={false} />
-    </points>
-  );
-}
-
-function OrbitRing({
-  radius,
-  color = "#294659",
-  opacity = 0.32,
-  tiltX = 0,
-}: {
-  radius: number;
-  color?: string;
-  opacity?: number;
-  tiltX?: number;
-}) {
-  const positions = useMemo(() => {
-    const segs = 128;
-    const arr = new Float32Array(segs * 6);
-    for (let i = 0; i < segs; i += 1) {
-      const a0 = (i / segs) * Math.PI * 2;
-      const a1 = ((i + 1) / segs) * Math.PI * 2;
-      arr[i * 6] = radius * Math.cos(a0);
-      arr[i * 6 + 1] = 0;
-      arr[i * 6 + 2] = -radius * Math.sin(a0);
-      arr[i * 6 + 3] = radius * Math.cos(a1);
-      arr[i * 6 + 4] = 0;
-      arr[i * 6 + 5] = -radius * Math.sin(a1);
-    }
-    return arr;
-  }, [radius]);
-
-  return (
-    <lineSegments rotation={[tiltX, 0, 0]}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <lineBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
-    </lineSegments>
-  );
-}
-
-/**
- * Textured Earth at center (B_r) with continents, drifting clouds, atmospheric glow,
- * true axial tilt ε ≈ 23.44°, live GMST sidereal rotation, and lunar-solar ℓ=2 tidal bulge.
- */
-function EarthAndTidalBulge({
-  moonLonDeg,
-  springTideGauge,
-  obliquityDeg,
-  gmstDeg,
-}: {
-  moonLonDeg: number;
-  springTideGauge: number;
-  obliquityDeg: number;
-  gmstDeg: number;
-}) {
-  const cloudsRef = useRef<THREE.Mesh>(null);
-  const earthTex = useMemo(() => makeEarthTexture(), []);
-  const cloudTex = useMemo(() => makeCloudTexture(), []);
-
-  useEffect(
-    () => () => {
-      earthTex?.dispose();
-      cloudTex?.dispose();
-    },
-    [earthTex, cloudTex],
-  );
-
-  useFrame((_, delta) => {
-    if (cloudsRef.current) {
-      cloudsRef.current.rotation.y += Math.min(delta, 0.05) * 0.08;
-    }
-  });
-
-  const obliquityRad = (obliquityDeg * Math.PI) / 180;
-  const gmstRad = (gmstDeg * Math.PI) / 180;
-  const moonRad = (moonLonDeg * Math.PI) / 180;
-  const stretch = 1.24 + 0.14 * Math.tanh(springTideGauge * 0.7);
-  const squeeze = 1 / Math.sqrt(stretch);
-
-  return (
-    <group>
-      {/* Earth tilted by true axial obliquity ε and rotated by live GMST */}
-      <group rotation={[obliquityRad, 0, 0]}>
-        <mesh rotation={[0, gmstRad, 0]}>
-          <sphereGeometry args={[0.3, 48, 36]} />
-          <meshStandardMaterial
-            map={earthTex ?? undefined}
-            color={earthTex ? "#ffffff" : "#2c84c4"}
-            roughness={0.62}
-            metalness={0.08}
-          />
-        </mesh>
-        {/* Drifting cloud layer */}
-        <mesh ref={cloudsRef} rotation={[0, gmstRad * 1.03, 0]}>
-          <sphereGeometry args={[0.307, 36, 28]} />
-          <meshStandardMaterial
-            map={cloudTex ?? undefined}
-            transparent
-            opacity={0.78}
-            depthWrite={false}
-            roughness={0.9}
-          />
-        </mesh>
-        {/* Soft atmospheric rim glow */}
-        <mesh>
-          <sphereGeometry args={[0.328, 32, 24]} />
-          <meshBasicMaterial
-            color="#68c8ff"
-            transparent
-            opacity={0.14}
-            side={THREE.BackSide}
-            depthWrite={false}
-          />
-        </mesh>
-      </group>
-
-      {/* Live lunar-solar quadrupole tidal ellipsoid (ℓ = 2, aligned with Moon-Sun tide) */}
-      <mesh rotation={[0, moonRad, 0]} scale={[stretch, squeeze, squeeze]}>
-        <icosahedronGeometry args={[0.42, 3]} />
-        <meshBasicMaterial
-          color={springTideGauge >= 0 ? GOLD : LAVENDER}
-          wireframe
-          transparent
-          opacity={0.28}
-          depthWrite={false}
-        />
-      </mesh>
-      <SpaceLabel position={[0, -0.52, 0]} color="#8fd8f2">
-        Earth (B_r · GMST {gmstDeg.toFixed(0)}°)
-      </SpaceLabel>
-    </group>
-  );
-}
-
-/** 12-division ecliptic zodiac wheel + tilted equatorial plane (g_12 SO(3) obliquity). */
-function ReferencePlanes({ obliquityDeg, frame }: { obliquityDeg: number; frame: string }) {
-  const outerR = 4.02;
-  const tickPositions = useMemo(() => {
-    const arr = new Float32Array(12 * 6);
-    for (let i = 0; i < 12; i += 1) {
-      const a = (i / 12) * Math.PI * 2;
-      arr[i * 6] = (outerR - 0.18) * Math.cos(a);
-      arr[i * 6 + 1] = 0;
-      arr[i * 6 + 2] = -(outerR - 0.18) * Math.sin(a);
-      arr[i * 6 + 3] = outerR * Math.cos(a);
-      arr[i * 6 + 4] = 0;
-      arr[i * 6 + 5] = -outerR * Math.sin(a);
-    }
-    return arr;
-  }, []);
-
-  const obliquityRad = (obliquityDeg * Math.PI) / 180;
-
-  return (
-    <group>
-      <OrbitRing radius={outerR} color={GOLD} opacity={0.44} />
-      <lineSegments>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[tickPositions, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial color={GOLD} transparent opacity={0.4} depthWrite={false} />
-      </lineSegments>
-      {ZODIAC_GLYPHS.map((glyph, i) => {
-        const mid = ((i + 0.5) / 12) * Math.PI * 2;
-        return (
-          <SpaceLabel
-            key={glyph}
-            position={[(outerR + 0.24) * Math.cos(mid), 0, -(outerR + 0.24) * Math.sin(mid)]}
-            color="#d9b473"
-          >
-            {glyph}
-          </SpaceLabel>
-        );
-      })}
-
-      <OrbitRing radius={outerR * 0.94} color={CYAN} opacity={0.34} tiltX={obliquityRad} />
-      <SpaceLabel
-        position={[
-          0,
-          outerR * 0.94 * Math.sin(obliquityRad) + 0.22,
-          -outerR * 0.94 * Math.cos(obliquityRad),
-        ]}
-        color={CYAN}
-      >
-        Equatorial plane (g₁₂ · ε = {obliquityDeg.toFixed(2)}° · {frame})
-      </SpaceLabel>
-    </group>
-  );
-}
-
-function TexturedPlanet({
-  id,
-  name,
-  symbol,
-  position,
-  style,
-}: {
-  id: string;
-  name: string;
-  symbol: string;
-  position: [number, number, number];
-  style: { orbitR: number; size: number; color: string; spinRate: number };
-}) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const tex = useMemo(() => makePlanetTexture(id), [id]);
-
-  useEffect(() => () => tex?.dispose(), [tex]);
-
-  useFrame((_, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += Math.min(delta, 0.05) * style.spinRate;
-    }
-  });
-
-  const isSun = id === "sun";
-  return (
-    <group position={position}>
-      <mesh ref={meshRef}>
-        <sphereGeometry args={[style.size, 32, 24]} />
-        {isSun ? (
-          <meshBasicMaterial map={tex ?? undefined} color={tex ? "#ffffff" : "#ffd275"} />
-        ) : (
-          <meshStandardMaterial
-            map={tex ?? undefined}
-            color={tex ? "#ffffff" : style.color}
-            roughness={0.72}
-            metalness={0.05}
-          />
-        )}
-      </mesh>
-      {isSun ? (
-        <>
-          {/* Soft solar corona halo */}
-          <mesh>
-            <sphereGeometry args={[style.size * 1.45, 24, 18]} />
-            <meshBasicMaterial
-              color="#ffb84d"
-              transparent
-              opacity={0.22}
-              depthWrite={false}
-              blending={THREE.AdditiveBlending}
-            />
-          </mesh>
-          {/* Real solar point light giving Earth & planets an authentic day/night terminator */}
-          <pointLight color="#fff2d6" intensity={4.2} distance={18} decay={1.2} />
-        </>
-      ) : null}
-      {id === "saturn" ? (
-        <group rotation={[Math.PI / 2.6, 0.25, 0]}>
-          <mesh>
-            <ringGeometry args={[style.size * 1.38, style.size * 1.92, 48]} />
-            <meshBasicMaterial color="#e6c88e" side={THREE.DoubleSide} transparent opacity={0.68} />
-          </mesh>
-          <mesh>
-            <ringGeometry args={[style.size * 2.02, style.size * 2.48, 48]} />
-            <meshBasicMaterial color="#cbb07c" side={THREE.DoubleSide} transparent opacity={0.48} />
-          </mesh>
-        </group>
-      ) : null}
-      <SpaceLabel position={[0, style.size + 0.16, 0]} color={style.color}>
-        {symbol} {name}
-      </SpaceLabel>
-    </group>
-  );
-}
-
-const HELIO_STYLE: Record<string, { orbitR: number; size: number; color: string; spinRate: number }> = {
-  mercury: { orbitR: 0.72, size: 0.056, color: "#c2b6a8", spinRate: 0.12 },
-  venus: { orbitR: 1.06, size: 0.084, color: "#f5d7a3", spinRate: -0.09 },
-  earth: { orbitR: 1.48, size: 0.135, color: "#5cb8e6", spinRate: 0.55 },
-  mars: { orbitR: 1.92, size: 0.076, color: "#e87c5d", spinRate: 0.42 },
-  jupiter: { orbitR: 2.44, size: 0.165, color: "#e6b88a", spinRate: 0.85 },
-  saturn: { orbitR: 2.98, size: 0.135, color: "#ebd09c", spinRate: 0.72 },
-  uranus: { orbitR: 3.44, size: 0.095, color: "#8ce2ed", spinRate: -0.5 },
-  neptune: { orbitR: 3.84, size: 0.095, color: "#6c9eff", spinRate: 0.52 },
-};
-
-/** Textured spinning Earth + drifting clouds + orbiting Moon (used in Heliocentric view). */
-function HeliocentricEarthAndMoon({
-  position,
-  obliquityDeg,
-  gmstDeg,
-  moonLonDeg,
-}: {
-  position: [number, number, number];
-  obliquityDeg: number;
-  gmstDeg: number;
-  moonLonDeg: number;
-}) {
-  const cloudsRef = useRef<THREE.Mesh>(null);
-  const earthTex = useMemo(() => makeEarthTexture(), []);
-  const cloudTex = useMemo(() => makeCloudTexture(), []);
-  const moonTex = useMemo(() => makePlanetTexture("moon"), []);
-
-  useEffect(
-    () => () => {
-      earthTex?.dispose();
-      cloudTex?.dispose();
-      moonTex?.dispose();
-    },
-    [earthTex, cloudTex, moonTex],
-  );
-
-  useFrame((_, delta) => {
-    if (cloudsRef.current) {
-      cloudsRef.current.rotation.y += Math.min(delta, 0.05) * 0.1;
-    }
-  });
-
-  const obliquityRad = (obliquityDeg * Math.PI) / 180;
-  const gmstRad = (gmstDeg * Math.PI) / 180;
-  const moonRad = (moonLonDeg * Math.PI) / 180;
-  const moonR = 0.27;
-
-  return (
-    <group position={position}>
-      {/* Earth tilted by live obliquity ε and rotated by live GMST */}
-      <group rotation={[obliquityRad, 0, 0]}>
-        <mesh rotation={[0, gmstRad, 0]}>
-          <sphereGeometry args={[0.135, 36, 28]} />
-          <meshStandardMaterial
-            map={earthTex ?? undefined}
-            color={earthTex ? "#ffffff" : "#2c84c4"}
-            roughness={0.62}
-            metalness={0.08}
-          />
-        </mesh>
-        <mesh ref={cloudsRef} rotation={[0, gmstRad * 1.03, 0]}>
-          <sphereGeometry args={[0.14, 28, 20]} />
-          <meshStandardMaterial
-            map={cloudTex ?? undefined}
-            transparent
-            opacity={0.75}
-            depthWrite={false}
-            roughness={0.9}
-          />
-        </mesh>
-        <mesh>
-          <sphereGeometry args={[0.152, 24, 18]} />
-          <meshBasicMaterial
-            color="#68c8ff"
-            transparent
-            opacity={0.16}
-            side={THREE.BackSide}
-            depthWrite={false}
-          />
-        </mesh>
-      </group>
-      {/* Moon orbiting Earth at live geocentric lunar longitude */}
-      <OrbitRing radius={moonR} color="#9fb6c8" opacity={0.34} />
-      <mesh position={[moonR * Math.cos(moonRad), 0, -moonR * Math.sin(moonRad)]}>
-        <sphereGeometry args={[0.038, 20, 16]} />
-        <meshStandardMaterial map={moonTex ?? undefined} color="#ffffff" roughness={0.85} />
-      </mesh>
-      <SpaceLabel position={[0, 0.28, 0]} color="#8fd8f2">
-        ⊕ Earth + ☽ Moon
-      </SpaceLabel>
-    </group>
-  );
-}
-
-/** Sun-centered solar system with real VSOP87 heliocentric longitudes and solar apex vector. */
-function HeliocentricScene({ snap }: { snap: CelestialSnapshot }) {
-  const earthRad = (snap.earthHelioLongitudeDeg * Math.PI) / 180;
-  const earthR = HELIO_STYLE.earth!.orbitR;
-  const earthPos: [number, number, number] = [earthR * Math.cos(earthRad), 0, -earthR * Math.sin(earthRad)];
-  const moonLon = snap.bodies[0]?.longitudeDeg ?? 0;
-
-  // Solar apex vector tilted 60.2° from the ecliptic plane (direction of Sun's 230 km/s Milky Way orbit)
-  const apexLine = useMemo(() => {
-    const tilt = (60.2 * Math.PI) / 180;
-    const len = 1.85;
-    return new Float32Array([0, 0, 0, len * Math.cos(tilt), len * Math.sin(tilt), -0.35]);
-  }, []);
-
-  const planets = snap.bodies.filter((b) => b.id !== "sun" && b.id !== "moon");
-
-  return (
-    <group>
-      <Starfield />
-      {/* Sun at the origin with omnidirectional illumination */}
-      <TexturedPlanet
-        id="sun"
-        name="Sun (Heliocenter)"
-        symbol="☉"
-        position={[0, 0, 0]}
-        style={{ orbitR: 0, size: 0.34, color: "#ffd275", spinRate: 0.16 }}
-      />
-      {/* Solar Apex vector showing the Sun's 230 km/s motion toward the Milky Way galactic plane */}
-      <lineSegments>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[apexLine, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial color={GOLD} transparent opacity={0.55} depthWrite={false} />
-      </lineSegments>
-      <SpaceLabel position={[1.05, 1.72, -0.35]} color={GOLD}>
-        Sun galactic velocity · 230 km/s (60.2° to ecliptic)
-      </SpaceLabel>
-
-      {/* Outer ecliptic reference ring */}
-      <OrbitRing radius={4.06} color={GOLD} opacity={0.32} />
-
-      {/* Earth + Moon on Earth's true heliocentric orbit */}
-      <OrbitRing radius={earthR} color={CYAN} opacity={0.44} />
-      <HeliocentricEarthAndMoon
-        position={earthPos}
-        obliquityDeg={snap.obliquityDeg}
-        gmstDeg={snap.gmstDeg}
-        moonLonDeg={moonLon}
-      />
-
-      {/* Planets on their true VSOP87 heliocentric longitudes */}
-      {planets.map((b) => {
-        const style = HELIO_STYLE[b.id];
-        if (!style) return null;
-        const rad = (b.helioLongitudeDeg * Math.PI) / 180;
-        const pos: [number, number, number] = [style.orbitR * Math.cos(rad), 0, -style.orbitR * Math.sin(rad)];
-        return (
-          <group key={b.id}>
-            <OrbitRing radius={style.orbitR} color="#2c4a5e" opacity={0.24} />
-            <TexturedPlanet
-              id={b.id}
-              name={b.name}
-              symbol={b.symbol}
-              position={pos}
-              style={style}
-            />
-          </group>
-        );
-      })}
-    </group>
-  );
-}
-
-/** Procedural 4-arm logarithmic spiral Milky Way disk centered on Sagittarius A*. */
-function MilkyWayDisk({ playing }: { playing: boolean }) {
-  const diskRef = useRef<THREE.Points>(null);
-
-  const { positions, colors } = useMemo(() => {
-    const count = 2600;
-    const pos = new Float32Array(count * 3);
-    const col = new Float32Array(count * 3);
-    let seed = 42071;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-
-    const arms = 4;
-    for (let i = 0; i < count; i += 1) {
-      const isBulge = i < 420;
-      let r: number;
-      let theta: number;
-      let y: number;
-
-      if (isBulge) {
-        r = Math.pow(rand(), 1.6) * 0.85;
-        theta = rand() * Math.PI * 2;
-        y = (rand() - 0.5) * 0.24 * (1 - r / 1.0);
-      } else {
-        const arm = i % arms;
-        r = 0.45 + Math.pow(rand(), 0.72) * 3.85;
-        const spiralAngle = r * 1.15;
-        const scatter = (rand() - 0.5) * (0.42 + r * 0.08);
-        theta = (arm / arms) * Math.PI * 2 + spiralAngle + scatter;
-        y = (rand() - 0.5) * (0.14 * Math.exp(-r * 0.25) + 0.04);
-      }
-
-      pos[i * 3] = r * Math.cos(theta);
-      pos[i * 3 + 1] = y;
-      pos[i * 3 + 2] = -r * Math.sin(theta);
-
-      // Warm golden galactic core transitioning to luminous cyan-white spiral arms
-      const t = Math.min(1, r / 3.4);
-      col[i * 3] = 1.0 * (1 - t) + 0.52 * t;
-      col[i * 3 + 1] = 0.84 * (1 - t) + 0.78 * t;
-      col[i * 3 + 2] = 0.56 * (1 - t) + 1.0 * t;
-    }
-    return { positions: pos, colors: col };
-  }, []);
-
-  useFrame((_, delta) => {
-    if (diskRef.current && playing) {
-      diskRef.current.rotation.y += Math.min(delta, 0.05) * 0.025;
-    }
-  });
-
-  return (
-    <points ref={diskRef}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.055}
-        vertexColors
-        transparent
-        opacity={0.76}
-        sizeAttenuation
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
   );
 }
 
@@ -805,23 +368,647 @@ function TrailLine({
   return <primitive object={lineObj} />;
 }
 
-/** Galactocentric view: Sagittarius A* at origin, Milky Way spiral disk, and the Sun + tilted 60.2° solar system corkscrewing around the 8.178 kpc Solar Circle. */
-function GalactocentricScene({
+/** Background starfield around the celestial sphere. */
+function Starfield() {
+  const positions = useMemo(() => {
+    const count = 850;
+    const arr = new Float32Array(count * 3);
+    let seed = 13379;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < count; i += 1) {
+      const u = rand() * 2 - 1;
+      const phi = rand() * Math.PI * 2;
+      const r = 13 + rand() * 9;
+      const s = Math.sqrt(Math.max(0, 1 - u * u));
+      arr[i * 3] = r * s * Math.cos(phi);
+      arr[i * 3 + 1] = r * u;
+      arr[i * 3 + 2] = r * s * Math.sin(phi);
+    }
+    return arr;
+  }, []);
+
+  return (
+    <points>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#d7ecff"
+        size={0.07}
+        transparent
+        opacity={0.72}
+        sizeAttenuation
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+/** Circular reference ring on the ecliptic (or tilted by tiltX). */
+function OrbitRing({
+  radius,
+  color,
+  opacity = 0.25,
+  tiltX = 0,
+}: {
+  radius: number;
+  color: string;
+  opacity?: number;
+  tiltX?: number;
+}) {
+  const line = useMemo(() => {
+    const segs = 128;
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= segs; i += 1) {
+      const a = (i / segs) * Math.PI * 2;
+      pts.push(new THREE.Vector3(radius * Math.cos(a), 0, -radius * Math.sin(a)));
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    return new THREE.Line(geo, mat);
+  }, [radius, color, opacity]);
+
+  useEffect(
+    () => () => {
+      line.geometry.dispose();
+      (line.material as THREE.Material).dispose();
+    },
+    [line],
+  );
+
+  return <primitive object={line} rotation={[tiltX, 0, 0]} />;
+}
+
+/** True 3D inclined elliptical orbit curve rendered from VSOP87/ELP2000 OrbitSample3D samples. */
+function InclinedOrbit3D({
+  samples,
+  radiusFn,
+  color,
+  opacity = 0.3,
+}: {
+  samples: readonly OrbitSample3D[];
+  radiusFn: (distAu: number) => number;
+  color: string;
+  opacity?: number;
+}) {
+  const positions = useMemo(() => {
+    const arr = new Float32Array(samples.length * 3);
+    samples.forEach((s, i) => {
+      const [x, y, z] = eclipticToThree(s.lonDeg, s.latDeg, radiusFn(s.distAu));
+      arr[i * 3] = x;
+      arr[i * 3 + 1] = y;
+      arr[i * 3 + 2] = z;
+    });
+    return arr;
+  }, [samples, radiusFn]);
+
+  if (samples.length < 2) return null;
+  return <TrailLine positions={positions} color={color} opacity={opacity} />;
+}
+
+/** Textured spinning Earth globe with Natural Earth coastlines, ocean specular mask, seamless clouds, and true axial tilt (-ε). */
+function EarthGlobe({
+  radius,
+  obliquityDeg,
+  gmstDeg,
+  frameShiftDeg,
+}: {
+  radius: number;
+  obliquityDeg: number;
+  gmstDeg: number;
+  frameShiftDeg: number;
+}) {
+  const cloudsRef = useRef<THREE.Mesh>(null);
+  const cloudOffsetRef = useRef(0);
+  const { albedo, roughness } = useMemo(() => makeEarthTextures(), []);
+  const cloudTex = useMemo(() => makeCloudTexture(), []);
+
+  useEffect(
+    () => () => {
+      albedo?.dispose();
+      roughness?.dispose();
+      cloudTex?.dispose();
+    },
+    [albedo, roughness, cloudTex],
+  );
+
+  const obliquityRad = (obliquityDeg * Math.PI) / 180;
+  const gmstRad = (gmstDeg * Math.PI) / 180;
+  const frameShiftRad = (frameShiftDeg * Math.PI) / 180;
+
+  useFrame((_, delta) => {
+    cloudOffsetRef.current += Math.min(delta, 0.05) * 0.055;
+    if (cloudsRef.current) {
+      cloudsRef.current.rotation.y = gmstRad + cloudOffsetRef.current;
+    }
+  });
+
+  // Outer Y-rotation by -frameShiftRad keeps Equinox/GMST/Sun-Earth geometry locked in Sidereal mode.
+  // Inner X-rotation by -obliquityRad tilts Earth's North Pole toward June Solstice (-Z) so seasons are accurate!
+  return (
+    <group rotation={[0, -frameShiftRad, 0]}>
+      <group rotation={[-obliquityRad, 0, 0]}>
+        <mesh rotation={[0, gmstRad, 0]}>
+          <sphereGeometry args={[radius, 48, 36]} />
+          <meshStandardMaterial
+            map={albedo ?? undefined}
+            roughnessMap={roughness ?? undefined}
+            color={albedo ? "#ffffff" : "#2c84c4"}
+            roughness={0.95}
+            metalness={0.05}
+          />
+        </mesh>
+        <mesh ref={cloudsRef} rotation={[0, gmstRad, 0]}>
+          <sphereGeometry args={[radius * 1.022, 36, 28]} />
+          <meshStandardMaterial
+            map={cloudTex ?? undefined}
+            transparent
+            opacity={0.72}
+            depthWrite={false}
+            roughness={0.92}
+          />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[radius * 1.085, 32, 24]} />
+          <meshBasicMaterial
+            color="#68c8ff"
+            transparent
+            opacity={0.14}
+            side={THREE.BackSide}
+            depthWrite={false}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/** Earth at center of Geocentric view + true 3D combined Moon+0.46×Sun quadrupole tidal ellipsoid. */
+function EarthAndTidalBulge({
+  earthRadius,
+  moonLonDeg,
+  moonLatDeg,
+  sunLonDeg,
+  sunLatDeg,
+  springTideGauge,
+  obliquityDeg,
+  gmstDeg,
+  frameShiftDeg,
+}: {
+  earthRadius: number;
+  moonLonDeg: number;
+  moonLatDeg: number;
+  sunLonDeg: number;
+  sunLatDeg: number;
+  springTideGauge: number;
+  obliquityDeg: number;
+  gmstDeg: number;
+  frameShiftDeg: number;
+}) {
+  // Principal axis of the combined 3D Moon (1.0) + Sun (0.46) quadrupole tidal tensor
+  const tideQuat = useMemo(() => {
+    const [mx, my, mz] = eclipticToThree(moonLonDeg, moonLatDeg, 1);
+    const [sx, sy, sz] = eclipticToThree(sunLonDeg, sunLatDeg, 1);
+    // Align Sun sign with Moon hemisphere so quadrupole (+u ⊗ +u) adds constructively at syzygy
+    const dot = mx * sx + my * sy + mz * sz;
+    const sign = dot >= 0 ? 1 : -1;
+    const dir = new THREE.Vector3(mx + 0.46 * sign * sx, my + 0.46 * sign * sy, mz + 0.46 * sign * sz).normalize();
+    return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+  }, [moonLonDeg, moonLatDeg, sunLonDeg, sunLatDeg]);
+
+  const stretch = 1.24 + 0.14 * Math.tanh(springTideGauge * 0.7);
+  const squeeze = 1 / Math.sqrt(stretch);
+
+  return (
+    <group>
+      <EarthGlobe
+        radius={earthRadius}
+        obliquityDeg={obliquityDeg}
+        gmstDeg={gmstDeg}
+        frameShiftDeg={frameShiftDeg}
+      />
+      {/* Combined Moon + 0.46×Sun 3D quadrupole tidal ellipsoid (exaggerated ~3×10⁶× for visibility) */}
+      <mesh quaternion={tideQuat} scale={[stretch, squeeze, squeeze]}>
+        <icosahedronGeometry args={[earthRadius * 1.48, 3]} />
+        <meshBasicMaterial
+          color={springTideGauge >= 0 ? GOLD : LAVENDER}
+          wireframe
+          transparent
+          opacity={0.26}
+          depthWrite={false}
+        />
+      </mesh>
+      <SpaceLabel position={[0, -earthRadius * 1.95, 0]} color="#8fd8f2">
+        Earth (B_r · GMST {gmstDeg.toFixed(0)}°)
+      </SpaceLabel>
+    </group>
+  );
+}
+
+/** 12-division ecliptic zodiac wheel + true tilted equatorial plane (Rx(-ε), synced with Sidereal frame). */
+function ReferencePlanes({
+  obliquityDeg,
+  frame,
+  frameShiftDeg,
+}: {
+  obliquityDeg: number;
+  frame: string;
+  frameShiftDeg: number;
+}) {
+  const outerR = 4.35;
+  const tickPositions = useMemo(() => {
+    const arr = new Float32Array(12 * 6);
+    for (let i = 0; i < 12; i += 1) {
+      const a = (i / 12) * Math.PI * 2;
+      arr[i * 6] = (outerR - 0.18) * Math.cos(a);
+      arr[i * 6 + 1] = 0;
+      arr[i * 6 + 2] = -(outerR - 0.18) * Math.sin(a);
+      arr[i * 6 + 3] = outerR * Math.cos(a);
+      arr[i * 6 + 4] = 0;
+      arr[i * 6 + 5] = -outerR * Math.sin(a);
+    }
+    return arr;
+  }, []);
+
+  const obliquityRad = (obliquityDeg * Math.PI) / 180;
+  const frameShiftRad = (frameShiftDeg * Math.PI) / 180;
+
+  return (
+    <group>
+      <OrbitRing radius={outerR} color={GOLD} opacity={0.42} />
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[tickPositions, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color={GOLD} transparent opacity={0.38} depthWrite={false} />
+      </lineSegments>
+      {ZODIAC_GLYPHS.map((glyph, i) => {
+        const mid = ((i + 0.5) / 12) * Math.PI * 2;
+        return (
+          <SpaceLabel
+            key={glyph}
+            position={[(outerR + 0.24) * Math.cos(mid), 0, -(outerR + 0.24) * Math.sin(mid)]}
+            color="#d9b473"
+          >
+            {glyph}
+          </SpaceLabel>
+        );
+      })}
+
+      {/* Equatorial plane tilted by -ε around Vernal Equinox axis (+X rotated by -frameShiftRad) */}
+      <group rotation={[0, -frameShiftRad, 0]}>
+        <OrbitRing radius={outerR * 0.94} color={CYAN} opacity={0.34} tiltX={-obliquityRad} />
+        <SpaceLabel
+          position={[
+            outerR * 0.65,
+            outerR * 0.94 * Math.sin(obliquityRad) * 0.55 + 0.22,
+            -outerR * 0.72,
+          ]}
+          color={CYAN}
+        >
+          Equatorial plane (g₁₂ · ε = {obliquityDeg.toFixed(2)}° · {frame})
+        </SpaceLabel>
+      </group>
+    </group>
+  );
+}
+
+/** Textured planet with true IAU axial obliquity, equatorial rings (Saturn & Uranus), and Moon 1:1 tidal lock. */
+function TexturedPlanet({
+  id,
+  name,
+  symbol,
+  position,
+  size,
+  tidalLockLonRad,
+  emitLight = false,
+}: {
+  id: string;
+  name: string;
+  symbol: string;
+  position: [number, number, number];
+  size: number;
+  tidalLockLonRad?: number;
+  emitLight?: boolean;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const spec = PLANET_SPECS[id] ?? { color: "#ffffff", radiusEarth: 1, obliquityDeg: 0, spinRate: 0.2 };
+  const tex = useMemo(() => makePlanetTexture(id), [id]);
+
+  useEffect(() => () => tex?.dispose(), [tex]);
+
+  useFrame((_, delta) => {
+    if (meshRef.current && spec.spinRate > 0) {
+      meshRef.current.rotation.y += Math.min(delta, 0.05) * spec.spinRate;
+    }
+  });
+
+  const isSun = id === "sun";
+  const tiltRad = (spec.obliquityDeg * Math.PI) / 180;
+
+  return (
+    <group position={position}>
+      {/* True axial obliquity group (rings mounted equatorially inside!) */}
+      <group rotation={[0, 0, -tiltRad]}>
+        <mesh
+          ref={meshRef}
+          rotation={tidalLockLonRad !== undefined ? [0, tidalLockLonRad + Math.PI, 0] : [0, 0, 0]}
+        >
+          <sphereGeometry args={[size, 32, 24]} />
+          {isSun ? (
+            <meshBasicMaterial map={tex ?? undefined} color={tex ? "#ffffff" : "#ffd275"} />
+          ) : (
+            <meshStandardMaterial
+              map={tex ?? undefined}
+              color={tex ? "#ffffff" : spec.color}
+              roughness={0.78}
+              metalness={0.04}
+            />
+          )}
+        </mesh>
+        {id === "saturn" ? (
+          <group rotation={[Math.PI / 2, 0, 0]}>
+            <mesh>
+              <ringGeometry args={[size * 1.38, size * 1.92, 56]} />
+              <meshBasicMaterial color="#e6c88e" side={THREE.DoubleSide} transparent opacity={0.7} />
+            </mesh>
+            <mesh>
+              <ringGeometry args={[size * 2.02, size * 2.48, 56]} />
+              <meshBasicMaterial color="#cbb07c" side={THREE.DoubleSide} transparent opacity={0.48} />
+            </mesh>
+          </group>
+        ) : null}
+        {id === "uranus" ? (
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[size * 1.55, size * 1.78, 48]} />
+            <meshBasicMaterial color="#a6dce6" side={THREE.DoubleSide} transparent opacity={0.32} />
+          </mesh>
+        ) : null}
+      </group>
+
+      {isSun ? (
+        <>
+          <mesh>
+            <sphereGeometry args={[size * 1.42, 24, 18]} />
+            <meshBasicMaterial
+              color="#ffb84d"
+              transparent
+              opacity={0.22}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+          {emitLight ? <pointLight color="#fff4dc" intensity={3.2} distance={0} decay={0} /> : null}
+        </>
+      ) : null}
+
+      <SpaceLabel position={[0, size + 0.14, 0]} color={spec.color}>
+        {symbol} {name}
+      </SpaceLabel>
+    </group>
+  );
+}
+
+/** Sun-centered solar system with true 3D inclined VSOP87 orbits, Earth+Moon subsystem, and exact J2000 galactic velocity vector. */
+function HeliocentricScene({
   snap,
-  playing,
+  scaleMode,
 }: {
   snap: CelestialSnapshot;
-  playing: boolean;
+  scaleMode: CelestialScaleMode;
 }) {
-  const solarCircleR = 2.55; // Represents R_0 = 8.178 kpc
-  const sunOrbitGroupRef = useRef<THREE.Group>(null);
-  const sunNodeRef = useRef<THREE.Group>(null);
-  const earthHelixPlanetRef = useRef<THREE.Mesh>(null);
-  const jupiterHelixPlanetRef = useRef<THREE.Mesh>(null);
-  const saturnHelixPlanetRef = useRef<THREE.Group>(null);
-  const phaseRef = useRef((snap.galacticOrbitDeg * Math.PI) / 180);
+  const frameShiftDeg = snap.frame === "sidereal" ? snap.ayanamsaDeg : 0;
+  const epochDay = snap.isoDate.slice(0, 10);
 
-  const earthTex = useMemo(() => makeEarthTexture(), []);
+  // Sample true 3D inclined, eccentric VSOP87 orbits once per date/frame (re-sampled only when day or frame changes)
+  const orbitSamples = useMemo(() => {
+    const epoch = new Date(`${epochDay}T12:00:00Z`);
+    const ids = ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"];
+    const map = new Map<string, readonly OrbitSample3D[]>();
+    for (const id of ids) {
+      map.set(id, sampleHeliocentricOrbit3D(id, epoch, snap.frame, 96));
+    }
+    return map;
+  }, [epochDay, snap.frame]);
+
+  const moonOrbitSamples = useMemo(() => {
+    const epoch = new Date(`${epochDay}T12:00:00Z`);
+    return sampleMoonOrbit3D(epoch, snap.frame, 64);
+  }, [epochDay, snap.frame]);
+
+  const radiusFn = useMemo(
+    () => (d: number) => helioVisualDistance(d, scaleMode),
+    [scaleMode],
+  );
+
+  const earthR = radiusFn(snap.earthHelioDistanceAu);
+  const earthPos = eclipticToThree(snap.earthHelioLongitudeDeg, snap.earthHelioLatitudeDeg, earthR);
+  const moonBody = snap.bodies[0];
+  const moonR = scaleMode === "true-au" ? 0.08 : 0.24;
+  const moonLocalPos = eclipticToThree(
+    moonBody?.longitudeDeg ?? 0,
+    moonBody?.latitudeDeg ?? 0,
+    moonR,
+  );
+  const moonRadiusFn = useMemo(() => () => moonR, [moonR]);
+
+  // Exact J2000 galactic orbital velocity direction (l = 90°, b = 0° → λ = 347.34°, β = +59.58°)
+  const { apexLine, apexLabelPos } = useMemo(() => {
+    const lonDeg = 347.34 - frameShiftDeg;
+    const [vx, vy, vz] = eclipticToThree(lonDeg, 59.58, 1.9);
+    return {
+      apexLine: new Float32Array([0, 0, 0, vx, vy, vz]),
+      apexLabelPos: [vx * 1.06, vy + 0.14, vz * 1.06] as [number, number, number],
+    };
+  }, [frameShiftDeg]);
+
+  const planets = snap.bodies.filter((b) => b.id !== "sun" && b.id !== "moon");
+  const sunSize = visualBodyRadius("sun", scaleMode, "heliocentric");
+  const earthSize = visualBodyRadius("earth", scaleMode, "heliocentric");
+  const moonSize = Math.max(0.02, visualBodyRadius("moon", scaleMode, "heliocentric") * 0.72);
+
+  return (
+    <group>
+      <Starfield />
+      {/* Sun at the origin with decay=0 omnidirectional point light for crisp terminators across all planets */}
+      <TexturedPlanet
+        id="sun"
+        name={scaleMode === "log-relative" ? "Sun (109× R⊕, capped)" : "Sun (Heliocenter)"}
+        symbol="☉"
+        position={[0, 0, 0]}
+        size={sunSize}
+        emitLight
+      />
+
+      {/* Exact J2000 Galactic orbital velocity vector (l=90°, b=0° → Cygnus, 59.6° to ecliptic) */}
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[apexLine, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color={GOLD} transparent opacity={0.62} depthWrite={false} />
+      </lineSegments>
+      <SpaceLabel position={apexLabelPos} color={GOLD}>
+        Galactic velocity (l=90°, b=0°) · 230 km/s (59.6° to ecliptic)
+      </SpaceLabel>
+
+      {/* Earth's true 3D VSOP87 orbit + spinning Earth + 5.145°-inclined Moon */}
+      <InclinedOrbit3D
+        samples={orbitSamples.get("earth") ?? []}
+        radiusFn={radiusFn}
+        color={CYAN}
+        opacity={0.5}
+      />
+      <group position={earthPos}>
+        <EarthGlobe
+          radius={earthSize}
+          obliquityDeg={snap.obliquityDeg}
+          gmstDeg={snap.gmstDeg}
+          frameShiftDeg={frameShiftDeg}
+        />
+        <InclinedOrbit3D
+          samples={moonOrbitSamples}
+          radiusFn={moonRadiusFn}
+          color="#9fb6c8"
+          opacity={0.38}
+        />
+        <TexturedPlanet
+          id="moon"
+          name=""
+          symbol=""
+          position={moonLocalPos}
+          size={moonSize}
+          tidalLockLonRad={((moonBody?.longitudeDeg ?? 0) * Math.PI) / 180}
+        />
+        <SpaceLabel position={[0, earthSize + 0.16, 0]} color="#8fd8f2">
+          ⊕ Earth + ☽ Moon
+        </SpaceLabel>
+      </group>
+
+      {/* Planets on their true 3D inclined, eccentric VSOP87 orbits */}
+      {planets.map((b) => {
+        const r = radiusFn(b.helioDistanceAu);
+        const pos = eclipticToThree(b.helioLongitudeDeg, b.helioLatitudeDeg, r);
+        const size = visualBodyRadius(b.id, scaleMode, "heliocentric");
+        return (
+          <group key={b.id}>
+            <InclinedOrbit3D
+              samples={orbitSamples.get(b.id) ?? []}
+              radiusFn={radiusFn}
+              color="#385b74"
+              opacity={0.32}
+            />
+            <TexturedPlanet id={b.id} name={b.name} symbol={b.symbol} position={pos} size={size} />
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+/** 3D Milky Way disk: 27° Galactic Bar, 4 trailing logarithmic spiral arms (pitch 12.5°), exponential Thin (300 pc) + Thick (950 pc) disks, rotating CLOCKWISE from Galactic North. */
+function MilkyWayDisk({ galacticMyr, periodMyr }: { galacticMyr: number; periodMyr: number }) {
+  const diskRef = useRef<THREE.Points>(null);
+
+  const { positions, colors } = useMemo(() => {
+    const count = 3200;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    let seed = 42071;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const expSign = (h: number) => (rand() > 0.5 ? 1 : -1) * h * -Math.log(Math.max(1e-4, rand()));
+
+    const arms = 4;
+    const pitchRad = (12.5 * Math.PI) / 180;
+    const kLog = 1 / Math.tan(pitchRad); // ≈ 4.51
+    const barAngleRad = (27 * Math.PI) / 180; // 27° to Sun–GC line
+
+    for (let i = 0; i < count; i += 1) {
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      let r = 0;
+
+      if (i < 520) {
+        // Triaxial Galactic Bar (half-length ≈ 4.5 kpc → 1.40 units at R_0 = 8.178 kpc → 2.55)
+        const bx = (rand() * 2 - 1) * 1.25 * Math.pow(rand(), 0.45);
+        const bz = (rand() * 2 - 1) * 0.34 * Math.exp(-Math.abs(bx) * 0.6);
+        x = bx * Math.cos(barAngleRad) - bz * Math.sin(barAngleRad);
+        z = bx * Math.sin(barAngleRad) + bz * Math.cos(barAngleRad);
+        y = expSign(0.11);
+        r = Math.hypot(x, z);
+      } else {
+        // 4 trailing logarithmic spiral arms + exponential Thin (88%, 300 pc → 0.094) & Thick (12%, 950 pc → 0.296) disks
+        const arm = i % arms;
+        const r0 = 0.55;
+        r = r0 + Math.pow(rand(), 0.78) * 3.55;
+        const logSpiral = kLog * Math.log(r / r0) * 0.32;
+        const scatter = (rand() - 0.5) * (0.42 + r * 0.08);
+        // Trailing spiral for CLOCKWISE rotation from +Y: theta increases CCW with r
+        const theta = (arm / arms) * Math.PI * 2 + logSpiral + scatter;
+        const isThick = rand() < 0.12;
+        x = r * Math.cos(theta);
+        z = -r * Math.sin(theta);
+        y = expSign(isThick ? 0.26 : 0.082);
+      }
+
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+
+      const t = Math.min(1, r / 3.4);
+      col[i * 3] = 1.0 * (1 - t) + 0.52 * t;
+      col[i * 3 + 1] = 0.84 * (1 - t) + 0.78 * t;
+      col[i * 3 + 2] = 0.56 * (1 - t) + 1.0 * t;
+    }
+    return { positions: pos, colors: col };
+  }, []);
+
+  // Clockwise rotation from +Y (pattern speed ≈ 0.85 Ω_☉)
+  const diskAngle = -0.85 * ((2 * Math.PI * galacticMyr) / periodMyr);
+
+  return (
+    <points ref={diskRef} rotation={[0, diskAngle, 0]}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.052}
+        vertexColors
+        transparent
+        opacity={0.76}
+        sizeAttenuation
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+/**
+ * Galactocentric view: Sagittarius A* at origin, 3D Milky Way (bar + logarithmic trailing arms + thin/thick disk),
+ * and the Sun + 60.19°-tilted solar system orbiting CLOCKWISE on the 8.178 kpc Solar Circle (T = 218.4 Myr),
+ * with live-updated attached helical wakes driven directly by galacticMyr (zero detachment).
+ */
+function GalactocentricScene({
+  snap,
+  galacticMyr,
+}: {
+  snap: CelestialSnapshot;
+  galacticMyr: number;
+}) {
+  const solarCircleR = 2.55; // R_0 = 8.178 kpc (1 scene unit = 3.207 kpc)
+  const periodMyr = snap.galacticPeriodMyr; // 218.4 Myr self-consistent with R_0=8.178 kpc, v_0=230 km/s
+  const segs = 140;
+  const arcSpanMyr = 46; // Trailing wake spans last 46 Myr along the Solar Circle
+
+  const earthTex = useMemo(() => makeEarthTextures().albedo, []);
   const jupTex = useMemo(() => makePlanetTexture("jupiter"), []);
   const satTex = useMemo(() => makePlanetTexture("saturn"), []);
 
@@ -834,112 +1021,87 @@ function GalactocentricScene({
     [earthTex, jupTex, satTex],
   );
 
-  // Trailing helical corkscrew wake ribbons (in the Sun's trailing Solar Circle arc Δφ ∈ [-1.45, 0])
-  const { sunWake, earthHelix, jupiterHelix } = useMemo(() => {
-    const segs = 140;
-    const arcSpan = 1.45;
+  // Exact J2000 Ecliptic North Pole in local (r_hat=l180°, y_hat=b+90°, t_hat=l90°):
+  // n_ENP = (+0.0965, +0.4971, +0.8623), orthonormal basis (e1, e2) with e1 × e2 = n_ENP (60.19° tilt, leading forward)
+  const e1: readonly [number, number, number] = [0.9938, 0, -0.1112];
+  const e2: readonly [number, number, number] = [-0.0553, 0.8677, -0.494];
+
+  const evalSunAndPlanets = (tMyr: number) => {
+    // Clockwise viewed from +Y: angle phi increases clockwise → (R cos phi, y, +R sin phi)
+    const phi = (2 * Math.PI * tMyr) / periodMyr;
+    const cx = solarCircleR * Math.cos(phi);
+    const cz = solarCircleR * Math.sin(phi);
+    // Vertical oscillation ±70 pc every 64 Myr (exaggerated 2.5× to ±0.055 units for legibility)
+    const cy = 0.055 * Math.sin(0.302 + (2 * Math.PI * tMyr) / 64);
+
+    // Local right-handed frame at phi: r_hat outward, t_hat clockwise tangent (+v_Sun)
+    const rx = Math.cos(phi);
+    const rz = Math.sin(phi);
+    const tx = -Math.sin(phi);
+    const tz = Math.cos(phi);
+
+    // Schematic visual orbital phase preserving exact Keplerian ratios Earth : Jupiter : Saturn = 1 : 1/11.862 : 1/29.457
+    const earthPhase = tMyr * 0.95;
+    const jupPhase = earthPhase / 11.862 + 1.1;
+    const satPhase = earthPhase / 29.457 + 2.6;
+
+    const place = (rOrb: number, ang: number): [number, number, number] => {
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const locR = rOrb * (ca * e1[0] + sa * e2[0]);
+      const locY = rOrb * (ca * e1[1] + sa * e2[1]);
+      const locT = rOrb * (ca * e1[2] + sa * e2[2]);
+      return [cx + locR * rx + locT * tx, cy + locY, cz + locR * rz + locT * tz];
+    };
+
+    return {
+      sun: [cx, cy, cz] as [number, number, number],
+      earth: place(0.22, earthPhase),
+      jupiter: place(0.38, jupPhase),
+      saturn: place(0.52, satPhase),
+    };
+  };
+
+  // Live trailing wakes computed directly from galacticMyr so Sun & planets NEVER detach!
+  const { sunWake, earthHelix, jupiterHelix, current } = useMemo(() => {
     const sunArr = new Float32Array((segs + 1) * 3);
     const earthArr = new Float32Array((segs + 1) * 3);
     const jupArr = new Float32Array((segs + 1) * 3);
-    const tilt = (60.2 * Math.PI) / 180;
-    const rEarth = 0.24;
-    const rJup = 0.44;
-
     for (let i = 0; i <= segs; i += 1) {
-      const u = i / segs; // 0 = trailing tail, 1 = current Sun position
-      const dPhi = -(1 - u) * arcSpan;
-      const cx = solarCircleR * Math.cos(dPhi);
-      const cz = -solarCircleR * Math.sin(dPhi);
-      const cy = 0.11 * Math.sin(dPhi * 3.5);
-
-      sunArr[i * 3] = cx;
-      sunArr[i * 3 + 1] = cy;
-      sunArr[i * 3 + 2] = cz;
-
-      // Radial outward unit vector in galactic plane at dPhi
-      const rx = Math.cos(dPhi);
-      const rz = -Math.sin(dPhi);
-      // Tangent unit vector along Solar Circle
-      const tx = -Math.sin(dPhi);
-      const tz = -Math.cos(dPhi);
-
-      // Helical corkscrew for Earth (tilted 60.2° relative to galactic plane)
-      const eAng = dPhi * 18;
-      const eLocalX = rEarth * Math.cos(eAng);
-      const eLocalY = rEarth * Math.sin(eAng) * Math.sin(tilt);
-      const eLocalT = rEarth * Math.sin(eAng) * Math.cos(tilt);
-      earthArr[i * 3] = cx + eLocalX * rx + eLocalT * tx;
-      earthArr[i * 3 + 1] = cy + eLocalY;
-      earthArr[i * 3 + 2] = cz + eLocalX * rz + eLocalT * tz;
-
-      // Helical corkscrew for Jupiter
-      const jAng = dPhi * 6.5 + 1.1;
-      const jLocalX = rJup * Math.cos(jAng);
-      const jLocalY = rJup * Math.sin(jAng) * Math.sin(tilt);
-      const jLocalT = rJup * Math.sin(jAng) * Math.cos(tilt);
-      jupArr[i * 3] = cx + jLocalX * rx + jLocalT * tx;
-      jupArr[i * 3 + 1] = cy + jLocalY;
-      jupArr[i * 3 + 2] = cz + jLocalX * rz + jLocalT * tz;
+      const u = i / segs; // 0 = past tail, 1 = current galacticMyr
+      const tSample = galacticMyr - (1 - u) * arcSpanMyr;
+      const st = evalSunAndPlanets(tSample);
+      sunArr[i * 3] = st.sun[0];
+      sunArr[i * 3 + 1] = st.sun[1];
+      sunArr[i * 3 + 2] = st.sun[2];
+      earthArr[i * 3] = st.earth[0];
+      earthArr[i * 3 + 1] = st.earth[1];
+      earthArr[i * 3 + 2] = st.earth[2];
+      jupArr[i * 3] = st.jupiter[0];
+      jupArr[i * 3 + 1] = st.jupiter[1];
+      jupArr[i * 3 + 2] = st.jupiter[2];
     }
-
-    return { sunWake: sunArr, earthHelix: earthArr, jupiterHelix: jupArr };
-  }, []);
-
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    if (playing) {
-      phaseRef.current += dt * 0.22;
-    }
-    const phi = phaseRef.current;
-    if (sunOrbitGroupRef.current) {
-      sunOrbitGroupRef.current.rotation.y = phi;
-    }
-    const bobY = 0.11 * Math.sin(phi * 3.5);
-    if (sunNodeRef.current) {
-      sunNodeRef.current.position.y = bobY;
-    }
-    const tilt = (60.2 * Math.PI) / 180;
-    if (earthHelixPlanetRef.current) {
-      const a = phi * 18;
-      earthHelixPlanetRef.current.position.set(
-        0.24 * Math.cos(a),
-        0.24 * Math.sin(a) * Math.sin(tilt),
-        -0.24 * Math.sin(a) * Math.cos(tilt),
-      );
-      earthHelixPlanetRef.current.rotation.y += dt * 1.4;
-    }
-    if (jupiterHelixPlanetRef.current) {
-      const a = phi * 6.5 + 1.1;
-      jupiterHelixPlanetRef.current.position.set(
-        0.44 * Math.cos(a),
-        0.44 * Math.sin(a) * Math.sin(tilt),
-        -0.44 * Math.sin(a) * Math.cos(tilt),
-      );
-      jupiterHelixPlanetRef.current.rotation.y += dt * 1.1;
-    }
-    if (saturnHelixPlanetRef.current) {
-      const a = phi * 3.6 + 2.8;
-      saturnHelixPlanetRef.current.position.set(
-        0.58 * Math.cos(a),
-        0.58 * Math.sin(a) * Math.sin(tilt),
-        -0.58 * Math.sin(a) * Math.cos(tilt),
-      );
-    }
-  });
+    return {
+      sunWake: sunArr,
+      earthHelix: earthArr,
+      jupiterHelix: jupArr,
+      current: evalSunAndPlanets(galacticMyr),
+    };
+  }, [galacticMyr, periodMyr]);
 
   return (
     <group>
       <Starfield />
-      <MilkyWayDisk playing={playing} />
+      <MilkyWayDisk galacticMyr={galacticMyr} periodMyr={periodMyr} />
 
-      {/* Sagittarius A* (Galactic Center supermassive black hole + glowing galactic core) */}
+      {/* Sagittarius A* marker (schematic, not to scale — true R_s ≈ 0.085 AU) */}
       <group>
         <mesh>
-          <sphereGeometry args={[0.095, 28, 22]} />
+          <sphereGeometry args={[0.09, 28, 22]} />
           <meshBasicMaterial color="#05060a" />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.12, 0.24, 48]} />
+          <ringGeometry args={[0.115, 0.22, 48]} />
           <meshBasicMaterial
             color="#ffcb7a"
             side={THREE.DoubleSide}
@@ -959,9 +1121,9 @@ function GalactocentricScene({
             depthWrite={false}
           />
         </mesh>
-        <pointLight color="#ffe3b5" intensity={2.4} distance={14} decay={1.2} />
+        <pointLight color="#ffe3b5" intensity={2.6} distance={16} decay={1.1} />
         <SpaceLabel position={[0, 0.44, 0]} color="#ffd896">
-          Sagittarius A* · Galactic Center (4.3×10⁶ M☉)
+          Sagittarius A* marker (4.3×10⁶ M☉ · schematic core)
         </SpaceLabel>
       </group>
 
@@ -970,114 +1132,136 @@ function GalactocentricScene({
       <OrbitRing radius={solarCircleR} color={GOLD} opacity={0.45} />
       <OrbitRing radius={3.75} color="#3a526a" opacity={0.22} />
       <SpaceLabel position={[0, 0.14, -solarCircleR - 0.22]} color={GOLD}>
-        Solar Circle · R₀ = {snap.solarCircleKpc.toFixed(3)} kpc · v☉ = {snap.galacticSpeedKmS} km/s (225 Myr orbit)
+        Solar Circle · R₀ = {snap.solarCircleKpc.toFixed(3)} kpc · v☉ = {snap.galacticSpeedKmS} km/s (T = {periodMyr.toFixed(1)} Myr, CW)
       </SpaceLabel>
 
-      {/* Moving Sun + 60.2° tilted Solar System + Helical Corkscrew Wakes */}
-      <group ref={sunOrbitGroupRef}>
-        <TrailLine positions={sunWake} color={GOLD} opacity={0.75} />
-        <TrailLine positions={earthHelix} color={CYAN} opacity={0.78} />
-        <TrailLine positions={jupiterHelix} color={LAVENDER} opacity={0.55} />
+      {/* Attached trailing helical corkscrew wakes */}
+      <TrailLine positions={sunWake} color={GOLD} opacity={0.76} />
+      <TrailLine positions={earthHelix} color={CYAN} opacity={0.82} />
+      <TrailLine positions={jupiterHelix} color={LAVENDER} opacity={0.56} />
 
-        {/* Sun + tilted miniature planetary system riding along the Solar Circle */}
-        <group ref={sunNodeRef} position={[solarCircleR, 0, 0]}>
-          <TexturedPlanet
-            id="sun"
-            name="Sun + Solar System"
-            symbol="☉"
-            position={[0, 0, 0]}
-            style={{ orbitR: 0, size: 0.11, color: "#ffd275", spinRate: 0.35 }}
-          />
-          {/* Earth corkscrewing around the moving Sun */}
-          <mesh ref={earthHelixPlanetRef}>
-            <sphereGeometry args={[0.052, 24, 18]} />
-            <meshStandardMaterial map={earthTex ?? undefined} color="#ffffff" roughness={0.6} />
-          </mesh>
-          {/* Jupiter corkscrewing around the moving Sun */}
-          <mesh ref={jupiterHelixPlanetRef}>
-            <sphereGeometry args={[0.068, 22, 16]} />
-            <meshStandardMaterial map={jupTex ?? undefined} color="#ffffff" roughness={0.7} />
-          </mesh>
-          {/* Saturn + rings corkscrewing around the moving Sun */}
-          <group ref={saturnHelixPlanetRef}>
-            <mesh>
-              <sphereGeometry args={[0.058, 20, 16]} />
-              <meshStandardMaterial map={satTex ?? undefined} color="#ffffff" roughness={0.7} />
-            </mesh>
-            <mesh rotation={[Math.PI / 2.5, 0.2, 0]}>
-              <ringGeometry args={[0.08, 0.135, 32]} />
-              <meshBasicMaterial color="#e6c88e" side={THREE.DoubleSide} transparent opacity={0.68} />
-            </mesh>
-          </group>
-        </group>
+      {/* Moving Sun + 60.19°-tilted Solar System inset (schematic ×1.6×10⁸ inset) */}
+      <TexturedPlanet
+        id="sun"
+        name="Sun + Solar System (60.2° tilt)"
+        symbol="☉"
+        position={current.sun}
+        size={0.1}
+      />
+      <mesh position={current.earth}>
+        <sphereGeometry args={[0.044, 24, 18]} />
+        <meshStandardMaterial map={earthTex ?? undefined} color="#ffffff" roughness={0.6} />
+      </mesh>
+      <mesh position={current.jupiter}>
+        <sphereGeometry args={[0.064, 22, 16]} />
+        <meshStandardMaterial map={jupTex ?? undefined} color="#ffffff" roughness={0.7} />
+      </mesh>
+      <group position={current.saturn} rotation={[0, 0, -(26.73 * Math.PI) / 180]}>
+        <mesh>
+          <sphereGeometry args={[0.056, 20, 16]} />
+          <meshStandardMaterial map={satTex ?? undefined} color="#ffffff" roughness={0.7} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.078, 0.132, 36]} />
+          <meshBasicMaterial color="#e6c88e" side={THREE.DoubleSide} transparent opacity={0.68} />
+        </mesh>
       </group>
     </group>
   );
 }
 
-export function CelestialScene({
-  snapshot,
-  vantage = "geocentric",
-  playing = true,
+/** Earth-centered 3D view with true ecliptic latitudes, 5.145°-inclined Moon orbit, parallel solar lighting, and monotonic body radii. */
+function GeocentricScene({
+  snap,
+  scaleMode,
 }: {
-  snapshot?: CelestialSnapshot;
-  vantage?: CelestialVantage;
-  playing?: boolean;
+  snap: CelestialSnapshot;
+  scaleMode: CelestialScaleMode;
 }) {
-  const snap = useMemo(() => snapshot ?? evaluateCelestialSnapshot(new Date(), "tropical"), [snapshot]);
+  const frameShiftDeg = snap.frame === "sidereal" ? snap.ayanamsaDeg : 0;
+  const epochDay = snap.isoDate.slice(0, 10);
+
+  const moonOrbitSamples = useMemo(() => {
+    const epoch = new Date(`${epochDay}T12:00:00Z`);
+    return sampleMoonOrbit3D(epoch, snap.frame, 72);
+  }, [epochDay, snap.frame]);
+
+  const moonRadiusFn = useMemo(
+    () => () => geoVisualDistance("moon", 0.00257, scaleMode),
+    [scaleMode],
+  );
 
   const bodyCoords = useMemo(() => {
     const map = new Map<string, [number, number, number]>();
     for (const b of snap.bodies) {
-      const style = BODY_STYLE[b.id] ?? { orbitR: 2, size: 0.07, color: "#fff", spinRate: 0.2 };
-      const rad = (b.longitudeDeg * Math.PI) / 180;
-      map.set(b.name, [style.orbitR * Math.cos(rad), 0, -style.orbitR * Math.sin(rad)]);
+      const r = geoVisualDistance(b.id, b.distanceAu, scaleMode);
+      map.set(b.name, eclipticToThree(b.longitudeDeg, b.latitudeDeg, r));
     }
     return map;
-  }, [snap.bodies]);
+  }, [snap.bodies, scaleMode]);
 
-  if (vantage === "heliocentric") {
-    return <HeliocentricScene snap={snap} />;
-  }
-  if (vantage === "galactocentric") {
-    return <GalactocentricScene snap={snap} playing={playing} />;
-  }
-
-  const moonLon = snap.bodies[0]?.longitudeDeg ?? 0;
+  const moon = snap.bodies[0];
+  const sun = snap.bodies[1];
+  const sunDirPos = eclipticToThree(sun?.longitudeDeg ?? 0, sun?.latitudeDeg ?? 0, 12);
+  const earthRadius = visualBodyRadius("earth", scaleMode, "geocentric");
 
   return (
     <group>
       <Starfield />
+      {/* Parallel-ray directional light from Sun's true 3D unit vector for authentic 50/50 day/night terminator on Earth */}
+      <directionalLight position={sunDirPos} color="#fff4dc" intensity={3.0} />
+
       <EarthAndTidalBulge
-        moonLonDeg={moonLon}
+        earthRadius={earthRadius}
+        moonLonDeg={moon?.longitudeDeg ?? 0}
+        moonLatDeg={moon?.latitudeDeg ?? 0}
+        sunLonDeg={sun?.longitudeDeg ?? 0}
+        sunLatDeg={sun?.latitudeDeg ?? 0}
         springTideGauge={snap.springTideGauge}
         obliquityDeg={snap.obliquityDeg}
         gmstDeg={snap.gmstDeg}
+        frameShiftDeg={frameShiftDeg}
       />
-      <ReferencePlanes obliquityDeg={snap.obliquityDeg} frame={snap.frame} />
+      <ReferencePlanes
+        obliquityDeg={snap.obliquityDeg}
+        frame={snap.frame}
+        frameShiftDeg={frameShiftDeg}
+      />
+
+      {/* Moon's true 5.145°-inclined 3D elliptical orbit */}
+      <InclinedOrbit3D
+        samples={moonOrbitSamples}
+        radiusFn={moonRadiusFn}
+        color={GOLD}
+        opacity={0.44}
+      />
 
       {snap.bodies.map((b) => {
-        const style = BODY_STYLE[b.id] ?? { orbitR: 2, size: 0.07, color: "#fff", spinRate: 0.2 };
-        const pos = bodyCoords.get(b.name) ?? [style.orbitR, 0, 0];
+        const pos = bodyCoords.get(b.name) ?? [1.5, 0, 0];
+        const size = visualBodyRadius(b.id, scaleMode, "geocentric");
+        const r = geoVisualDistance(b.id, b.distanceAu, scaleMode);
         return (
           <group key={b.id}>
-            <OrbitRing
-              radius={style.orbitR}
-              color={b.id === "moon" || b.id === "sun" ? GOLD : "#2a475a"}
-              opacity={b.id === "moon" || b.id === "sun" ? 0.36 : 0.2}
-            />
+            {b.id !== "moon" ? (
+              <OrbitRing
+                radius={r}
+                color={b.id === "sun" ? GOLD : "#2a475a"}
+                opacity={b.id === "sun" ? 0.34 : 0.16}
+              />
+            ) : null}
             <TexturedPlanet
               id={b.id}
               name={b.name}
               symbol={b.symbol}
               position={pos}
-              style={style}
+              size={size}
+              tidalLockLonRad={b.id === "moon" ? (b.longitudeDeg * Math.PI) / 180 : undefined}
             />
           </group>
         );
       })}
 
-      {/* Glowing SO(3)-invariant planetary aspect chords */}
+      {/* Glowing SO(2)-invariant ecliptic-longitude planetary aspect chords */}
       {snap.aspects.map((a, idx) => {
         const pA = bodyCoords.get(a.bodyA);
         const pB = bodyCoords.get(a.bodyB);
@@ -1094,10 +1278,33 @@ export function CelestialScene({
             <bufferGeometry>
               <bufferAttribute attach="attributes-position" args={[arr, 3]} />
             </bufferGeometry>
-            <lineBasicMaterial color={chordColor} transparent opacity={0.55} depthWrite={false} />
+            <lineBasicMaterial color={chordColor} transparent opacity={0.5} depthWrite={false} />
           </lineSegments>
         );
       })}
     </group>
   );
+}
+
+export function CelestialScene({
+  snapshot,
+  vantage = "geocentric",
+  scaleMode = "schematic",
+  galacticMyr = 0,
+}: {
+  snapshot?: CelestialSnapshot;
+  vantage?: CelestialVantage;
+  scaleMode?: CelestialScaleMode;
+  galacticMyr?: number;
+  playing?: boolean;
+}) {
+  const snap = useMemo(() => snapshot ?? evaluateCelestialSnapshot(new Date(), "tropical"), [snapshot]);
+
+  if (vantage === "heliocentric") {
+    return <HeliocentricScene snap={snap} scaleMode={scaleMode} />;
+  }
+  if (vantage === "galactocentric") {
+    return <GalactocentricScene snap={snap} galacticMyr={galacticMyr} />;
+  }
+  return <GeocentricScene snap={snap} scaleMode={scaleMode} />;
 }

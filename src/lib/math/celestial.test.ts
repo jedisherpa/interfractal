@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { evaluateCelestialSnapshot } from "./celestial.ts";
+import {
+  evaluateCelestialSnapshot,
+  sampleHeliocentricOrbit3D,
+  sampleMoonOrbit3D,
+} from "./celestial.ts";
 
 describe("celestial mechanics & azimuthal harmonic comparison", () => {
   it("matches lunar-solar quadrupole tidal screening (Moon ~68%, Sun ~31%, outer planets < 0.01%)", () => {
@@ -48,5 +52,40 @@ describe("celestial mechanics & azimuthal harmonic comparison", () => {
     );
     assert.ok(conj, "Jupiter-Saturn conjunction detected");
     assert.ok(conj.orbDeg < 0.25);
+  });
+
+  it("preserves 3D orbital inclinations, eccentricity, monotonic physical radii, and self-consistent galactic period", () => {
+    const epoch = new Date("2026-11-30T12:00:00Z");
+    const snap = evaluateCelestialSnapshot(epoch, "tropical");
+
+    // Self-consistent galactic period: T = 2π * 8.178 kpc / 230 km/s ≈ 218.4 Myr
+    assert.ok(Math.abs(snap.galacticPeriodMyr - 218.44) < 0.2);
+
+    // Strict physical radius ordering: Moon < Mercury < Mars < Venus < Neptune < Uranus < Saturn < Jupiter < Sun
+    const r = (id: string) => snap.bodies.find((b) => b.id === id)!.radiusEarthUnits;
+    assert.ok(
+      r("moon") < r("mercury") &&
+        r("mercury") < r("mars") &&
+        r("mars") < r("venus") &&
+        r("venus") < 1.0 &&
+        1.0 < r("neptune") &&
+        r("neptune") < r("uranus") &&
+        r("uranus") < r("saturn") &&
+        r("saturn") < r("jupiter") &&
+        r("jupiter") < r("sun"),
+    );
+
+    // True 3D Mercury orbit must reach ~7.0° inclination and ~0.206 eccentricity (not a flat circle!)
+    const mercOrbit = sampleHeliocentricOrbit3D("mercury", epoch, "tropical", 96);
+    const maxMercLat = Math.max(...mercOrbit.map((p) => Math.abs(p.latDeg)));
+    const minMercD = Math.min(...mercOrbit.map((p) => p.distAu));
+    const maxMercD = Math.max(...mercOrbit.map((p) => p.distAu));
+    assert.ok(maxMercLat > 6.5 && maxMercLat < 7.5, `Mercury inclination expected ~7°, got ${maxMercLat}`);
+    assert.ok(maxMercD / minMercD > 1.45, "Mercury orbit must preserve true e ≈ 0.206 eccentricity");
+
+    // True 3D Moon orbit must reach ~5.1° inclination
+    const moonOrbit = sampleMoonOrbit3D(epoch, "tropical", 72);
+    const maxMoonLat = Math.max(...moonOrbit.map((p) => Math.abs(p.latDeg)));
+    assert.ok(maxMoonLat > 4.8 && maxMoonLat < 5.5, `Moon inclination expected ~5.14°, got ${maxMoonLat}`);
   });
 });

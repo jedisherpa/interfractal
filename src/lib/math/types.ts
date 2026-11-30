@@ -1,6 +1,10 @@
 import type { SphereModeParameters } from "./sphere-mode.ts";
 import type { LocalChartParameters } from "./local-chart.ts";
-import type { CelestialSnapshot, CelestialVantage } from "./celestial.ts";
+import type {
+  CelestialScaleMode,
+  CelestialSnapshot,
+  CelestialVantage,
+} from "./celestial.ts";
 
 /** Full-state contracts. Display transforms never supply integration weights. */
 export type Vec3 = readonly [number, number, number];
@@ -84,6 +88,10 @@ export interface MathSceneProps {
   celestialSnapshot?: CelestialSnapshot;
   /** Reference center for the 3D space view (geocentric, heliocentric, or galactocentric). */
   celestialVantage?: CelestialVantage;
+  /** Distance/radius scaling mode for the 3D space view. */
+  celestialScaleMode?: CelestialScaleMode;
+  /** Explicit galactic epoch offset in Myr (for galactocentric view). */
+  galacticMyr?: number;
   /** Whether the 3D space simulation is actively playing. */
   celestialPlaying?: boolean;
   /** Narrated camera orbit offset; changes the view only, never model coordinates. */

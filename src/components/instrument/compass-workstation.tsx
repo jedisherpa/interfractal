@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  Network,
   Orbit,
   Pause,
   Play,
@@ -10,6 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { MeetLatticePanel } from "@/components/instrument/meet-lattice-panel.tsx";
 import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
 import {
   DRAGON_MOVEMENTS,
@@ -30,6 +32,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const activeTrackRef = useRef<number>(-1);
 
   const dragonVisible = useMathDrive((s) => s.dragonVisible);
+  const latticeVisible = useMathDrive((s) => s.latticeVisible);
   const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
   const sequenceTimeSec = useMathDrive((s) => s.sequenceTimeSec);
   const theta = useMathDrive((s) => s.theta);
@@ -41,6 +44,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const holonomyLoopActive = useMathDrive((s) => s.holonomyLoopActive);
   const toggleMath = useMathDrive((s) => s.toggle);
   const toggleDragon = useMathDrive((s) => s.toggleDragon);
+  const toggleLattice = useMathDrive((s) => s.toggleLattice);
   const toggleSequence = useMathDrive((s) => s.toggleSequence);
   const seekSequence = useMathDrive((s) => s.seekSequence);
   const setTheta = useMathDrive((s) => s.setTheta);
@@ -153,6 +157,16 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
           >
             <Sparkles size={14} />
             <span>{dragonVisible ? "Dragon · On" : "Dragon · Off"}</span>
+          </button>
+          <button
+            type="button"
+            className={latticeVisible ? "math-secondary" : "math-quiet"}
+            onClick={toggleLattice}
+            aria-pressed={latticeVisible}
+            title="Toggle the 3D 4-section tetrahedral meet-lattice (L, ∧) around S²"
+          >
+            <Network size={14} />
+            <span>{latticeVisible ? "Lattice · On" : "Lattice · Off"}</span>
           </button>
           <button
             type="button"
@@ -553,6 +567,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
               </div>
             ) : null}
           </div>
+
+          {/* 4-Section Tetrahedral Meet-Lattice (L, ∧) & Čech Descent */}
+          <MeetLatticePanel />
 
           {/* Constitutional Boundary */}
           <div className="mt-auto rounded-lg border border-[#22324a] bg-[#0d1522] p-3 text-[0.72rem] leading-relaxed text-[#9cb1c7]">

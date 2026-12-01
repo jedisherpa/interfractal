@@ -7,11 +7,18 @@ import {
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
 } from "./dragon-sequence.ts";
+import type { MeetLatticeRegime } from "./meet-lattice.ts";
 
 interface MathDriveState {
   enabled: boolean;
   /** Render the procedural 3D Hopf Dragon mapped directly to S¹, S², chords, and shadow. */
   dragonVisible: boolean;
+  /** Render the 3D 4-section tetrahedral meet-lattice (L, ∧) around S². */
+  latticeVisible: boolean;
+  /** Meet-lattice descent regime: genuine (⋀⁴=∅), too-loose (δg≠1), or too-tight (global forced). */
+  latticeRegime: MeetLatticeRegime;
+  /** Coherence window ratio ρ = τ_coh / τ_trans ∈ [0.2, 2.0]. */
+  latticeCoherenceRatio: number;
   /** Play/pause the deterministic 11:11 (671s) algorithmic dragon choreography (OFF by default). */
   sequencePlaying: boolean;
   /** Current timeline cursor in seconds ∈ [0, 671]. */
@@ -34,6 +41,9 @@ interface MathDriveState {
   holonomyLoopProgress: number;
   toggle: () => void;
   toggleDragon: () => void;
+  toggleLattice: () => void;
+  setLatticeRegime: (regime: MeetLatticeRegime) => void;
+  setLatticeCoherenceRatio: (ratio: number) => void;
   toggleSequence: () => void;
   seekSequence: (tSec: number) => void;
   setTheta: (theta: number) => void;
@@ -52,6 +62,9 @@ const DEFAULT_VERTEX = SKILL_VERTICES[0]!; // Rationalist
 export const useMathDrive = create<MathDriveState>((set) => ({
   enabled: true,
   dragonVisible: true,
+  latticeVisible: true,
+  latticeRegime: "genuine",
+  latticeCoherenceRatio: 1.25,
   sequencePlaying: false,
   sequenceTimeSec: 0,
   theta: DEFAULT_VERTEX.theta,
@@ -64,6 +77,29 @@ export const useMathDrive = create<MathDriveState>((set) => ({
   holonomyLoopProgress: 0,
   toggle: () => set((s) => ({ enabled: !s.enabled, holonomyLoopActive: false, sequencePlaying: false })),
   toggleDragon: () => set((s) => ({ dragonVisible: !s.dragonVisible })),
+  toggleLattice: () => set((s) => ({ latticeVisible: !s.latticeVisible })),
+  setLatticeRegime: (latticeRegime) =>
+    set((s) => ({
+      latticeRegime,
+      latticeCoherenceRatio:
+        latticeRegime === "too-loose"
+          ? Math.min(s.latticeCoherenceRatio, 0.62)
+          : latticeRegime === "genuine" && s.latticeCoherenceRatio < 1.0
+            ? 1.25
+            : s.latticeCoherenceRatio,
+    })),
+  setLatticeCoherenceRatio: (ratio) => {
+    const clamped = Math.max(0.2, Math.min(2.0, ratio));
+    set((s) => ({
+      latticeCoherenceRatio: clamped,
+      latticeRegime:
+        s.latticeRegime === "too-tight"
+          ? "too-tight"
+          : clamped < 1.0
+            ? "too-loose"
+            : "genuine",
+    }));
+  },
   toggleSequence: () =>
     set((s) => {
       const next = !s.sequencePlaying;

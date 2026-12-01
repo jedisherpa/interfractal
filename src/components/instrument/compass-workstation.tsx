@@ -1,0 +1,418 @@
+import { useMemo, type ReactNode } from "react";
+import { Orbit, Play, RotateCcw, SlidersHorizontal, Square } from "lucide-react";
+import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
+import { evaluateActiveCdissHopf, useMathDrive } from "@/lib/instrument/math-drive.ts";
+import "../math/math.css";
+
+const RAD_TO_DEG = 180 / Math.PI;
+const DEG_TO_RAD = Math.PI / 180;
+
+export function CompassWorkstation({ stage }: { stage: ReactNode }) {
+  const theta = useMathDrive((s) => s.theta);
+  const phi = useMathDrive((s) => s.phi);
+  const gamma = useMathDrive((s) => s.gamma);
+  const chordThreshold = useMathDrive((s) => s.chordThreshold);
+  const gripBeta = useMathDrive((s) => s.gripBeta);
+  const pathIndices = useMathDrive((s) => s.pathIndices);
+  const holonomyLoopActive = useMathDrive((s) => s.holonomyLoopActive);
+  const toggleMath = useMathDrive((s) => s.toggle);
+  const setTheta = useMathDrive((s) => s.setTheta);
+  const setPhi = useMathDrive((s) => s.setPhi);
+  const setGamma = useMathDrive((s) => s.setGamma);
+  const setChordThreshold = useMathDrive((s) => s.setChordThreshold);
+  const setGripBeta = useMathDrive((s) => s.setGripBeta);
+  const focusSkillVertex = useMathDrive((s) => s.focusSkillVertex);
+  const clearPath = useMathDrive((s) => s.clearPath);
+  const startHolonomyLoop = useMathDrive((s) => s.startHolonomyLoop);
+  const stopHolonomyLoop = useMathDrive((s) => s.stopHolonomyLoop);
+
+  const snap = useMemo(
+    () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold, gripBeta, pathIndices),
+    [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
+  );
+  const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
+  const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
+
+  const resetAll = () => {
+    focusSkillVertex(0);
+    setGamma(0);
+    setGripBeta(2.6);
+    setChordThreshold(0.32);
+    clearPath();
+  };
+
+  return (
+    <div
+      className="math-app flex h-dvh min-h-dvh flex-col overflow-hidden bg-[#070b12] text-[#e6edf5]"
+      data-testid="compass-workstation"
+    >
+      {/* Unified Interfractal Header */}
+      <header className="math-header shrink-0">
+        <a href="/math" className="math-brand" aria-label="Interfractal mathematical instrument">
+          <span className="math-logo">
+            <Orbit size={25} strokeWidth={1.3} />
+          </span>
+          <span>
+            INTERFRACTAL<small>Mathematical instrument</small>
+          </span>
+        </a>
+        <div className="math-header-actions">
+          <button
+            type="button"
+            className="math-tour-trigger"
+            onClick={() => (holonomyLoopActive ? stopHolonomyLoop() : startHolonomyLoop())}
+            title="Run one exact parallel-transport latitude loop and stop at Hopf holonomy Ω(θ) = π(1 − cos θ)"
+          >
+            {holonomyLoopActive ? <Square size={14} /> : <Play size={14} />}
+            <span>
+              {holonomyLoopActive
+                ? "Stop holonomy loop"
+                : `Holonomy loop · Ω ${snap.holonomyDeg.toFixed(0)}°`}
+            </span>
+          </button>
+          {pathIndices.length >= 2 ? (
+            <button
+              type="button"
+              className="math-quiet"
+              onClick={clearPath}
+              title="Clear participatory geodesic path on S²"
+            >
+              <RotateCcw size={15} />
+              <span>Clear path</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="math-quiet"
+            onClick={toggleMath}
+            title="Switch to the legacy polyhedral room view"
+          >
+            <SlidersHorizontal size={15} />
+            <span>Legacy view</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Canonical Editions Strip — exact parity with /math */}
+      <div className="math-editions shrink-0" role="navigation" aria-label="Canonical visualizer editions">
+        <span className="math-editions-label">Canonical editions</span>
+        <a href="/math" className="math-edition-link">
+          <strong>Ed. 03</strong> Blended 5D Sphere &amp; Local Chart
+        </a>
+        <a href="/math" className="math-edition-link">
+          <strong>Ed. 02</strong> 5D Sphere &amp; Research
+        </a>
+        <span className="math-edition-link active" aria-current="page">
+          <strong>Ed. 01</strong> CDISS × Hopf State Compass
+          <span className="math-edition-tag">Active</span>
+        </span>
+      </div>
+
+      {/* Clean 3-Column Interfractal Workstation */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[272px_1fr_288px] lg:overflow-hidden">
+        {/* Left Control Rail */}
+        <aside className="flex flex-col gap-4 border-b border-[#1b293d] bg-[#0a1019] p-4 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-[#d8e4f0]">
+              <SlidersHorizontal size={14} className="text-[#70dce8]" />
+              Hopf &amp; Grip Controls
+            </span>
+            <button
+              type="button"
+              onClick={resetAll}
+              className="text-[0.7rem] text-[#8ba0b8] transition hover:text-[#e6edf5]"
+            >
+              Reset
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-3.5 text-xs">
+            <label className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9cb1c7]">Polar latitude θ</span>
+                <span className="font-mono tabular-nums text-[#e6edf5]">
+                  {Math.round(theta * RAD_TO_DEG)}°
+                </span>
+              </div>
+              <input
+                type="range"
+                min={12}
+                max={168}
+                step={1}
+                value={Math.round(theta * RAD_TO_DEG)}
+                onChange={(e) => setTheta(Number(e.target.value) * DEG_TO_RAD)}
+                aria-label="Polar latitude theta in degrees"
+                className="h-1.5 w-full cursor-pointer accent-[#70dce8]"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9cb1c7]">Azimuth φ (seam e^iφ)</span>
+                <span className="font-mono tabular-nums text-[#e6edf5]">
+                  {Math.round(phi * RAD_TO_DEG)}°
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={360}
+                step={1}
+                value={Math.round(phi * RAD_TO_DEG)}
+                onChange={(e) => setPhi(Number(e.target.value) * DEG_TO_RAD)}
+                aria-label="Azimuth phi in degrees"
+                className="h-1.5 w-full cursor-pointer accent-[#70dce8]"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9cb1c7]">U(1) Hopf fiber gauge γ</span>
+                <span className="font-mono tabular-nums text-[#f2c66d]">
+                  {Math.round(gamma * RAD_TO_DEG)}°
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={360}
+                step={1}
+                value={Math.round(gamma * RAD_TO_DEG)}
+                onChange={(e) => setGamma(Number(e.target.value) * DEG_TO_RAD)}
+                aria-label="Hopf fiber gauge gamma in degrees"
+                className="h-1.5 w-full cursor-pointer accent-[#f2c66d]"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9cb1c7]">Optimal grip β</span>
+                <span className="font-mono tabular-nums text-[#70dce8]">
+                  {gripBeta.toFixed(1)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.4}
+                max={6.0}
+                step={0.1}
+                value={gripBeta}
+                onChange={(e) => setGripBeta(Number(e.target.value))}
+                aria-label="Optimal grip concentration beta"
+                className="h-1.5 w-full cursor-pointer accent-[#70dce8]"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9cb1c7]">Chord threshold τ</span>
+                <span className="font-mono tabular-nums text-[#5fd3a4]">
+                  {chordThreshold.toFixed(2)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.15}
+                max={0.65}
+                step={0.01}
+                value={chordThreshold}
+                onChange={(e) => setChordThreshold(Number(e.target.value))}
+                aria-label="Topological chord activation threshold"
+                className="h-1.5 w-full cursor-pointer accent-[#5fd3a4]"
+              />
+            </label>
+          </div>
+
+          {/* 12 Icosahedral Skill Vertices */}
+          <div className="flex flex-col gap-2 border-t border-[#1b293d] pt-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[0.68rem] uppercase tracking-[0.14em] text-[#8ba0b8]">
+                12 Skill Vertices
+              </span>
+              <span className="text-[0.65rem] text-[#6a819c]">Click to steer</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {SKILL_VERTICES.map((v) => {
+                const isNearest = v.index === snap.nearestVertex.index;
+                const isAntipode = v.index === snap.antipodalVertex.index;
+                const isActive = activeSet.has(v.index);
+                const isShadow = shadowSet.has(v.index);
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => focusSkillVertex(v.index)}
+                    title={`${v.label} (v${v.index}) — ${v.domain}${isAntipode ? " · antipodal shadow pole" : ""}`}
+                    className={
+                      isNearest
+                        ? "rounded-md border border-[#70dce8] bg-[#133242] px-2.5 py-1.5 text-left text-[0.72rem] font-medium text-[#e8fafc]"
+                        : isActive
+                          ? "rounded-md border border-[#5fd3a4]/45 bg-[#102926] px-2.5 py-1.5 text-left text-[0.72rem] text-[#c7f5e2]"
+                          : isAntipode
+                            ? "rounded-md border border-[#a984e8]/60 bg-[#201633] px-2.5 py-1.5 text-left text-[0.72rem] text-[#dfd0ff]"
+                            : isShadow
+                              ? "rounded-md border border-[#a984e8]/25 bg-[#130f20] px-2.5 py-1.5 text-left text-[0.72rem] text-[#a792cc]"
+                              : "rounded-md border border-[#1f2e45] bg-[#0e1623] px-2.5 py-1.5 text-left text-[0.72rem] text-[#8ba0b8] hover:border-[#344b6d] hover:text-[#dce7f3]"
+                    }
+                  >
+                    {v.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+
+        {/* Center 3D Stage — 100% unobstructed */}
+        <main className="relative min-h-[460px] flex-1 bg-[#04070d]">
+          <div className="pointer-events-none absolute left-5 top-4 z-10 flex flex-col gap-0.5">
+            <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#70dce8]">
+              Edition 01 · CDISS × Hopf State Compass
+            </span>
+            <h1 className="text-xl font-normal tracking-tight text-[#eef4fa]">
+              Icosahedral skill vertices &amp; Hopf fibration
+            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-3 text-[0.7rem] text-[#8ba0b8]">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#5fd3a4]" />
+                Chorded simplex (+n)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#a984e8]" />
+                Antipodal shadow (−n)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#f2c66d]" />
+                Hopf fiber S¹
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#ff8578]" />
+                Chart seam e^iφ
+              </span>
+            </div>
+          </div>
+
+          <div className="h-full w-full">{stage}</div>
+
+          <p className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-[0.72rem] text-[#7a90a8]">
+            Drag to orbit · click any vertex on S² to trace a geodesic path
+          </p>
+        </main>
+
+        {/* Right Telemetry & Invariants Rail */}
+        <aside className="flex flex-col gap-4 border-t border-[#1b293d] bg-[#0a1019] p-4 lg:overflow-y-auto lg:border-l lg:border-t-0">
+          <div className="flex flex-col gap-1 border-b border-[#1b293d] pb-3.5">
+            <div className="flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#70dce8]">
+              <span>Focus · v{snap.nearestVertex.index}</span>
+              <span className="normal-case tracking-normal text-[#8ba0b8]">
+                {snap.nearestVertex.domain}
+              </span>
+            </div>
+            <p className="text-base font-medium text-[#eef4fa]">{snap.nearestVertex.label}</p>
+            <div className="mt-1 flex items-center justify-between rounded-md border border-[#a984e8]/30 bg-[#151024] px-2.5 py-1.5 text-xs">
+              <span className="text-[#b89de8]">Shadow pole (−n)</span>
+              <span className="font-mono text-[#e2d4ff]">
+                {snap.antipodalVertex.label} · v{snap.antipodalVertex.index}
+              </span>
+            </div>
+          </div>
+
+          {/* Topological Chordability */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[#d8e4f0]">Topological chordability</span>
+              <span className="font-mono text-[#5fd3a4]">
+                {(snap.chordabilityRatio * 100).toFixed(0)}%
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div className="rounded-lg border border-[#1f2e45] bg-[#0e1623] p-2.5">
+                <div className="text-[0.65rem] text-[#7c92ab]">Active vertices</div>
+                <div className="mt-0.5 text-sm text-[#eef4fa]">
+                  {snap.activeVertexIndices.length} / 12
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#1f2e45] bg-[#0e1623] p-2.5">
+                <div className="text-[0.65rem] text-[#7c92ab]">Icosahedral chords</div>
+                <div className="mt-0.5 text-sm text-[#5fd3a4]">
+                  {snap.activeEdges.length} / 30
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#1f2e45] bg-[#0e1623] p-2.5">
+                <div className="text-[0.65rem] text-[#7c92ab]">2-simplex faces</div>
+                <div className="mt-0.5 text-sm text-[#5fd3a4]">
+                  {snap.activeFaces.length} / 20
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#1f2e45] bg-[#0e1623] p-2.5">
+                <div className="text-[0.65rem] text-[#7c92ab]">Components β₀</div>
+                <div className="mt-0.5 text-sm text-[#eef4fa]">{snap.componentsBeta0}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* CDISS Opponent Processing & No-Global-Section Obstruction */}
+          <div className="flex flex-col gap-2.5 border-t border-[#1b293d] pt-3.5 font-mono text-[0.7rem]">
+            <span className="font-sans text-xs font-medium text-[#d8e4f0]">
+              CDISS &amp; Hopf invariants
+            </span>
+            {[
+              {
+                label: `CDISS TV ${snap.cdissTV.toFixed(2)} · √JS₂`,
+                val: snap.cdissSqrtJS2.toFixed(3),
+                pct: Math.min(100, snap.cdissSqrtJS2 * 100),
+                color: "bg-[#70dce8]",
+              },
+              {
+                label: `Breadth H/log₂12 (β ${gripBeta.toFixed(1)})`,
+                val: `${(snap.normalizedEntropy * 100).toFixed(0)}%`,
+                pct: Math.min(100, snap.normalizedEntropy * 100),
+                color: "bg-[#5ba8e8]",
+              },
+              {
+                label: "Chart seam e^iφ (no global sec)",
+                val: `${snap.seamPhaseDeg.toFixed(0)}°`,
+                pct: Math.min(100, (snap.seamPhaseDeg / 360) * 100),
+                color: "bg-[#ff8578]",
+              },
+              {
+                label: "Hopf holonomy Ω(θ)",
+                val: `${snap.holonomyDeg.toFixed(1)}°`,
+                pct: Math.min(100, (snap.holonomyDeg / 360) * 100),
+                color: "bg-[#f2c66d]",
+              },
+            ].map((row) => (
+              <div key={row.label} className="flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#8ba0b8]">{row.label}</span>
+                  <span className="tabular-nums text-[#eef4fa]">{row.val}</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#162233]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-200 ${row.color}`}
+                    style={{ width: `${row.pct.toFixed(1)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+
+            {pathIndices.length >= 3 ? (
+              <div className="mt-1 flex items-center justify-between rounded-md border border-[#f2c66d]/30 bg-[#1a160c] px-2.5 py-1.5 text-[#f7d88b]">
+                <span>Path ({pathIndices.length}v) Ω/2</span>
+                <span className="tabular-nums">{snap.pathHolonomyDeg.toFixed(1)}°</span>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Constitutional Boundary */}
+          <div className="mt-auto rounded-lg border border-[#22324a] bg-[#0d1522] p-3 text-[0.72rem] leading-relaxed text-[#9cb1c7]">
+            <p className="mb-1 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-[#f2c66d]">
+              Constitutional boundary
+            </p>
+            <p>{snap.constitutionalEvidence.label}. Geometry is evidence, not permission.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

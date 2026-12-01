@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { NoToneMapping } from "three";
+import { CompassWorkstation } from "@/components/instrument/compass-workstation.tsx";
 import { CloseRail } from "@/components/instrument/close-rail.tsx";
 import { FirstPage } from "@/components/instrument/first-page.tsx";
 import { InstrumentHud } from "@/components/instrument/hud.tsx";
@@ -15,6 +16,7 @@ import {
   writeCarriedGoal,
   type FunnelSearch,
 } from "@/lib/instrument/funnel.ts";
+import { useMathDrive } from "@/lib/instrument/math-drive.ts";
 import { orbit } from "@/lib/instrument/orbit.ts";
 import { installQaHooks, useInstrument } from "@/lib/instrument/store.ts";
 
@@ -26,6 +28,7 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
   const [woken, setWoken] = useState(!warmup);
   const storePhase = useInstrument((s) => s.phase);
   const webglFailed = useInstrument((s) => s.webglFailed);
+  const mathEnabled = useMathDrive((s) => s.enabled);
   const closeReadySent = useRef(false);
 
   const landNow = funnel && woken;
@@ -145,6 +148,7 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
 
   const showFirstPage = !holdRenderer && !landNow && (phase === "pulse" || phase === "gate");
   const inRoom = !holdRenderer && phase !== "pulse" && phase !== "gate";
+  const showModernWorkstation = inRoom && phase !== "intro" && !webglFailed && mathEnabled;
 
   return (
     <div
@@ -157,10 +161,16 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
     >
       {holdRenderer ? <WarmupShell /> : null}
       {showFirstPage && <FirstPage />}
-      {inRoom && !webglFailed && <Stage />}
-      {inRoom && webglFailed && <Fallback />}
-      {inRoom && !webglFailed && <InstrumentHud search={routeSearch} />}
-      {landNow && inRoom && <CloseRail search={routeSearch} />}
+      {showModernWorkstation ? (
+        <CompassWorkstation stage={<Stage />} />
+      ) : (
+        <>
+          {inRoom && !webglFailed && <Stage />}
+          {inRoom && webglFailed && <Fallback />}
+          {inRoom && !webglFailed && <InstrumentHud search={routeSearch} />}
+          {landNow && inRoom && <CloseRail search={routeSearch} />}
+        </>
+      )}
     </div>
   );
 }

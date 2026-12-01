@@ -1,0 +1,470 @@
+.dragon-app {
+  min-height: 100dvh;
+  background: #060d14;
+}
+.dragon-header {
+  min-height: 70px;
+  height: auto;
+  gap: 20px;
+}
+.dragon-header-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dragon-header-links a {
+  min-height: 44px;
+}
+.dragon-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--m-gold);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.dragon-heading {
+  max-width: 1600px;
+  margin: auto;
+  padding: 30px 32px 25px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.dragon-eyebrow {
+  margin: 0 0 10px;
+  color: var(--m-cyan);
+  font:
+    600 11px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.18em;
+}
+.dragon-heading h1 {
+  font-size: clamp(26px, 3.1vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+}
+.dragon-heading > div > p:last-child {
+  color: var(--m-muted);
+  font-size: 15px;
+  margin: 0;
+}
+.dragon-mode {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--m-line);
+  border-radius: 8px;
+  background: #0d1821;
+  flex-shrink: 0;
+}
+.dragon-mode button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--m-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dragon-mode button[aria-pressed="true"] {
+  background: #17343d;
+  color: #c9f4f5;
+  border-color: #3c7883;
+}
+.dragon-workspace {
+  max-width: 1600px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  padding: 0 32px 32px;
+  gap: 22px;
+  align-items: start;
+}
+.dragon-stage-panel {
+  min-width: 0;
+  background: #030810;
+  border: 1px solid var(--m-line);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.dragon-stage {
+  position: relative;
+  width: 100%;
+  height: min(72vw, calc(100dvh - 300px));
+  min-height: 420px;
+  background: #02070d;
+}
+.dragon-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dragon-stage > div {
+  width: 100%;
+  height: 100%;
+}
+.dragon-stage canvas {
+  display: block;
+  touch-action: none;
+}
+.dragon-stage-caption {
+  min-height: 58px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--m-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.dragon-stage-caption p {
+  margin: 0;
+  color: var(--m-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dragon-stage-caption a,
+.dragon-stage-caption button {
+  color: #b5e9e9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  min-height: 36px;
+  flex-shrink: 0;
+}
+.dragon-inspector {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--m-line);
+  border-radius: 9px;
+  background: #0b151e;
+  font-size: 14px;
+}
+.dragon-inspector-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--m-line);
+}
+.dragon-inspector-title > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d6e6ed;
+}
+.dragon-inspector-title button {
+  color: var(--m-muted);
+  min-width: 32px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+}
+.dragon-boundaries {
+  margin: 22px 0;
+  display: grid;
+  gap: 13px;
+}
+.dragon-boundaries > div {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.dragon-boundaries dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #b7cad5;
+}
+.dragon-boundaries dd {
+  margin: 0;
+  color: #e1eff5;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.dragon-key {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dragon-key-earth {
+  background: #73d8dd;
+}
+.dragon-key-shell {
+  background: #b7a2ff;
+}
+.dragon-equation {
+  padding: 13px 10px;
+  background: #152630;
+  border: 1px solid #294652;
+  border-radius: 5px;
+  color: #aee7e8;
+  text-align: center;
+  font:
+    15px "IBM Plex Mono",
+    monospace;
+  margin: 0 0 12px;
+}
+.dragon-small {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--m-muted);
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.dragon-artwork-intro {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--m-line);
+}
+.dragon-inspector h2 {
+  margin: 0 0 12px;
+  color: #d6e6ed;
+  font-size: 14px;
+  font-weight: 500;
+}
+.dragon-artwork-intro > p:not(.dragon-small) {
+  color: var(--m-muted);
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+.dragon-artwork-intro .math-tour-trigger {
+  min-height: 44px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.dragon-controls {
+  border-top: 1px solid var(--m-line);
+  padding-top: 19px;
+  margin-top: 22px;
+}
+.dragon-range {
+  margin: 17px 0 12px;
+}
+.dragon-range > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 5px;
+}
+.dragon-range label {
+  color: #c6d6df;
+  font-size: 13px;
+}
+.dragon-range output {
+  color: var(--m-cyan);
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.dragon-range input {
+  width: 100%;
+  accent-color: #73d8dd;
+  cursor: pointer;
+  height: 30px;
+}
+.dragon-mode-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 13px 0 16px;
+}
+.dragon-mode-presets button {
+  border: 1px solid #304652;
+  border-radius: 5px;
+  color: var(--m-muted);
+  padding: 6px 8px;
+  min-height: 36px;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.dragon-mode-presets button[aria-pressed="true"] {
+  background: #153b45;
+  border-color: #65c7cb;
+  color: #c5f5f6;
+}
+.dragon-layer-controls {
+  border: 0;
+  padding: 16px 0 0;
+  margin: 20px 0 0;
+  border-top: 1px solid var(--m-line);
+}
+.dragon-layer-controls legend {
+  padding: 0;
+  font-size: 13px;
+  color: #c6d6df;
+}
+.dragon-layer-controls label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  color: #b8cbd5;
+  font-size: 13px;
+}
+.dragon-layer-controls input {
+  width: 16px;
+  height: 16px;
+  accent-color: #73d8dd;
+}
+.dragon-bounds-status {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  margin-top: 18px;
+  color: #99daca;
+  font-size: 12px;
+}
+.dragon-bounds-status svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.dragon-source-note {
+  border-top: 1px solid var(--m-line);
+  padding-top: 16px;
+  margin-top: 23px;
+  color: #8ba4b3;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.dragon-source-note p {
+  margin: 0 0 10px;
+}
+.dragon-source-note a {
+  color: #a4d8df;
+  text-underline-offset: 4px;
+}
+.dragon-unavailable {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: var(--m-muted);
+  text-align: center;
+  padding: 24px;
+}
+.dragon-context-notice {
+  padding: 12px 18px;
+  margin: 0;
+  color: #dbb98b;
+  font-size: 13px;
+}
+.dragon-context-notice button {
+  color: #b5e9e9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .dragon-workspace {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    gap: 16px;
+    padding: 0 20px 24px;
+  }
+  .dragon-heading {
+    padding: 25px 20px 20px;
+  }
+  .dragon-stage {
+    height: min(64vw, calc(100dvh - 340px));
+    min-height: 400px;
+  }
+  .dragon-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .dragon-header {
+    padding: 13px 18px;
+  }
+  .dragon-header-links {
+    gap: 0;
+  }
+  .dragon-header-links .math-quiet {
+    display: none;
+  }
+  .dragon-current {
+    font-size: 13px;
+    padding-right: 0;
+  }
+  .dragon-header .math-brand {
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+  .dragon-header .math-logo {
+    width: 33px;
+    height: 33px;
+  }
+  .dragon-heading {
+    padding: 23px 18px 18px;
+  }
+  .dragon-heading h1 {
+    font-size: 29px;
+  }
+  .dragon-heading > div > p:last-child {
+    font-size: 14px;
+    max-width: 32rem;
+  }
+  .dragon-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px 24px;
+    gap: 16px;
+  }
+  .dragon-stage {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  .dragon-inspector {
+    padding: 20px;
+  }
+  .dragon-stage-caption {
+    align-items: flex-start;
+    padding: 12px;
+    gap: 12px;
+  }
+  .dragon-stage-caption p {
+    font-size: 12px;
+  }
+  .dragon-stage-caption a,
+  .dragon-stage-caption button {
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .dragon-mode {
+    width: 100%;
+  }
+  .dragon-mode button {
+    flex: 1;
+  }
+  .dragon-mode-presets button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .dragon-layer-controls label {
+    min-height: 44px;
+  }
+  .dragon-range input {
+    height: 38px;
+  }
+}

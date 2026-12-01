@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DragonRouteImport } from './routes/dragon'
 import { Route as EnvironmentRouteImport } from './routes/environment'
 import { Route as MathRouteImport } from './routes/math'
 import { Route as ResearchRouteImport } from './routes/research'
@@ -17,6 +18,11 @@ import { Route as ResearchRouteImport } from './routes/research'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DragonRoute = DragonRouteImport.update({
+  id: '/dragon',
+  path: '/dragon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnvironmentRoute = EnvironmentRouteImport.update({
@@ -37,12 +43,14 @@ const ResearchRoute = ResearchRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dragon': typeof DragonRoute
   '/environment': typeof EnvironmentRoute
   '/math': typeof MathRoute
   '/research': typeof ResearchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dragon': typeof DragonRoute
   '/environment': typeof EnvironmentRoute
   '/math': typeof MathRoute
   '/research': typeof ResearchRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dragon': typeof DragonRoute
   '/environment': typeof EnvironmentRoute
   '/math': typeof MathRoute
   '/research': typeof ResearchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/environment' | '/math' | '/research'
+  fullPaths: '/' | '/dragon' | '/environment' | '/math' | '/research'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/environment' | '/math' | '/research'
-  id: '__root__' | '/' | '/environment' | '/math' | '/research'
+  to: '/' | '/dragon' | '/environment' | '/math' | '/research'
+  id: '__root__' | '/' | '/dragon' | '/environment' | '/math' | '/research'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DragonRoute: typeof DragonRoute
   EnvironmentRoute: typeof EnvironmentRoute
   MathRoute: typeof MathRoute
   ResearchRoute: typeof ResearchRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dragon': {
+      id: '/dragon'
+      path: '/dragon'
+      fullPath: '/dragon'
+      preLoaderRoute: typeof DragonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/environment': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DragonRoute: DragonRoute,
   EnvironmentRoute: EnvironmentRoute,
   MathRoute: MathRoute,
   ResearchRoute: ResearchRoute,

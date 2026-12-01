@@ -1,11 +1,22 @@
-import { useMemo, type ReactNode } from "react";
-import { Orbit, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Square } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Orbit,
+  Pause,
+  Play,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Square,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
 import {
   DRAGON_MOVEMENTS,
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
   formatSequenceTime,
+  MOVEMENT_DURATION_SEC,
 } from "@/lib/instrument/dragon-sequence.ts";
 import { evaluateActiveCdissHopf, useMathDrive } from "@/lib/instrument/math-drive.ts";
 import "../math/math.css";
@@ -14,6 +25,10 @@ const RAD_TO_DEG = 180 / Math.PI;
 const DEG_TO_RAD = Math.PI / 180;
 
 export function CompassWorkstation({ stage }: { stage: ReactNode }) {
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeTrackRef = useRef<number>(-1);
+
   const dragonVisible = useMathDrive((s) => s.dragonVisible);
   const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
   const sequenceTimeSec = useMathDrive((s) => s.sequenceTimeSec);
@@ -46,6 +61,42 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
+  // Synchronize spoken Bhagavad Gita × Yoga Nidra voiceover MP3 with the live 11:11 algorithmic dragon
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.preload = "auto";
+    }
+    const audio = audioRef.current;
+    if (!sequencePlaying || !voiceEnabled) {
+      audio.pause();
+      return;
+    }
+    const mIdx = seqFrame.movement.index;
+    const localSec = Math.max(0, sequenceTimeSec - mIdx * MOVEMENT_DURATION_SEC);
+    const num = String(mIdx + 1).padStart(2, "0");
+    if (activeTrackRef.current !== mIdx) {
+      activeTrackRef.current = mIdx;
+      audio.src = `/compass-views/voice/dragon-${num}.mp3`;
+      audio.currentTime = localSec;
+      void audio.play().catch(() => {});
+    } else {
+      if (Math.abs(audio.currentTime - localSec) > 1.2) {
+        audio.currentTime = localSec;
+      }
+      if (audio.paused) {
+        void audio.play().catch(() => {});
+      }
+    }
+  }, [seqFrame.movement.index, sequencePlaying, sequenceTimeSec, voiceEnabled]);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+    };
+  }, []);
+
   const resetAll = () => {
     focusSkillVertex(0);
     setGamma(0);
@@ -74,7 +125,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             type="button"
             className="math-tour-trigger"
             onClick={toggleSequence}
-            title="Play or pause the deterministic 11:11 (671s) algorithmic Hopf Dragon choreography"
+            title="Play or pause the deterministic 11:11 (671s) algorithmic Hopf Dragon choreography with Yoga Nidra voiceover"
           >
             {sequencePlaying ? <Pause size={14} /> : <Play size={14} />}
             <span>
@@ -82,6 +133,16 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                 ? `Pause 11:11 · ${formatSequenceTime(sequenceTimeSec)}`
                 : "Play 11:11 Dragon"}
             </span>
+          </button>
+          <button
+            type="button"
+            className={voiceEnabled ? "math-secondary" : "math-quiet"}
+            onClick={() => setVoiceEnabled((v) => !v)}
+            aria-pressed={voiceEnabled}
+            title="Toggle Bhagavad Gita × Yoga Nidra voiceover narration"
+          >
+            {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <span>{voiceEnabled ? "Voice · On" : "Voice · Off"}</span>
           </button>
           <button
             type="button"

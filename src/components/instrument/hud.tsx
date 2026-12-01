@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { FormationPanel } from "@/components/instrument/formation-panel.tsx";
 import { InstrumentInspect } from "@/components/instrument/inspect.tsx";
@@ -11,9 +11,10 @@ import {
   WORLDS,
   type WorldId,
 } from "@/lib/instrument/cosmology.ts";
+import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
 import { formCaption } from "@/lib/instrument/formation.ts";
 import { isFunnelChamberCell, type FunnelSearch } from "@/lib/instrument/funnel.ts";
-import { evaluateFunnelMath, useMathDrive } from "@/lib/instrument/math-drive.ts";
+import { evaluateActiveCdissHopf, useMathDrive } from "@/lib/instrument/math-drive.ts";
 import { remainderOpen } from "@/lib/instrument/remainder.ts";
 import {
   TABLE_LEVELS,
@@ -30,9 +31,9 @@ import {
   selfHeld,
   useInstrument,
 } from "@/lib/instrument/store.ts";
-import { KELVIN_SNAPSHOTS, type KelvinSnapshotId } from "@/lib/math/local-chart.ts";
 
-const KELVIN_ORDER: KelvinSnapshotId[] = ["h1-064", "h1-080", "h4-080"];
+const RAD_TO_DEG = 180 / Math.PI;
+const DEG_TO_RAD = Math.PI / 180;
 
 const chip =
   "h-11 shrink-0 rounded-full border border-paper/20 bg-void/40 px-3 font-display text-xs uppercase tracking-wider text-paper";
@@ -64,29 +65,29 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
   const committed = useInstrument((s) => s.committed);
   const goldAttested = useInstrument((s) => s.goldAttested);
   const mathEnabled = useMathDrive((s) => s.enabled);
-  const serrinGauge = useMathDrive((s) => s.serrinGauge);
-  const kelvinSnapshot = useMathDrive((s) => s.kelvinSnapshot);
-  const kelvinPlaying = useMathDrive((s) => s.kelvinPlaying);
-  const lunarSynced = useMathDrive((s) => s.lunarSynced);
+  const theta = useMathDrive((s) => s.theta);
+  const phi = useMathDrive((s) => s.phi);
+  const gamma = useMathDrive((s) => s.gamma);
+  const chordThreshold = useMathDrive((s) => s.chordThreshold);
+  const holonomyLoopActive = useMathDrive((s) => s.holonomyLoopActive);
   const toggleMath = useMathDrive((s) => s.toggle);
-  const setSerrinGauge = useMathDrive((s) => s.setSerrinGauge);
-  const setKelvinSnapshot = useMathDrive((s) => s.setKelvinSnapshot);
-  const toggleKelvinPlaying = useMathDrive((s) => s.toggleKelvinPlaying);
-  const syncToLiveLunarTide = useMathDrive((s) => s.syncToLiveLunarTide);
+  const setTheta = useMathDrive((s) => s.setTheta);
+  const setPhi = useMathDrive((s) => s.setPhi);
+  const setGamma = useMathDrive((s) => s.setGamma);
+  const setChordThreshold = useMathDrive((s) => s.setChordThreshold);
+  const focusSkillVertex = useMathDrive((s) => s.focusSkillVertex);
+  const startHolonomyLoop = useMathDrive((s) => s.startHolonomyLoop);
+  const stopHolonomyLoop = useMathDrive((s) => s.stopHolonomyLoop);
   void tick;
 
-  const funnelMath = useMemo(() => evaluateFunnelMath(serrinGauge), [serrinGauge]);
-  const activeKelvin = KELVIN_SNAPSHOTS[kelvinSnapshot];
-
-  useEffect(() => {
-    if (!mathEnabled || !kelvinPlaying) return;
-    const id = window.setInterval(() => {
-      const current = useMathDrive.getState().kelvinSnapshot;
-      const next = KELVIN_ORDER[(KELVIN_ORDER.indexOf(current) + 1) % KELVIN_ORDER.length]!;
-      useMathDrive.setState({ kelvinSnapshot: next });
-    }, 2600);
-    return () => window.clearInterval(id);
-  }, [mathEnabled, kelvinPlaying]);
+  const cdissSnap = useMemo(
+    () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold),
+    [theta, phi, gamma, chordThreshold],
+  );
+  const activeSkillSet = useMemo(
+    () => new Set(cdissSnap.activeVertexIndices),
+    [cdissSnap.activeVertexIndices],
+  );
 
   const ending = currentEnding();
   const carry = currentCarry();
@@ -333,157 +334,225 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
       {mathEnabled && !wellOpen && !chamber ? (
         <div
           data-testid="math-drive-bar"
-          className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border border-emerald-400/25 bg-void/85 px-3.5 py-2 font-mono text-[0.65rem] text-paper/90 shadow-lg backdrop-blur-md"
+          className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 mx-auto flex max-w-6xl flex-col gap-2 rounded-2xl border border-cyan-400/20 bg-[#050a14]/90 px-3.5 py-2.5 font-mono text-[0.64rem] text-paper/90 shadow-lg backdrop-blur-md"
         >
-          <div className="flex flex-wrap items-center gap-2.5">
-            <label className="flex items-center gap-1.5 text-paper/80">
-              <span className="uppercase tracking-wider text-emerald-300/95">Serrin a</span>
-              <input
-                type="range"
-                min={-2.5}
-                max={2.5}
-                step={0.05}
-                value={serrinGauge}
-                onChange={(e) => setSerrinGauge(Number(e.target.value))}
-                aria-label="Serrin harmonic pressure gauge a"
-                className="h-1 w-24 cursor-pointer accent-emerald-400"
-              />
-              <span className="w-11 tabular-nums text-paper">
-                {serrinGauge >= 0 ? "+" : ""}
-                {serrinGauge.toFixed(2)}
-              </span>
-            </label>
+          {/* Row 1: Exact Hopf (θ, φ, γ), Chordability threshold τ, and single-pass Holonomy Loop */}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <label
+                className="flex items-center gap-1.5 text-paper/80"
+                title="Polar latitude θ on S² — determines exact Hopf holonomy Ω(θ) = π(1 − cos θ)"
+              >
+                <span className="uppercase tracking-wider text-cyan-300">θ Lat</span>
+                <input
+                  type="range"
+                  min={12}
+                  max={168}
+                  step={1}
+                  value={Math.round(theta * RAD_TO_DEG)}
+                  onChange={(e) => setTheta(Number(e.target.value) * DEG_TO_RAD)}
+                  aria-label="Polar latitude theta in degrees"
+                  className="h-1 w-20 cursor-pointer accent-cyan-400"
+                />
+                <span className="w-8 tabular-nums text-paper">{Math.round(theta * RAD_TO_DEG)}°</span>
+              </label>
 
-            <button
-              type="button"
-              onClick={syncToLiveLunarTide}
-              className={
-                lunarSynced
-                  ? "rounded-full border border-sky-300/60 bg-sky-400/20 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-sky-100"
-                  : "rounded-full border border-paper/20 bg-void/60 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-paper/80 hover:border-paper/40"
-              }
-              title="Set Serrin gauge a from live Moon-Sun spring-tide ephemeris"
-            >
-              {lunarSynced ? "Moon–Sun Live" : "Moon–Sun tide"}
-            </button>
+              <label
+                className="flex items-center gap-1.5 text-paper/80"
+                title="Azimuth φ on S² — steers the state vector across the 12 icosahedral skill vertices"
+              >
+                <span className="uppercase tracking-wider text-cyan-300">φ Az</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={360}
+                  step={1}
+                  value={Math.round(phi * RAD_TO_DEG)}
+                  onChange={(e) => setPhi(Number(e.target.value) * DEG_TO_RAD)}
+                  aria-label="Azimuth phi in degrees"
+                  className="h-1 w-20 cursor-pointer accent-cyan-400"
+                />
+                <span className="w-8 tabular-nums text-paper">{Math.round(phi * RAD_TO_DEG)}°</span>
+              </label>
 
-            <div className="flex flex-wrap items-center gap-1">
+              <label
+                className="flex items-center gap-1.5 text-paper/80"
+                title="U(1) Hopf fiber gauge γ — moves the gold bead along the S¹ fiber while base point n ∈ S² stays fixed"
+              >
+                <span className="uppercase tracking-wider text-amber-300">γ Fiber</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={360}
+                  step={1}
+                  value={Math.round(gamma * RAD_TO_DEG)}
+                  onChange={(e) => setGamma(Number(e.target.value) * DEG_TO_RAD)}
+                  aria-label="Hopf fiber gauge gamma in degrees"
+                  className="h-1 w-20 cursor-pointer accent-amber-400"
+                />
+                <span className="w-8 tabular-nums text-paper">{Math.round(gamma * RAD_TO_DEG)}°</span>
+              </label>
+
+              <label
+                className="flex items-center gap-1.5 text-paper/80"
+                title="Minimum cosine projection ⟨n, v_k⟩ required to activate a skill vertex and its icosahedral chords"
+              >
+                <span className="uppercase tracking-wider text-emerald-300">Chord τ</span>
+                <input
+                  type="range"
+                  min={0.15}
+                  max={0.65}
+                  step={0.01}
+                  value={chordThreshold}
+                  onChange={(e) => setChordThreshold(Number(e.target.value))}
+                  aria-label="Topological chord activation threshold"
+                  className="h-1 w-16 cursor-pointer accent-emerald-400"
+                />
+                <span className="w-8 tabular-nums text-paper">{chordThreshold.toFixed(2)}</span>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={toggleKelvinPlaying}
+                onClick={() => (holonomyLoopActive ? stopHolonomyLoop() : startHolonomyLoop())}
                 className={
-                  kelvinPlaying
-                    ? "rounded-full border border-emerald-300/60 bg-emerald-500/25 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-emerald-100"
-                    : "rounded-full border border-paper/20 bg-void/60 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-paper/85 hover:border-paper/40"
+                  holonomyLoopActive
+                    ? "rounded-full border border-amber-300/70 bg-amber-400/20 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-amber-100"
+                    : "rounded-full border border-paper/20 bg-void/60 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-paper/85 hover:border-amber-300/50"
                 }
+                title="Run one exact parallel-transport latitude loop and stop at Hopf holonomy Ω(θ) = π(1 − cos θ)"
               >
-                {kelvinPlaying ? "Pause M37" : "Play M37"}
+                {holonomyLoopActive ? "Stop Loop" : `Holonomy Loop · Ω ${cdissSnap.holonomyDeg.toFixed(0)}°`}
               </button>
-              {KELVIN_ORDER.map((id) => {
-                const snap = KELVIN_SNAPSHOTS[id];
-                const active = id === kelvinSnapshot;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setKelvinSnapshot(id)}
-                    className={
-                      active
-                        ? "rounded-full border border-emerald-300/60 bg-emerald-400/20 px-2 py-0.5 text-[0.6rem] tracking-wide text-emerald-100"
-                        : "rounded-full border border-paper/15 bg-void/40 px-2 py-0.5 text-[0.6rem] tracking-wide text-paper/65 hover:border-paper/35"
-                    }
-                    title={`${snap.label}: ${snap.ratioText}`}
-                  >
-                    {snap.label.replace(" t=", " ")} · {snap.residualPct.toFixed(1)}%
-                  </button>
-                );
-              })}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.63rem] text-paper/75">
-            <span title="Poisson identity Δp − 2Q = 0 holds identically for harmonic pressure">
-              Δp−2Q = 0
+          {/* Row 2: 12 Icosahedral Skill Vertices (click to steer state vector directly) */}
+          <div className="flex items-center gap-1 overflow-x-auto border-t border-paper/10 pt-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="mr-1 shrink-0 text-[0.58rem] uppercase tracking-wider text-paper/45">
+              12 Vertices
             </span>
-            <span title="Local Piola-harmonic tidal coupling integral">
-              ∫tr(SΠ°_harm) ={" "}
-              <strong className="font-medium tabular-nums text-paper">
-                {funnelMath.localPiolaIntegral >= 0 ? "+" : ""}
-                {funnelMath.localPiolaIntegral.toFixed(1)}
-              </strong>
-            </span>
-            <span className="text-emerald-300/95" title="Module 37 Theorem 102(a): 2:1 resist-vs-help asymmetry">
-              M ∈ [−12, +24]
-            </span>
-            <span className="text-rose-300/95" title={`True Frobenius tensor residual ${activeKelvin.ratioText}`}>
-              Rem {activeKelvin.residualPct.toFixed(1)}%
-            </span>
+            {SKILL_VERTICES.map((v) => {
+              const isNearest = v.index === cdissSnap.nearestVertex.index;
+              const isActive = activeSkillSet.has(v.index);
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => focusSkillVertex(v.index)}
+                  title={`${v.label} (v${v.index}) — ${v.domain}`}
+                  className={
+                    isNearest
+                      ? "shrink-0 rounded-full border border-cyan-300/75 bg-cyan-400/20 px-2 py-0.5 text-[0.58rem] tracking-wide text-cyan-100"
+                      : isActive
+                        ? "shrink-0 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-2 py-0.5 text-[0.58rem] tracking-wide text-emerald-100/90"
+                        : "shrink-0 rounded-full border border-paper/15 bg-void/40 px-2 py-0.5 text-[0.58rem] tracking-wide text-paper/55 hover:border-paper/35 hover:text-paper/85"
+                  }
+                >
+                  {v.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : null}
 
       {mathEnabled && !wellOpen && !chamber ? (
         <aside
-          aria-label="State vector telemetry"
-          className="pointer-events-none absolute right-3 top-20 z-10 hidden w-56 flex-col gap-2 rounded-xl border border-cyan-400/20 bg-[#050a14]/80 p-3 font-mono text-[0.62rem] text-paper/85 backdrop-blur-md lg:flex"
+          aria-label="CDISS and Hopf state vector telemetry"
+          className="pointer-events-none absolute right-3 top-20 z-10 hidden w-64 flex-col gap-2.5 rounded-xl border border-cyan-400/20 bg-[#050a14]/85 p-3 font-mono text-[0.62rem] text-paper/85 backdrop-blur-md lg:flex"
         >
-          <div className="flex items-center justify-between border-b border-cyan-400/15 pb-1.5">
-            <span className="uppercase tracking-[0.16em] text-cyan-300/95">State Vector</span>
-            <span className="tabular-nums text-paper/65">
-              θ {((Math.PI / 2 - Math.atan(serrinGauge * 0.68)) * (180 / Math.PI)).toFixed(1)}°
-            </span>
+          {/* Active Vertex & Domain */}
+          <div className="flex items-baseline justify-between border-b border-cyan-400/15 pb-1.5">
+            <div>
+              <p className="text-[0.55rem] uppercase tracking-[0.16em] text-cyan-300/90">
+                CDISS × Hopf State
+              </p>
+              <p className="text-xs font-medium text-paper">
+                {cdissSnap.nearestVertex.label}{" "}
+                <span className="text-[0.6rem] text-paper/50">v{cdissSnap.nearestVertex.index}</span>
+              </p>
+            </div>
+            <span className="text-[0.58rem] text-paper/55">{cdissSnap.nearestVertex.domain}</span>
           </div>
-          {[
-            {
-              label: "SERRIN a",
-              val: `${serrinGauge >= 0 ? "+" : ""}${serrinGauge.toFixed(2)}`,
-              pct: Math.min(100, Math.abs(serrinGauge / 2.5) * 100),
-              bar: serrinGauge >= 0 ? "bg-cyan-400" : "bg-violet-400",
-            },
-            {
-              label: "PIOLA ∫",
-              val: `${funnelMath.localPiolaIntegral >= 0 ? "+" : ""}${funnelMath.localPiolaIntegral.toFixed(1)}`,
-              pct: Math.min(100, (Math.abs(funnelMath.localPiolaIntegral) / 160) * 100),
-              bar: "bg-sky-400",
-            },
-            {
-              label: "RESIST +24",
-              val: "2.00×",
-              pct: 100,
-              bar: "bg-emerald-400",
-            },
-            {
-              label: "HELP −12",
-              val: "1.00×",
-              pct: 50,
-              bar: "bg-rose-400",
-            },
-            {
-              label: "KELVIN FIT",
-              val: `${(100 - activeKelvin.residualPct).toFixed(1)}%`,
-              pct: Math.max(0, 100 - activeKelvin.residualPct),
-              bar: "bg-emerald-300",
-            },
-            {
-              label: "RESIDUAL",
-              val: `${activeKelvin.residualPct.toFixed(1)}%`,
-              pct: Math.min(100, activeKelvin.residualPct * 4),
-              bar: "bg-rose-400",
-            },
-          ].map((row) => (
-            <div key={row.label} className="flex flex-col gap-0.5">
-              <div className="flex items-center justify-between text-[0.58rem] tracking-wider">
-                <span className="text-paper/60">{row.label}</span>
-                <span className="tabular-nums text-paper/90">{row.val}</span>
+
+          {/* Topological Chordability */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between text-[0.57rem] uppercase tracking-wider text-emerald-300/90">
+              <span>Topological Chordability</span>
+              <span className="tabular-nums text-paper/85">
+                {(cdissSnap.chordabilityRatio * 100).toFixed(0)}%
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1 text-center text-[0.58rem]">
+              <div className="rounded border border-paper/10 bg-void/60 py-1">
+                <div className="text-paper/45">V</div>
+                <div className="tabular-nums text-paper">{cdissSnap.activeVertexIndices.length}/12</div>
               </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-paper/10">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${row.bar}`}
-                  style={{ width: `${row.pct.toFixed(1)}%` }}
-                />
+              <div className="rounded border border-paper/10 bg-void/60 py-1">
+                <div className="text-paper/45">Chords</div>
+                <div className="tabular-nums text-emerald-300">{cdissSnap.activeEdges.length}/30</div>
+              </div>
+              <div className="rounded border border-paper/10 bg-void/60 py-1">
+                <div className="text-paper/45">Faces</div>
+                <div className="tabular-nums text-emerald-300">{cdissSnap.activeFaces.length}/20</div>
+              </div>
+              <div className="rounded border border-paper/10 bg-void/60 py-1">
+                <div className="text-paper/45">β₀</div>
+                <div className="tabular-nums text-paper">{cdissSnap.componentsBeta0}</div>
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Exact CDISS Metrics + Hopf Holonomy */}
+          <div className="flex flex-col gap-1.5 border-t border-paper/10 pt-2">
+            {[
+              {
+                label: "CDISS TV (vs balance)",
+                val: cdissSnap.cdissTV.toFixed(3),
+                pct: Math.min(100, cdissSnap.cdissTV * 100),
+                bar: "bg-cyan-400",
+              },
+              {
+                label: "CDISS √JS₂ (base-2)",
+                val: cdissSnap.cdissSqrtJS2.toFixed(3),
+                pct: Math.min(100, cdissSnap.cdissSqrtJS2 * 100),
+                bar: "bg-sky-400",
+              },
+              {
+                label: "HOPF HOLONOMY Ω(θ)",
+                val: `${cdissSnap.holonomyDeg.toFixed(1)}°`,
+                pct: Math.min(100, (cdissSnap.holonomyDeg / 360) * 100),
+                bar: "bg-amber-400",
+              },
+              {
+                label: "FIBER GAUGE γ (S² fixed)",
+                val: `${Math.round(gamma * RAD_TO_DEG)}°`,
+                pct: Math.min(100, ((gamma * RAD_TO_DEG) / 360) * 100),
+                bar: "bg-amber-300",
+              },
+            ].map((row) => (
+              <div key={row.label} className="flex flex-col gap-0.5">
+                <div className="flex items-center justify-between text-[0.57rem] tracking-wide">
+                  <span className="text-paper/60">{row.label}</span>
+                  <span className="tabular-nums text-paper/90">{row.val}</span>
+                </div>
+                <div className="h-1 w-full overflow-hidden rounded-full bg-paper/10">
+                  <div
+                    className={`h-full rounded-full transition-all duration-200 ${row.bar}`}
+                    style={{ width: `${row.pct.toFixed(1)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Constitutional Boundary */}
+          <div className="border-t border-paper/10 pt-1.5 text-[0.57rem] leading-relaxed text-paper/65">
+            <span className="uppercase tracking-wider text-amber-300/90">Constitution · </span>
+            {cdissSnap.constitutionalEvidence.label}
+          </div>
         </aside>
       ) : null}
 

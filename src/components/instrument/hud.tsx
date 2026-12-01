@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { FormationPanel } from "@/components/instrument/formation-panel.tsx";
 import { InstrumentInspect } from "@/components/instrument/inspect.tsx";
@@ -12,6 +13,7 @@ import {
 } from "@/lib/instrument/cosmology.ts";
 import { formCaption } from "@/lib/instrument/formation.ts";
 import { isFunnelChamberCell, type FunnelSearch } from "@/lib/instrument/funnel.ts";
+import { evaluateFunnelMath, useMathDrive } from "@/lib/instrument/math-drive.ts";
 import { remainderOpen } from "@/lib/instrument/remainder.ts";
 import {
   TABLE_LEVELS,
@@ -28,6 +30,9 @@ import {
   selfHeld,
   useInstrument,
 } from "@/lib/instrument/store.ts";
+import { KELVIN_SNAPSHOTS, type KelvinSnapshotId } from "@/lib/math/local-chart.ts";
+
+const KELVIN_ORDER: KelvinSnapshotId[] = ["h1-064", "h1-080", "h4-080"];
 
 const chip =
   "h-11 shrink-0 rounded-full border border-paper/20 bg-void/40 px-3 font-display text-xs uppercase tracking-wider text-paper";
@@ -58,7 +63,30 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
   const weatherMoving = useInstrument((s) => s.weatherMoving);
   const committed = useInstrument((s) => s.committed);
   const goldAttested = useInstrument((s) => s.goldAttested);
+  const mathEnabled = useMathDrive((s) => s.enabled);
+  const serrinGauge = useMathDrive((s) => s.serrinGauge);
+  const kelvinSnapshot = useMathDrive((s) => s.kelvinSnapshot);
+  const kelvinPlaying = useMathDrive((s) => s.kelvinPlaying);
+  const lunarSynced = useMathDrive((s) => s.lunarSynced);
+  const toggleMath = useMathDrive((s) => s.toggle);
+  const setSerrinGauge = useMathDrive((s) => s.setSerrinGauge);
+  const setKelvinSnapshot = useMathDrive((s) => s.setKelvinSnapshot);
+  const toggleKelvinPlaying = useMathDrive((s) => s.toggleKelvinPlaying);
+  const syncToLiveLunarTide = useMathDrive((s) => s.syncToLiveLunarTide);
   void tick;
+
+  const funnelMath = useMemo(() => evaluateFunnelMath(serrinGauge), [serrinGauge]);
+  const activeKelvin = KELVIN_SNAPSHOTS[kelvinSnapshot];
+
+  useEffect(() => {
+    if (!mathEnabled || !kelvinPlaying) return;
+    const id = window.setInterval(() => {
+      const current = useMathDrive.getState().kelvinSnapshot;
+      const next = KELVIN_ORDER[(KELVIN_ORDER.indexOf(current) + 1) % KELVIN_ORDER.length]!;
+      useMathDrive.setState({ kelvinSnapshot: next });
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [mathEnabled, kelvinPlaying]);
 
   const ending = currentEnding();
   const carry = currentCarry();
@@ -166,15 +194,28 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                 reduced={reduced}
                 world={world}
                 wellOpen={wellOpen}
+                mathEnabled={mathEnabled}
                 playCycle={playCycle}
                 pauseCycle={pauseCycle}
                 openWell={openWell}
                 setReducedMotion={setReducedMotion}
+                toggleMath={toggleMath}
               />
             </div>
           </details>
 
           <div className="hidden items-center gap-1.5 sm:flex">
+            <Button
+              className={
+                mathEnabled
+                  ? "shrink-0 border-emerald-400/50 bg-emerald-500/20 px-2.5 text-emerald-100"
+                  : "shrink-0 border-paper/20 bg-void/40 px-2.5 text-paper/75"
+              }
+              title="Drive the Hopf Funnel directly with verified Local Chart + Module 37 Kelvin math"
+              onClick={toggleMath}
+            >
+              {mathEnabled ? "Math · On" : "Math"}
+            </Button>
             <details className="relative shrink-0">
               <summary className={`${chip} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
                 Log
@@ -289,6 +330,98 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
         ) : null}
       </header>
 
+      {mathEnabled && !wellOpen && !chamber ? (
+        <div
+          data-testid="math-drive-bar"
+          className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border border-emerald-400/25 bg-void/85 px-3.5 py-2 font-mono text-[0.65rem] text-paper/90 shadow-lg backdrop-blur-md"
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="flex items-center gap-1.5 text-paper/80">
+              <span className="uppercase tracking-wider text-emerald-300/95">Serrin a</span>
+              <input
+                type="range"
+                min={-2.5}
+                max={2.5}
+                step={0.05}
+                value={serrinGauge}
+                onChange={(e) => setSerrinGauge(Number(e.target.value))}
+                aria-label="Serrin harmonic pressure gauge a"
+                className="h-1 w-24 cursor-pointer accent-emerald-400"
+              />
+              <span className="w-11 tabular-nums text-paper">
+                {serrinGauge >= 0 ? "+" : ""}
+                {serrinGauge.toFixed(2)}
+              </span>
+            </label>
+
+            <button
+              type="button"
+              onClick={syncToLiveLunarTide}
+              className={
+                lunarSynced
+                  ? "rounded-full border border-sky-300/60 bg-sky-400/20 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-sky-100"
+                  : "rounded-full border border-paper/20 bg-void/60 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-paper/80 hover:border-paper/40"
+              }
+              title="Set Serrin gauge a from live Moon-Sun spring-tide ephemeris"
+            >
+              {lunarSynced ? "Moon–Sun Live" : "Moon–Sun tide"}
+            </button>
+
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleKelvinPlaying}
+                className={
+                  kelvinPlaying
+                    ? "rounded-full border border-emerald-300/60 bg-emerald-500/25 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-emerald-100"
+                    : "rounded-full border border-paper/20 bg-void/60 px-2.5 py-0.5 text-[0.6rem] uppercase tracking-wider text-paper/85 hover:border-paper/40"
+                }
+              >
+                {kelvinPlaying ? "Pause M37" : "Play M37"}
+              </button>
+              {KELVIN_ORDER.map((id) => {
+                const snap = KELVIN_SNAPSHOTS[id];
+                const active = id === kelvinSnapshot;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setKelvinSnapshot(id)}
+                    className={
+                      active
+                        ? "rounded-full border border-emerald-300/60 bg-emerald-400/20 px-2 py-0.5 text-[0.6rem] tracking-wide text-emerald-100"
+                        : "rounded-full border border-paper/15 bg-void/40 px-2 py-0.5 text-[0.6rem] tracking-wide text-paper/65 hover:border-paper/35"
+                    }
+                    title={`${snap.label}: ${snap.ratioText}`}
+                  >
+                    {snap.label.replace(" t=", " ")} · {snap.residualPct.toFixed(1)}%
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[0.63rem] text-paper/75">
+            <span title="Poisson identity Δp − 2Q = 0 holds identically for harmonic pressure">
+              Δp−2Q = 0
+            </span>
+            <span title="Local Piola-harmonic tidal coupling integral">
+              ∫tr(SΠ°_harm) ={" "}
+              <strong className="font-medium tabular-nums text-paper">
+                {funnelMath.localPiolaIntegral >= 0 ? "+" : ""}
+                {funnelMath.localPiolaIntegral.toFixed(1)}
+              </strong>
+            </span>
+            <span className="text-emerald-300/95" title="Module 37 Theorem 102(a): 2:1 resist-vs-help asymmetry">
+              M ∈ [−12, +24]
+            </span>
+            <span className="text-rose-300/95" title={`True Frobenius tensor residual ${activeKelvin.ratioText}`}>
+              Rem {activeKelvin.residualPct.toFixed(1)}%
+            </span>
+          </div>
+        </div>
+      ) : null}
+
       {wellOpen ? (
         <div className="absolute right-3 top-16 z-20 max-h-[min(80dvh,calc(100dvh-5rem))] overflow-auto sm:right-4">
           <InstrumentInspect />
@@ -307,20 +440,24 @@ function MoreActions({
   reduced,
   world,
   wellOpen,
+  mathEnabled,
   playCycle,
   pauseCycle,
   openWell,
   setReducedMotion,
+  toggleMath,
 }: {
   log: string[];
   cyclePlaying: boolean;
   reduced: boolean;
   world: WorldId;
   wellOpen: boolean;
+  mathEnabled: boolean;
   playCycle: () => void;
   pauseCycle: () => void;
   openWell: () => void;
   setReducedMotion: (v: boolean) => void;
+  toggleMath: () => void;
 }) {
   return (
     <>
@@ -329,6 +466,16 @@ function MoreActions({
           <p key={i}>{line}</p>
         ))}
       </div>
+      <Button
+        className={
+          mathEnabled
+            ? "w-full border-emerald-400/50 bg-emerald-500/20 text-emerald-100"
+            : "w-full border-paper/20 bg-void/40 text-paper"
+        }
+        onClick={toggleMath}
+      >
+        {mathEnabled ? "Math Drive · On" : "Math Drive · Off"}
+      </Button>
       <Button
         className="w-full bg-void/40 text-paper border-paper/20"
         title="Tour of weather. Not a Yes."

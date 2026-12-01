@@ -37,6 +37,8 @@ import {
 import { TETRA } from "@/workshop/geometry.ts";
 import { fibreSafe, holonomyAngle, PI, state, stereographic } from "@/workshop/hopf.ts";
 import type { VertexId } from "@/workshop/types.ts";
+import { evaluateFunnelMath, useMathDrive } from "@/lib/instrument/math-drive.ts";
+import { KELVIN_SNAPSHOTS, type KelvinSnapshotId } from "@/lib/math/local-chart.ts";
 
 const WORLD_DRESS: Record<Exclude<WorldId, "C9">, "garden" | "forest" | "desert" | "core"> = {
   W1: "garden",
@@ -850,15 +852,125 @@ function CycleDriver() {
   return null;
 }
 
+/**
+ * Real-math overlay mounted directly onto the Ed. 01 Original Hopf Funnel core:
+ * - Serrin harmonic-pressure quadrupole shell (stretch driven by live gauge a)
+ * - Module 37 Theorem 102(a) 2:1 asymmetry: +24 emerald inward polar arrows (2×) vs -12 coral outward equatorial arrows (1×)
+ * - Kelvin-image reflected quadrupole + coral Frobenius tensor residual halo (12.1% / 3.7% / 9.6%)
+ */
+function FunnelMathOverlay({
+  serrinGauge,
+  kelvinSnapshot,
+}: {
+  serrinGauge: number;
+  kelvinSnapshot: KelvinSnapshotId;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const snap = KELVIN_SNAPSHOTS[kelvinSnapshot];
+  const resFrac = snap.residualPct / 100;
+  const r = 1.65;
+  const stretch = 1 + 0.16 * Math.tanh(serrinGauge * 0.75);
+  const squeeze = 1 / Math.sqrt(stretch);
+  const resistLen = r * 0.56;
+  const helpLen = r * 0.28;
+  const kelvinR = r * 1.18;
+  const residualR = kelvinR * (1 + 0.04 + resFrac * 0.95);
+  const eqAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+
+  useFrame((_, delta) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y += Math.min(delta, 0.05) * (0.14 + serrinGauge * 0.06);
+    }
+  });
+
+  return (
+    <group ref={groupRef} scale={3.1}>
+      {/* Serrin harmonic-pressure quadrupole shell (Δp_harm = 0) */}
+      <mesh scale={[stretch, squeeze, stretch]}>
+        <icosahedronGeometry args={[r, 2]} />
+        <meshBasicMaterial
+          color={serrinGauge >= 0 ? "#f2bb65" : "#b7a2ff"}
+          wireframe
+          transparent
+          opacity={0.32}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Module 37 Theorem 102(a): +24 RESIST / COMPRESS (emerald inward polar arrows, 2× length) */}
+      {[1, -1].map((sign) => (
+        <group key={`fr-${sign}`} position={[0, sign * (r * 1.05 + resistLen * 0.5), 0]}>
+          <mesh>
+            <cylinderGeometry args={[0.042, 0.042, resistLen, 12]} />
+            <meshBasicMaterial color="#5fd3a4" transparent opacity={0.95} />
+          </mesh>
+          <mesh
+            position={[0, -sign * (resistLen * 0.5 + 0.095), 0]}
+            rotation={[sign > 0 ? Math.PI : 0, 0, 0]}
+          >
+            <coneGeometry args={[0.12, 0.28, 14]} />
+            <meshBasicMaterial color="#5fd3a4" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Module 37 Theorem 102(a): -12 HELP / EXTEND (coral outward equatorial arrows, 1× length) */}
+      {eqAngles.map((ang, i) => {
+        const startR = r * 1.02 + helpLen * 0.5;
+        return (
+          <group
+            key={`fh-${i}`}
+            position={[Math.cos(ang) * startR, 0, Math.sin(ang) * startR]}
+            rotation={[0, -ang, -Math.PI / 2]}
+          >
+            <mesh>
+              <cylinderGeometry args={[0.032, 0.032, helpLen, 10]} />
+              <meshBasicMaterial color="#ef8a7c" transparent opacity={0.92} />
+            </mesh>
+            <mesh position={[0, helpLen * 0.5 + 0.075, 0]}>
+              <coneGeometry args={[0.09, 0.2, 12]} />
+              <meshBasicMaterial color="#ef8a7c" />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Kelvin-image reflected quadrupole shell */}
+      <mesh scale={[1.12, 0.82, 1.12]}>
+        <icosahedronGeometry args={[kelvinR, 2]} />
+        <meshBasicMaterial color="#5fd3a4" wireframe transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+
+      {/* Frobenius tensor residual halo (tracks H1 12.1% -> 3.7% / H4 9.6%) */}
+      <mesh scale={[1.12, 0.82, 1.12]}>
+        <icosahedronGeometry args={[residualR, 2]} />
+        <meshBasicMaterial
+          color="#ef8a7c"
+          wireframe
+          transparent
+          opacity={0.22 + resFrac * 1.65}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function InstrumentScene() {
   const phase = useInstrument((s) => s.phase);
   const beat = useInstrument((s) => s.beat);
   const world = useInstrument((s) => s.world);
   const reduced = useInstrument((s) => s.reducedMotion);
   const formStage = useInstrument((s) => s.formStage);
+  const mathEnabled = useMathDrive((s) => s.enabled);
+  const serrinGauge = useMathDrive((s) => s.serrinGauge);
+  const kelvinSnapshot = useMathDrive((s) => s.kelvinSnapshot);
   const intro = phase === "intro";
   const fill = intro && beat === "fibers" ? 1 : intro ? 0.38 : formStage === "idle" ? 0.22 : 0.12;
-  const spin = reduced ? 0 : 1.55;
+  // When Math Drive is active, Hopf fiber spin is driven directly by exact Serrin local Piola integral 8πaR³
+  const mathEval = useMemo(() => evaluateFunnelMath(serrinGauge), [serrinGauge]);
+  const mathSpin = Math.max(-3.2, Math.min(3.2, mathEval.localPiolaIntegral * 0.028));
+  const spin = reduced ? 0 : mathEnabled ? (Math.abs(mathSpin) < 0.18 ? 0.18 : mathSpin) : 1.55;
 
   return (
     <>
@@ -875,6 +987,9 @@ export function InstrumentScene() {
       {!intro && <CycleDriver />}
       <FiberFamily spin={spin} fill={fill} room={!intro} />
       <FiberFamily spin={-spin} fill={fill} room={!intro} size={2} />
+      {!intro && mathEnabled ? (
+        <FunnelMathOverlay serrinGauge={serrinGauge} kelvinSnapshot={kelvinSnapshot} />
+      ) : null}
       <EquatorialHalf invert={false}>
         <NestedWorlds
           handed={1}

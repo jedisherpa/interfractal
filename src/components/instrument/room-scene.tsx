@@ -328,11 +328,13 @@ function FiberFamily({
   fill,
   room,
   size = 1,
+  gossamer = false,
 }: {
   spin: number;
   fill: number;
   room: boolean;
   size?: number;
+  gossamer?: boolean;
 }) {
   const { upper, lower, materials } = useMemo(() => {
     const upperGroup = new THREE.Group();
@@ -379,19 +381,26 @@ function FiberFamily({
         raw.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
         true,
       );
-      // Smooth shaded Hopf ribbons with soft specular sheen.
-      const tubeR = 0.036 / size;
-      const geo = new THREE.TubeGeometry(curve, 112, tubeR, 12, true);
-      const col = i % 2 === 0 ? 0xf0ece2 : 0x72c6bc;
+      // Slimmer gossamer field streamlines in state-vector mode, full sculptural tubes otherwise.
+      const tubeR = (gossamer ? 0.014 : 0.036) / size;
+      const geo = new THREE.TubeGeometry(curve, 112, tubeR, 10, true);
+      const col = gossamer
+        ? i % 2 === 0
+          ? 0x4cc9d8
+          : 0x3b6e8c
+        : i % 2 === 0
+          ? 0xf0ece2
+          : 0x72c6bc;
       addMesh(geo, () =>
         new THREE.MeshStandardMaterial({
           color: col,
           emissive: col,
-          emissiveIntensity: 0.34,
-          roughness: 0.24,
+          emissiveIntensity: gossamer ? 0.55 : 0.34,
+          roughness: 0.22,
           metalness: 0.14,
           transparent: true,
-          opacity: 0.9,
+          opacity: gossamer ? 0.22 : 0.9,
+          depthWrite: !gossamer,
         }),
       );
     }
@@ -407,19 +416,20 @@ function FiberFamily({
           linked.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
           true,
         );
-        const geo = new THREE.TubeGeometry(curve, 128, 0.062, 14, true);
+        const geo = new THREE.TubeGeometry(curve, 128, gossamer ? 0.024 : 0.062, 12, true);
         addMesh(
           geo,
           () =>
             new THREE.MeshStandardMaterial({
               color: spec.color,
               emissive: spec.color,
-              emissiveIntensity: 0.55,
+              emissiveIntensity: gossamer ? 0.8 : 0.55,
               roughness: 0.18,
               metalness: 0.18,
               transparent: true,
-              opacity: 0.96,
-              depthTest: false,
+              opacity: gossamer ? 0.52 : 0.96,
+              depthTest: !gossamer ? false : true,
+              depthWrite: !gossamer,
             }),
           { link: true },
         );
@@ -427,18 +437,18 @@ function FiberFamily({
       try {
         const ghost = stereographic(state(PI / 3, 0, 0));
         const live = stereographic(state(PI / 3, 0, holonomyAngle(PI / 3)));
-        const ghostGeo = new THREE.SphereGeometry(0.11, 24, 24);
+        const ghostGeo = new THREE.SphereGeometry(gossamer ? 0.065 : 0.11, 20, 20);
         addMesh(
           ghostGeo,
           () =>
             new THREE.MeshStandardMaterial({
               color: 0xe2dccb,
               emissive: 0xe2dccb,
-              emissiveIntensity: 0.45,
+              emissiveIntensity: 0.55,
               roughness: 0.2,
               metalness: 0.1,
               transparent: true,
-              opacity: 1,
+              opacity: gossamer ? 0.7 : 1,
               depthTest: false,
             }),
           { bead: true },
@@ -447,18 +457,18 @@ function FiberFamily({
         const ghostMirror = lowerGroup.children.at(-1) as THREE.Mesh;
         ghostBead.position.set(ghost[0], ghost[1], ghost[2]);
         ghostMirror.position.copy(ghostBead.position);
-        const liveGeo = new THREE.SphereGeometry(0.14, 24, 24);
+        const liveGeo = new THREE.SphereGeometry(gossamer ? 0.08 : 0.14, 20, 20);
         addMesh(
           liveGeo,
           () =>
             new THREE.MeshStandardMaterial({
               color: 0x56dcd4,
               emissive: 0x56dcd4,
-              emissiveIntensity: 0.6,
+              emissiveIntensity: 0.75,
               roughness: 0.18,
               metalness: 0.15,
               transparent: true,
-              opacity: 1,
+              opacity: gossamer ? 0.85 : 1,
               depthTest: false,
             }),
           { bead: true },
@@ -472,7 +482,7 @@ function FiberFamily({
       }
     }
     return { upper: upperGroup, lower: lowerGroup, materials: mats };
-  }, [size]);
+  }, [size, gossamer]);
   const grow = useRef(5.52 * size);
   const upperScale = useRef(5.52 * size);
   const lowerScale = useRef(5.52 * size);
@@ -497,16 +507,21 @@ function FiberFamily({
     }
     materials.forEach(({ upper: upperMat, lower: lowerMat, link, bead, index }) => {
       if (bead) {
-        setOpacityIfChanged(upperMat, 1);
-        setOpacityIfChanged(lowerMat, OTHER_HALF_OPACITY);
+        setOpacityIfChanged(upperMat, gossamer ? 0.8 : 1);
+        setOpacityIfChanged(lowerMat, (gossamer ? 0.8 : 1) * OTHER_HALF_OPACITY);
         return;
       }
       if (link) {
-        setOpacityIfChanged(upperMat, 0.95);
-        setOpacityIfChanged(lowerMat, 0.95 * OTHER_HALF_OPACITY);
+        const linkOp = gossamer ? 0.48 : 0.95;
+        setOpacityIfChanged(upperMat, linkOp);
+        setOpacityIfChanged(lowerMat, linkOp * OTHER_HALF_OPACITY);
         return;
       }
-      const baseOpacity = forming ? 0.07 + (index % 2) * 0.03 : 0.55 + fill * 0.4 + (index % 2) * 0.08;
+      const baseOpacity = gossamer
+        ? 0.16 + (index % 2) * 0.06
+        : forming
+          ? 0.07 + (index % 2) * 0.03
+          : 0.55 + fill * 0.4 + (index % 2) * 0.08;
       setOpacityIfChanged(upperMat, baseOpacity);
       setOpacityIfChanged(lowerMat, baseOpacity * OTHER_HALF_OPACITY);
     });
@@ -915,10 +930,12 @@ function makeFresnelMaterial(colorHex: string, rimHex: string, opacity: number, 
 }
 
 /**
- * Smooth, high-contrast graphic 3D sculpture inside the Hopf Funnel throat:
- *  - Fresnel-lit Serrin harmonic-pressure quadrupole membrane (Δp_harm = 0) + crisp contour rings
- *  - Sculpted Module 37 Theorem 102(a) +24 emerald inward polar resist vs -12 coral outward equatorial help arrows
- *  - Smooth Kelvin-image reflected glass shell + damped Frobenius residual halo & gauge ring
+ * CDISS-style precision State Vector Visualization driven by real Local Chart + Module 37 math:
+ *  - Crystal dark-glass state sphere + 3-axis coordinate reticle + equatorial degree ticks
+ *  - Hero live State Vector (origin core, luminous shaft, precision needle tip, 72-pt orbital trail,
+ *    and orthogonal equatorial drop-line + phase shadow projection) driven by Serrin a & Piola ∫
+ *  - Sleek Module 37 Theorem 102(a) +24 emerald inward polar vs -12 coral outward equatorial vectors
+ *  - Concentric Kelvin-image (#38e8a8) and damped Frobenius residual (#ff6e63) equatorial phase rings
  */
 function FunnelMathOverlay({
   serrinGauge,
@@ -927,70 +944,204 @@ function FunnelMathOverlay({
   serrinGauge: number;
   kelvinSnapshot: KelvinSnapshotId;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
+  const cageRef = useRef<THREE.Group>(null);
   const serrinRef = useRef<THREE.Group>(null);
   const residualRef = useRef<THREE.Group>(null);
+  const vecGroupRef = useRef<THREE.Group>(null);
+  const tipOrbRef = useRef<THREE.Mesh>(null);
+  const shadowDotRef = useRef<THREE.Mesh>(null);
   const polarRefs = useRef<(THREE.Group | null)[]>([null, null]);
   const eqRefs = useRef<(THREE.Group | null)[]>([null, null, null, null]);
 
   const snap = KELVIN_SNAPSHOTS[kelvinSnapshot];
   const targetResFrac = snap.residualPct / 100;
-  const r = 1.65;
-  const targetStretch = 1 + 0.18 * Math.tanh(serrinGauge * 0.75);
+  const r = 1.72;
+  const targetStretch = 1 + 0.14 * Math.tanh(serrinGauge * 0.75);
   const targetSqueeze = 1 / Math.sqrt(targetStretch);
-  const resistLen = r * 0.64;
-  const helpLen = r * 0.32;
-  const kelvinR = r * 1.2;
+  const resistLen = r * 0.56;
+  const helpLen = r * 0.28;
+  const kelvinR = r * 1.18;
   const eqAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
 
-  const serrinMat = useMemo(() => makeFresnelMaterial("#e8a848", "#ffe4a8", 0.52, 12.0), []);
-  const kelvinMat = useMemo(() => makeFresnelMaterial("#2bc48a", "#9fffe0", 0.34, 8.0), []);
-  const residualMat = useMemo(() => makeFresnelMaterial("#f06b60", "#ffc1b8", 0.44, 6.0), []);
+  // Crystal-clear cyan/indigo state sphere membrane (no murky fill)
+  const sphereMat = useMemo(() => makeFresnelMaterial("#143452", "#74e8ff", 0.34, 10.0), []);
+  const kelvinMat = useMemo(() => makeFresnelMaterial("#174e42", "#5ef0ba", 0.2, 6.0), []);
+
+  // Principal orthogonal axes + equatorial drop-line + orbital trajectory trail
+  const { axesObj, dropLineObj, trailObj, trailPositions, dropPositions } = useMemo(() => {
+    const axisLen = r * 1.38;
+    const axisPts = [
+      new THREE.Vector3(-axisLen, 0, 0), new THREE.Vector3(axisLen, 0, 0),
+      new THREE.Vector3(0, -axisLen, 0), new THREE.Vector3(0, axisLen, 0),
+      new THREE.Vector3(0, 0, -axisLen), new THREE.Vector3(0, 0, axisLen),
+    ];
+    const axisGeo = new THREE.BufferGeometry().setFromPoints(axisPts);
+    const axisMat = new THREE.LineBasicMaterial({
+      color: 0x3f7c99,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+    });
+    const axes = new THREE.LineSegments(axisGeo, axisMat);
+
+    // Drop-line: [tip -> equatorial shadow, origin -> equatorial shadow]
+    const dPos = new Float32Array(4 * 3);
+    const dGeo = new THREE.BufferGeometry();
+    dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+    const dMat = new THREE.LineBasicMaterial({
+      color: 0x62e5ff,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+    });
+    const drop = new THREE.LineSegments(dGeo, dMat);
+
+    // 72-point fading orbital phase trail
+    const trailCount = 72;
+    const tPos = new Float32Array(trailCount * 3);
+    const tCol = new Float32Array(trailCount * 3);
+    const headCol = new THREE.Color("#88f4ff");
+    const tailCol = new THREE.Color("#091a2e");
+    const tmpCol = new THREE.Color();
+    for (let i = 0; i < trailCount; i += 1) {
+      const f = i / (trailCount - 1);
+      tmpCol.lerpColors(tailCol, headCol, f * f);
+      tCol[i * 3] = tmpCol.r;
+      tCol[i * 3 + 1] = tmpCol.g;
+      tCol[i * 3 + 2] = tmpCol.b;
+    }
+    const tGeo = new THREE.BufferGeometry();
+    tGeo.setAttribute("position", new THREE.BufferAttribute(tPos, 3));
+    tGeo.setAttribute("color", new THREE.BufferAttribute(tCol, 3));
+    const tMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+    });
+    const trail = new THREE.Line(tGeo, tMat);
+
+    return {
+      axesObj: axes,
+      dropLineObj: drop,
+      trailObj: trail,
+      trailPositions: tPos,
+      dropPositions: dPos,
+    };
+  }, [r]);
 
   useEffect(() => {
     return () => {
-      serrinMat.dispose();
+      sphereMat.dispose();
       kelvinMat.dispose();
-      residualMat.dispose();
+      axesObj.geometry.dispose();
+      (axesObj.material as THREE.Material).dispose();
+      dropLineObj.geometry.dispose();
+      (dropLineObj.material as THREE.Material).dispose();
+      trailObj.geometry.dispose();
+      (trailObj.material as THREE.Material).dispose();
     };
-  }, [kelvinMat, residualMat, serrinMat]);
+  }, [axesObj, dropLineObj, kelvinMat, sphereMat, trailObj]);
 
   const smoothStretch = useRef(targetStretch);
   const smoothSqueeze = useRef(targetSqueeze);
   const smoothResFrac = useRef(targetResFrac);
-  const posColor = useMemo(() => new THREE.Color("#e8a848"), []);
-  const negColor = useMemo(() => new THREE.Color("#9e86ff"), []);
-  const posRim = useMemo(() => new THREE.Color("#ffe5ad"), []);
-  const negRim = useMemo(() => new THREE.Color("#dfd4ff"), []);
+  const phaseRef = useRef(0.65);
+  const smoothTheta = useRef(Math.PI / 2 - Math.atan(serrinGauge * 0.65));
+  const trailInit = useRef(false);
+  const upVec = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  const dirVec = useMemo(() => new THREE.Vector3(), []);
+  const quat = useMemo(() => new THREE.Quaternion(), []);
+  const posCol = useMemo(() => new THREE.Color("#143858"), []);
+  const negCol = useMemo(() => new THREE.Color("#291c52"), []);
+  const posRim = useMemo(() => new THREE.Color("#74e8ff"), []);
+  const negRim = useMemo(() => new THREE.Color("#c5a8ff"), []);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    if (groupRef.current) {
-      groupRef.current.rotation.y += dt * (0.14 + serrinGauge * 0.06);
+
+    // Slow precision instrument rotation of the outer Kelvin/M37 cage
+    if (cageRef.current) {
+      cageRef.current.rotation.y += dt * 0.06;
     }
 
-    // Smoothly damp Serrin quadrupole deformation & color polarity
+    // Smooth Serrin quadrupole deformation & polarity tint
     smoothStretch.current = THREE.MathUtils.damp(smoothStretch.current, targetStretch, 5.5, dt);
     smoothSqueeze.current = THREE.MathUtils.damp(smoothSqueeze.current, targetSqueeze, 5.5, dt);
     if (serrinRef.current) {
       serrinRef.current.scale.set(smoothStretch.current, smoothSqueeze.current, smoothStretch.current);
     }
-    const targetCol = serrinGauge >= 0 ? posColor : negColor;
-    const targetRim = serrinGauge >= 0 ? posRim : negRim;
-    (serrinMat.uniforms.uColor!.value as THREE.Color).lerp(targetCol, Math.min(1, dt * 6));
-    (serrinMat.uniforms.uRimColor!.value as THREE.Color).lerp(targetRim, Math.min(1, dt * 6));
+    (sphereMat.uniforms.uColor!.value as THREE.Color).lerp(
+      serrinGauge >= 0 ? posCol : negCol,
+      Math.min(1, dt * 6),
+    );
+    (sphereMat.uniforms.uRimColor!.value as THREE.Color).lerp(
+      serrinGauge >= 0 ? posRim : negRim,
+      Math.min(1, dt * 6),
+    );
 
-    // Smoothly damp Frobenius residual halo scale & glow intensity
+    // Smooth Frobenius residual gauge ring scale
     smoothResFrac.current = THREE.MathUtils.damp(smoothResFrac.current, targetResFrac, 4.5, dt);
     if (residualRef.current) {
-      const haloScale = 1 + 0.03 + smoothResFrac.current * 1.15;
+      const haloScale = 1 + 0.025 + smoothResFrac.current * 1.25;
       residualRef.current.scale.setScalar(haloScale);
     }
-    residualMat.uniforms.uOpacity!.value = 0.24 + smoothResFrac.current * 2.1;
 
-    // Subtle harmonic breathing along the +24 polar & -12 equatorial axes
-    const pulse = Math.sin(t * 2.2) * 0.045;
+    // Live State Vector kinematics: polar angle θ from Serrin gauge a, azimuthal precession φ from Piola ∫
+    const targetTheta = Math.PI / 2 - Math.atan(serrinGauge * 0.68);
+    smoothTheta.current = THREE.MathUtils.damp(smoothTheta.current, targetTheta, 5.5, dt);
+    const omega = (Math.abs(serrinGauge) < 0.08 ? 0.35 : serrinGauge * 0.85);
+    phaseRef.current += dt * omega;
+
+    const theta = smoothTheta.current;
+    const phi = phaseRef.current;
+    const vx = r * smoothStretch.current * Math.sin(theta) * Math.cos(phi);
+    const vy = r * smoothSqueeze.current * Math.cos(theta);
+    const vz = r * smoothStretch.current * Math.sin(theta) * Math.sin(phi);
+    const len = Math.hypot(vx, vy, vz);
+
+    if (vecGroupRef.current && len > 1e-4) {
+      dirVec.set(vx / len, vy / len, vz / len);
+      quat.setFromUnitVectors(upVec, dirVec);
+      vecGroupRef.current.quaternion.copy(quat);
+      vecGroupRef.current.scale.set(1, len / r, 1);
+    }
+    if (tipOrbRef.current) {
+      tipOrbRef.current.position.set(vx, vy, vz);
+    }
+    if (shadowDotRef.current) {
+      shadowDotRef.current.position.set(vx, 0, vz);
+    }
+
+    // Update orthogonal drop-line (tip -> equator shadow, origin -> equator shadow)
+    dropPositions[0] = vx; dropPositions[1] = vy; dropPositions[2] = vz;
+    dropPositions[3] = vx; dropPositions[4] = 0;  dropPositions[5] = vz;
+    dropPositions[6] = 0;  dropPositions[7] = 0;  dropPositions[8] = 0;
+    dropPositions[9] = vx; dropPositions[10] = 0; dropPositions[11] = vz;
+    dropLineObj.geometry.attributes.position!.needsUpdate = true;
+
+    // Update 72-point orbital trail
+    const trailCount = trailPositions.length / 3;
+    if (!trailInit.current) {
+      for (let i = 0; i < trailCount; i += 1) {
+        const backPhi = phi - (trailCount - 1 - i) * 0.035 * Math.sign(omega || 1);
+        trailPositions[i * 3] = r * smoothStretch.current * Math.sin(theta) * Math.cos(backPhi);
+        trailPositions[i * 3 + 1] = vy;
+        trailPositions[i * 3 + 2] = r * smoothStretch.current * Math.sin(theta) * Math.sin(backPhi);
+      }
+      trailInit.current = true;
+    } else {
+      trailPositions.copyWithin(0, 3);
+      const last = (trailCount - 1) * 3;
+      trailPositions[last] = vx;
+      trailPositions[last + 1] = vy;
+      trailPositions[last + 2] = vz;
+    }
+    trailObj.geometry.attributes.position!.needsUpdate = true;
+
+    // Subtle harmonic pulse on +24 / -12 Module 37 force needles
+    const pulse = Math.sin(t * 2.2) * 0.035;
     polarRefs.current.forEach((g, idx) => {
       if (!g) return;
       const sign = idx === 0 ? 1 : -1;
@@ -999,187 +1150,235 @@ function FunnelMathOverlay({
     eqRefs.current.forEach((g, idx) => {
       if (!g) return;
       const ang = eqAngles[idx]!;
-      const dist = r * smoothStretch.current + 0.12 + helpLen * 0.5 + pulse * 0.6;
+      const dist = r * smoothStretch.current + 0.14 + helpLen * 0.5 + pulse * 0.6;
       g.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
     });
   });
 
-  const accentHex = serrinGauge >= 0 ? "#ffd98a" : "#c9b8ff";
+  const rimAccent = serrinGauge >= 0 ? "#66e8ff" : "#c7abff";
 
   return (
-    <group ref={groupRef} scale={3.1}>
-      {/* Serrin harmonic-pressure quadrupole membrane (smooth Fresnel + latitude bands) */}
+    <group scale={3.15}>
+      {/* Principal 3D coordinate axes */}
+      <primitive object={axesObj} />
+
+      {/* Crystal dark-glass State Sphere + hairline precision reticle */}
       <group ref={serrinRef}>
-        <mesh material={serrinMat} renderOrder={2}>
+        <mesh material={sphereMat} renderOrder={2}>
           <sphereGeometry args={[r, 56, 36]} />
         </mesh>
-        {/* Crisp graphic equator + twin meridian contour ribbons */}
+        {/* Crisp equatorial ring */}
         <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={3}>
-          <torusGeometry args={[r * 1.006, 0.018, 12, 96]} />
-          <meshStandardMaterial
-            color={accentHex}
-            emissive={accentHex}
-            emissiveIntensity={0.75}
-            roughness={0.2}
-            metalness={0.2}
-          />
+          <torusGeometry args={[r * 1.004, 0.01, 12, 128]} />
+          <meshBasicMaterial color={rimAccent} transparent opacity={0.85} />
         </mesh>
+        {/* Twin precision meridian rings */}
         {[0, Math.PI / 2].map((rotY, i) => (
           <mesh key={`mer-${i}`} rotation={[0, rotY, 0]} renderOrder={3}>
-            <torusGeometry args={[r * 1.006, 0.012, 12, 96]} />
-            <meshStandardMaterial
-              color={accentHex}
-              emissive={accentHex}
-              emissiveIntensity={0.55}
-              roughness={0.25}
-              metalness={0.15}
-              transparent
-              opacity={0.78}
-            />
+            <torusGeometry args={[r * 1.004, 0.007, 10, 128]} />
+            <meshBasicMaterial color={rimAccent} transparent opacity={0.34} />
+          </mesh>
+        ))}
+        {/* Subtle ±45° latitude rings */}
+        {[0.7071, -0.7071].map((yFrac, i) => (
+          <mesh key={`lat-${i}`} position={[0, r * yFrac, 0]} rotation={[Math.PI / 2, 0, 0]} renderOrder={3}>
+            <torusGeometry args={[r * 0.7071, 0.005, 8, 96]} />
+            <meshBasicMaterial color="#5ab8d6" transparent opacity={0.22} />
           </mesh>
         ))}
       </group>
 
-      {/* Module 37 Theorem 102(a): +24 RESIST / COMPRESS (sculpted luminous emerald inward polar vectors, 2×) */}
-      {[1, -1].map((sign, idx) => (
-        <group
-          key={`fr-${sign}`}
-          ref={(el) => {
-            polarRefs.current[idx] = el;
-          }}
-          position={[0, sign * (r * targetSqueeze + 0.14 + resistLen * 0.5), 0]}
-        >
-          <mesh>
-            <cylinderGeometry args={[0.048, 0.048, resistLen, 24]} />
-            <meshStandardMaterial
-              color="#4be8ac"
-              emissive="#2ad494"
-              emissiveIntensity={0.72}
-              roughness={0.18}
-              metalness={0.2}
-            />
-          </mesh>
-          <mesh
-            position={[0, -sign * (resistLen * 0.5 + 0.13), 0]}
-            rotation={[sign > 0 ? Math.PI : 0, 0, 0]}
-          >
-            <coneGeometry args={[0.145, 0.34, 24]} />
-            <meshStandardMaterial
-              color="#6fffc7"
-              emissive="#32e09f"
-              emissiveIntensity={0.85}
-              roughness={0.16}
-              metalness={0.22}
-            />
-          </mesh>
-          {/* Glowing impact collar at the pole */}
-          <mesh
-            position={[0, -sign * (resistLen * 0.5 + 0.28), 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-          >
-            <torusGeometry args={[0.24, 0.016, 12, 48]} />
-            <meshStandardMaterial
-              color="#7dffcf"
-              emissive="#38e8a8"
-              emissiveIntensity={0.9}
-              roughness={0.15}
-            />
-          </mesh>
-        </group>
-      ))}
+      {/* Glowing Origin Node */}
+      <mesh renderOrder={8}>
+        <sphereGeometry args={[0.065, 20, 20]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh renderOrder={7}>
+        <sphereGeometry args={[0.13, 20, 20]} />
+        <meshBasicMaterial color="#62e5ff" transparent opacity={0.28} depthWrite={false} />
+      </mesh>
 
-      {/* Module 37 Theorem 102(a): -12 HELP / EXTEND (sculpted luminous coral outward equatorial vectors, 1×) */}
-      {eqAngles.map((ang, i) => {
-        const startR = r * targetStretch + 0.12 + helpLen * 0.5;
-        return (
-          <group
-            key={`fh-${i}`}
-            ref={(el) => {
-              eqRefs.current[i] = el;
-            }}
-            position={[Math.cos(ang) * startR, 0, Math.sin(ang) * startR]}
-            rotation={[0, -ang, -Math.PI / 2]}
-          >
-            <mesh>
-              <cylinderGeometry args={[0.036, 0.036, helpLen, 20]} />
-              <meshStandardMaterial
-                color="#ff8578"
-                emissive="#f05a4d"
-                emissiveIntensity={0.7}
-                roughness={0.18}
-                metalness={0.2}
-              />
-            </mesh>
-            <mesh position={[0, helpLen * 0.5 + 0.1, 0]}>
-              <coneGeometry args={[0.105, 0.24, 20]} />
-              <meshStandardMaterial
-                color="#ffa399"
-                emissive="#f26457"
-                emissiveIntensity={0.85}
-                roughness={0.16}
-                metalness={0.2}
-              />
-            </mesh>
-          </group>
-        );
-      })}
-
-      {/* Smooth Kelvin-image reflected quadrupole glass shell */}
-      <group scale={[1.12, 0.84, 1.12]}>
-        <mesh material={kelvinMat} renderOrder={4}>
-          <sphereGeometry args={[kelvinR, 48, 32]} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={5}>
-          <torusGeometry args={[kelvinR * 1.004, 0.015, 12, 96]} />
+      {/* HERO LIVE STATE VECTOR (shaft + precision arrowhead) */}
+      <group ref={vecGroupRef} renderOrder={9}>
+        <mesh position={[0, r * 0.46, 0]}>
+          <cylinderGeometry args={[0.024, 0.014, r * 0.92, 20]} />
           <meshStandardMaterial
-            color="#5ef0ba"
-            emissive="#34d69c"
-            emissiveIntensity={0.8}
-            roughness={0.18}
-            transparent
-            opacity={0.88}
+            color="#e8fdff"
+            emissive="#64ecff"
+            emissiveIntensity={1.15}
+            roughness={0.12}
+            metalness={0.2}
+          />
+        </mesh>
+        <mesh position={[0, r * 0.96, 0]}>
+          <coneGeometry args={[0.078, 0.22, 24]} />
+          <meshStandardMaterial
+            color="#ffffff"
+            emissive="#7ef2ff"
+            emissiveIntensity={1.3}
+            roughness={0.1}
+            metalness={0.2}
           />
         </mesh>
       </group>
 
-      {/* Smoothly damped Frobenius tensor residual halo + equatorial gauge ring */}
-      <group ref={residualRef}>
-        <group scale={[1.12, 0.84, 1.12]}>
-          <mesh material={residualMat} renderOrder={6}>
-            <sphereGeometry args={[kelvinR, 44, 30]} />
+      {/* Glowing State Vector Tip Orb + Equatorial Shadow Phase Dot */}
+      <mesh ref={tipOrbRef} renderOrder={10}>
+        <sphereGeometry args={[0.075, 20, 20]} />
+        <meshBasicMaterial color="#d8fcff" />
+      </mesh>
+      <mesh ref={shadowDotRef} renderOrder={9}>
+        <sphereGeometry args={[0.048, 16, 16]} />
+        <meshBasicMaterial color="#58dfff" />
+      </mesh>
+
+      {/* Orthogonal equatorial drop-line + 72-pt fading orbital trajectory trail */}
+      <primitive object={dropLineObj} />
+      <primitive object={trailObj} />
+
+      {/* Outer Module 37 + Kelvin-Image telemetry cage */}
+      <group ref={cageRef}>
+        {/* Module 37 Theorem 102(a): +24 RESIST / COMPRESS (sleek emerald polar needles, 2×) */}
+        {[1, -1].map((sign, idx) => (
+          <group
+            key={`fr-${sign}`}
+            ref={(el) => {
+              polarRefs.current[idx] = el;
+            }}
+            position={[0, sign * (r * targetSqueeze + 0.14 + resistLen * 0.5), 0]}
+          >
+            <mesh>
+              <cylinderGeometry args={[0.022, 0.022, resistLen, 20]} />
+              <meshStandardMaterial
+                color="#4be8ac"
+                emissive="#2be09c"
+                emissiveIntensity={0.95}
+                roughness={0.16}
+              />
+            </mesh>
+            <mesh
+              position={[0, -sign * (resistLen * 0.5 + 0.1), 0]}
+              rotation={[sign > 0 ? Math.PI : 0, 0, 0]}
+            >
+              <coneGeometry args={[0.088, 0.24, 24]} />
+              <meshStandardMaterial
+                color="#8effd4"
+                emissive="#32e8a4"
+                emissiveIntensity={1.1}
+                roughness={0.14}
+              />
+            </mesh>
+            <mesh
+              position={[0, -sign * (resistLen * 0.5 + 0.21), 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+            >
+              <torusGeometry args={[0.19, 0.01, 12, 48]} />
+              <meshBasicMaterial color="#66f5be" transparent opacity={0.85} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Module 37 Theorem 102(a): -12 HELP / EXTEND (sleek coral equatorial needles, 1×) */}
+        {eqAngles.map((ang, i) => {
+          const startR = r * targetStretch + 0.14 + helpLen * 0.5;
+          return (
+            <group
+              key={`fh-${i}`}
+              ref={(el) => {
+                eqRefs.current[i] = el;
+              }}
+              position={[Math.cos(ang) * startR, 0, Math.sin(ang) * startR]}
+              rotation={[0, -ang, -Math.PI / 2]}
+            >
+              <mesh>
+                <cylinderGeometry args={[0.018, 0.018, helpLen, 18]} />
+                <meshStandardMaterial
+                  color="#ff8578"
+                  emissive="#f25c4e"
+                  emissiveIntensity={0.9}
+                  roughness={0.16}
+                />
+              </mesh>
+              <mesh position={[0, helpLen * 0.5 + 0.08, 0]}>
+                <coneGeometry args={[0.068, 0.18, 20]} />
+                <meshStandardMaterial
+                  color="#ffb0a6"
+                  emissive="#f5675a"
+                  emissiveIntensity={1.05}
+                  roughness={0.14}
+                />
+              </mesh>
+            </group>
+          );
+        })}
+
+        {/* Concentric Kelvin-image reflected phase shell + razor-crisp emerald ring */}
+        <group scale={[1.1, 0.86, 1.1]}>
+          <mesh material={kelvinMat} renderOrder={4}>
+            <sphereGeometry args={[kelvinR, 44, 28]} />
           </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={7}>
-            <torusGeometry args={[kelvinR * 1.008, 0.019, 12, 96]} />
-            <meshStandardMaterial
-              color="#ff8a7d"
-              emissive="#f25c4e"
-              emissiveIntensity={0.85}
-              roughness={0.18}
-              transparent
-              opacity={0.92}
-            />
+          <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={5}>
+            <torusGeometry args={[kelvinR * 1.004, 0.01, 12, 128]} />
+            <meshBasicMaterial color="#4be8ac" transparent opacity={0.78} />
           </mesh>
+        </group>
+
+        {/* Smoothly damped Frobenius tensor residual ring (tracks H1 12.1% -> 3.7% / H4 9.6%) */}
+        <group ref={residualRef}>
+          <group scale={[1.1, 0.86, 1.1]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={6}>
+              <torusGeometry args={[kelvinR * 1.008, 0.014, 12, 128]} />
+              <meshBasicMaterial color="#ff7a6e" transparent opacity={0.9} />
+            </mesh>
+          </group>
         </group>
       </group>
     </group>
   );
 }
 
-/** Refined radial graphic horizon rings shown when Math Drive is active. */
+/** Precision polar-coordinate floor reticle shown in CDISS State Vector mode. */
 function MathGraphicFloor() {
+  const crosshairs = useMemo(() => {
+    const pts = [
+      new THREE.Vector3(-24, 0, 0), new THREE.Vector3(24, 0, 0),
+      new THREE.Vector3(0, 0, -24), new THREE.Vector3(0, 0, 24),
+      new THREE.Vector3(-17, 0, -17), new THREE.Vector3(17, 0, 17),
+      new THREE.Vector3(-17, 0, 17), new THREE.Vector3(17, 0, -17),
+    ];
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color: 0x264860,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    });
+    return new THREE.LineSegments(geo, mat);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      crosshairs.geometry.dispose();
+      (crosshairs.material as THREE.Material).dispose();
+    };
+  }, [crosshairs]);
+
   return (
-    <group position={[0, -0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
-      {[7.5, 11.5, 16.5, 22.5].map((rad, i) => (
-        <mesh key={rad}>
-          <torusGeometry args={[rad, i === 0 ? 0.032 : 0.018, 12, 160]} />
-          <meshBasicMaterial
-            color={i === 0 ? "#4be8ac" : "#3a566b"}
-            transparent
-            opacity={i === 0 ? 0.34 : 0.22 - i * 0.03}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
+    <group position={[0, -0.02, 0]}>
+      <primitive object={crosshairs} />
+      <group rotation={[Math.PI / 2, 0, 0]}>
+        {[7.2, 11.2, 16.0, 22.0].map((rad, i) => (
+          <mesh key={rad}>
+            <torusGeometry args={[rad, i === 0 ? 0.022 : 0.014, 10, 144]} />
+            <meshBasicMaterial
+              color={i === 0 ? "#4be8ac" : "#2d526b"}
+              transparent
+              opacity={i === 0 ? 0.3 : 0.22 - i * 0.03}
+              depthWrite={false}
+            />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
@@ -1195,7 +1394,7 @@ export function InstrumentScene() {
   const kelvinSnapshot = useMathDrive((s) => s.kelvinSnapshot);
   const intro = phase === "intro";
   const graphicMode = !intro && mathEnabled;
-  const fill = intro && beat === "fibers" ? 1 : intro ? 0.38 : graphicMode ? 0.42 : formStage === "idle" ? 0.22 : 0.12;
+  const fill = intro && beat === "fibers" ? 1 : intro ? 0.38 : graphicMode ? 0.2 : formStage === "idle" ? 0.22 : 0.12;
   // When Math Drive is active, Hopf fiber spin is driven directly by exact Serrin local Piola integral 8πaR³
   const mathEval = useMemo(() => evaluateFunnelMath(serrinGauge), [serrinGauge]);
   const mathSpin = Math.max(-3.2, Math.min(3.2, mathEval.localPiolaIntegral * 0.028));
@@ -1203,22 +1402,22 @@ export function InstrumentScene() {
 
   return (
     <>
-      <color attach="background" args={[graphicMode ? "#070c16" : CLEAR[world]]} />
+      <color attach="background" args={[graphicMode ? "#04070d" : CLEAR[world]]} />
       <fog
         attach="fog"
-        args={[graphicMode ? "#070c16" : FOG[world], world === "W1" ? 24 : 44, world === "W4" ? 120 : 220]}
+        args={[graphicMode ? "#04070d" : FOG[world], world === "W1" ? 24 : 44, world === "W4" ? 120 : 220]}
       />
-      <ambientLight intensity={graphicMode ? 0.55 : 0.7} />
-      <directionalLight position={[10, 16, 10]} intensity={graphicMode ? 1.5 : 1.15} color="#fff7ea" />
-      <directionalLight position={[-10, -10, -8]} intensity={graphicMode ? 0.85 : 0.55} color="#8fe8db" />
-      <pointLight position={[0, 8, 6]} intensity={graphicMode ? 1.1 : 0.7} color="#c9f5ec" />
-      <pointLight position={[0, -8, -4]} intensity={graphicMode ? 0.75 : 0.55} color="#f5b89a" />
+      <ambientLight intensity={graphicMode ? 0.45 : 0.7} />
+      <directionalLight position={[10, 16, 10]} intensity={graphicMode ? 1.45 : 1.15} color="#f5fbff" />
+      <directionalLight position={[-10, -10, -8]} intensity={graphicMode ? 0.85 : 0.55} color="#74e8ff" />
+      <pointLight position={[0, 8, 6]} intensity={graphicMode ? 1.1 : 0.7} color="#8ff4ff" />
+      <pointLight position={[0, -8, -4]} intensity={graphicMode ? 0.65 : 0.55} color="#4be8ac" />
       {graphicMode ? <MathGraphicFloor /> : <EquatorCut />}
       <CameraRig intro={intro} />
       <IntroDriver />
       {!intro && <CycleDriver />}
-      <FiberFamily spin={spin} fill={fill} room={!intro} />
-      <FiberFamily spin={-spin} fill={fill} room={!intro} size={2} />
+      <FiberFamily spin={spin} fill={fill} room={!intro} gossamer={graphicMode} />
+      <FiberFamily spin={-spin} fill={fill} room={!intro} size={2} gossamer={graphicMode} />
       {graphicMode ? (
         <FunnelMathOverlay serrinGauge={serrinGauge} kelvinSnapshot={kelvinSnapshot} />
       ) : null}

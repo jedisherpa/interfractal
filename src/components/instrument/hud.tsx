@@ -422,6 +422,71 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
         </div>
       ) : null}
 
+      {mathEnabled && !wellOpen && !chamber ? (
+        <aside
+          aria-label="State vector telemetry"
+          className="pointer-events-none absolute right-3 top-20 z-10 hidden w-56 flex-col gap-2 rounded-xl border border-cyan-400/20 bg-[#050a14]/80 p-3 font-mono text-[0.62rem] text-paper/85 backdrop-blur-md lg:flex"
+        >
+          <div className="flex items-center justify-between border-b border-cyan-400/15 pb-1.5">
+            <span className="uppercase tracking-[0.16em] text-cyan-300/95">State Vector</span>
+            <span className="tabular-nums text-paper/65">
+              θ {((Math.PI / 2 - Math.atan(serrinGauge * 0.68)) * (180 / Math.PI)).toFixed(1)}°
+            </span>
+          </div>
+          {[
+            {
+              label: "SERRIN a",
+              val: `${serrinGauge >= 0 ? "+" : ""}${serrinGauge.toFixed(2)}`,
+              pct: Math.min(100, Math.abs(serrinGauge / 2.5) * 100),
+              bar: serrinGauge >= 0 ? "bg-cyan-400" : "bg-violet-400",
+            },
+            {
+              label: "PIOLA ∫",
+              val: `${funnelMath.localPiolaIntegral >= 0 ? "+" : ""}${funnelMath.localPiolaIntegral.toFixed(1)}`,
+              pct: Math.min(100, (Math.abs(funnelMath.localPiolaIntegral) / 160) * 100),
+              bar: "bg-sky-400",
+            },
+            {
+              label: "RESIST +24",
+              val: "2.00×",
+              pct: 100,
+              bar: "bg-emerald-400",
+            },
+            {
+              label: "HELP −12",
+              val: "1.00×",
+              pct: 50,
+              bar: "bg-rose-400",
+            },
+            {
+              label: "KELVIN FIT",
+              val: `${(100 - activeKelvin.residualPct).toFixed(1)}%`,
+              pct: Math.max(0, 100 - activeKelvin.residualPct),
+              bar: "bg-emerald-300",
+            },
+            {
+              label: "RESIDUAL",
+              val: `${activeKelvin.residualPct.toFixed(1)}%`,
+              pct: Math.min(100, activeKelvin.residualPct * 4),
+              bar: "bg-rose-400",
+            },
+          ].map((row) => (
+            <div key={row.label} className="flex flex-col gap-0.5">
+              <div className="flex items-center justify-between text-[0.58rem] tracking-wider">
+                <span className="text-paper/60">{row.label}</span>
+                <span className="tabular-nums text-paper/90">{row.val}</span>
+              </div>
+              <div className="h-1 w-full overflow-hidden rounded-full bg-paper/10">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${row.bar}`}
+                  style={{ width: `${row.pct.toFixed(1)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </aside>
+      ) : null}
+
       {wellOpen ? (
         <div className="absolute right-3 top-16 z-20 max-h-[min(80dvh,calc(100dvh-5rem))] overflow-auto sm:right-4">
           <InstrumentInspect />

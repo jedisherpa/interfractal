@@ -849,6 +849,9 @@ export function MathApp() {
       </div>
 
       <nav className="math-scenarios" aria-label="Mathematical scenarios">
+        <a className="math-scenario-dragon" href="/dragon">
+          <Sparkles size={17} strokeWidth={1.5} />Dragon view
+        </a>
         {SCENARIOS.map((s) => (
           <button
             key={s.id}

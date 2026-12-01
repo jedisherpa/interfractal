@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { WellRig } from "@/components/game/well-rig.tsx";
+import { DragonRig } from "@/components/instrument/dragon-rig.tsx";
 import { FormationRig } from "@/components/instrument/formation-rig.tsx";
 import {
   CUBE_ENTRANCES,
@@ -1431,6 +1432,9 @@ function FunnelMathOverlay() {
         <meshBasicMaterial color="#58dfff" />
       </mesh>
       <primitive object={dropLineObj} />
+
+      {/* Algorithmic 3D Hopf Dragon + 11:11 sequence clock driver */}
+      <DragonRig radius={r} />
     </group>
   );
 }

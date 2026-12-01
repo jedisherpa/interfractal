@@ -1,6 +1,12 @@
 import { useMemo, type ReactNode } from "react";
-import { Orbit, Play, RotateCcw, SlidersHorizontal, Square } from "lucide-react";
+import { Orbit, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Square } from "lucide-react";
 import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
+import {
+  DRAGON_MOVEMENTS,
+  DRAGON_SEQUENCE_DURATION_SEC,
+  evaluateDragonSequence,
+  formatSequenceTime,
+} from "@/lib/instrument/dragon-sequence.ts";
 import { evaluateActiveCdissHopf, useMathDrive } from "@/lib/instrument/math-drive.ts";
 import "../math/math.css";
 
@@ -8,6 +14,9 @@ const RAD_TO_DEG = 180 / Math.PI;
 const DEG_TO_RAD = Math.PI / 180;
 
 export function CompassWorkstation({ stage }: { stage: ReactNode }) {
+  const dragonVisible = useMathDrive((s) => s.dragonVisible);
+  const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
+  const sequenceTimeSec = useMathDrive((s) => s.sequenceTimeSec);
   const theta = useMathDrive((s) => s.theta);
   const phi = useMathDrive((s) => s.phi);
   const gamma = useMathDrive((s) => s.gamma);
@@ -16,6 +25,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const pathIndices = useMathDrive((s) => s.pathIndices);
   const holonomyLoopActive = useMathDrive((s) => s.holonomyLoopActive);
   const toggleMath = useMathDrive((s) => s.toggle);
+  const toggleDragon = useMathDrive((s) => s.toggleDragon);
+  const toggleSequence = useMathDrive((s) => s.toggleSequence);
+  const seekSequence = useMathDrive((s) => s.seekSequence);
   const setTheta = useMathDrive((s) => s.setTheta);
   const setPhi = useMathDrive((s) => s.setPhi);
   const setGamma = useMathDrive((s) => s.setGamma);
@@ -30,6 +42,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold, gripBeta, pathIndices),
     [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
   );
+  const seqFrame = useMemo(() => evaluateDragonSequence(sequenceTimeSec), [sequenceTimeSec]);
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
@@ -60,14 +73,37 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
           <button
             type="button"
             className="math-tour-trigger"
+            onClick={toggleSequence}
+            title="Play or pause the deterministic 11:11 (671s) algorithmic Hopf Dragon choreography"
+          >
+            {sequencePlaying ? <Pause size={14} /> : <Play size={14} />}
+            <span>
+              {sequencePlaying
+                ? `Pause 11:11 · ${formatSequenceTime(sequenceTimeSec)}`
+                : "Play 11:11 Dragon"}
+            </span>
+          </button>
+          <button
+            type="button"
+            className={dragonVisible ? "math-secondary" : "math-quiet"}
+            onClick={toggleDragon}
+            aria-pressed={dragonVisible}
+            title="Toggle the procedural 3D Hopf Dragon mesh"
+          >
+            <Sparkles size={14} />
+            <span>{dragonVisible ? "Dragon · On" : "Dragon · Off"}</span>
+          </button>
+          <button
+            type="button"
+            className="math-quiet"
             onClick={() => (holonomyLoopActive ? stopHolonomyLoop() : startHolonomyLoop())}
             title="Run one exact parallel-transport latitude loop and stop at Hopf holonomy Ω(θ) = π(1 − cos θ)"
           >
             {holonomyLoopActive ? <Square size={14} /> : <Play size={14} />}
             <span>
               {holonomyLoopActive
-                ? "Stop holonomy loop"
-                : `Holonomy loop · Ω ${snap.holonomyDeg.toFixed(0)}°`}
+                ? "Stop loop"
+                : `Holonomy · Ω ${snap.holonomyDeg.toFixed(0)}°`}
             </span>
           </button>
           {pathIndices.length >= 2 ? (
@@ -264,7 +300,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
         </aside>
 
         {/* Center 3D Stage — 100% unobstructed */}
-        <main className="relative min-h-[460px] flex-1 bg-[#04070d]">
+        <main className="relative flex min-h-[480px] flex-1 flex-col bg-[#04070d]">
           <div className="pointer-events-none absolute left-5 top-4 z-10 flex flex-col gap-0.5">
             <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#70dce8]">
               Edition 01 · CDISS × Hopf State Compass
@@ -292,11 +328,64 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             </div>
           </div>
 
-          <div className="h-full w-full">{stage}</div>
+          <div className="min-h-0 flex-1">{stage}</div>
 
-          <p className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-[0.72rem] text-[#7a90a8]">
-            Drag to orbit · click any vertex on S² to trace a geodesic path
-          </p>
+          {/* 11:11 Algorithmic Dragon Sequence Timeline Dock */}
+          <div className="shrink-0 border-t border-[#1b293d] bg-[#080e17]/95 px-4 py-2.5 font-mono text-[0.68rem]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleSequence}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#70dce8]/50 bg-[#122b38] px-2.5 py-1 text-[0.66rem] text-[#e8fafc] hover:bg-[#193c4d]"
+                >
+                  {sequencePlaying ? <Pause size={12} /> : <Play size={12} />}
+                  <span>{sequencePlaying ? "Pause" : "Play 11:11"}</span>
+                </button>
+                <span className="text-[#eef4fa]">{seqFrame.movement.title}</span>
+                <span className="hidden text-[#7c92ab] xl:inline">
+                  — {seqFrame.movement.subtitle}
+                </span>
+              </div>
+              <span className="tabular-nums text-[#70dce8]">
+                {formatSequenceTime(sequenceTimeSec)} / 11:11
+              </span>
+            </div>
+
+            <div className="mt-2 flex items-center gap-2">
+              <input
+                type="range"
+                min={0}
+                max={DRAGON_SEQUENCE_DURATION_SEC}
+                step={0.5}
+                value={sequenceTimeSec}
+                onChange={(e) => seekSequence(Number(e.target.value))}
+                aria-label="11:11 algorithmic dragon sequence timeline"
+                className="h-1.5 flex-1 cursor-pointer accent-[#f2c66d]"
+              />
+            </div>
+
+            <div className="mt-1.5 flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {DRAGON_MOVEMENTS.map((m) => {
+                const active = m.index === seqFrame.movement.index;
+                return (
+                  <button
+                    key={m.index}
+                    type="button"
+                    onClick={() => seekSequence(m.startSec + 0.5)}
+                    title={`${m.title} (${formatSequenceTime(m.startSec)}–${formatSequenceTime(m.endSec)}) — ${m.subtitle}`}
+                    className={
+                      active
+                        ? "shrink-0 rounded border border-[#f2c66d]/70 bg-[#251d0d] px-1.5 py-0.5 text-[0.6rem] text-[#f7d88b]"
+                        : "shrink-0 rounded border border-[#1b293d] bg-[#0c131f] px-1.5 py-0.5 text-[0.6rem] text-[#6e859e] hover:border-[#344b6d] hover:text-[#c7d7e8]"
+                    }
+                  >
+                    {String(m.index + 1).padStart(2, "0")}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </main>
 
         {/* Right Telemetry & Invariants Rail */}

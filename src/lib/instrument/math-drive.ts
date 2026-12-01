@@ -3,9 +3,19 @@ import {
   evaluateCdissHopfState,
   SKILL_VERTICES,
 } from "./cdiss-hopf-model.ts";
+import {
+  DRAGON_SEQUENCE_DURATION_SEC,
+  evaluateDragonSequence,
+} from "./dragon-sequence.ts";
 
 interface MathDriveState {
   enabled: boolean;
+  /** Render the procedural 3D Hopf Dragon mapped directly to S¹, S², chords, and shadow. */
+  dragonVisible: boolean;
+  /** Play/pause the deterministic 11:11 (671s) algorithmic dragon choreography (OFF by default). */
+  sequencePlaying: boolean;
+  /** Current timeline cursor in seconds ∈ [0, 671]. */
+  sequenceTimeSec: number;
   /** Polar elevation θ ∈ [0.18, π - 0.18] radians — sets latitude & exact Hopf holonomy Ω(θ) = π(1 − cos θ). */
   theta: number;
   /** Azimuthal angle φ ∈ [0, 2π] radians — steers state vector & north/south local chart seam e^{iφ}. */
@@ -23,6 +33,9 @@ interface MathDriveState {
   /** Progress ∈ [0, 1] of the explicit parallel-transport latitude loop. */
   holonomyLoopProgress: number;
   toggle: () => void;
+  toggleDragon: () => void;
+  toggleSequence: () => void;
+  seekSequence: (tSec: number) => void;
   setTheta: (theta: number) => void;
   setPhi: (phi: number) => void;
   setGamma: (gamma: number) => void;
@@ -38,6 +51,9 @@ const DEFAULT_VERTEX = SKILL_VERTICES[0]!; // Rationalist
 
 export const useMathDrive = create<MathDriveState>((set) => ({
   enabled: true,
+  dragonVisible: true,
+  sequencePlaying: false,
+  sequenceTimeSec: 0,
   theta: DEFAULT_VERTEX.theta,
   phi: DEFAULT_VERTEX.phi,
   gamma: 0,
@@ -46,26 +62,54 @@ export const useMathDrive = create<MathDriveState>((set) => ({
   pathIndices: [DEFAULT_VERTEX.index],
   holonomyLoopActive: false,
   holonomyLoopProgress: 0,
-  toggle: () => set((s) => ({ enabled: !s.enabled, holonomyLoopActive: false })),
+  toggle: () => set((s) => ({ enabled: !s.enabled, holonomyLoopActive: false, sequencePlaying: false })),
+  toggleDragon: () => set((s) => ({ dragonVisible: !s.dragonVisible })),
+  toggleSequence: () =>
+    set((s) => {
+      const next = !s.sequencePlaying;
+      const restart = next && s.sequenceTimeSec >= DRAGON_SEQUENCE_DURATION_SEC - 0.1;
+      return {
+        sequencePlaying: next,
+        dragonVisible: next ? true : s.dragonVisible,
+        sequenceTimeSec: restart ? 0 : s.sequenceTimeSec,
+        holonomyLoopActive: false,
+      };
+    }),
+  seekSequence: (tSec) => {
+    const clamped = Math.max(0, Math.min(DRAGON_SEQUENCE_DURATION_SEC, tSec));
+    const frame = evaluateDragonSequence(clamped);
+    set({
+      sequenceTimeSec: clamped,
+      theta: frame.theta,
+      phi: frame.phi,
+      gamma: frame.gamma,
+      gripBeta: frame.gripBeta,
+      chordThreshold: frame.chordThreshold,
+      holonomyLoopActive: false,
+    });
+  },
   setTheta: (theta) =>
     set({
       theta: Math.max(0.18, Math.min(Math.PI - 0.18, theta)),
       holonomyLoopActive: false,
+      sequencePlaying: false,
     }),
   setPhi: (phi) =>
     set({
       phi: ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI),
       holonomyLoopActive: false,
+      sequencePlaying: false,
     }),
   setGamma: (gamma) =>
     set({
       gamma: ((gamma % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI),
       holonomyLoopActive: false,
+      sequencePlaying: false,
     }),
   setChordThreshold: (chordThreshold) =>
-    set({ chordThreshold: Math.max(0.15, Math.min(0.65, chordThreshold)) }),
+    set({ chordThreshold: Math.max(0.15, Math.min(0.65, chordThreshold)), sequencePlaying: false }),
   setGripBeta: (gripBeta) =>
-    set({ gripBeta: Math.max(0.4, Math.min(6.0, gripBeta)) }),
+    set({ gripBeta: Math.max(0.4, Math.min(6.0, gripBeta)), sequencePlaying: false }),
   focusSkillVertex: (index) => {
     const v = SKILL_VERTICES[index];
     if (!v) return;
@@ -79,11 +123,13 @@ export const useMathDrive = create<MathDriveState>((set) => ({
         pathIndices: nextPath,
         holonomyLoopActive: false,
         holonomyLoopProgress: 0,
+        sequencePlaying: false,
       };
     });
   },
   clearPath: () => set((s) => ({ pathIndices: s.pathIndices.slice(-1) })),
-  startHolonomyLoop: () => set({ holonomyLoopActive: true, holonomyLoopProgress: 0 }),
+  startHolonomyLoop: () =>
+    set({ holonomyLoopActive: true, holonomyLoopProgress: 0, sequencePlaying: false }),
   stopHolonomyLoop: () => set({ holonomyLoopActive: false }),
 }));
 

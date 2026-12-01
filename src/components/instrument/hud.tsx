@@ -69,24 +69,32 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
   const phi = useMathDrive((s) => s.phi);
   const gamma = useMathDrive((s) => s.gamma);
   const chordThreshold = useMathDrive((s) => s.chordThreshold);
+  const gripBeta = useMathDrive((s) => s.gripBeta);
+  const pathIndices = useMathDrive((s) => s.pathIndices);
   const holonomyLoopActive = useMathDrive((s) => s.holonomyLoopActive);
   const toggleMath = useMathDrive((s) => s.toggle);
   const setTheta = useMathDrive((s) => s.setTheta);
   const setPhi = useMathDrive((s) => s.setPhi);
   const setGamma = useMathDrive((s) => s.setGamma);
   const setChordThreshold = useMathDrive((s) => s.setChordThreshold);
+  const setGripBeta = useMathDrive((s) => s.setGripBeta);
   const focusSkillVertex = useMathDrive((s) => s.focusSkillVertex);
+  const clearPath = useMathDrive((s) => s.clearPath);
   const startHolonomyLoop = useMathDrive((s) => s.startHolonomyLoop);
   const stopHolonomyLoop = useMathDrive((s) => s.stopHolonomyLoop);
   void tick;
 
   const cdissSnap = useMemo(
-    () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold),
-    [theta, phi, gamma, chordThreshold],
+    () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold, gripBeta, pathIndices),
+    [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
   );
   const activeSkillSet = useMemo(
     () => new Set(cdissSnap.activeVertexIndices),
     [cdissSnap.activeVertexIndices],
+  );
+  const shadowSkillSet = useMemo(
+    () => new Set(cdissSnap.shadowVertexIndices),
+    [cdissSnap.shadowVertexIndices],
   );
 
   const ending = currentEnding();
@@ -336,12 +344,12 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
           data-testid="math-drive-bar"
           className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 mx-auto flex max-w-6xl flex-col gap-2 rounded-2xl border border-cyan-400/20 bg-[#050a14]/90 px-3.5 py-2.5 font-mono text-[0.64rem] text-paper/90 shadow-lg backdrop-blur-md"
         >
-          {/* Row 1: Exact Hopf (θ, φ, γ), Chordability threshold τ, and single-pass Holonomy Loop */}
+          {/* Row 1: Exact Hopf (θ, φ, γ), Chordability τ, Relevance Realization Grip β, and Holonomy Loop */}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <label
                 className="flex items-center gap-1.5 text-paper/80"
-                title="Polar latitude θ on S² — determines exact Hopf holonomy Ω(θ) = π(1 − cos θ)"
+                title="Polar latitude θ on S² — sets exact Hopf holonomy Ω(θ) = π(1 − cos θ)"
               >
                 <span className="uppercase tracking-wider text-cyan-300">θ Lat</span>
                 <input
@@ -352,14 +360,14 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                   value={Math.round(theta * RAD_TO_DEG)}
                   onChange={(e) => setTheta(Number(e.target.value) * DEG_TO_RAD)}
                   aria-label="Polar latitude theta in degrees"
-                  className="h-1 w-20 cursor-pointer accent-cyan-400"
+                  className="h-1 w-16 cursor-pointer accent-cyan-400"
                 />
                 <span className="w-8 tabular-nums text-paper">{Math.round(theta * RAD_TO_DEG)}°</span>
               </label>
 
               <label
                 className="flex items-center gap-1.5 text-paper/80"
-                title="Azimuth φ on S² — steers the state vector across the 12 icosahedral skill vertices"
+                title="Azimuth φ on S² — steers across the 12 vertices and winds the north/south chart seam e^{iφ}"
               >
                 <span className="uppercase tracking-wider text-cyan-300">φ Az</span>
                 <input
@@ -370,14 +378,14 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                   value={Math.round(phi * RAD_TO_DEG)}
                   onChange={(e) => setPhi(Number(e.target.value) * DEG_TO_RAD)}
                   aria-label="Azimuth phi in degrees"
-                  className="h-1 w-20 cursor-pointer accent-cyan-400"
+                  className="h-1 w-16 cursor-pointer accent-cyan-400"
                 />
                 <span className="w-8 tabular-nums text-paper">{Math.round(phi * RAD_TO_DEG)}°</span>
               </label>
 
               <label
                 className="flex items-center gap-1.5 text-paper/80"
-                title="U(1) Hopf fiber gauge γ — moves the gold bead along the S¹ fiber while base point n ∈ S² stays fixed"
+                title="U(1) Hopf fiber gauge γ — slides the gold bead along S¹ while base point n ∈ S² stays fixed"
               >
                 <span className="uppercase tracking-wider text-amber-300">γ Fiber</span>
                 <input
@@ -388,14 +396,32 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                   value={Math.round(gamma * RAD_TO_DEG)}
                   onChange={(e) => setGamma(Number(e.target.value) * DEG_TO_RAD)}
                   aria-label="Hopf fiber gauge gamma in degrees"
-                  className="h-1 w-20 cursor-pointer accent-amber-400"
+                  className="h-1 w-16 cursor-pointer accent-amber-400"
                 />
                 <span className="w-8 tabular-nums text-paper">{Math.round(gamma * RAD_TO_DEG)}°</span>
               </label>
 
               <label
                 className="flex items-center gap-1.5 text-paper/80"
-                title="Minimum cosine projection ⟨n, v_k⟩ required to activate a skill vertex and its icosahedral chords"
+                title="Relevance Realization optimal grip β: lower = breadth/resilience, higher = sharp focus"
+              >
+                <span className="uppercase tracking-wider text-sky-300">Grip β</span>
+                <input
+                  type="range"
+                  min={0.4}
+                  max={6.0}
+                  step={0.1}
+                  value={gripBeta}
+                  onChange={(e) => setGripBeta(Number(e.target.value))}
+                  aria-label="Optimal grip concentration beta"
+                  className="h-1 w-16 cursor-pointer accent-sky-400"
+                />
+                <span className="w-7 tabular-nums text-paper">{gripBeta.toFixed(1)}</span>
+              </label>
+
+              <label
+                className="flex items-center gap-1.5 text-paper/80"
+                title="Cosine threshold τ for activating conscious chords (+τ) and antipodal shadow chords (−τ)"
               >
                 <span className="uppercase tracking-wider text-emerald-300">Chord τ</span>
                 <input
@@ -406,13 +432,23 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                   value={chordThreshold}
                   onChange={(e) => setChordThreshold(Number(e.target.value))}
                   aria-label="Topological chord activation threshold"
-                  className="h-1 w-16 cursor-pointer accent-emerald-400"
+                  className="h-1 w-14 cursor-pointer accent-emerald-400"
                 />
                 <span className="w-8 tabular-nums text-paper">{chordThreshold.toFixed(2)}</span>
               </label>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              {pathIndices.length >= 2 ? (
+                <button
+                  type="button"
+                  onClick={clearPath}
+                  className="rounded-full border border-paper/15 bg-void/50 px-2 py-0.5 text-[0.58rem] uppercase tracking-wider text-paper/65 hover:border-paper/35 hover:text-paper"
+                  title="Clear participatory geodesic path on S²"
+                >
+                  Clear Path
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => (holonomyLoopActive ? stopHolonomyLoop() : startHolonomyLoop())}
@@ -428,26 +464,32 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
             </div>
           </div>
 
-          {/* Row 2: 12 Icosahedral Skill Vertices (click to steer state vector directly) */}
+          {/* Row 2: 12 Icosahedral Skill Vertices (cyan = focus, emerald = chorded, violet = eclipsed shadow) */}
           <div className="flex items-center gap-1 overflow-x-auto border-t border-paper/10 pt-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <span className="mr-1 shrink-0 text-[0.58rem] uppercase tracking-wider text-paper/45">
               12 Vertices
             </span>
             {SKILL_VERTICES.map((v) => {
               const isNearest = v.index === cdissSnap.nearestVertex.index;
+              const isAntipode = v.index === cdissSnap.antipodalVertex.index;
               const isActive = activeSkillSet.has(v.index);
+              const isShadow = shadowSkillSet.has(v.index);
               return (
                 <button
                   key={v.id}
                   type="button"
                   onClick={() => focusSkillVertex(v.index)}
-                  title={`${v.label} (v${v.index}) — ${v.domain}`}
+                  title={`${v.label} (v${v.index}) — ${v.domain}${isAntipode ? " · antipodal shadow pole" : ""}`}
                   className={
                     isNearest
                       ? "shrink-0 rounded-full border border-cyan-300/75 bg-cyan-400/20 px-2 py-0.5 text-[0.58rem] tracking-wide text-cyan-100"
                       : isActive
                         ? "shrink-0 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-2 py-0.5 text-[0.58rem] tracking-wide text-emerald-100/90"
-                        : "shrink-0 rounded-full border border-paper/15 bg-void/40 px-2 py-0.5 text-[0.58rem] tracking-wide text-paper/55 hover:border-paper/35 hover:text-paper/85"
+                        : isAntipode
+                          ? "shrink-0 rounded-full border border-violet-400/60 bg-violet-500/15 px-2 py-0.5 text-[0.58rem] tracking-wide text-violet-200"
+                          : isShadow
+                            ? "shrink-0 rounded-full border border-violet-400/25 bg-violet-950/30 px-2 py-0.5 text-[0.58rem] tracking-wide text-violet-300/70"
+                            : "shrink-0 rounded-full border border-paper/15 bg-void/40 px-2 py-0.5 text-[0.58rem] tracking-wide text-paper/55 hover:border-paper/35 hover:text-paper/85"
                   }
                 >
                   {v.label}
@@ -461,20 +503,23 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
       {mathEnabled && !wellOpen && !chamber ? (
         <aside
           aria-label="CDISS and Hopf state vector telemetry"
-          className="pointer-events-none absolute right-3 top-20 z-10 hidden w-64 flex-col gap-2.5 rounded-xl border border-cyan-400/20 bg-[#050a14]/85 p-3 font-mono text-[0.62rem] text-paper/85 backdrop-blur-md lg:flex"
+          className="pointer-events-none absolute right-3 top-20 z-10 hidden w-64 flex-col gap-2.5 rounded-xl border border-cyan-400/20 bg-[#050a14]/88 p-3 font-mono text-[0.62rem] text-paper/85 backdrop-blur-md lg:flex"
         >
-          {/* Active Vertex & Domain */}
-          <div className="flex items-baseline justify-between border-b border-cyan-400/15 pb-1.5">
-            <div>
-              <p className="text-[0.55rem] uppercase tracking-[0.16em] text-cyan-300/90">
-                CDISS × Hopf State
-              </p>
-              <p className="text-xs font-medium text-paper">
-                {cdissSnap.nearestVertex.label}{" "}
-                <span className="text-[0.6rem] text-paper/50">v{cdissSnap.nearestVertex.index}</span>
-              </p>
+          {/* Focus Pole vs. Antipodal Shadow Pole (Jung) */}
+          <div className="flex flex-col gap-1 border-b border-cyan-400/15 pb-2">
+            <div className="flex items-baseline justify-between">
+              <span className="text-[0.55rem] uppercase tracking-[0.16em] text-cyan-300/90">
+                Focus · v{cdissSnap.nearestVertex.index}
+              </span>
+              <span className="text-[0.56rem] text-paper/55">{cdissSnap.nearestVertex.domain}</span>
             </div>
-            <span className="text-[0.58rem] text-paper/55">{cdissSnap.nearestVertex.domain}</span>
+            <p className="text-xs font-medium text-paper">{cdissSnap.nearestVertex.label}</p>
+            <div className="flex items-baseline justify-between text-[0.58rem] text-violet-300/90">
+              <span>Shadow pole (−n)</span>
+              <span>
+                {cdissSnap.antipodalVertex.label} · v{cdissSnap.antipodalVertex.index}
+              </span>
+            </div>
           </div>
 
           {/* Topological Chordability */}
@@ -505,20 +550,26 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
             </div>
           </div>
 
-          {/* Exact CDISS Metrics + Hopf Holonomy */}
+          {/* Opponent Processing (Vervaeke) + No-Global-Section Obstruction (First-Principles) */}
           <div className="flex flex-col gap-1.5 border-t border-paper/10 pt-2">
             {[
               {
-                label: "CDISS TV (vs balance)",
-                val: cdissSnap.cdissTV.toFixed(3),
-                pct: Math.min(100, cdissSnap.cdissTV * 100),
+                label: `CDISS TV ${cdissSnap.cdissTV.toFixed(2)} · √JS₂`,
+                val: cdissSnap.cdissSqrtJS2.toFixed(3),
+                pct: Math.min(100, cdissSnap.cdissSqrtJS2 * 100),
                 bar: "bg-cyan-400",
               },
               {
-                label: "CDISS √JS₂ (base-2)",
-                val: cdissSnap.cdissSqrtJS2.toFixed(3),
-                pct: Math.min(100, cdissSnap.cdissSqrtJS2 * 100),
+                label: `BREADTH H/log₂12 (β ${gripBeta.toFixed(1)})`,
+                val: `${(cdissSnap.normalizedEntropy * 100).toFixed(0)}%`,
+                pct: Math.min(100, cdissSnap.normalizedEntropy * 100),
                 bar: "bg-sky-400",
+              },
+              {
+                label: "SEAM e^{iφ} (NO GLOBAL SEC)",
+                val: `${cdissSnap.seamPhaseDeg.toFixed(0)}°`,
+                pct: Math.min(100, (cdissSnap.seamPhaseDeg / 360) * 100),
+                bar: "bg-rose-400",
               },
               {
                 label: "HOPF HOLONOMY Ω(θ)",
@@ -526,15 +577,9 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                 pct: Math.min(100, (cdissSnap.holonomyDeg / 360) * 100),
                 bar: "bg-amber-400",
               },
-              {
-                label: "FIBER GAUGE γ (S² fixed)",
-                val: `${Math.round(gamma * RAD_TO_DEG)}°`,
-                pct: Math.min(100, ((gamma * RAD_TO_DEG) / 360) * 100),
-                bar: "bg-amber-300",
-              },
             ].map((row) => (
               <div key={row.label} className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between text-[0.57rem] tracking-wide">
+                <div className="flex items-center justify-between text-[0.56rem] tracking-wide">
                   <span className="text-paper/60">{row.label}</span>
                   <span className="tabular-nums text-paper/90">{row.val}</span>
                 </div>
@@ -546,10 +591,17 @@ export function InstrumentHud({ search = {} }: { search?: FunnelSearch }) {
                 </div>
               </div>
             ))}
+
+            {pathIndices.length >= 3 ? (
+              <div className="flex items-center justify-between pt-0.5 text-[0.56rem] text-amber-200/90">
+                <span>Path ({pathIndices.length}v) Ω/2</span>
+                <span className="tabular-nums">{cdissSnap.pathHolonomyDeg.toFixed(1)}°</span>
+              </div>
+            ) : null}
           </div>
 
           {/* Constitutional Boundary */}
-          <div className="border-t border-paper/10 pt-1.5 text-[0.57rem] leading-relaxed text-paper/65">
+          <div className="border-t border-paper/10 pt-1.5 text-[0.56rem] leading-relaxed text-paper/65">
             <span className="uppercase tracking-wider text-amber-300/90">Constitution · </span>
             {cdissSnap.constitutionalEvidence.label}
           </div>

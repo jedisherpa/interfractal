@@ -936,35 +936,37 @@ function makeFresnelMaterial(colorHex: string, rimHex: string, opacity: number, 
 /**
  * Deterministic CDISS × Icosahedral Skill Vertices × Topological Chordability × Hopf Fibration instrument.
  *
- * ZERO idle spinning or decorative pulsing:
- *  - Every vertex, chord, simplex face, state vector angle, and S¹ Hopf fiber bead is computed directly
- *    from (θ, φ, γ, τ) via `evaluateCdissHopfState` and `src/workshop/hopf.ts`.
- *  - Movement occurs ONLY when the user adjusts (θ, φ, γ, τ), clicks one of the 12 icosahedral skill
- *    vertices, or explicitly runs one parallel-transport Holonomy Loop (which stops at Ω(θ) = π(1 − cos θ)).
+ * Synthesizes:
+ * - Zero idle spinning or decorative pulsing (pure inspectable evidence)
+ * - Depth Psychology (Jung): antipodal shadow cluster (−n) + linked antipodal Hopf fiber π⁻¹(−n) (linking number 1)
+ * - Relevance Realization (Vervaeke): Grip β opponent processing + participatory geodesic path & Gauss-Bonnet Ω_path
+ * - First-Principles (No Global Section): dual northSection & southSection anchors + e^{iφ} transition seam arc on S¹
  */
 function FunnelMathOverlay() {
   const theta = useMathDrive((s) => s.theta);
   const phi = useMathDrive((s) => s.phi);
   const gamma = useMathDrive((s) => s.gamma);
   const chordThreshold = useMathDrive((s) => s.chordThreshold);
+  const gripBeta = useMathDrive((s) => s.gripBeta);
+  const pathIndices = useMathDrive((s) => s.pathIndices);
   const holonomyLoopActive = useMathDrive((s) => s.holonomyLoopActive);
   const focusSkillVertex = useMathDrive((s) => s.focusSkillVertex);
 
   const vecGroupRef = useRef<THREE.Group>(null);
-  const tipOrbRef = useRef<THREE.Mesh>(null);
   const shadowDotRef = useRef<THREE.Mesh>(null);
 
   const r = 1.82;
   const snap = useMemo(
-    () => evaluateCdissHopfState(theta, phi, gamma, chordThreshold),
-    [theta, phi, gamma, chordThreshold],
+    () => evaluateCdissHopfState(theta, phi, gamma, chordThreshold, gripBeta, pathIndices),
+    [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
   );
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
+  const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
   // Crystal dark-glass State Sphere membrane
-  const sphereMat = useMemo(() => makeFresnelMaterial("#112c46", "#6de4ff", 0.28, 8.0), []);
+  const sphereMat = useMemo(() => makeFresnelMaterial("#112c46", "#6de4ff", 0.26, 8.0), []);
 
-  // Static principal axes + full 30-edge icosahedral lattice
+  // Static principal axes + full 30-edge icosahedral lattice (no redundant meridian tori)
   const { axesObj, icoWireObj } = useMemo(() => {
     const axisLen = r * 1.28;
     const axisPts = [
@@ -977,7 +979,7 @@ function FunnelMathOverlay() {
       new THREE.LineBasicMaterial({
         color: 0x3b6e88,
         transparent: true,
-        opacity: 0.36,
+        opacity: 0.34,
         depthWrite: false,
       }),
     );
@@ -994,33 +996,52 @@ function FunnelMathOverlay() {
       new THREE.LineBasicMaterial({
         color: 0x4c8ca8,
         transparent: true,
-        opacity: 0.2,
+        opacity: 0.18,
         depthWrite: false,
       }),
     );
     return { axesObj: axes, icoWireObj: icoWire };
   }, [r]);
 
-  // Active topological chords (icosahedral edges connecting active skill vertices)
-  const activeChordsObj = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
+  // Active topological chords (conscious emerald) + suppressed antipodal shadow chords (muted indigo-umber)
+  const { activeChordsObj, shadowChordsObj } = useMemo(() => {
+    const actPts: THREE.Vector3[] = [];
     for (const [u, v] of snap.activeEdges) {
       const a = SKILL_VERTICES[u]!.position;
       const b = SKILL_VERTICES[v]!.position;
-      pts.push(new THREE.Vector3(a[0] * r * 1.006, a[1] * r * 1.006, a[2] * r * 1.006));
-      pts.push(new THREE.Vector3(b[0] * r * 1.006, b[1] * r * 1.006, b[2] * r * 1.006));
+      actPts.push(new THREE.Vector3(a[0] * r * 1.006, a[1] * r * 1.006, a[2] * r * 1.006));
+      actPts.push(new THREE.Vector3(b[0] * r * 1.006, b[1] * r * 1.006, b[2] * r * 1.006));
     }
-    const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({
-      color: 0x52f2ba,
-      transparent: true,
-      opacity: 0.92,
-      depthWrite: false,
-    });
-    return new THREE.LineSegments(geo, mat);
-  }, [r, snap.activeEdges]);
+    const activeChords = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(actPts),
+      new THREE.LineBasicMaterial({
+        color: 0x52f2ba,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false,
+      }),
+    );
 
-  // Active triangular 2-simplex chord faces (3 mutually adjacent active skill vertices)
+    const shdPts: THREE.Vector3[] = [];
+    for (const [u, v] of snap.shadowEdges) {
+      const a = SKILL_VERTICES[u]!.position;
+      const b = SKILL_VERTICES[v]!.position;
+      shdPts.push(new THREE.Vector3(a[0] * r * 1.004, a[1] * r * 1.004, a[2] * r * 1.004));
+      shdPts.push(new THREE.Vector3(b[0] * r * 1.004, b[1] * r * 1.004, b[2] * r * 1.004));
+    }
+    const shadowChords = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(shdPts),
+      new THREE.LineBasicMaterial({
+        color: 0x9b72cf,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false,
+      }),
+    );
+    return { activeChordsObj: activeChords, shadowChordsObj: shadowChords };
+  }, [r, snap.activeEdges, snap.shadowEdges]);
+
+  // Active triangular 2-simplex chord faces
   const activeFacesGeo = useMemo(() => {
     const positions: number[] = [];
     const scale = r * 1.003;
@@ -1040,37 +1061,83 @@ function FunnelMathOverlay() {
     return geo;
   }, [r, snap.activeFaces]);
 
-  // Exact stereographic S¹ Hopf fiber above (θ, φ) + lifted γ bead + γ=0 holonomy anchor bead
-  const { hopfFiberGeo, liftedPos, anchorPos } = useMemo(() => {
-    const raw = fibreSafe(theta, phi, 144);
-    let geo: THREE.BufferGeometry | null = null;
-    if (raw && raw.length >= 12) {
-      const clamped = raw.filter((p) => Math.hypot(p[0], p[1], p[2]) < 5.5);
-      if (clamped.length >= 12) {
-        const closed = clamped.length === raw.length;
-        const curve = new THREE.CatmullRomCurve3(
-          clamped.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
-          closed,
-        );
-        geo = new THREE.TubeGeometry(curve, 128, 0.018, 10, closed);
+  // Participatory geodesic path on S² connecting sequential clicked skill vertices
+  const geodesicPathObj = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    if (pathIndices.length >= 2) {
+      const steps = 18;
+      const pushArc = (idxA: number, idxB: number) => {
+        const va = SKILL_VERTICES[idxA]?.position;
+        const vb = SKILL_VERTICES[idxB]?.position;
+        if (!va || !vb) return;
+        const a = new THREE.Vector3(va[0], va[1], va[2]);
+        const b = new THREE.Vector3(vb[0], vb[1], vb[2]);
+        for (let s = 0; s <= steps; s += 1) {
+          const p = a.clone().lerp(b, s / steps).normalize().multiplyScalar(r * 1.015);
+          pts.push(p);
+        }
+      };
+      for (let i = 0; i < pathIndices.length - 1; i += 1) {
+        pushArc(pathIndices[i]!, pathIndices[i + 1]!);
+      }
+      if (pathIndices.length >= 3) {
+        pushArc(pathIndices[pathIndices.length - 1]!, pathIndices[0]!);
       }
     }
-    let lifted: [number, number, number] | null = null;
-    let anchor: [number, number, number] | null = null;
-    try {
-      const lp = stereographic(state(theta, phi, gamma));
-      if (Math.hypot(lp[0], lp[1], lp[2]) < 5.5) lifted = [lp[0], lp[1], lp[2]];
-    } catch {
-      lifted = null;
+    return new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({
+        color: 0xffd27a,
+        transparent: true,
+        opacity: 0.88,
+        depthWrite: false,
+      }),
+    );
+  }, [pathIndices, r]);
+
+  // Conscious S¹ Hopf fiber π⁻¹(n), linked antipodal shadow fiber π⁻¹(−n) (linking # = 1), and e^{iφ} seam arc
+  const { hopfFiberGeo, shadowFiberGeo, seamArcGeo } = useMemo(() => {
+    const buildFiber = (th: number, ph: number, tubeR: number) => {
+      const raw = fibreSafe(th, ph, 136);
+      if (!raw || raw.length < 12) return null;
+      const clamped = raw.filter((p) => Math.hypot(p[0], p[1], p[2]) < 5.5);
+      if (clamped.length < 12) return null;
+      const closed = clamped.length === raw.length;
+      const curve = new THREE.CatmullRomCurve3(
+        clamped.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+        closed,
+      );
+      return new THREE.TubeGeometry(curve, 120, tubeR, 10, closed);
+    };
+
+    const consciousGeo = buildFiber(theta, phi, 0.017);
+    const antipodalGeo = buildFiber(Math.PI - theta, (phi + Math.PI) % (2 * Math.PI), 0.012);
+
+    // Highlighted dual-chart transition seam arc γ ∈ [0, φ] connecting northSection(θ,φ) to southSection(θ,φ)
+    const normPhi = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    let seamGeo: THREE.BufferGeometry | null = null;
+    if (normPhi > 0.06) {
+      const arcPts: THREE.Vector3[] = [];
+      const segs = Math.max(8, Math.round((normPhi / (2 * Math.PI)) * 64));
+      for (let i = 0; i <= segs; i += 1) {
+        const g = (normPhi * i) / segs;
+        try {
+          const p = stereographic(state(theta, phi, g));
+          if (Math.hypot(p[0], p[1], p[2]) < 5.5) {
+            arcPts.push(new THREE.Vector3(p[0], p[1], p[2]));
+          }
+        } catch {
+          /* skip near pole */
+        }
+      }
+      if (arcPts.length >= 4) {
+        const curve = new THREE.CatmullRomCurve3(arcPts, false);
+        seamGeo = new THREE.TubeGeometry(curve, Math.min(64, arcPts.length * 2), 0.029, 10, false);
+      }
     }
-    try {
-      const ap = stereographic(state(theta, phi, 0));
-      if (Math.hypot(ap[0], ap[1], ap[2]) < 5.5) anchor = [ap[0], ap[1], ap[2]];
-    } catch {
-      anchor = null;
-    }
-    return { hopfFiberGeo: geo, liftedPos: lifted, anchorPos: anchor };
-  }, [theta, phi, gamma]);
+
+    return { hopfFiberGeo: consciousGeo, shadowFiberGeo: antipodalGeo, seamArcGeo: seamGeo };
+  }, [theta, phi]);
 
   // Orthogonal drop-line (tip -> equator shadow, origin -> equator shadow)
   const dropLineObj = useMemo(() => {
@@ -1107,21 +1174,25 @@ function FunnelMathOverlay() {
     return () => {
       activeChordsObj.geometry.dispose();
       (activeChordsObj.material as THREE.Material).dispose();
+      shadowChordsObj.geometry.dispose();
+      (shadowChordsObj.material as THREE.Material).dispose();
     };
-  }, [activeChordsObj]);
+  }, [activeChordsObj, shadowChordsObj]);
 
+  useEffect(() => () => activeFacesGeo.dispose(), [activeFacesGeo]);
   useEffect(() => {
     return () => {
-      activeFacesGeo.dispose();
+      geodesicPathObj.geometry.dispose();
+      (geodesicPathObj.material as THREE.Material).dispose();
     };
-  }, [activeFacesGeo]);
-
+  }, [geodesicPathObj]);
   useEffect(() => {
     return () => {
       hopfFiberGeo?.dispose();
+      shadowFiberGeo?.dispose();
+      seamArcGeo?.dispose();
     };
-  }, [hopfFiberGeo]);
-
+  }, [hopfFiberGeo, seamArcGeo, shadowFiberGeo]);
   useEffect(() => {
     return () => {
       dropLineObj.geometry.dispose();
@@ -1140,15 +1211,12 @@ function FunnelMathOverlay() {
       quat.setFromUnitVectors(upVec, dirVec);
       vecGroupRef.current.quaternion.copy(quat);
     }
-    if (tipOrbRef.current) {
-      tipOrbRef.current.position.set(bx * r, by * r, bz * r);
-    }
     if (shadowDotRef.current) {
       shadowDotRef.current.position.set(bx * r, 0, bz * r);
     }
   }, [dirVec, quat, r, snap.basePoint, upVec]);
 
-  // Optional single-pass parallel-transport Holonomy Loop (runs ONLY when user clicks "Run Holonomy Loop")
+  // Optional single-pass parallel-transport Holonomy Loop (runs ONLY when user clicks "Holonomy Loop")
   const loopStartPhi = useRef(phi);
   useEffect(() => {
     if (holonomyLoopActive) {
@@ -1161,7 +1229,6 @@ function FunnelMathOverlay() {
     const st = useMathDrive.getState();
     const nextProgress = Math.min(1, st.holonomyLoopProgress + Math.min(delta, 0.05) * 0.22);
     const phiNow = (loopStartPhi.current + 2 * Math.PI * nextProgress) % (2 * Math.PI);
-    // Exact horizontal parallel transport along latitude θ accumulates γ = sin²(θ/2) * Δφ = Ω(θ) at Δφ = 2π
     const half = Math.sin(st.theta / 2);
     const gammaNow = (half * half * 2 * Math.PI * nextProgress) % (2 * Math.PI);
     useMathDrive.setState({
@@ -1181,29 +1248,27 @@ function FunnelMathOverlay() {
       <primitive object={axesObj} />
       <primitive object={icoWireObj} />
 
-      {/* Crystal dark-glass State Sphere S² + equatorial & meridian reticle */}
+      {/* Crystal dark-glass State Sphere S² + equatorial horizon */}
       <mesh material={sphereMat} renderOrder={2}>
         <sphereGeometry args={[r, 56, 36]} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={3}>
-        <torusGeometry args={[r * 1.003, 0.009, 10, 128]} />
-        <meshBasicMaterial color="#5ad8f0" transparent opacity={0.62} />
+        <torusGeometry args={[r * 1.003, 0.008, 10, 128]} />
+        <meshBasicMaterial color="#5ad8f0" transparent opacity={0.55} />
       </mesh>
-      {[0, Math.PI / 2].map((rotY, i) => (
-        <mesh key={`mer-${i}`} rotation={[0, rotY, 0]} renderOrder={3}>
-          <torusGeometry args={[r * 1.003, 0.006, 8, 128]} />
-          <meshBasicMaterial color="#4ca6c2" transparent opacity={0.25} />
-        </mesh>
-      ))}
 
-      {/* Exact latitude circle at θ (the closed loop whose Hopf holonomy is Ω(θ) = π(1 − cos θ)) */}
+      {/* Exact latitude circle at θ (holonomy loop Ω(θ) = π(1 − cos θ)) */}
       <mesh position={[0, latY, 0]} rotation={[Math.PI / 2, 0, 0]} renderOrder={4}>
-        <torusGeometry args={[latR, 0.009, 10, 112]} />
-        <meshBasicMaterial color="#f5c96b" transparent opacity={0.78} />
+        <torusGeometry args={[latR, 0.008, 10, 112]} />
+        <meshBasicMaterial color="#f5c96b" transparent opacity={0.74} />
       </mesh>
 
-      {/* Active Topological Chords (icosahedral edges between active skill vertices) */}
+      {/* Active Topological Chords (emerald) + Suppressed Antipodal Shadow Chords (violet-indigo) */}
       <primitive object={activeChordsObj} />
+      <primitive object={shadowChordsObj} />
+
+      {/* Participatory Geodesic Path connecting sequential clicked skill vertices */}
+      {pathIndices.length >= 2 ? <primitive object={geodesicPathObj} /> : null}
 
       {/* Active Triangular 2-Simplex Faces */}
       {snap.activeFaces.length > 0 ? (
@@ -1218,10 +1283,12 @@ function FunnelMathOverlay() {
         </mesh>
       ) : null}
 
-      {/* Exact 12 Icosahedral Skill Vertices (clickable to steer state vector directly) */}
+      {/* Exact 12 Icosahedral Skill Vertices (Conscious emerald, Nearest beacon, Antipodal Shadow hollow rings) */}
       {SKILL_VERTICES.map((v) => {
         const isNearest = v.index === snap.nearestVertex.index;
+        const isAntipode = v.index === snap.antipodalVertex.index;
         const isActive = activeSet.has(v.index);
+        const isShadow = shadowSet.has(v.index);
         const pos: [number, number, number] = [
           v.position[0] * r,
           v.position[1] * r,
@@ -1236,50 +1303,89 @@ function FunnelMathOverlay() {
                 focusSkillVertex(v.index);
               }}
             >
-              <sphereGeometry args={[isNearest ? 0.082 : isActive ? 0.06 : 0.036, 18, 18]} />
+              <sphereGeometry args={[isNearest ? 0.078 : isActive ? 0.056 : isShadow ? 0.036 : 0.03, 18, 18]} />
               <meshStandardMaterial
-                color={isNearest ? "#ffffff" : isActive ? "#4be8ac" : "#4b6b82"}
-                emissive={isNearest ? "#64ecff" : isActive ? "#2be09c" : "#1a3040"}
-                emissiveIntensity={isNearest ? 1.2 : isActive ? 0.85 : 0.25}
+                color={isNearest ? "#ffffff" : isActive ? "#4be8ac" : isAntipode ? "#b388eb" : isShadow ? "#7452a3" : "#3f586b"}
+                emissive={isNearest ? "#64ecff" : isActive ? "#2be09c" : isAntipode ? "#8d5fd3" : isShadow ? "#4e3375" : "#142430"}
+                emissiveIntensity={isNearest ? 1.2 : isActive ? 0.85 : isAntipode ? 0.9 : 0.25}
                 roughness={0.2}
               />
             </mesh>
             {isNearest ? (
               <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={10}>
-                <torusGeometry args={[0.135, 0.009, 10, 40]} />
-                <meshBasicMaterial color="#7cf2ff" transparent opacity={0.9} />
+                <torusGeometry args={[0.13, 0.009, 10, 40]} />
+                <meshBasicMaterial color="#7cf2ff" transparent opacity={0.92} />
+              </mesh>
+            ) : isShadow ? (
+              <mesh rotation={[Math.PI / 2, 0, 0]} renderOrder={10}>
+                <torusGeometry args={[isAntipode ? 0.125 : 0.088, 0.008, 10, 32]} />
+                <meshBasicMaterial color={isAntipode ? "#c39bff" : "#8b68bd"} transparent opacity={0.82} />
               </mesh>
             ) : null}
           </group>
         );
       })}
 
-      {/* Exact Stereographic S¹ Hopf Fiber above (θ, φ) + Lifted γ Bead + γ=0 Holonomy Anchor */}
+      {/* Linked Antipodal Hopf Fiber π⁻¹(−n) (slate-violet, linking number 1 with conscious fiber) */}
+      {shadowFiberGeo ? (
+        <mesh geometry={shadowFiberGeo} renderOrder={4}>
+          <meshStandardMaterial
+            color="#8e6bc4"
+            emissive="#64419e"
+            emissiveIntensity={0.55}
+            roughness={0.28}
+            transparent
+            opacity={0.44}
+          />
+        </mesh>
+      ) : null}
+
+      {/* Conscious S¹ Hopf Fiber π⁻¹(n) + Highlighted e^{iφ} Dual-Chart Seam Arc */}
       {hopfFiberGeo ? (
         <mesh geometry={hopfFiberGeo} renderOrder={5}>
           <meshStandardMaterial
             color="#f5c96b"
             emissive="#e8a848"
-            emissiveIntensity={0.75}
+            emissiveIntensity={0.68}
             roughness={0.22}
             transparent
             opacity={0.72}
           />
         </mesh>
       ) : null}
-      {anchorPos ? (
-        <mesh position={anchorPos} renderOrder={8}>
-          <sphereGeometry args={[0.055, 16, 16]} />
-          <meshBasicMaterial color="#e8e2d5" />
+      {seamArcGeo ? (
+        <mesh geometry={seamArcGeo} renderOrder={7}>
+          <meshStandardMaterial
+            color="#ff8578"
+            emissive="#f25c4e"
+            emissiveIntensity={0.95}
+            roughness={0.18}
+          />
         </mesh>
       ) : null}
-      {liftedPos ? (
-        <mesh position={liftedPos} renderOrder={10}>
-          <sphereGeometry args={[0.088, 20, 20]} />
+
+      {/* Dual Local-Chart Section Anchors on S¹: northSection (ivory-cyan) vs southSection (coral-violet) */}
+      {snap.northAnchor ? (
+        <mesh position={snap.northAnchor} renderOrder={9}>
+          <sphereGeometry args={[0.056, 16, 16]} />
+          <meshBasicMaterial color="#e6fbff" />
+        </mesh>
+      ) : null}
+      {snap.southAnchor ? (
+        <mesh position={snap.southAnchor} renderOrder={9}>
+          <sphereGeometry args={[0.056, 16, 16]} />
+          <meshBasicMaterial color="#ff8578" />
+        </mesh>
+      ) : null}
+
+      {/* Lifted State Bead at γ on the S¹ Fiber */}
+      {snap.liftedPoint ? (
+        <mesh position={snap.liftedPoint} renderOrder={10}>
+          <sphereGeometry args={[0.086, 20, 20]} />
           <meshStandardMaterial
             color="#ffe599"
             emissive="#f5b841"
-            emissiveIntensity={1.2}
+            emissiveIntensity={1.25}
             roughness={0.14}
           />
         </mesh>
@@ -1287,18 +1393,18 @@ function FunnelMathOverlay() {
 
       {/* Glowing Origin Node */}
       <mesh renderOrder={8}>
-        <sphereGeometry args={[0.06, 18, 18]} />
+        <sphereGeometry args={[0.058, 18, 18]} />
         <meshBasicMaterial color="#ffffff" />
       </mesh>
       <mesh renderOrder={7}>
-        <sphereGeometry args={[0.115, 18, 18]} />
-        <meshBasicMaterial color="#62e5ff" transparent opacity={0.26} depthWrite={false} />
+        <sphereGeometry args={[0.11, 18, 18]} />
+        <meshBasicMaterial color="#62e5ff" transparent opacity={0.24} depthWrite={false} />
       </mesh>
 
-      {/* HERO STATE VECTOR n = π(z) ∈ S² (completely still & exact until adjusted) */}
+      {/* HERO STATE VECTOR n = π(z) ∈ S² (single crisp cone tip, zero redundant tipOrb) */}
       <group ref={vecGroupRef} renderOrder={9}>
         <mesh position={[0, r * 0.46, 0]}>
-          <cylinderGeometry args={[0.024, 0.014, r * 0.92, 20]} />
+          <cylinderGeometry args={[0.023, 0.014, r * 0.92, 20]} />
           <meshStandardMaterial
             color="#e8fdff"
             emissive="#64ecff"
@@ -1308,7 +1414,7 @@ function FunnelMathOverlay() {
           />
         </mesh>
         <mesh position={[0, r * 0.955, 0]}>
-          <coneGeometry args={[0.075, 0.21, 24]} />
+          <coneGeometry args={[0.072, 0.21, 24]} />
           <meshStandardMaterial
             color="#ffffff"
             emissive="#7ef2ff"
@@ -1319,13 +1425,9 @@ function FunnelMathOverlay() {
         </mesh>
       </group>
 
-      {/* State Vector Tip Orb + Equatorial Shadow Phase Dot + Orthogonal Drop-Line */}
-      <mesh ref={tipOrbRef} renderOrder={10}>
-        <sphereGeometry args={[0.072, 20, 20]} />
-        <meshBasicMaterial color="#d8fcff" />
-      </mesh>
+      {/* Equatorial Shadow Phase Dot + Orthogonal Drop-Line */}
       <mesh ref={shadowDotRef} renderOrder={9}>
-        <sphereGeometry args={[0.045, 16, 16]} />
+        <sphereGeometry args={[0.044, 16, 16]} />
         <meshBasicMaterial color="#58dfff" />
       </mesh>
       <primitive object={dropLineObj} />

@@ -43,8 +43,6 @@ export interface UnifiedChartEntry {
 
 export interface UnifiedRegimeEntry {
   readonly regime: MeetLatticeRegime;
-  readonly betaS: number;
-  readonly tidalLabel: string;
   readonly lenses: Readonly<Record<SingleLensId, LensAnnotation>>;
 }
 
@@ -82,8 +80,9 @@ export const ATLAS_LENS_OPTIONS: readonly {
 ]);
 
 /**
- * Canonical O(3) frame bridge reconciling cdiss-hopf-model.ts (Y-up: [x, z, y])
- * and meet-lattice.ts (Z-up: [x, y, z]). Swapping y ↔ z is an exact involution (P² = I).
+ * Improper O(3) reflection (det = -1, P² = I) bridging cdiss-hopf-model.ts
+ * (Y-up: [x, z, y]) and meet-lattice.ts (Z-up: [x, y, z]).
+ * The orientation flip compensates for cdiss-hopf-model.ts's (theta, phi) convention.
  */
 export function yupToZup(v: Vec3): Vec3 {
   return [v[0], v[2], v[1]];
@@ -97,7 +96,7 @@ export const HOLLOW_CENTER_LENSES: Readonly<Record<SingleLensId, LensAnnotation>
   math: {
     title: "⊥ = ⋀⁴ Uᵢ = ∅ (Hollow Nerve ∂Δ³)",
     shortLabel: "⊥ = ∅",
-    summary: "No point on S² belongs to all 4 open hemispheres simultaneously (∑ cᵢ = 0), preserving c₁ = 1 ≠ 0.",
+    summary: "No point on S² belongs to all 4 open hemispheres simultaneously (∑ cᵢ = 0), preserving |c₁| = 1 ≠ 0 (Hopf k = −1).",
     tier: "exact-isomorphism",
     sourceRef: "meet-lattice.ts · Leray cover",
     boundaryNote: "Exact topological invariant of the 4-hemisphere cover on S².",
@@ -773,16 +772,14 @@ export const UNIFIED_CHARTS: readonly UnifiedChartEntry[] = Object.freeze([
 export const UNIFIED_REGIMES: Readonly<Record<MeetLatticeRegime, UnifiedRegimeEntry>> = Object.freeze({
   genuine: {
     regime: "genuine",
-    betaS: 0,
-    tidalLabel: "1:1 planar knife-edge · 1/(1+0) = 1.00",
     lenses: {
       math: {
         title: "Genuine · Exact Hollow Descent",
         shortLabel: "Genuine",
-        summary: "τ_coh ≥ τ_trans, ⋀⁴ Uᵢ = ∅ preserved, δgᵢⱼₖ = 1; full Hopf holonomy Ω(θ) survives.",
+        summary: "τ_coh ≥ τ_trans, ⋀⁴ Uᵢ = ∅ preserved, δgᵢⱼₖ = 1; Hopf Berry phase γ_Hopf(θ) = π(1 − cos θ) survives.",
         tier: "exact-isomorphism",
-        sourceRef: "meet-lattice.ts · kernel.ts (β_S = 0)",
-        boundaryNote: "6-kernel comparator-certified 1/(1+β_S) = 1 equilibrium.",
+        sourceRef: "meet-lattice.ts · Leray cover",
+        boundaryNote: "Exact Čech descent regime on S³ → S² (independent of 3D Navier–Stokes triaxiality β_S).",
       },
       constitution: {
         title: "Living Heterarchy",
@@ -812,16 +809,14 @@ export const UNIFIED_REGIMES: Readonly<Record<MeetLatticeRegime, UnifiedRegimeEn
   },
   "too-loose": {
     regime: "too-loose",
-    betaS: -0.5,
-    tidalLabel: "2:1 resistive tube · 1/(1−0.5) = 2.00",
     lenses: {
       math: {
-        title: "Too Loose · H² Cocycle Tear",
+        title: "Too Loose · Čech 2-Cochain Defect",
         shortLabel: "Too Loose",
-        summary: "τ_coh < τ_trans: triple-meet phase slip δgᵢⱼₖ ≠ 1 fractures the equalizer before descent closes.",
+        summary: "τ_coh < τ_trans: triple-meet phase slip δgᵢⱼₖ ≠ 1 breaks the equalizer before descent closes.",
         tier: "exact-isomorphism",
-        sourceRef: "meet-lattice.ts · kernel.ts (β_S = −0.5)",
-        boundaryNote: "6-kernel comparator-certified 2:1 uniaxial tube stretching limit.",
+        sourceRef: "meet-lattice.ts · Čech 2-cochain",
+        boundaryNote: "Non-vanishing 2-cochain defect on active triple meets (H²(S²; C∞(U(1))) = 0).",
       },
       constitution: {
         title: "Consensus Paralysis & Relational Grit",
@@ -851,16 +846,14 @@ export const UNIFIED_REGIMES: Readonly<Record<MeetLatticeRegime, UnifiedRegimeEn
   },
   "too-tight": {
     regime: "too-tight",
-    betaS: 0.5,
-    tidalLabel: "1:2 crushed sheet · 1/(1+0.5) = 0.67",
     lenses: {
       math: {
         title: "Too Tight · Forced Global Section",
         shortLabel: "Too Tight",
-        summary: "⋀⁴ Uᵢ ≠ ∅ fills ∂Δ³ → Δ³; nerve contracts, trivializing gᵢⱼ = 1 and collapsing Ω_eff to 0°.",
+        summary: "⋀⁴ Uᵢ ≠ ∅ fills ∂Δ³ → Δ³; nerve contracts, trivializing gᵢⱼ = 1 and collapsing surviving γ_Hopf to 0°.",
         tier: "exact-isomorphism",
-        sourceRef: "meet-lattice.ts · kernel.ts (β_S = +0.5)",
-        boundaryNote: "6-kernel comparator-certified 1:2 biaxial sheet collapse limit.",
+        sourceRef: "meet-lattice.ts · nerve collapse",
+        boundaryNote: "Topological contraction of the 4-chart nerve on S² (independent of 3D Navier–Stokes β_S).",
       },
       constitution: {
         title: "Control-ism & AI Authority Drift",

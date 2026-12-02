@@ -196,34 +196,36 @@ export function sliceGeometry(
 export const TRACELESS_QUARTIC_ENVELOPE = Math.sqrt(2 / 3);
 
 export interface TracelessQuarticBoundResult {
-  /** Exact 3D traceless symmetric quartic identity tr(S⁴) = (1/2) tr(S²)². */
+  /** Exact 3D traceless symmetric quartic identity tr(S⁴) = (1/2) tr(S²)² (specific to 3×3 traceless symmetric S). */
   readonly trS4: number;
-  /** Left-hand side 2·I₂. */
+  /** Left-hand side 2·I₂ where I₂ = |Sω|² (quartic vorticity–strain invariant). */
   readonly lhsTwoI2: number;
-  /** Exact tidal ceiling (4/3)·S₂·W₂. */
+  /** Exact quartic vorticity–strain ceiling (4/3)·S₂·W₂ where S₂ = tr(S²), W₂ = |ω|². */
   readonly rhsCeiling: number;
   /** Non-negative slack (4/3)·S₂·W₂ − 2·I₂ when the bound holds. */
   readonly slack: number;
   /** Sharp √(2/3) envelope constant. */
   readonly envelopeConstant: number;
-  /** True iff 2·I₂ ≤ (4/3)·S₂·W₂ within floating-point tolerance. */
-  readonly holds: boolean;
+  /** Floating-point tolerance check (not an exact rational proof) for 2·I₂ ≤ (4/3)·S₂·W₂. */
+  readonly holdsWithinTolerance: boolean;
 }
 
 /**
- * Evaluates the 6-kernel comparator-certified 3D traceless quartic strain & tidal bound:
- *   tr(S⁴) = (1/2) S₂²  and  2·I₂ ≤ (4/3)·S₂·W₂  (sharp √(2/3) envelope).
+ * Evaluates the 6-kernel comparator-certified 3D traceless symmetric quartic vorticity–strain bound
+ * (`F02NavierStokes` Mod. 35 Thm 95(c)): for any 3×3 real symmetric traceless matrix S (tr S = 0,
+ * Sᵀ = S) and vorticity vector ω ∈ ℝ³ with S₂ = tr(S²), W₂ = |ω|², I₂ = |Sω|²,
+ *   tr(S⁴) = (1/2) S₂²   and   2·I₂ ≤ (4/3)·S₂·W₂   (sharp √(2/3) envelope).
  */
 export function evaluateTracelessQuarticBound(
   s2: number,
   w2: number,
   i2: number,
 ): TracelessQuarticBoundResult {
-  requireFinite(s2, "Strain invariant S2");
-  requireFinite(w2, "Vorticity invariant W2");
-  requireFinite(i2, "Tidal coupling invariant I2");
+  requireFinite(s2, "Strain invariant S2 = tr(S^2)");
+  requireFinite(w2, "Vorticity invariant W2 = |omega|^2");
+  requireFinite(i2, "Quartic vorticity-strain invariant I2 = |S omega|^2");
   if (s2 < 0 || w2 < 0 || i2 < 0) {
-    throw new RangeError("Strain, vorticity, and tidal invariants must be non-negative.");
+    throw new RangeError("Strain, vorticity, and vorticity-strain invariants must be non-negative.");
   }
   const trS4 = finiteResult(0.5 * s2 * s2, "tr(S^4)");
   const lhsTwoI2 = finiteResult(2 * i2, "2*I2");
@@ -235,48 +237,54 @@ export function evaluateTracelessQuarticBound(
     rhsCeiling,
     slack,
     envelopeConstant: TRACELESS_QUARTIC_ENVELOPE,
-    holds: slack >= -1e-12 * Math.max(1, rhsCeiling),
+    holdsWithinTolerance: slack >= -1e-12 * Math.max(1, rhsCeiling),
   };
 }
 
-export type TriaxialTidalRegime = "resistive-tube" | "neutral" | "helpful-sheet";
+export type TriaxialTidalRegime = "resistive-tube" | "neutral-saddle" | "helpful-sheet";
 
 export interface TriaxialTidalReversalResult {
+  /** Strain triaxiality β_S = s₂ / s₁ ∈ [-1/2, +1] for ordered 3D traceless eigenvalues s₁ ≥ s₂ ≥ s₃, s₁ > 0. */
   readonly betaS: number;
-  /** Exact 6-kernel comparator-certified tidal factor 1 / (1 + β_S). */
+  /** Exact 6-kernel comparator-certified tidal factor 1 / (1 + β_S): 2.0 (2:1) at −1/2, 1.0 (1:1) at 0, 0.5 (1:2) at +1. */
   readonly tidalFactor: number;
-  /** Regime classification: tube (β_S < 0, up to 2:1) → neutral (β_S = 0, 1:1) → sheet (β_S > 0, down to 1:2). */
+  /** Physical 3D Navier–Stokes tidal regime: resistive tube (β_S < 0, brakes stretching up to 2:1) → neutral saddle (0) → helpful biaxial sheet (β_S > 0, up to 1:2 at β_S = +1). */
   readonly regime: TriaxialTidalRegime;
 }
 
 /**
- * Evaluates the exact 1 / (1 + β_S) triaxial tube-to-sheet tidal reversal (2:1 → 1:1 → 1:2)
- * for strain triaxiality β_S ∈ [-1/2, 1/2], certified by all 6 Lean 4.35.0 comparator kernels.
+ * Evaluates the exact 1 / (1 + β_S) triaxial tube-to-sheet tidal reversal (`F02NavierStokes` Thm 2(d)):
+ *   -36(1 + β_S) s₁ ≤ tr(S M(ŷ, û)) ≤ +36 s₁
+ * for ordered traceless 3D strain eigenvalues s₁ ≥ s₂ ≥ s₃ (s₁ + s₂ + s₃ = 0, s₁ > 0) with
+ * β_S = s₂ / s₁ ∈ [-1/2, +1]:
+ *   β_S = −1/2 (uniaxial tube)  ⇒ 1/(1−1/2) = 2.0 (2:1 resistive braking)
+ *   β_S = 0    (planar saddle)  ⇒ 1/(1+0)   = 1.0 (1:1 neutral)
+ *   β_S = +1   (biaxial sheet)  ⇒ 1/(1+1)   = 0.5 (1:2 helpful stretching)
  */
 export function evaluateTriaxialTidalReversal(betaS: number): TriaxialTidalReversalResult {
-  requireFinite(betaS, "Triaxiality parameter betaS");
-  if (betaS < -0.5 - 1e-12 || betaS > 0.5 + 1e-12) {
-    throw new RangeError("Triaxiality parameter betaS must lie in [-1/2, 1/2].");
+  requireFinite(betaS, "Triaxiality parameter betaS = s2/s1");
+  if (betaS < -0.5 - 1e-12 || betaS > 1.0 + 1e-12) {
+    throw new RangeError("Triaxiality parameter betaS must lie in [-1/2, +1].");
   }
-  const clamped = Math.max(-0.5, Math.min(0.5, betaS));
+  const clamped = Math.max(-0.5, Math.min(1.0, betaS));
   const tidalFactor = finiteResult(1 / (1 + clamped), "Triaxial tidal factor 1/(1+betaS)");
   const regime: TriaxialTidalRegime =
-    clamped < -1e-9 ? "resistive-tube" : clamped > 1e-9 ? "helpful-sheet" : "neutral";
+    clamped < -1e-9 ? "resistive-tube" : clamped > 1e-9 ? "helpful-sheet" : "neutral-saddle";
   return { betaS: clamped, tidalFactor, regime };
 }
 
 export interface CompleteGraphCutWidthResult {
   readonly vertices: number;
   readonly edges: number;
-  /** Order-independent complete-graph cut-width lower bound w(K_n) ≥ n − 1 over ZMod 2. */
+  /** Order-independent pairwise-OR cut-width lower bound w(K_n) ≥ n − 1 over ZMod 2 for n ≥ 3 (0 for n ≤ 2 where no nontrivial edge cut has a crossing vertex). */
   readonly minCutWidth: number;
-  /** True when n exceeds the Metacanon Constitution V3 Cluster ceiling (N = 7). */
-  readonly exceedsClusterCeiling: boolean;
 }
 
 /**
  * Evaluates the 6-kernel comparator-certified order-independent complete-graph cut-width bound
- * w(K_n) ≥ n − 1 over Mathlib's ZMod 2 (`F13PvsNP`).
+ * (`F13PvsNP.CompleteGraphObstruction`): for the pairwise-OR family (b = 2) on K_n over Mathlib's
+ * ZMod 2 with any complete compatibility matrix (im M = ker K), every edge ordering has cut-width
+ * w(K_n) ≥ n − 1 for n ≥ 3 (for n ≤ 2, K_n has at most 1 edge so no nontrivial edge cut crosses a vertex).
  */
 export function evaluateCompleteGraphCutWidth(n: number): CompleteGraphCutWidthResult {
   if (!Number.isInteger(n) || n < 1) {
@@ -285,8 +293,7 @@ export function evaluateCompleteGraphCutWidth(n: number): CompleteGraphCutWidthR
   return {
     vertices: n,
     edges: (n * (n - 1)) / 2,
-    minCutWidth: n - 1,
-    exceedsClusterCeiling: n > 7,
+    minCutWidth: n <= 2 ? 0 : n - 1,
   };
 }
 

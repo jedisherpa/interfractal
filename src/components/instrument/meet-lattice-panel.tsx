@@ -352,7 +352,7 @@ export function MeetLatticePanel() {
         </div>
       </div>
 
-      {/* v2 Comparator-Certified Triaxial Reversal + Active Lens Regime Status */}
+      {/* Active Lens Regime Status */}
       <div className={`rounded-md border px-2 py-1.5 text-[0.67rem] leading-snug ${badgeTone}`}>
         <div className="flex items-center justify-between gap-1 font-mono text-[0.62rem] uppercase tracking-[0.08em]">
           <span className="truncate">{regimeLensAnn.title}</span>
@@ -368,7 +368,7 @@ export function MeetLatticePanel() {
         </div>
         <p className="mt-0.5 opacity-90">{regimeLensAnn.summary}</p>
         <div className="mt-1 font-mono text-[0.59rem] opacity-75">
-          v2 Triaxial: {regimeInfo.tidalLabel} · {regimeLensAnn.sourceRef}
+          {regimeLensAnn.sourceRef} · {regimeLensAnn.boundaryNote}
         </div>
       </div>
     </div>

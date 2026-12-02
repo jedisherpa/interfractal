@@ -37,17 +37,23 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   toolchain: "leanprover/lean4:v4.35.0",
   releaseVersion: "v2" as const,
   preprintsUrl: "https://math.paulcooper.ai/preprints.html",
+  /** Full v2 sitewide corpus (published at math.paulcooper.ai/preprints.html). */
   moduleCount: 151,
+  v2NavierStokesModuleCount: 40,
+  v2NavierStokesLoc: 110_328,
+  /** Retained local archived snapshot under /public/math/evidence/navier-stokes/VERIFICATION.json. */
+  localArchivedModuleCount: 34,
   domainModuleCount: 33,
   auditedDeclarations: 339,
   navierStokesDeclarations: 332,
   reusedLinkedTowerDeclarations: 7,
+  canonicalNavierStokesLoc: 61_920,
   inspectedLiveModules: 151,
   inspectedLiveDeclarations: 3_042,
-  canonicalNavierStokesLoc: 61_920,
   sitewideCanonicalModules: 151,
   sitewideNamedTheorems: 3_042,
   sitewideKernelProofs: 10_655,
+  sitewideRepoAuditedDeclarations: 1_675,
   sitewideAuditedDeclarations: 10_655,
   sitewideCanonicalLoc: 153_804,
   sitewideTotalNonAuditLoc: 153_804,
@@ -72,7 +78,7 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   allowedAxioms: Object.freeze(["Classical.choice", "Quot.sound", "propext"]),
   receiptSha256: "b1b6a70a45114e3f65128982678abea25930d3a22aa8b67601e85df8fee2791c",
   description:
-    "v2 cold-compiled Lean 4.35.0 corpus (zero cached .olean files, SHA-256 file fingerprints, zero local paths): 151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms. Flagship theorems independently certified against official Mathlib by all 6 kernels of `lake comparator --paranoid` (41,620 declarations). Scoped honestly: no Millennium Prize Problem solved; accompanied by an open 26-run pure-viscosity 192³ DNS dataset.",
+    "v2 cold-compiled Lean 4.35.0 corpus (published at math.paulcooper.ai/preprints.html; zero cached .olean files, SHA-256 file fingerprints, zero local paths): 151/151 modules (40 NS modules / 110,328 NS LOC), 153,804 total lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms; flagship theorems certified by all 6 kernels of `lake comparator --paranoid` (41,620 declarations). The local archived receipt in this repo (VERIFICATION.json, SHA-256 b1b6a70a…) covers the earlier 34-module / 339-declaration / 61,920-LOC Navier–Stokes snapshot.",
 });
 
 export const LEAN_EVIDENCE_STATUS_LABELS: Readonly<Record<LeanEvidenceStatus, string>> =
@@ -303,9 +309,9 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
       "stretched_tube_viscous_memory_quenching_and_multigen_dichotomy",
     ]),
     summary:
-      "Module 33 (Theorems 81–85) formally proves in 3D cylindrical space (r, θ, z): the quartic azimuthal dissipation tax, the Restricted-Euler topological flip spiral, helical Bessel–Hardy floors and >4×/>16× subharmonic survival advantage, azimuthal triads and exact S-symmetry, and Burgers–Lundgren stretched-tube viscous-memory quenching. Audited across all 34 Navier–Stokes modules / 339 declarations (61,920 canonical LOC; 87 modules / 1,660 declarations sitewide).",
+      "Module 33 (Theorems 81–85) formally proves in 3D cylindrical space (r, θ, z): the quartic azimuthal dissipation tax, the Restricted-Euler topological flip spiral, helical Bessel–Hardy floors and >4×/>16× subharmonic survival advantage, azimuthal triads and exact S-symmetry, and Burgers–Lundgren stretched-tube viscous-memory quenching. Retained in this repo’s archived 34-module / 339-declaration (61,920 LOC) Navier–Stokes snapshot, and carried forward into the full v2 corpus (151 modules / 40 NS modules / 153,804 total LOC).",
     scope:
-      "Inspected directly in ThreeDReconnectionFocusingAndQuenchingBarriers.lean and verified in the synced 34-module / 339-declaration Lean 4.35.0 PASS receipt with zero errors, zero warnings, and standard axioms only.",
+      "Inspected directly in ThreeDReconnectionFocusingAndQuenchingBarriers.lean and verified in the local 34-module / 339-declaration Lean 4.35.0 PASS receipt (SHA-256 b1b6a70a…) with zero errors, zero warnings, and standard axioms only.",
     assumptions: [
       "3D cylindrical coordinates (r, θ, z) with positive viscosity ν and standard Lean 4.35.0 axioms only (Classical.choice, Quot.sound, propext).",
       "Individual theorem hypotheses—including the adversarial localized 3D scale-collapse witness and r → ∞ radial-escape caveat—remain attached inside each declaration.",
@@ -320,7 +326,7 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
     summary:
       "Completed pure-physical-viscosity 3D scaling campaign at ReΓ = 86,603 (ν = 2.5×10⁻⁶): broadband Act I amplifies +67.7% above Fine 2D (8.41× stretching, foc_θ = 3.14), axisymmetric core quenches −88.7%, single-sector m₀ = 48 quenches −16.4%, while broadband m₀ = 6 ignites a secondary low-m inverse cascade (m ≤ 24: 73.9%, m = 6 #1 at 32.0%) sustaining a 100.8× 3D dissipation plateau.",
     scope:
-      "Global Section Audit errata: 0 / 22 high-ReΓ 3D runs allowed smooth axis-crossing m = ±1 or broke rigid S-symmetry (sym_z = True), so the m = 6 cascade hit the solver’s artificial (6−1)² = 25 centrifugal wall; and normalizing E_bal_err by the outer reservoir E₀ masked a 4.98×10⁶× scale gap (E_3D / E_tot = 2.01×10⁻⁷). An unconstrained m₀ = 1, sym_z = False run is required next.",
+      "Global Section Audit errata: 0 / 22 high-ReΓ 3D runs allowed smooth axis-crossing m = ±1 or broke rigid S-symmetry (sym_z = True), so the m = 6 cascade hit the solver’s artificial (6−1)² = 25 centrifugal wall; and normalizing E_bal_err by the outer reservoir E₀ masked a 4.98×10⁶× scale gap (E_3D / E_tot = 2.01×10⁻⁷). Subsequent v2 work released an open 26-run pure-viscosity 192³ DNS dataset and solver.",
     assumptions: [
       "Pure physical viscosity ν = 2.5×10⁻⁶ (ReΓ = 86,603) inside the sym_z = True cylindrical sector solver (m = ±1 excluded).",
       "Local CKN ball energy-flux cocycle budgets E_{B_R}(t) are required to replace dead-reservoir E₀ normalization.",
@@ -335,7 +341,7 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
     summary:
       "Line-by-line evaluation of all 49 theorems in Modules 26–33 (Theorems 37–85) against Module 25’s Zero-Global-Section standard: 6 GREEN (12.2% — Thms 37, 39, 40, 43, 58, 62), 24 AMBER (49.0%), and 19 RED (38.8%). Every Lean theorem is logically valid under its stated hypotheses, but hidden global frames, eigenframe degeneracies (Thm 82(b)), punctured polar frames (Thm 83), and Serrin local harmonic pressure regressions (22 theorems, including all of Module 28) were identified.",
     scope:
-      "Establishes the 7-point Zero-Global-Section Gate and motivates Module 34 (ChartSafeLocalBarriersAndGlobalSectionAudit.lean) plus an unconstrained m₀ = 1, sym_z = False 3D DNS run.",
+      "Established the 7-point Zero-Global-Section Gate that motivated Modules 34–39 (including ChartSafeLocalBarriersAndGlobalSectionAudit.lean) and the open 26-run pure-viscosity 192³ DNS dataset now published in v2.",
     assumptions: [
       "On any finite ball B_R, Serrin’s p_harm = (a/2)(x² + y² − 2z²) preserves Δp = 2Q to 8.4×10⁻¹⁵ while flipping local-ball Piola and tr(SΠ°) integrals freely.",
       "Global dE/dt < 0 does not prevent local blowup: Demo D shows local dE_{B_R}/dt = +13.3|diss| > 0 while global dE/dt < 0.",
@@ -344,7 +350,7 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
   record({
     id: "lean-v2-comparator-challenge",
     title: "v2 Six-Kernel `lake comparator --paranoid` Certification Against Official Mathlib",
-    status: "source-and-receipt-inspected",
+    status: "related-source-inspected",
     sourceUrl: "https://math.paulcooper.ai/preprints.html",
     declarations: [
       "Challenge.traceless_quartic_strain_and_tidal_bound",
@@ -352,18 +358,18 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
       "Challenge.complete_graph_cut_width_zmod2",
     ],
     summary:
-      "A standalone Challenge.lean importing only official Mathlib (zero local library imports) certified three flagship theorems directly from F02NavierStokes and F13PvsNP across all 6 independent Lean 4.35.0 verification kernels (lean-default, leanchecker-paranoid, lean4lean, nanoda, con-leche --verified, con-ron --verified; 41,620 declarations): (1) 2I₂ ≤ (4/3)S₂W₂, tr(S⁴) = (1/2)tr(S²)², and sharp √(2/3) envelope with attainment witness; (2) exact 1/(1+β_S) tube-to-sheet tidal reversal (2:1 → 1:1 → 1:2); and (3) order-independent complete-graph cut-width bound w(K_n) ≥ n − 1 over Mathlib’s ZMod 2.",
+      "A standalone Challenge.lean importing only official Mathlib (zero local library imports) certified three flagship theorems directly from F02NavierStokes and F13PvsNP across all 6 independent Lean 4.35.0 verification kernels (lean-default, leanchecker-paranoid, lean4lean, nanoda, con-leche --verified, con-ron --verified; 41,620 declarations): (1) 2I₂ ≤ (4/3)S₂W₂, tr(S⁴) = (1/2)tr(S²)², and sharp √(2/3) envelope with attainment witness; (2) exact 1/(1+β_S) tube-to-sheet tidal reversal (2:1 at β_S = −1/2 → 1:1 at β_S = 0 → 1:2 at β_S = +1); and (3) order-independent complete-graph cut-width bound w(K_n) ≥ n − 1 over Mathlib’s ZMod 2.",
     scope:
-      "During comparator testing, a local Field (ZMod 2) instance in F13PvsNP that shadowed Mathlib’s ZMod.commRing 2 was caught and suppressed, confirming bit-for-bit agreement with official Mathlib. The full v2 corpus rebuilds cold from scratch with zero cached .olean files, SHA-256 file fingerprints, and zero local paths (151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms).",
+      "Published externally in the v2 bundle at math.paulcooper.ai/preprints.html (not bundled inside this repo’s local 34-module VERIFICATION.json snapshot). During comparator testing, a local Field (ZMod 2) instance in F13PvsNP that shadowed Mathlib’s ZMod.commRing 2 was caught and suppressed, confirming bit-for-bit agreement with official Mathlib. The full v2 corpus rebuilds cold from scratch with zero cached .olean files, SHA-256 file fingerprints, and zero local paths (151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms).",
     assumptions: [
       "Standard Lean 4 axioms only: Classical.choice, Quot.sound, propext.",
-      "v2 receipts supersede v1 tarball JSON (which had a broken CollectAxioms.collect counter and leaked local paths).",
+      "v2 receipts live at math.paulcooper.ai/preprints.html and supersede the earlier v1 tarball JSON (which had a broken CollectAxioms.collect counter and leaked local paths).",
     ],
   }),
   record({
     id: "lean-v2-2026-literature-and-scope",
     title: "2026 Literature Context & Honest v2 Scope Boundary",
-    status: "source-and-receipt-inspected",
+    status: "related-source-inspected",
     sourceUrl: "https://math.paulcooper.ai/preprints.html",
     declarations: [],
     summary:

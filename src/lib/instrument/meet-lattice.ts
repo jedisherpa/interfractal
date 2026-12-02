@@ -409,15 +409,20 @@ export function evaluateMeetLattice(
   if (effectiveRegime === "genuine") {
     statusLabel = "Exact Descent · Hollow Center";
     statusDetail =
-      "⋀⁴ Uᵢ = ∅ preserved; all active pairwise & triple meets satisfy gᵢⱼgⱼₖgₖᵢ = 1 long enough for holonomy to lock in.";
+      "⋀⁴ Uᵢ = ∅ preserved; all active pairwise & triple meets satisfy gᵢⱼgⱼₖgₖᵢ = 1 long enough for Berry/Hopf phase γ_Hopf(θ) = π(1−cosθ) to lock in.";
   } else if (effectiveRegime === "too-loose") {
-    statusLabel = "Cocycle Tear · H² Obstruction";
+    statusLabel =
+      activeTripleCount > 0
+        ? "Cocycle Slip · Čech 2-Cochain Defect"
+        : "Coherence Below Threshold · 2-Chart Overlap";
     statusDetail =
-      "τ_coh < τ_trans: triple-meet phase slip δgᵢⱼₖ ≠ 1 fractures the equalizer before global descent can complete.";
+      activeTripleCount > 0
+        ? "τ_coh < τ_trans: asymmetric phase slip breaks the triple-meet 1-cocycle (δgᵢⱼₖ ≠ 1), fracturing the equalizer before descent closes."
+        : "τ_coh < τ_trans: no triple meet is active at this focus point (|δgᵢⱼₖ| = 0° locally), though pairwise transitions carry phase slip.";
   } else {
     statusLabel = "Flattened · Global Section Forced";
     statusDetail =
-      "⋀⁴ Uᵢ ≠ ∅ fills the hollow tetrahedron (∂Δ³ → Δ³); nerve contracts, killing c₁ and erasing geometric phase.";
+      "⋀⁴ Uᵢ ≠ ∅ fills the hollow tetrahedron (∂Δ³ → Δ³); nerve contracts, killing |c₁| and flattening surviving Hopf phase to 0°.";
   }
 
   return {

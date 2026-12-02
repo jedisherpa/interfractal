@@ -13,10 +13,10 @@ export const INTERFRACTAL_VIDEOS: readonly ExplainerVideoItem[] = [
   {
     id: "constitution-math",
     label: "Constitution × Math",
-    duration: "7:14",
+    duration: "9:37",
     src: "/compass-views/metacanon-constitution-math-explainer.mp4",
     summary:
-      "8-chapter guided walkthrough driving the live Interfractal visuals: Hollow Center (⋀⁴ = ∅), 4-Pointed Support Structure, Advice Process seam e^{iφ}, Too Loose cocycle tear, Too Tight global flattening, Antipodal Shadows & Sweat Lodge, Optimal Grip & Holonomy, and Geometry as Evidence Not Permission (Article VI).",
+      "Starts with a plain-English introduction to what the Metacanon Constitution (3rd Ed.) is — Sphere, Perspective Lenses, Advice Process, 4-Pointed Support & Sweat Lodge, Ratchet, and Article VI AI boundaries — then drives the live Interfractal visuals across all 8 mathematical chapters.",
   },
   {
     id: "dragon-1111",

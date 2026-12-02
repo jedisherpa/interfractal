@@ -42,6 +42,12 @@ const RAW_CHAPTERS: readonly {
   subtitle: string;
 }[] = [
   {
+    num: "00",
+    durationSec: 142.97,
+    title: "00 · What Is the Metacanon Constitution?",
+    subtitle: "Plain-English guide: Sphere, Lenses, Advice, Support, Ratchet & AI",
+  },
+  {
     num: "01",
     durationSec: 59.66,
     title: "01 · The Hollow Center",
@@ -153,6 +159,21 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
 
   switch (chapter.index) {
     case 0: {
+      // 00 · What Is the Metacanon Constitution? — Calm, welcoming tour around the northern crown
+      const waypoints = [V(0), V(1), V(2), V(0)];
+      const segF = u * (waypoints.length - 1);
+      const segI = Math.min(waypoints.length - 2, Math.floor(segF));
+      const segU = smoothstep(segF - segI);
+      const a = waypoints[segI]!;
+      const b = waypoints[segI + 1]!;
+      theta = lerp(a.theta, b.theta, segU);
+      phi = lerpAngle(a.phi, b.phi, segU);
+      gamma = (u * TAU * 0.75) % TAU;
+      latticeRegime = "genuine";
+      latticeCoherenceRatio = 1.25;
+      break;
+    }
+    case 1: {
       // 01 · The Hollow Center — Rationalist crown, calm fiber gauge γ awakening
       theta = V(0).theta;
       phi = V(0).phi;
@@ -161,7 +182,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = 1.25;
       break;
     }
-    case 1: {
+    case 2: {
       // 02 · Four Local Charts — Geodesic tour across Synthesizer (v2) → Strategist (v4) → Ethicist (v1)
       const waypoints = [V(0), V(2), V(4), V(1)];
       const segF = u * (waypoints.length - 1);
@@ -176,7 +197,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = 1.3;
       break;
     }
-    case 2: {
+    case 3: {
       // 03 · The Seam e^{iφ} — Mid-latitude 360° azimuth sweep lighting the Advice Process seam
       theta = lerp(V(1).theta, 1.12, Math.min(1, u * 3));
       phi = (V(1).phi + u * TAU) % TAU;
@@ -185,7 +206,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = 1.25;
       break;
     }
-    case 3: {
+    case 4: {
       // 04 · Too Loose (H² Tear) — Persistence drops below 1.0×, triple meets fracture red
       theta = lerp(1.12, V(4).theta, Math.min(1, u * 2.5));
       phi = lerpAngle(V(1).phi, V(4).phi, Math.min(1, u * 2.5));
@@ -194,7 +215,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = lerp(0.88, 0.28, s);
       break;
     }
-    case 4: {
+    case 5: {
       // 05 · Too Tight (Flattened) — Forced global section fills hollow center, Ω → 0°
       theta = lerp(V(4).theta, Math.PI / 2, s);
       phi = (V(4).phi + u * Math.PI * 1.4) % TAU;
@@ -203,7 +224,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = 1.4;
       break;
     }
-    case 5: {
+    case 6: {
       // 06 · Antipodal Shadows — Return to Genuine, equatorial Skeptic (v3) → Historian (v5) → Futurist (v8)
       const waypoints = [V(3), V(5), V(8)];
       const segF = u * (waypoints.length - 1);
@@ -218,7 +239,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = 1.3;
       break;
     }
-    case 6: {
+    case 7: {
       // 07 · Grip β & Holonomy Ω — Equatorial 360° parallel transport + Grip β breath (0.7 ↔ 5.5)
       theta = Math.PI / 2;
       phi = (V(8).phi + u * TAU) % TAU;
@@ -229,7 +250,7 @@ export function evaluateConstitutionSequence(rawSec: number): ConstitutionSequen
       latticeCoherenceRatio = 1.35;
       break;
     }
-    case 7:
+    case 8:
     default: {
       // 08 · Evidence, Not Permission — Gentle return to Rationalist v0, Constitutional Stillness
       theta = lerp(Math.PI / 2, V(0).theta, s);

@@ -34,6 +34,7 @@ const DEG_TO_RAD = Math.PI / 180;
 
 export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [showPrimer, setShowPrimer] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeTrackRef = useRef<string>("");
 
@@ -181,7 +182,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
               {sequencePlaying
                 ? `Pause · ${formatSequenceTime(sequenceTimeSec)}`
                 : isConstitutionMode
-                  ? "Play Constitution · 07:14"
+                  ? "Play Constitution · 09:37"
                   : "Play 11:11 Dragon"}
             </span>
           </button>
@@ -452,7 +453,63 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
 
           <div className="min-h-0 flex-1">{stage}</div>
 
-          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math 07:14 | 11:11 Dragon) */}
+          {/* Collapsible Plain-English Primer: What Is the Metacanon Constitution? */}
+          {isConstitutionMode && showPrimer ? (
+            <div className="shrink-0 border-t border-[#f2c66d]/35 bg-[#0b121e] px-4 py-3 text-[0.72rem] leading-relaxed text-[#c6d6e6]">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-[#f2c66d]">
+                  What Is the Metacanon Constitution (3rd Ed.)?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowPrimer(false)}
+                  className="rounded border border-[#2a3f5c] bg-[#0e1929] px-2 py-0.5 font-mono text-[0.62rem] text-[#9cb1c7] hover:text-[#eef4fa]"
+                >
+                  Hide
+                </button>
+              </div>
+              <p className="mb-2 text-[#a8bdd2]">
+                A living operating agreement for a self-governing community of equals (a{" "}
+                <strong className="text-[#eef4fa]">Sphere</strong>) — built to escape both top-down
+                bureaucratic control and leaderless consensus paralysis. It rests on five human
+                agreements:
+              </p>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
+                {[
+                  [
+                    "1. Perspective Lenses",
+                    "Each person stewards a clear local territory — refracting one shared Vision instead of reporting up a pyramid.",
+                  ],
+                  [
+                    "2. Advice Process",
+                    "Act freely inside your territory; consult anyone whose territory your decision materially impacts.",
+                  ],
+                  [
+                    "3. 4-Point Support & Sweat Lodge",
+                    "Three peers (Emotional Support, Accountability, Instigator) + honest, unscribed circles to clear relational grit.",
+                  ],
+                  [
+                    "4. The Ratchet Process",
+                    "In acute crisis, the team (never the founder alone) may temporarily centralize power, then dissolve and repair.",
+                  ],
+                  [
+                    "5. Article VI · Human + AI",
+                    "Intelligence is capacity, not command. AI illuminates patterns and evidence — it never rules or resolves ambiguity.",
+                  ],
+                ].map(([head, body]) => (
+                  <div
+                    key={head}
+                    className="rounded-md border border-[#1d2e47] bg-[#070d16] p-2 text-[0.67rem]"
+                  >
+                    <div className="mb-0.5 font-mono text-[0.64rem] text-[#70dce8]">{head}</div>
+                    <div className="text-[#9cb1c7]">{body}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math 09:37 | 11:11 Dragon) */}
           <div className="shrink-0 border-t border-[#1b293d] bg-[#080e17]/95 px-4 py-2.5 font-mono text-[0.68rem]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -466,7 +523,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                     {sequencePlaying
                       ? "Pause"
                       : isConstitutionMode
-                        ? "Play 07:14"
+                        ? "Play 09:37"
                         : "Play 11:11"}
                   </span>
                 </button>
@@ -521,6 +578,30 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   </button>
                 </div>
 
+                {isConstitutionMode ? (
+                  <button
+                    type="button"
+                    aria-pressed={showPrimer}
+                    onClick={() => setShowPrimer((v) => !v)}
+                    style={
+                      showPrimer
+                        ? {
+                            borderColor: "rgba(242,198,109,0.7)",
+                            background: "#1c170b",
+                            color: "#f7d88b",
+                          }
+                        : {
+                            borderColor: "#263a54",
+                            background: "#0c1421",
+                            color: "#a7bcd1",
+                          }
+                    }
+                    className="rounded border px-2 py-0.5 text-[0.64rem] transition"
+                  >
+                    {showPrimer ? "Hide Primer" : "What is the Constitution?"}
+                  </button>
+                ) : null}
+
                 <span className="text-[#eef4fa]">{activeTitle}</span>
                 <span className="hidden text-[#7c92ab] xl:inline">— {activeSubtitle}</span>
               </div>
@@ -545,6 +626,8 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             <div className="mt-1.5 flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(isConstitutionMode ? CONSTITUTION_CHAPTERS : DRAGON_MOVEMENTS).map((item) => {
                 const active = item.index === activeChapterIdx;
+                const pillLabel =
+                  "num" in item ? item.num : String(item.index + 1).padStart(2, "0");
                 return (
                   <button
                     key={`${sequenceMode}-${item.index}`}
@@ -557,7 +640,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                         : "shrink-0 rounded border border-[#1b293d] bg-[#0c131f] px-1.5 py-0.5 text-[0.6rem] text-[#6e859e] hover:border-[#344b6d] hover:text-[#c7d7e8]"
                     }
                   >
-                    {String(item.index + 1).padStart(2, "0")}
+                    {pillLabel}
                   </button>
                 );
               })}

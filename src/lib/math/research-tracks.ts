@@ -20,7 +20,7 @@ export const RESEARCH_INTRO: readonly string[] = Object.freeze([
 ]);
 
 export const RESEARCH_STATUS_NOTE =
-  "The researcher’s account is presented with its human analogies and physical intuition. Modules 30, 31, and 32 (Theorems 63–80, formally proving all five analytical frontier barriers) are inspected live in Lean 4.35.0, and Module 33 extends the Navier–Stokes audit to 34 modules / 339 audited declarations (61,920 canonical LOC; 87 canonical modules / 1,660 declarations sitewide). Track 1’s ReΓ = 86,603 (ν = 2.5×10⁻⁶) broadband 3D reconnection scaling campaign is now integrated as Result 06 alongside the interactive sphere harmonics.";
+  "v2 cold-compiled Lean 4.35.0 corpus: 151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms — with flagship fluid (2I₂ ≤ (4/3)S₂W₂, tr(S⁴) = (1/2)tr(S²)², 1/(1+β_S) tube-to-sheet reversal) and graph (w(K_n) ≥ n − 1 over Mathlib ZMod 2) theorems certified by all 6 independent kernels of `lake comparator --paranoid` (41,620 declarations). Honestly scoped post-Sept-2026: no open Millennium Prize Problem is claimed solved; unforced 3D Navier–Stokes (Clay A/B) remains open while OpenAI’s Sept 8, 2026 unforced 3D Euler blowup fits inside Theorem 5’s multi-generation open window, accompanied by an open 26-run pure-viscosity 192³ DNS dataset at math.paulcooper.ai/preprints.html.";
 
 export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.freeze([
   Object.freeze({

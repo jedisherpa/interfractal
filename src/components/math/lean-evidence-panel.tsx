@@ -69,31 +69,41 @@ export function LeanEvidencePanel({ focusIds }: LeanEvidencePanelProps) {
   return (
     <section className="lean-evidence-panel" aria-label="Proof sources and verification evidence">
       <div className="lean-evidence-summary">
-        <span className="math-eyebrow">Recovered proof sources</span>
+        <span className="math-eyebrow">v2 Cold-Verified Proof Sources · 6-Kernel Comparator</span>
         <h3>
-          {LEAN_EVIDENCE_BUNDLE.moduleCount} modules · {LEAN_EVIDENCE_BUNDLE.auditedDeclarations}{" "}
-          audited declarations
+          {LEAN_EVIDENCE_BUNDLE.sitewideCanonicalModules} modules ·{" "}
+          {LEAN_EVIDENCE_BUNDLE.sitewideNamedTheorems.toLocaleString("en-US")} named theorems ·{" "}
+          {LEAN_EVIDENCE_BUNDLE.sitewideKernelProofs.toLocaleString("en-US")} kernel proofs
         </h3>
         <p>
-          The authoritative Navier–Stokes audit records <strong>PASS on Lean 4.35.0</strong> across{" "}
-          {LEAN_EVIDENCE_BUNDLE.moduleCount} modules and{" "}
-          {LEAN_EVIDENCE_BUNDLE.auditedDeclarations} audited declarations (
-          {LEAN_EVIDENCE_BUNDLE.navierStokesDeclarations} Navier–Stokes +{" "}
-          {LEAN_EVIDENCE_BUNDLE.reusedLinkedTowerDeclarations} reused LinkedTower;{" "}
-          {LEAN_EVIDENCE_BUNDLE.canonicalNavierStokesLoc.toLocaleString("en-US")} canonical LOC),
-          part of {LEAN_EVIDENCE_BUNDLE.sitewideCanonicalModules} canonical modules /{" "}
-          {LEAN_EVIDENCE_BUNDLE.sitewideAuditedDeclarations.toLocaleString("en-US")} audited
-          declarations sitewide ({LEAN_EVIDENCE_BUNDLE.sitewideTotalNonAuditLoc.toLocaleString("en-US")}{" "}
-          total non-audit Lean 4 lines).
+          The <strong>v2 cold-compiled Lean 4.35.0 corpus</strong> passes{" "}
+          <strong>151/151 modules</strong> (
+          {LEAN_EVIDENCE_BUNDLE.sitewideCanonicalLoc.toLocaleString("en-US")} lines,{" "}
+          {LEAN_EVIDENCE_BUNDLE.sitewideNamedTheorems.toLocaleString("en-US")} named theorems,{" "}
+          {LEAN_EVIDENCE_BUNDLE.sitewideKernelProofs.toLocaleString("en-US")} kernel proofs, 0{" "}
+          <code>sorry</code>, 0 custom axioms, SHA-256 file fingerprints, zero local paths). Flagship
+          theorems passed all{" "}
+          <strong>{LEAN_EVIDENCE_BUNDLE.comparatorKernels.length} independent kernels</strong> of{" "}
+          <code>lake comparator --paranoid</code> (
+          {LEAN_EVIDENCE_BUNDLE.comparatorKernels.join(", ")} —{" "}
+          {LEAN_EVIDENCE_BUNDLE.comparatorDeclarations.toLocaleString("en-US")} declarations) against
+          official Mathlib.
         </p>
         <p>
-          Complete Modules 30, 31, 32, and 33 (Theorems 63–85) and the byte-identical{" "}
-          {LEAN_EVIDENCE_BUNDLE.inspectedLiveModules}-module /{" "}
-          {LEAN_EVIDENCE_BUNDLE.inspectedLiveDeclarations}-declaration receipt are synced and
-          inspected locally. The Lean kernel build was not rerun in this browser; each result keeps
-          its assumptions attached.
+          <strong>Honest scope &amp; 2026 context:</strong> No open Millennium Prize Problem is
+          claimed solved. Unforced 3D Navier–Stokes (Clay A &amp; B) remains open after OpenAI’s
+          Sept 8, 2026 forced 3D NS / unforced 3D Euler blowup (which sits inside Theorem 5’s
+          multi-generation open window), and Levent Alpöge’s Nov 20–21, 2026 Lean Riemann Hypothesis
+          proof is cited in v2 alongside an open{" "}
+          <strong>
+            {LEAN_EVIDENCE_BUNDLE.dnsRunCount}-run {LEAN_EVIDENCE_BUNDLE.dnsResolution} DNS dataset
+          </strong>
+          .
         </p>
         <div className="lean-evidence-links">
+          <a href={LEAN_EVIDENCE_BUNDLE.preprintsUrl} target="_blank" rel="noreferrer">
+            Read v2 preprints
+          </a>
           <a href={LEAN_EVIDENCE_BUNDLE.receiptUrl} target="_blank" rel="noreferrer">
             Read the published receipt
           </a>

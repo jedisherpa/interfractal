@@ -131,3 +131,59 @@ describe("true affine three-dimensional slices", () => {
     assert.throws(() => sliceGeometry(shell, NaN, 0), RangeError);
   });
 });
+
+import {
+  TRACELESS_QUARTIC_ENVELOPE,
+  evaluateCompleteGraphCutWidth,
+  evaluateTracelessQuarticBound,
+  evaluateTriaxialTidalReversal,
+} from "./kernel.ts";
+
+describe("v2 6-kernel comparator-certified theorem evaluators", () => {
+  it("evaluates the 3D traceless quartic strain & tidal bound 2*I2 <= (4/3)*S2*W2", () => {
+    close(TRACELESS_QUARTIC_ENVELOPE, Math.sqrt(2 / 3));
+    const sharp = evaluateTracelessQuarticBound(3, 6, 12);
+    close(sharp.trS4, 4.5);
+    close(sharp.lhsTwoI2, 24);
+    close(sharp.rhsCeiling, 24);
+    close(sharp.slack, 0);
+    assert.equal(sharp.holds, true);
+
+    const violated = evaluateTracelessQuarticBound(3, 6, 12.5);
+    assert.equal(violated.holds, false);
+    assert.throws(() => evaluateTracelessQuarticBound(-1, 2, 1), RangeError);
+  });
+
+  it("evaluates the exact 1/(1+betaS) tube-to-sheet triaxial tidal reversal (2:1 -> 1:1 -> 1:2)", () => {
+    const tube = evaluateTriaxialTidalReversal(-0.5);
+    close(tube.tidalFactor, 2.0);
+    assert.equal(tube.regime, "resistive-tube");
+
+    const neutral = evaluateTriaxialTidalReversal(0);
+    close(neutral.tidalFactor, 1.0);
+    assert.equal(neutral.regime, "neutral");
+
+    const sheet = evaluateTriaxialTidalReversal(0.5);
+    close(sheet.tidalFactor, 2 / 3);
+    assert.equal(sheet.regime, "helpful-sheet");
+
+    assert.throws(() => evaluateTriaxialTidalReversal(-0.6), RangeError);
+    assert.throws(() => evaluateTriaxialTidalReversal(0.6), RangeError);
+  });
+
+  it("evaluates the ZMod 2 complete-graph cut-width bound w(K_n) >= n - 1", () => {
+    const k4 = evaluateCompleteGraphCutWidth(4);
+    assert.equal(k4.edges, 6);
+    assert.equal(k4.minCutWidth, 3);
+    assert.equal(k4.exceedsClusterCeiling, false);
+
+    const k8 = evaluateCompleteGraphCutWidth(8);
+    assert.equal(k8.edges, 28);
+    assert.equal(k8.minCutWidth, 7);
+    assert.equal(k8.exceedsClusterCeiling, true);
+
+    assert.throws(() => evaluateCompleteGraphCutWidth(0), RangeError);
+    assert.throws(() => evaluateCompleteGraphCutWidth(3.5), RangeError);
+  });
+});
+

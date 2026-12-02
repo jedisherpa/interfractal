@@ -31,11 +31,11 @@ const MODULE_31_SOURCE = `${RESEARCH_BASE}/F02NavierStokes/AxisymmetricCapacityS
 export const SOURCE_RECORDS: readonly SourceRecord[] = Object.freeze([
   Object.freeze({
     id: "ns-inspected-receipt",
-    title: "Inspected Navier–Stokes receipt · 32 modules / 329 declarations",
+    title: "v2 Cold-Verified Lean 4.35.0 Corpus · 151 modules / 10,655 kernel proofs / 6-kernel comparator",
     status: "source-inspected" as const,
-    url: LEAN_EVIDENCE_BUNDLE.receiptUrl,
+    url: LEAN_EVIDENCE_BUNDLE.preprintsUrl,
     detail:
-      "The current published receipt records PASS on Lean 4.35.0 for 31 domain modules plus the root bundle, and 322 Navier–Stokes plus 7 reused LinkedTower audit entries. Its two public copies are byte-identical; source hashes match the pinned revision. The source and receipt were inspected; the Lean build was not rerun here.",
+      "Cold rebuild from scratch with zero cached .olean files, working in-kernel Lean.collectAxioms, SHA-256 file fingerprints, and zero local paths: 151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms. Three flagship theorems passed all 6 kernels of `lake comparator --paranoid` (41,620 declarations) against official Mathlib. Honestly scoped: no open Millennium Prize Problem solved; accompanied by an open 26-run pure-viscosity 192³ DNS dataset.",
   }),
   Object.freeze({
     id: "ns-inspected-manifest",

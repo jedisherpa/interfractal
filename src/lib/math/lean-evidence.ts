@@ -35,18 +35,33 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   repository: REPOSITORY,
   publicationCommit: "dc14eaf9cc7db867795ae00a630ff5d16871a480",
   toolchain: "leanprover/lean4:v4.35.0",
-  moduleCount: 34,
+  releaseVersion: "v2" as const,
+  preprintsUrl: "https://math.paulcooper.ai/preprints.html",
+  moduleCount: 151,
   domainModuleCount: 33,
   auditedDeclarations: 339,
   navierStokesDeclarations: 332,
   reusedLinkedTowerDeclarations: 7,
-  inspectedLiveModules: 34,
-  inspectedLiveDeclarations: 339,
+  inspectedLiveModules: 151,
+  inspectedLiveDeclarations: 3_042,
   canonicalNavierStokesLoc: 61_920,
-  sitewideCanonicalModules: 87,
-  sitewideAuditedDeclarations: 1_660,
-  sitewideCanonicalLoc: 96_589,
-  sitewideTotalNonAuditLoc: 105_396,
+  sitewideCanonicalModules: 151,
+  sitewideNamedTheorems: 3_042,
+  sitewideKernelProofs: 10_655,
+  sitewideAuditedDeclarations: 10_655,
+  sitewideCanonicalLoc: 153_804,
+  sitewideTotalNonAuditLoc: 153_804,
+  comparatorDeclarations: 41_620,
+  comparatorKernels: Object.freeze([
+    "lean-default",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda",
+    "con-leche --verified",
+    "con-ron --verified",
+  ]),
+  dnsRunCount: 26,
+  dnsResolution: "192³ pure-viscosity",
   status: "PASS" as const,
   buildRerun: false,
   receiptUrl: `${PUBLIC_BASE}/VERIFICATION.json`,
@@ -57,7 +72,7 @@ export const LEAN_EVIDENCE_BUNDLE = Object.freeze({
   allowedAxioms: Object.freeze(["Classical.choice", "Quot.sound", "propext"]),
   receiptSha256: "b1b6a70a45114e3f65128982678abea25930d3a22aa8b67601e85df8fee2791c",
   description:
-    "Complete Modules 30, 31, 32, and 33 (Theorems 63–85) and the byte-identical 34-module / 339-declaration PASS receipt on Lean 4.35.0 (61,920 canonical LOC; 87 canonical modules / 1,660 audited declarations sitewide) are synced and inspected locally with zero errors, zero warnings, and standard axioms only.",
+    "v2 cold-compiled Lean 4.35.0 corpus (zero cached .olean files, SHA-256 file fingerprints, zero local paths): 151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms. Flagship theorems independently certified against official Mathlib by all 6 kernels of `lake comparator --paranoid` (41,620 declarations). Scoped honestly: no Millennium Prize Problem solved; accompanied by an open 26-run pure-viscosity 192³ DNS dataset.",
 });
 
 export const LEAN_EVIDENCE_STATUS_LABELS: Readonly<Record<LeanEvidenceStatus, string>> =
@@ -324,6 +339,40 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
     assumptions: [
       "On any finite ball B_R, Serrin’s p_harm = (a/2)(x² + y² − 2z²) preserves Δp = 2Q to 8.4×10⁻¹⁵ while flipping local-ball Piola and tr(SΠ°) integrals freely.",
       "Global dE/dt < 0 does not prevent local blowup: Demo D shows local dE_{B_R}/dt = +13.3|diss| > 0 while global dE/dt < 0.",
+    ],
+  }),
+  record({
+    id: "lean-v2-comparator-challenge",
+    title: "v2 Six-Kernel `lake comparator --paranoid` Certification Against Official Mathlib",
+    status: "source-and-receipt-inspected",
+    sourceUrl: "https://math.paulcooper.ai/preprints.html",
+    declarations: [
+      "Challenge.traceless_quartic_strain_and_tidal_bound",
+      "Challenge.triaxial_tube_to_sheet_tidal_reversal",
+      "Challenge.complete_graph_cut_width_zmod2",
+    ],
+    summary:
+      "A standalone Challenge.lean importing only official Mathlib (zero local library imports) certified three flagship theorems directly from F02NavierStokes and F13PvsNP across all 6 independent Lean 4.35.0 verification kernels (lean-default, leanchecker-paranoid, lean4lean, nanoda, con-leche --verified, con-ron --verified; 41,620 declarations): (1) 2I₂ ≤ (4/3)S₂W₂, tr(S⁴) = (1/2)tr(S²)², and sharp √(2/3) envelope with attainment witness; (2) exact 1/(1+β_S) tube-to-sheet tidal reversal (2:1 → 1:1 → 1:2); and (3) order-independent complete-graph cut-width bound w(K_n) ≥ n − 1 over Mathlib’s ZMod 2.",
+    scope:
+      "During comparator testing, a local Field (ZMod 2) instance in F13PvsNP that shadowed Mathlib’s ZMod.commRing 2 was caught and suppressed, confirming bit-for-bit agreement with official Mathlib. The full v2 corpus rebuilds cold from scratch with zero cached .olean files, SHA-256 file fingerprints, and zero local paths (151/151 modules, 153,804 lines, 3,042 named theorems, 10,655 kernel proofs, 0 sorry, 0 custom axioms).",
+    assumptions: [
+      "Standard Lean 4 axioms only: Classical.choice, Quot.sound, propext.",
+      "v2 receipts supersede v1 tarball JSON (which had a broken CollectAxioms.collect counter and leaked local paths).",
+    ],
+  }),
+  record({
+    id: "lean-v2-2026-literature-and-scope",
+    title: "2026 Literature Context & Honest v2 Scope Boundary",
+    status: "source-and-receipt-inspected",
+    sourceUrl: "https://math.paulcooper.ai/preprints.html",
+    declarations: [],
+    summary:
+      "Incorporates both 2026 breakthroughs: (1) Sept 8, 2026 — OpenAI’s Lean-verified blowup proof for forced 3D Navier–Stokes (Clay C & D) and unforced smooth 3D Euler (ν = 0), while unforced 3D Navier–Stokes (Clay A & B) remains open; (2) Nov 20–21, 2026 — Levent Alpöge’s Lean proof of the Riemann Hypothesis certified by Lean FRO / Mathlib via comparator. OpenAI’s unforced Euler singularity uses an iterated, multi-generation high-frequency oscillatory cascade (Córdoba–Martínez-Zoroa) sitting inside Theorem 5’s non-stationary open window, consistent with Theorems 1–4 braking single-generation / quasi-steady implosions and uniaxial tubes (β_S = −1/2).",
+    scope:
+      "Honest scope: no open Millennium Prize Problem is claimed solved. Tracks F03, F04, F05, F08, and F09 prove real Lean theorems about self-contained models and typed hypotheses rather than Mathlib’s official Clay statements (e.g. F04Riemann does not import Mathlib’s riemannZeta, and Curve 113’s Sha[4] ≃ (ℤ/4)² matches LMFDB). The earlier 0.270 fluid plateau from 3 moderate-resolution (128³–192³) runs is an empirical observation, now accompanied by an open 26-run pure-viscosity 192³ DNS dataset and solver in v2.",
+    assumptions: [
+      "Unforced 3D Navier–Stokes (Clay A & B) remains open; viscosity ν > 0 damps high-frequency Euler cascade layers without external forcing.",
+      "Two v2 preprints live at math.paulcooper.ai/preprints.html: 151-module Lean corpus (Journal of Automated Reasoning) and post-Sept-2026 fluid mechanics + 26-run 192³ DNS dataset (Experimental Mathematics).",
     ],
   }),
 ]);

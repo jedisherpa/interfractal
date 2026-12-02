@@ -4,6 +4,7 @@ import { DEFAULT_DRAGON_PARAMETERS, dragonHarmonic, type DragonPoint } from "./d
 import {
   buildDragonSolidGeometry,
   certifyDragonSurfaceParts,
+  certifyDragonSurfaceFibers,
   type DragonSolidGeometry,
   type DragonSurfacePart,
 } from "./dragon-solid.ts";
@@ -82,6 +83,36 @@ function inspectAllFacets(geometry: DragonSolidGeometry): void {
   close(maximum, geometry.certification.max5DNorm);
   assert.equal(geometry.certification.violationCount, 0);
   assert.equal(geometry.certification.degenerateCount, 0);
+  inspectAllFibers(geometry);
+}
+
+/** Inspect actual rendered chords directly in five dimensions, including each interior minimum. */
+function inspectAllFibers(geometry: DragonSolidGeometry): void {
+  let minimum = Infinity,
+    maximum = 0,
+    count = 0;
+  for (const fiber of geometry.fibers)
+    for (let i = 1; i < fiber.positions.length / 3; i += 1) {
+      const pa = point(fiber.positions, i - 1),
+        pb = point(fiber.positions, i);
+      const a = [pa[0], -pa[2], pa[1], geometry.parameters.hidden4, geometry.parameters.hidden5];
+      const b = [pb[0], -pb[2], pb[1], geometry.parameters.hidden4, geometry.parameters.hidden5];
+      const d = b.map((x, k) => x - a[k]),
+        dd = d.reduce((sum, x) => sum + x * x, 0);
+      assert.ok(dd > 1e-20, `${fiber.id} contains a collapsed flow segment`);
+      const t = Math.max(0, Math.min(1, -a.reduce((sum, x, k) => sum + x * d[k], 0) / dd));
+      const low = Math.hypot(...a.map((x, k) => x + t * d[k])),
+        high = Math.max(Math.hypot(...a), Math.hypot(...b));
+      assert.ok(low >= 0.8 - 1e-7, `${fiber.id} chord ${i - 1} enters Earth: ${low}`);
+      assert.ok(high <= 2.4 + 1e-7, `${fiber.id} chord ${i - 1} leaves the shell: ${high}`);
+      minimum = Math.min(minimum, low);
+      maximum = Math.max(maximum, high);
+      count += 1;
+    }
+  assert.equal(count, geometry.certification.fiberSegmentCount);
+  close(minimum, geometry.certification.fiberMin5DNorm);
+  close(maximum, geometry.certification.fiberMax5DNorm);
+  assert.equal(geometry.certification.fiberViolationCount, 0);
 }
 
 function trianglePart(vertices: readonly V[]): DragonSurfacePart {
@@ -152,8 +183,75 @@ describe("sculptural dragon surfaces in the source 5D shell", () => {
       );
       assert.ok(mobile.certification.triangleCount < normal.certification.triangleCount * 0.6);
       assert.equal(mobile.parts.length, normal.parts.length);
+      assert.ok(
+        mobile.certification.fiberSegmentCount < normal.certification.fiberSegmentCount * 0.6,
+      );
       inspectAllFacets(mobile);
     }
+  });
+
+  it("weaves coherent body, wing, headdress and grip filaments within the segment budget", () => {
+    const geometry = buildDragonSolidGeometry(DEFAULT_DRAGON_PARAMETERS);
+    assert.ok(geometry.certification.fiberSegmentCount >= 50_000);
+    assert.ok(geometry.certification.fiberSegmentCount <= 100_000);
+    assert.equal(new Set(geometry.fibers.map((fiber) => fiber.id)).size, geometry.fibers.length);
+    for (const kind of ["body", "wing", "crest", "grip"])
+      assert.ok(geometry.fibers.some((fiber) => fiber.kind === kind));
+    for (const family of [
+      "helix-",
+      "longitudinal-",
+      "-rib-",
+      "-flow-",
+      "-cross-",
+      "-diagonal-",
+      "-ellipsoid-",
+    ])
+      assert.ok(
+        geometry.fibers.some((fiber) => fiber.id.includes(family)),
+        family,
+      );
+    for (const fiber of geometry.fibers) {
+      assert.ok(fiber.positions instanceof Float32Array);
+      assert.ok(fiber.positions.length >= 6 && fiber.positions.length % 3 === 0);
+      assert.ok(Object.isFrozen(fiber));
+    }
+    const longitudinal = geometry.fibers.find((fiber) =>
+      fiber.id.includes("tube-0-longitudinal-0"),
+    )!;
+    const radii = Array.from({ length: longitudinal.positions.length / 3 }, (_, i) =>
+      Math.hypot(...point(longitudinal.positions, i)),
+    );
+    assert.ok(
+      Math.max(...radii) - Math.min(...radii) > 0.65,
+      "The spine should have a varying coil radius rather than a circular centerline",
+    );
+  });
+
+  it("detects fiber chords crossing Earth despite safe endpoints, and malformed flow buffers", () => {
+    const crossing = {
+      id: "crossing",
+      kind: "body" as const,
+      positions: new Float32Array([-1, 0, 0, 1, 0, 0]),
+    };
+    const result = certifyDragonSurfaceFibers([crossing], DEFAULT_DRAGON_PARAMETERS);
+    assert.equal(result.fiberViolationCount, 1);
+    close(result.fiberMin5DNorm, Math.hypot(0.3, -0.2));
+    assert.ok(Math.hypot(-1, 0.3, -0.2) > 0.8 && Math.hypot(1, 0.3, -0.2) > 0.8);
+    const outside = { ...crossing, positions: new Float32Array([2.3, 0, 0, 2.5, 0, 0]) };
+    assert.equal(
+      certifyDragonSurfaceFibers([outside], DEFAULT_DRAGON_PARAMETERS).fiberViolationCount,
+      1,
+    );
+    assert.throws(() => certifyDragonSurfaceFibers([], DEFAULT_DRAGON_PARAMETERS), /segments/);
+    for (const positions of [
+      new Float32Array(3),
+      new Float32Array(7),
+      new Float32Array([1, 0, 0, NaN, 0, 0]),
+    ])
+      assert.throws(
+        () => certifyDragonSurfaceFibers([{ ...crossing, positions }], DEFAULT_DRAGON_PARAMETERS),
+        /finite/,
+      );
   });
 
   it("rejects a face interior that enters Earth despite safe vertices AND safe edges", () => {
@@ -272,6 +370,7 @@ describe("sculptural dragon surfaces in the source 5D shell", () => {
       phase: Math.PI,
     });
     assert.equal(changed.parts, original.parts);
+    assert.equal(changed.fibers, original.fibers);
     assert.equal(changed.certification, original.certification);
     const p: V = [0.9, 0.8, -0.5];
     assert.notEqual(dragonHarmonic(p, changed.parameters), dragonHarmonic(p, original.parameters));

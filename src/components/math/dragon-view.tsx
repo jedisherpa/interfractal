@@ -26,7 +26,7 @@ import {
   DRAGON_SHELL,
   type DragonParameters,
 } from "../../lib/math/dragon.ts";
-import { buildDragonSolidGeometry } from "../../lib/math/dragon-solid.ts";
+import { buildDragonSolidGeometry, type DragonSolidQuality } from "../../lib/math/dragon-solid.ts";
 import { sliceGeometry } from "../../lib/math/kernel.ts";
 import "./math.css";
 import "./dragon-view.css";
@@ -102,10 +102,19 @@ class DragonBoundary extends Component<
 }
 
 export function DragonView() {
+  const [quality, setQuality] = useState<DragonSolidQuality>("standard");
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 760px)");
+    const update = () => setQuality(query.matches ? "mobile" : "standard");
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [mode, setMode] = useState<ViewMode>("sculpture");
   const [parameters, setParameters] = useState<DragonParameters>({ ...DEFAULT_DRAGON_PARAMETERS });
   const [showShell, setShowShell] = useState(true);
   const [showFibers, setShowFibers] = useState(true);
+  const [radiance, setRadiance] = useState(0.6);
   const [resetKey, setResetKey] = useState(0);
   const [motion, setMotion] = useState(false);
   useEffect(() => {
@@ -117,7 +126,7 @@ export function DragonView() {
   }, []);
   const [unavailable, setUnavailable] = useState(false);
   const geometry = useMemo(() => buildDragonGeometry(parameters), [parameters]);
-  const solid = useMemo(() => buildDragonSolidGeometry(parameters), [parameters]);
+  const solid = useMemo(() => buildDragonSolidGeometry(parameters, quality), [parameters, quality]);
   const displayedRadii = mode === "artwork" ? ARTWORK_SLICE : geometry;
   const change = (update: Partial<DragonParameters>) => {
     setParameters((current) => ({ ...current, ...update }));
@@ -134,6 +143,7 @@ export function DragonView() {
     setParameters({ ...DEFAULT_DRAGON_PARAMETERS });
     setShowShell(true);
     setShowFibers(true);
+    setRadiance(0.6);
     setUnavailable(false);
     setResetKey((key) => key + 1);
   };
@@ -164,7 +174,7 @@ export function DragonView() {
         <div>
           <p className="dragon-eyebrow">EARTH WITHIN · DRAGON BETWEEN</p>
           <h1>The worldkeeper</h1>
-          <p>A sculpted guardian in a three-dimensional slice of five-dimensional space.</p>
+          <p>A cosmic dragon woven from curves, holding Earth within a five-dimensional shell.</p>
         </div>
         <div className="dragon-mode" role="group" aria-label="Dragon view mode">
           <button
@@ -172,7 +182,7 @@ export function DragonView() {
             aria-pressed={mode === "sculpture"}
             onClick={() => switchView("sculpture")}
           >
-            <Sparkles size={17} /> Sculpture
+            <Sparkles size={17} /> Cosmic
           </button>
           <button
             type="button"
@@ -220,6 +230,7 @@ export function DragonView() {
                     solid={solid}
                     showStructure={mode === "structure"}
                     motion={motion}
+                    radiance={radiance}
                     showShell={showShell}
                     showFibers={showFibers}
                     resetKey={resetKey}
@@ -317,7 +328,7 @@ export function DragonView() {
                 onClick={() => switchView("sculpture")}
               >
                 <Box size={17} />
-                Explore the sculpture
+                Explore the dragon
               </button>
               <p className="dragon-small">
                 The artwork uses the default slice. The sculpture is generated from bounded
@@ -393,24 +404,45 @@ export function DragonView() {
                   Linked Hopf fibers
                 </label>
               </fieldset>
+              <Range
+                label="Glow"
+                value={radiance}
+                min={0}
+                max={1}
+                step={0.05}
+                display={`${Math.round(radiance * 100)}%`}
+                onChange={setRadiance}
+              />
               <div className="dragon-bounds-status" role="status">
                 <Check size={16} />
-                {solid.certification.violationCount === 0
-                  ? "Every dragon triangle fits the shell"
+                {solid.certification.violationCount === 0 &&
+                solid.certification.fiberViolationCount === 0
+                  ? "Core surfaces & fiber paths fit the shell"
                   : "Geometry extends beyond the shell"}
               </div>
               <p className="dragon-small">
-                {solid.certification.triangleCount.toLocaleString("en-US")} triangles · 5D radius{" "}
-                {solid.certification.min5DNorm.toFixed(3)}–
-                {solid.certification.max5DNorm.toFixed(3)}
+                {solid.certification.triangleCount.toLocaleString("en-US")} surface facets ·{" "}
+                {solid.certification.fiberSegmentCount.toLocaleString("en-US")} fiber segments
+                <br />
+                5D radius{" "}
+                {Math.min(
+                  solid.certification.min5DNorm,
+                  solid.certification.fiberMin5DNorm,
+                ).toFixed(3)}
+                –
+                {Math.max(
+                  solid.certification.max5DNorm,
+                  solid.certification.fiberMax5DNorm,
+                ).toFixed(3)}
+                <br />
+                Bounds cover surfaces and curve centerlines. Glow represents illumination.
               </p>
             </>
           )}
           <div className="dragon-source-note">
             <p>
-              Curves shape the dragon; the 5D norm constrains its entire surface. Earth is the inner
-              sphere of this fixed slice. This is a mathematical sculpture, not a claim that the
-              equations uniquely produce a dragon.
+              Transported curves and swept surfaces shape the dragon. The 5D norm bounds its
+              geometry; the harmonic controls its color. Earth is the inner sphere of this slice.
             </p>
             <a href="/math">Explore the mathematical instrument →</a>
             <p className="dragon-earth-credit">

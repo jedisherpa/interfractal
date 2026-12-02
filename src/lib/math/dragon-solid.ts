@@ -20,7 +20,21 @@ export interface DragonSurfacePart {
   readonly radialHingeAxis?: DragonPoint;
 }
 
-export interface DragonSurfaceCertification {
+export interface DragonSurfaceFiber {
+  readonly id: string;
+  readonly kind: "body" | "wing" | "crest" | "grip";
+  /** Contiguous polyline vertices; segment i joins vertices i and i+1. */
+  readonly positions: Float32Array;
+}
+
+export interface DragonFiberCertification {
+  readonly fiberSegmentCount: number;
+  readonly fiberMin5DNorm: number;
+  readonly fiberMax5DNorm: number;
+  readonly fiberViolationCount: number;
+}
+
+export interface DragonSurfaceCertification extends DragonFiberCertification {
   readonly triangleCount: number;
   readonly min5DNorm: number;
   readonly max5DNorm: number;
@@ -30,6 +44,7 @@ export interface DragonSurfaceCertification {
 
 export interface DragonSolidGeometry {
   readonly parts: readonly DragonSurfacePart[];
+  readonly fibers: readonly DragonSurfaceFiber[];
   readonly innerRadius: number;
   readonly outerRadius: number;
   readonly parameters: DragonParameters;
@@ -45,6 +60,30 @@ interface DraftPart {
   positions: number[];
   indices: number[];
   radialHingeAxis?: V;
+  tubes: TubeSurface[];
+  wingPanels: WingSurface[];
+  ellipsoids: EllipsoidSurface[];
+}
+
+interface TubeSurface {
+  path: PointFunction;
+  radius: (t: number) => number;
+  ellipse: number;
+  frames: readonly { normal: V; binormal: V }[];
+}
+interface WingSurface {
+  left: PointFunction;
+  right: PointFunction;
+}
+interface EllipsoidSurface {
+  center: V;
+  radii: V;
+  basis: Basis;
+}
+interface DraftFiber {
+  id: string;
+  kind: DragonSurfaceFiber["kind"];
+  points: readonly V[];
 }
 
 const TAU = 2 * Math.PI;
@@ -138,6 +177,7 @@ function tube(
 ): void {
   const points = Array.from({ length: segments + 1 }, (_, i) => path(i / segments));
   const frames = transportedFrames(points);
+  part.tubes.push({ path, radius, ellipse, frames });
   const start = part.positions.length / 3;
   for (let i = 0; i <= segments; i += 1) {
     const thickness = radius(i / segments);
@@ -188,6 +228,7 @@ function ellipsoid(
   latitude: number,
   basis = IDENTITY,
 ): void {
+  part.ellipsoids.push({ center, radii, basis });
   const start = part.positions.length / 3;
   for (let i = 0; i <= latitude; i += 1)
     for (let j = 0; j < longitude; j += 1) {
@@ -225,6 +266,7 @@ function wingPanel(
   spans: number,
   widths: number,
 ): void {
+  part.wingPanels.push({ left, right });
   const grids: number[][][] = [];
   for (const side of [-1, 1]) {
     const rows: number[][] = [];
@@ -285,7 +327,16 @@ function createAnatomy(quality: DragonSolidQuality): readonly DraftPart[] {
   const detail = (n: number, minimum = 6) =>
     Math.max(minimum, Math.round(n * (quality === "mobile" ? 0.65 : 1)));
   const part = (id: string, material: DragonSurfaceMaterial, radialHingeAxis?: V): DraftPart => {
-    const result: DraftPart = { id, material, positions: [], indices: [], radialHingeAxis };
+    const result: DraftPart = {
+      id,
+      material,
+      positions: [],
+      indices: [],
+      radialHingeAxis,
+      tubes: [],
+      wingPanels: [],
+      ellipsoids: [],
+    };
     drafts.push(result);
     return result;
   };
@@ -297,12 +348,65 @@ function createAnatomy(quality: DragonSolidQuality): readonly DraftPart[] {
   const pupils = part("eye-slits", "scales");
   const nostrils = part("nostrils", "scales");
   const claws = part("hooked-talons", "horn");
+  // Authored 3D coil: the tail spirals behind Earth and the neck rises through an S-bend.
+  // The source harmonic colors this anatomy; it is not a law uniquely generating its shape.
+  const spineKnots: readonly V[] = [
+    [1.8, -0.7, -0.7],
+    [1.5, -1.25, -0.75],
+    [0.55, -1.72, -0.38],
+    [-0.5, -1.5, 0.2],
+    [-1.52, -0.87, 0.5],
+    [-1.61, 0.05, 0.24],
+    [-1.05, 0.95, -0.22],
+    [-0.72, 1.4, -0.3],
+    [-0.28, 1.29, -0.03],
+    [0.02, 1.2, 0.18],
+    [0.15, 1.46, 0.2],
+    [0.28, 1.57, 0.18],
+  ];
   const body: PointFunction = (t) => {
-    const angle = ((-35 - 245 * t) * Math.PI) / 180;
-    const radius = 1.57 + 0.055 * Math.cos(4 * angle) + 0.035 * t;
-    return [radius * Math.cos(angle), radius * Math.sin(angle), 0.12 + 0.36 * Math.sin(TAU * t)];
+    const scaled = t * (spineKnots.length - 1),
+      index = Math.min(spineKnots.length - 2, Math.floor(scaled)),
+      u = scaled - index;
+    const p1 = spineKnots[index],
+      p2 = spineKnots[index + 1];
+    const p0 = index === 0 ? sub(mul(p1, 2), p2) : spineKnots[index - 1];
+    const p3 = index + 2 < spineKnots.length ? spineKnots[index + 2] : sub(mul(p2, 2), p1);
+    const component = (axis: 0 | 1 | 2): number =>
+      0.5 *
+      (2 * p1[axis] +
+        (-p0[axis] + p2[axis]) * u +
+        (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * u * u +
+        (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * u * u * u);
+    return [component(0), component(1), component(2)];
   };
-  const bodyRadius = (t: number) => 0.027 + 0.28 * Math.sin(Math.PI * t) ** 0.8 + 0.105 * t;
+  const radiusProfile: readonly (readonly [number, number])[] = [
+    [0, 0.016],
+    [0.12, 0.045],
+    [0.28, 0.16],
+    [0.46, 0.37],
+    [0.6, 0.32],
+    [0.72, 0.23],
+    [0.82, 0.15],
+    [0.93, 0.13],
+    [1, 0.12],
+  ];
+  const bodyRadius = (t: number): number => {
+    const index = Math.min(
+      radiusProfile.length - 2,
+      Math.max(
+        0,
+        radiusProfile.findIndex(
+          (p, i) => i < radiusProfile.length - 1 && t <= radiusProfile[i + 1][0],
+        ),
+      ),
+    );
+    const [a, r0] = radiusProfile[index],
+      [b, r1] = radiusProfile[index + 1],
+      u = clamp((t - a) / (b - a), 0, 1),
+      s = u * u * (3 - 2 * u);
+    return r0 + (r1 - r0) * s;
+  };
   tube(scales, body, bodyRadius, detail(180), detail(28), 0.85);
   const bodyPoints = Array.from({ length: detail(180) + 1 }, (_, i) => body(i / detail(180)));
   const frames = transportedFrames(bodyPoints);
@@ -687,6 +791,167 @@ function createAnatomy(quality: DragonSolidQuality): readonly DraftPart[] {
   return drafts;
 }
 
+function tubeSurfacePoint(surface: TubeSurface, t: number, angle: number): V {
+  const scaled = t * (surface.frames.length - 1),
+    low = Math.min(surface.frames.length - 2, Math.floor(scaled)),
+    fraction = scaled - low;
+  const normal = unit(mix(surface.frames[low].normal, surface.frames[low + 1].normal, fraction));
+  const binormal = unit(
+    mix(surface.frames[low].binormal, surface.frames[low + 1].binormal, fraction),
+  );
+  const r = surface.radius(t) * 1.018 + 0.0015;
+  return add(
+    surface.path(t),
+    add(mul(normal, r * Math.cos(angle)), mul(binormal, r * surface.ellipse * Math.sin(angle))),
+  );
+}
+
+function wingSurfacePoint(surface: WingSurface, u: number, v: number): V {
+  const span = u * (1 - 0.17 * Math.sin(Math.PI * v));
+  return add(mix(surface.left(span), surface.right(span), v), [
+    0,
+    0,
+    -0.12 * Math.sin(Math.PI * span) * Math.sin(Math.PI * v) + 0.016,
+  ]);
+}
+
+/** Filaments sample the same transported tube frames and wing UV maps as the solid anatomy. */
+function createFiberArchitecture(
+  anatomy: readonly DraftPart[],
+  quality: DragonSolidQuality,
+): readonly DraftFiber[] {
+  const fibers: DraftFiber[] = [];
+  const count = (n: number) => Math.max(4, Math.round(n * (quality === "mobile" ? 0.63 : 1)));
+  const record = (
+    id: string,
+    kind: DragonSurfaceFiber["kind"],
+    evaluate: PointFunction,
+    segments: number,
+  ) => {
+    fibers.push({
+      id,
+      kind,
+      points: Array.from({ length: segments + 1 }, (_, i) => evaluate(i / segments)),
+    });
+  };
+  for (const part of anatomy) {
+    part.tubes.forEach((surface, index) => {
+      const id = `${part.id}-tube-${index}`;
+      if (part.id === "body-and-limbs" && index === 0) {
+        for (const direction of [-1, 1])
+          for (let strand = 0; strand < count(24); strand += 1) {
+            const phase = (strand / count(24)) * TAU;
+            record(
+              `${id}-helix-${direction}-${strand}`,
+              "body",
+              (t) =>
+                tubeSurfacePoint(
+                  surface,
+                  t,
+                  phase + direction * TAU * 4.5 * t + 0.16 * Math.sin(8 * Math.PI * t),
+                ),
+              count(400),
+            );
+          }
+        for (let strand = 0; strand < count(18); strand += 1) {
+          const phase = (strand / count(18)) * TAU;
+          record(
+            `${id}-longitudinal-${strand}`,
+            "body",
+            (t) => tubeSurfacePoint(surface, t, phase + 0.12 * Math.sin(6 * Math.PI * t)),
+            count(320),
+          );
+        }
+        for (let rib = 1; rib <= count(84); rib += 1) {
+          const t = rib / (count(84) + 1);
+          record(
+            `${id}-rib-${rib}`,
+            "body",
+            (v) => tubeSurfacePoint(surface, t, v * TAU),
+            count(48),
+          );
+        }
+      } else {
+        const kind: DragonSurfaceFiber["kind"] = part.id.startsWith("wing-")
+          ? "wing"
+          : part.material === "horn" && part.id !== "hooked-talons"
+            ? "crest"
+            : part.id === "head-muzzle-jaw"
+              ? "crest"
+              : "grip";
+        const strands = count(kind === "grip" ? 6 : 4);
+        for (let strand = 0; strand < strands; strand += 1) {
+          const phase = (strand / strands) * TAU;
+          record(
+            `${id}-strand-${strand}`,
+            kind,
+            (t) => tubeSurfacePoint(surface, t, phase + 0.22 * Math.sin(TAU * t)),
+            count(64),
+          );
+        }
+      }
+    });
+    part.wingPanels.forEach((surface, index) => {
+      const id = `${part.id}-panel-${index}`;
+      for (let strand = 0; strand < count(28); strand += 1) {
+        const v = (strand + 0.5) / count(28);
+        record(`${id}-flow-${strand}`, "wing", (u) => wingSurfacePoint(surface, u, v), count(100));
+      }
+      for (let rib = 1; rib <= count(18); rib += 1) {
+        const u = rib / (count(18) + 1);
+        record(`${id}-cross-${rib}`, "wing", (v) => wingSurfacePoint(surface, u, v), count(48));
+      }
+      for (let diagonal = 0; diagonal < count(12); diagonal += 1) {
+        const phase = diagonal / count(12);
+        record(
+          `${id}-diagonal-${diagonal}`,
+          "wing",
+          (u) =>
+            wingSurfacePoint(surface, u, 0.5 + 0.45 * Math.sin(TAU * phase + 1.5 * Math.PI * u)),
+          count(80),
+        );
+      }
+    });
+    if (part.id === "head-muzzle-jaw" || part.id === "body-and-limbs")
+      part.ellipsoids.forEach((surface, index) => {
+        const kind = part.id === "head-muzzle-jaw" ? "crest" : "grip";
+        const p = (polar: number, azimuth: number): V =>
+          add(
+            surface.center,
+            add(
+              mul(surface.basis[0], surface.radii[0] * 1.015 * Math.sin(polar) * Math.cos(azimuth)),
+              add(
+                mul(surface.basis[1], surface.radii[1] * 1.015 * Math.cos(polar)),
+                mul(
+                  surface.basis[2],
+                  surface.radii[2] * 1.015 * Math.sin(polar) * Math.sin(azimuth),
+                ),
+              ),
+            ),
+          );
+        for (let strand = 0; strand < count(10); strand += 1) {
+          const angle = (strand / count(10)) * TAU;
+          record(
+            `${part.id}-ellipsoid-${index}-meridian-${strand}`,
+            kind,
+            (t) => p(0.04 + (Math.PI - 0.08) * t, angle),
+            count(64),
+          );
+        }
+        for (let ring = 1; ring <= count(8); ring += 1) {
+          const polar = (ring / (count(8) + 1)) * Math.PI;
+          record(
+            `${part.id}-ellipsoid-${index}-ring-${ring}`,
+            kind,
+            (t) => p(polar, TAU * t),
+            count(48),
+          );
+        }
+      });
+  }
+  return fibers;
+}
+
 /** Minimum over the closed triangle, including its face interior rather than only its edges. */
 function triangleBounds(
   a: V,
@@ -726,7 +991,7 @@ function triangleBounds(
 export function certifyDragonSurfaceParts(
   parts: readonly DragonSurfacePart[],
   parameters: DragonParameters,
-): DragonSurfaceCertification {
+): Omit<DragonSurfaceCertification, keyof DragonFiberCertification> {
   dragonHarmonic([0, 0, 0], parameters);
   let triangleCount = 0,
     min5DNorm = Infinity,
@@ -768,6 +1033,47 @@ export function certifyDragonSurfaceParts(
   return Object.freeze({ triangleCount, min5DNorm, max5DNorm, violationCount, degenerateCount });
 }
 
+export function certifyDragonSurfaceFibers(
+  fibers: readonly DragonSurfaceFiber[],
+  parameters: DragonParameters,
+): DragonFiberCertification {
+  dragonHarmonic([0, 0, 0], parameters);
+  let fiberSegmentCount = 0,
+    fiberMin5DNorm = Infinity,
+    fiberMax5DNorm = 0,
+    fiberViolationCount = 0;
+  for (const fiber of fibers) {
+    if (
+      fiber.positions.length < 6 ||
+      fiber.positions.length % 3 !== 0 ||
+      !fiber.positions.every(Number.isFinite)
+    )
+      throw new RangeError("Dragon fibers need at least two finite three-coordinate vertices.");
+    for (let i = 3; i < fiber.positions.length; i += 3) {
+      const a = readPoint(fiber.positions, i / 3 - 1),
+        b = readPoint(fiber.positions, i / 3),
+        d = sub(b, a),
+        squared = dot(d, d);
+      const t = squared === 0 ? 0 : clamp(-dot(a, d) / squared, 0, 1);
+      const low = Math.hypot(...add(a, mul(d, t)), parameters.hidden4, parameters.hidden5);
+      const high = Math.max(
+        Math.hypot(...a, parameters.hidden4, parameters.hidden5),
+        Math.hypot(...b, parameters.hidden4, parameters.hidden5),
+      );
+      fiberSegmentCount += 1;
+      fiberMin5DNorm = Math.min(fiberMin5DNorm, low);
+      fiberMax5DNorm = Math.max(fiberMax5DNorm, high);
+      if (
+        low < DRAGON_SHELL.innerRadius - NUMERICAL_BOUND_TOLERANCE ||
+        high > DRAGON_SHELL.outerRadius + NUMERICAL_BOUND_TOLERANCE
+      )
+        fiberViolationCount += 1;
+    }
+  }
+  if (!fiberSegmentCount) throw new RangeError("Dragon fibers must contain segments.");
+  return Object.freeze({ fiberSegmentCount, fiberMin5DNorm, fiberMax5DNorm, fiberViolationCount });
+}
+
 function packPart(draft: DraftPart, inner: number, outer: number): DragonSurfacePart {
   const positions = new Float32Array(draft.positions.length);
   const isDefault = inner === DEFAULT_SLICE.innerRadius && outer === DEFAULT_SLICE.outerRadius;
@@ -807,6 +1113,7 @@ function packPart(draft: DraftPart, inner: number, outer: number): DragonSurface
 }
 
 const drafts = new Map<DragonSolidQuality, readonly DraftPart[]>();
+const draftFibers = new Map<DragonSolidQuality, readonly DraftFiber[]>();
 const cache = new Map<string, Omit<DragonSolidGeometry, "parameters">>();
 
 /** Authored anatomy, constrained by the source shell; the equations do not uniquely imply a dragon. */
@@ -830,13 +1137,40 @@ export function buildDragonSolidGeometry(
     const parts = Object.freeze(
       anatomy.map((part) => packPart(part, slice.innerRadius, slice.outerRadius)),
     );
-    const certification = certifyDragonSurfaceParts(parts, parameters);
-    if (certification.violationCount || certification.degenerateCount)
+    let architecture = draftFibers.get(quality);
+    if (!architecture) {
+      architecture = createFiberArchitecture(anatomy, quality);
+      draftFibers.set(quality, architecture);
+    }
+    const fibers = Object.freeze(
+      architecture.map((fiber) => {
+        const positions = new Float32Array(fiber.points.length * 3);
+        fiber.points.forEach((p, i) => {
+          const r = norm(p),
+            target =
+              slice.innerRadius +
+              ((r - DEFAULT_SLICE.innerRadius) * (slice.outerRadius - slice.innerRadius)) /
+                (DEFAULT_SLICE.outerRadius - DEFAULT_SLICE.innerRadius);
+          positions.set(mul(p, target / r), i * 3);
+        });
+        return Object.freeze({ id: fiber.id, kind: fiber.kind, positions });
+      }),
+    );
+    const certification = Object.freeze({
+      ...certifyDragonSurfaceParts(parts, parameters),
+      ...certifyDragonSurfaceFibers(fibers, parameters),
+    });
+    if (
+      certification.violationCount ||
+      certification.degenerateCount ||
+      certification.fiberViolationCount
+    )
       throw new Error(
         `Dragon surfaces breach the shell or contain degenerate faces: ${JSON.stringify(certification)}`,
       );
     result = Object.freeze({
       parts,
+      fibers,
       innerRadius: slice.innerRadius,
       outerRadius: slice.outerRadius,
       certification,

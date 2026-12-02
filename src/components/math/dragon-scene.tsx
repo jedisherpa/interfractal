@@ -20,6 +20,7 @@ import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { DRAGON_SHELL, type DragonGeometry } from "../../lib/math/dragon.ts";
+import { CosmicBackdrop, DragonPostProcessing } from "./dragon-atmosphere.tsx";
 import { DragonSculpture } from "./dragon-sculpture.tsx";
 import type { buildDragonSolidGeometry } from "../../lib/math/dragon-solid.ts";
 import { EARTH_LANDMASSES } from "../../lib/math/earth-coastlines.ts";
@@ -33,6 +34,7 @@ interface DragonSceneProps {
   solid: ReturnType<typeof buildDragonSolidGeometry>;
   showStructure: boolean;
   motion: boolean;
+  radiance: number;
   showShell: boolean;
   showFibers: boolean;
   resetKey: number;
@@ -163,24 +165,6 @@ function HopfFibers({ geometry, visible }: { geometry: DragonGeometry; visible: 
       <lineBasicMaterial color="#f8ce78" transparent opacity={0.6} depthWrite={false} />
     </lineSegments>
   );
-}
-
-/** Readable diagnostics on the canvas let browser QA observe the rendered workload. */
-function RenderTelemetry() {
-  const renderer = useThree((state) => state.gl);
-  const frames = useRef(0);
-  const interval = useRef(0);
-  useFrame((_, delta) => {
-    frames.current += 1;
-    interval.current += Math.min(delta, 1);
-    if (frames.current % 60 !== 0) return;
-    renderer.domElement.dataset.drawCalls = String(renderer.info.render.calls);
-    renderer.domElement.dataset.triangles = String(renderer.info.render.triangles);
-    renderer.domElement.dataset.frameIntervalMs = ((interval.current * 1000) / 60).toFixed(1);
-    renderer.domElement.dataset.frames = String(frames.current);
-    interval.current = 0;
-  });
-  return null;
 }
 
 function FramePolicy({ motion }: { motion: boolean }) {
@@ -376,7 +360,7 @@ function Earth({ radius, motion }: { radius: number; motion: boolean }) {
         <meshStandardMaterial
           map={clouds ?? undefined}
           transparent
-          opacity={0.3}
+          opacity={0.12}
           depthWrite={false}
           roughness={1}
         />
@@ -460,6 +444,7 @@ function SceneContent({
   solid,
   showStructure,
   motion,
+  radiance,
   showShell,
   showFibers,
   onLost,
@@ -474,7 +459,8 @@ function SceneContent({
       <directionalLight position={[1, -3, 3]} color="#f0b870" intensity={1.4} />
       <ContextMonitor onLost={onLost} />
       <FramePolicy motion={motion} />
-      <RenderTelemetry />
+      <CosmicBackdrop motion={motion} />
+      <DragonPostProcessing structure={showStructure} radiance={radiance} />
       <CameraControls radius={geometry.outerRadius} />
       <Earth radius={geometry.innerRadius} motion={motion} />
       <DragonSculpture solid={solid} showStructure={showStructure} motion={motion} />
@@ -492,6 +478,7 @@ function DragonCanvas({
   solid,
   showStructure,
   motion,
+  radiance,
   showShell,
   showFibers,
   onUnavailable,
@@ -510,6 +497,7 @@ function DragonCanvas({
           solid={solid}
           showStructure={showStructure}
           motion={motion}
+          radiance={radiance}
           showShell={showShell}
           showFibers={showFibers}
           onLost={handleLost}
@@ -518,7 +506,7 @@ function DragonCanvas({
     );
     content.current = scene;
     root.current?.render(scene);
-  }, [geometry, solid, showStructure, motion, handleLost, showFibers, showShell]);
+  }, [geometry, solid, showStructure, motion, radiance, handleLost, showFibers, showShell]);
 
   useEffect(() => {
     const host = container.current;
@@ -643,6 +631,7 @@ export function DragonScene(props: DragonSceneProps) {
           solid={props.solid}
           showStructure={props.showStructure}
           motion={props.motion}
+          radiance={props.radiance}
           showShell={props.showShell}
           showFibers={props.showFibers}
           onUnavailable={props.onUnavailable}

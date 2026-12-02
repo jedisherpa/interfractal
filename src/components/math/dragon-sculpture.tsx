@@ -1,15 +1,25 @@
 import { useLayoutEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import type { buildDragonSolidGeometry } from "../../lib/math/dragon-solid.ts";
 import { DRAGON_HARMONIC_AMPLITUDE, DRAGON_SHELL } from "../../lib/math/dragon.ts";
 
 type SolidGeometry = ReturnType<typeof buildDragonSolidGeometry>;
 type SurfacePart = SolidGeometry["parts"][number];
 type SurfaceMaterial = SurfacePart["material"];
+type FiberKind = "body" | "wing" | "crest" | "grip";
+interface RenderFiber {
+  readonly id: string;
+  readonly kind: FiberKind;
+  readonly positions: Float32Array;
+}
+type FiberSolidGeometry = SolidGeometry & { readonly fibers?: readonly RenderFiber[] };
 
 export interface DragonSculptureProps {
-  solid: SolidGeometry;
+  solid: FiberSolidGeometry;
   showStructure: boolean;
   /** Animates illumination only; certified surface positions remain fixed. */
   motion: boolean;
@@ -25,16 +35,43 @@ interface SculptureResources {
   meshes: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>[];
   structure: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   uniforms: SculptureUniforms;
+  fibers: FiberResources;
+}
+
+interface ParticlePath {
+  readonly points: Float32Array;
+  readonly lengths: Float64Array;
+  readonly totalLength: number;
+  readonly offset: number;
+  readonly speed: number;
+}
+
+interface FiberResources {
+  lines: LineSegments2[];
+  particles: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  particlePaths: readonly ParticlePath[];
 }
 
 const MATERIAL_ORDER: readonly SurfaceMaterial[] = ["scales", "belly", "horn", "membrane", "eye"];
+const NO_FIBERS: readonly RenderFiber[] = Object.freeze([]);
+const HEAD_PART_IDS = new Set(["head-muzzle-jaw", "eye-slits", "nostrils"]);
+const FIBER_KINDS: readonly FiberKind[] = ["body", "wing", "crest", "grip"];
+const FIBER_STYLE: Record<
+  FiberKind,
+  { color: string; secondary: string; width: number; gain: number }
+> = {
+  body: { color: "#28e6d6", secondary: "#3c6df0", width: 1.0, gain: 1.0 },
+  wing: { color: "#49a9f0", secondary: "#35e6dd", width: 0.7, gain: 0.8 },
+  crest: { color: "#ffc46a", secondary: "#ffcfa1", width: 1.1, gain: 0.85 },
+  grip: { color: "#72f5da", secondary: "#e9b35e", width: 1.0, gain: 1.0 },
+};
 
 const MATERIAL_COLORS: Record<SurfaceMaterial, string> = {
-  scales: "#143d36",
-  belly: "#a18a59",
-  horn: "#d6b77c",
-  membrane: "#174e4a",
-  eye: "#2bc7b4",
+  scales: "#071b20",
+  belly: "#514b39",
+  horn: "#927b44",
+  membrane: "#052c35",
+  eye: "#39dfd1",
 };
 
 /**
@@ -86,44 +123,65 @@ function replaceChunk(shader: string, chunk: string, replacement: string): strin
 function createMaterial(
   role: SurfaceMaterial,
   uniforms: SculptureUniforms,
+  headCore = false,
 ): THREE.MeshPhysicalMaterial {
   const membrane = role === "membrane";
   const eye = role === "eye";
   const material = new THREE.MeshPhysicalMaterial({
-    color: MATERIAL_COLORS[role],
-    roughness: eye
-      ? 0.13
-      : membrane
-        ? 0.42
-        : role === "scales"
-          ? 0.46
-          : role === "belly"
-            ? 0.45
-            : 0.34,
-    metalness: eye
-      ? 0.05
-      : membrane
-        ? 0.04
-        : role === "scales"
-          ? 0.18
-          : role === "belly"
-            ? 0.32
-            : 0.42,
-    clearcoat: eye ? 0.42 : membrane ? 0.32 : role === "scales" ? 0.28 : 0.18,
+    color: headCore ? "#061a21" : MATERIAL_COLORS[role],
+    roughness: headCore
+      ? 0.62
+      : eye
+        ? 0.13
+        : membrane
+          ? 0.42
+          : role === "scales"
+            ? 0.46
+            : role === "belly"
+              ? 0.45
+              : 0.34,
+    metalness: headCore
+      ? 0.08
+      : eye
+        ? 0.05
+        : membrane
+          ? 0.04
+          : role === "scales"
+            ? 0.18
+            : role === "belly"
+              ? 0.32
+              : 0.42,
+    clearcoat: headCore ? 0.08 : eye ? 0.42 : membrane ? 0.32 : role === "scales" ? 0.28 : 0.18,
     clearcoatRoughness: 0.38,
     emissive: eye ? "#17d7b8" : membrane ? "#052e2a" : "#03120f",
-    emissiveIntensity: eye ? 0.85 : 0.45,
-    transparent: membrane,
-    opacity: membrane ? 0.55 : 1,
-    depthWrite: !membrane,
+    emissiveIntensity: eye ? 2.0 : 0.16,
+    transparent: !eye && !headCore,
+    opacity:
+      eye || headCore
+        ? 1
+        : membrane
+          ? 0.045
+          : role === "scales"
+            ? 0.38
+            : role === "horn"
+              ? 0.48
+              : 0.24,
+    depthWrite: eye || headCore,
     side: membrane ? THREE.DoubleSide : THREE.FrontSide,
     // No transmission pass or external environment texture is required.
     transmission: 0,
     dithering: true,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
   });
   material.forceSinglePass = membrane;
-  material.defines = { ...material.defines, DRAGON_MATERIAL_ROLE: MATERIAL_ORDER.indexOf(role) };
-  material.customProgramCacheKey = () => `interfractal-sculpture-2-${role}`;
+  material.defines = {
+    ...material.defines,
+    DRAGON_MATERIAL_ROLE: MATERIAL_ORDER.indexOf(role),
+    DRAGON_HEAD_CORE: headCore ? 1 : 0,
+  };
+  material.customProgramCacheKey = () => `interfractal-fiber-core-4-${role}-${headCore}`;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uDragonTime = uniforms.time;
     shader.uniforms.uDragonMode = uniforms.mode;
@@ -162,14 +220,20 @@ function createMaterial(
         float dragonVentralBands = pow(0.5 + 0.5 * cos(28.0 * dragonAngleForTexture + vDragonPosition.z * 10.0), 5.0);
         float dragonGrain = cos(vDragonPosition.x * 77.0) * cos(vDragonPosition.y * 91.0) * cos(vDragonPosition.z * 83.0);
         #if DRAGON_MATERIAL_ROLE == 0
-          diffuseColor.rgb = mix(diffuseColor.rgb, dragonFieldColor, dragonDisplayStrength * 0.55);
-          diffuseColor.rgb *= 0.80 + 0.26 * dragonPlate;
+          #if DRAGON_HEAD_CORE == 1
+            diffuseColor.rgb = mix(diffuseColor.rgb, dragonFieldColor, dragonDisplayStrength * 0.15);
+          #else
+            diffuseColor.rgb = mix(diffuseColor.rgb, dragonFieldColor, dragonDisplayStrength * 0.45);
+          #endif
         #elif DRAGON_MATERIAL_ROLE == 1
           diffuseColor.rgb *= 0.76 + 0.24 * dragonVentralBands;
         #elif DRAGON_MATERIAL_ROLE == 3
           diffuseColor.rgb = mix(diffuseColor.rgb, dragonFieldColor, dragonDisplayStrength * 0.28);
         #endif
-        if (vDragonDarkDetail > 0.5) diffuseColor.rgb = vec3(0.001, 0.003, 0.002);
+        if (vDragonDarkDetail > 0.5) {
+          diffuseColor.rgb = vec3(0.001, 0.003, 0.002);
+          diffuseColor.a = 1.0;
+        }
       `,
     );
     shader.fragmentShader = replaceChunk(
@@ -178,7 +242,7 @@ function createMaterial(
       /* glsl */ `
         #include <roughnessmap_fragment>
         #if DRAGON_MATERIAL_ROLE == 0
-          roughnessFactor = clamp(roughnessFactor * (1.10 - 0.18 * dragonPlate + 0.06 * dragonGrain), 0.34, 0.7);
+          roughnessFactor = clamp(roughnessFactor * (1.04 + 0.06 * dragonGrain), 0.40, 0.7);
         #elif DRAGON_MATERIAL_ROLE == 1
           roughnessFactor *= 0.98 + 0.14 * (1.0 - dragonVentralBands);
         #endif
@@ -196,14 +260,13 @@ function createMaterial(
         // Traveling illumination is separate from H_m; the user's phase stays fixed.
         float dragonLight = pow(0.5 + 0.5 * sin(3.0 * dragonAngle + 2.0 * vDragonPosition.z - uDragonTime * 0.65), 12.0);
         #if DRAGON_MATERIAL_ROLE == 0
-          totalEmissiveRadiance += vec3(0.035, 0.30, 0.24) * dragonRim * 0.28;
-          totalEmissiveRadiance += vec3(0.16, 0.48, 0.32) * dragonPlate * (0.012 + 0.075 * dragonLight);
+          totalEmissiveRadiance += vec3(0.015, 0.12, 0.14) * dragonRim * 0.16;
         #elif DRAGON_MATERIAL_ROLE == 1
           totalEmissiveRadiance += vec3(0.26, 0.13, 0.028) * dragonRim * 0.25;
         #elif DRAGON_MATERIAL_ROLE == 2
           totalEmissiveRadiance += vec3(0.36, 0.21, 0.055) * dragonRim * 0.38;
         #elif DRAGON_MATERIAL_ROLE == 3
-          totalEmissiveRadiance += vec3(0.025, 0.36, 0.31) * (dragonRim * 0.56 + dragonLight * 0.045);
+          totalEmissiveRadiance += vec3(0.01, 0.10, 0.15) * (dragonRim * 0.16 + dragonLight * 0.02);
           diffuseColor.a *= 0.72 + 0.28 * dragonRim;
         #elif DRAGON_MATERIAL_ROLE == 4
           totalEmissiveRadiance *= 0.93 + 0.07 * dragonLight;
@@ -273,6 +336,291 @@ function createStructure(
   return structure;
 }
 
+function pathLengths(points: Float32Array): Float64Array {
+  const lengths = new Float64Array(points.length / 3);
+  for (let index = 1; index < lengths.length; index += 1) {
+    const offset = index * 3;
+    lengths[index] =
+      lengths[index - 1] +
+      Math.hypot(
+        points[offset] - points[offset - 3],
+        points[offset + 1] - points[offset - 2],
+        points[offset + 2] - points[offset - 1],
+      );
+  }
+  return lengths;
+}
+
+function createFiberLine(
+  kind: FiberKind,
+  fibers: readonly RenderFiber[],
+  uniforms: SculptureUniforms,
+): LineSegments2 | null {
+  const positions: number[] = [];
+  const starts: number[] = [];
+  const ends: number[] = [];
+  const seeds: number[] = [];
+  fibers.forEach((fiber, fiberIndex) => {
+    if (fiber.kind !== kind) return;
+    const points = fiber.positions;
+    const lengths = pathLengths(points);
+    const total = lengths.at(-1) ?? 0;
+    if (total <= 0) return;
+    for (let index = 1; index < lengths.length; index += 1) {
+      if (lengths[index] === lengths[index - 1]) continue;
+      const offset = index * 3;
+      positions.push(
+        points[offset - 3],
+        points[offset - 2],
+        points[offset - 1],
+        points[offset],
+        points[offset + 1],
+        points[offset + 2],
+      );
+      starts.push(lengths[index - 1] / total);
+      ends.push(lengths[index] / total);
+      seeds.push((fiberIndex * 0.61803398875) % 1);
+    }
+  });
+  if (positions.length === 0) return null;
+  const geometry = new LineSegmentsGeometry();
+  let material: LineMaterial | null = null;
+  try {
+    geometry.setPositions(new Float32Array(positions));
+    geometry.setAttribute(
+      "instanceDragonProgressStart",
+      new THREE.InstancedBufferAttribute(new Float32Array(starts), 1),
+    );
+    geometry.setAttribute(
+      "instanceDragonProgressEnd",
+      new THREE.InstancedBufferAttribute(new Float32Array(ends), 1),
+    );
+    geometry.setAttribute(
+      "instanceDragonSeed",
+      new THREE.InstancedBufferAttribute(new Float32Array(seeds), 1),
+    );
+    const style = FIBER_STYLE[kind];
+    material = new LineMaterial({
+      color: "#ffffff",
+      worldUnits: false,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+    material.linewidth = style.width;
+    Object.assign(material.uniforms, {
+      uDragonTime: uniforms.time,
+      uDragonMode: uniforms.mode,
+      uDragonPhase: uniforms.phase,
+      uDragonRadius: { value: DRAGON_SHELL.outerRadius },
+      uDragonAmplitude: { value: DRAGON_HARMONIC_AMPLITUDE },
+      uFiberColor: { value: new THREE.Color(style.color) },
+      uFiberSecondary: { value: new THREE.Color(style.secondary) },
+      uFiberGain: { value: style.gain },
+    });
+    material.vertexShader = replaceChunk(
+      material.vertexShader,
+      "#include <common>",
+      /* glsl */ `
+    #include <common>
+    attribute float instanceDragonProgressStart;
+    attribute float instanceDragonProgressEnd;
+    attribute float instanceDragonSeed;
+    varying vec3 vDragonPosition;
+    varying float vDragonDarkDetail;
+    varying float vDragonProgress;
+    varying float vDragonSeed;
+  `,
+    );
+    material.vertexShader = replaceChunk(
+      material.vertexShader,
+      "float aspect = resolution.x / resolution.y;",
+      /* glsl */ `
+    vDragonPosition = position.y < 0.5 ? instanceStart : instanceEnd;
+    vDragonDarkDetail = 0.0;
+    vDragonProgress = position.y < 0.5 ? instanceDragonProgressStart : instanceDragonProgressEnd;
+    vDragonSeed = instanceDragonSeed;
+    float aspect = resolution.x / resolution.y;
+  `,
+    );
+    material.fragmentShader = replaceChunk(
+      material.fragmentShader,
+      "#include <common>",
+      /* glsl */ `
+    #include <common>
+    ${SURFACE_DECLARATIONS}
+    varying float vDragonProgress;
+    varying float vDragonSeed;
+    uniform vec3 uFiberColor;
+    uniform vec3 uFiberSecondary;
+    uniform float uFiberGain;
+  `,
+    );
+    material.fragmentShader = replaceChunk(
+      material.fragmentShader,
+      "gl_FragColor = vec4( diffuseColor.rgb, alpha );",
+      /* glsl */ `
+      float field = dragonSourceHarmonic(vDragonPosition);
+      float fieldContrast = pow(clamp(abs(field) / uDragonAmplitude, 0.0, 1.0), 1.0 / 3.0);
+      vec3 fieldColor = field >= 0.0 ? vec3(0.025, 0.80, 0.65) : vec3(0.12, 0.22, 0.90);
+      vec3 fiberColor = mix(uFiberColor, uFiberSecondary, vDragonSeed * 0.52);
+      fiberColor = mix(fiberColor, fieldColor, fieldContrast * 0.32);
+      // An independent intensity wave flows along certified chords; H_m's phase is untouched.
+      float flow = pow(0.5 + 0.5 * cos(6.28318530718 * (vDragonProgress + vDragonSeed - uDragonTime * 0.09)), 18.0);
+      vec3 radiance = fiberColor * uFiberGain * (0.10 + 1.10 * flow);
+      gl_FragColor = vec4(radiance, alpha * 0.88);
+  `,
+    );
+    const line = new LineSegments2(geometry, material);
+    line.name = `dragon-fibers-${kind}`;
+    line.renderOrder = 5;
+    line.frustumCulled = false;
+    return line;
+  } catch (error) {
+    geometry.dispose();
+    material?.dispose();
+    throw error;
+  }
+}
+
+function createFiberParticles(
+  fibers: readonly RenderFiber[],
+  uniforms: SculptureUniforms,
+  pixelRatio: number,
+): Pick<FiberResources, "particles" | "particlePaths"> {
+  const particlePaths: ParticlePath[] = [];
+  const seeds: number[] = [];
+  fibers.forEach((fiber, index) => {
+    if (fiber.kind !== "crest" && fiber.kind !== "grip" && index % 3 !== 0) return;
+    const lengths = pathLengths(fiber.positions);
+    const totalLength = lengths.at(-1) ?? 0;
+    if (totalLength <= 0) return;
+    for (let particle = 0; particle < 2; particle += 1) {
+      const seed = (index * 0.61803398875 + particle * 0.5) % 1;
+      particlePaths.push({
+        points: fiber.positions,
+        lengths,
+        totalLength,
+        offset: seed,
+        speed: 0.055 + 0.025 * ((index * 0.38196601125) % 1),
+      });
+      seeds.push(seed);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array(particlePaths.length * 3), 3).setUsage(
+      THREE.DynamicDrawUsage,
+    ),
+  );
+  geometry.setAttribute("particleSeed", new THREE.Float32BufferAttribute(seeds, 1));
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uDragonTime: uniforms.time,
+      uDragonMode: uniforms.mode,
+      uDragonPhase: uniforms.phase,
+      uDragonRadius: { value: DRAGON_SHELL.outerRadius },
+      uDragonAmplitude: { value: DRAGON_HARMONIC_AMPLITUDE },
+      uParticlePixelRatio: { value: pixelRatio },
+    },
+    vertexShader: /* glsl */ `
+      ${SURFACE_DECLARATIONS}
+      uniform float uParticlePixelRatio;
+      attribute float particleSeed;
+      varying vec3 vParticleRadiance;
+      void main() {
+        float field = dragonSourceHarmonic(position);
+        float contrast = pow(clamp(abs(field) / uDragonAmplitude, 0.0, 1.0), 1.0 / 3.0);
+        vec3 fieldColor = field >= 0.0 ? vec3(0.05, 1.0, 0.73) : vec3(0.20, 0.36, 1.0);
+        vec3 base = mix(vec3(0.08, 0.85, 0.75), vec3(0.16, 0.30, 0.90), particleSeed * 0.7);
+        vParticleRadiance = mix(base, fieldColor, contrast * 0.38) * 1.6;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = uParticlePixelRatio * (2.2 + 2.3 * particleSeed);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      varying vec3 vParticleRadiance;
+      void main() {
+        float radius = length(gl_PointCoord - 0.5) * 2.0;
+        if (radius >= 1.0) discard;
+        float core = exp(-radius * radius * 10.0);
+        float soft = exp(-radius * radius * 3.0) * (1.0 - smoothstep(0.65, 1.0, radius));
+        gl_FragColor = vec4(vParticleRadiance * (0.8 + 0.5 * core), 0.62 * core + 0.30 * soft);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+  const particles = new THREE.Points(geometry, material);
+  particles.name = "dragon-fiber-travelers";
+  particles.renderOrder = 6;
+  particles.frustumCulled = false;
+  particles.visible = particlePaths.length > 0;
+  return { particles, particlePaths };
+}
+
+/** Particle centers interpolate only between neighboring certified Float32 fiber points. */
+function advanceFiberParticles(fibers: FiberResources, time: number): void {
+  const positions = fibers.particles.geometry.getAttribute("position") as THREE.BufferAttribute;
+  fibers.particlePaths.forEach((path, index) => {
+    const distance = ((path.offset + time * path.speed) % 1) * path.totalLength;
+    let low = 0;
+    let high = path.lengths.length - 1;
+    while (high - low > 1) {
+      const middle = (low + high) >> 1;
+      if (path.lengths[middle] <= distance) low = middle;
+      else high = middle;
+    }
+    const span = path.lengths[high] - path.lengths[low];
+    const fraction = span > 0 ? (distance - path.lengths[low]) / span : 0;
+    const a = low * 3;
+    const b = high * 3;
+    positions.setXYZ(
+      index,
+      path.points[a] + fraction * (path.points[b] - path.points[a]),
+      path.points[a + 1] + fraction * (path.points[b + 1] - path.points[a + 1]),
+      path.points[a + 2] + fraction * (path.points[b + 2] - path.points[a + 2]),
+    );
+  });
+  positions.needsUpdate = true;
+}
+
+function createFiberResources(
+  fibers: readonly RenderFiber[],
+  uniforms: SculptureUniforms,
+  pixelRatio: number,
+): FiberResources {
+  const lines: LineSegments2[] = [];
+  let particleResources: Pick<FiberResources, "particles" | "particlePaths"> | null = null;
+  try {
+    for (const kind of FIBER_KINDS) {
+      const line = createFiberLine(kind, fibers, uniforms);
+      if (line) lines.push(line);
+    }
+    particleResources = createFiberParticles(fibers, uniforms, pixelRatio);
+    const resources = { lines, ...particleResources };
+    advanceFiberParticles(resources, uniforms.time.value);
+    return resources;
+  } catch (error) {
+    for (const line of lines) {
+      line.geometry.dispose();
+      line.material.dispose();
+    }
+    particleResources?.particles.geometry.dispose();
+    particleResources?.particles.material.dispose();
+    throw error;
+  }
+}
+
 function disposeResources(resources: SculptureResources): void {
   for (const mesh of resources.meshes) {
     mesh.geometry.dispose();
@@ -280,9 +628,20 @@ function disposeResources(resources: SculptureResources): void {
   }
   resources.structure.geometry.dispose();
   resources.structure.material.dispose();
+  for (const line of resources.fibers.lines) {
+    line.geometry.dispose();
+    line.material.dispose();
+  }
+  resources.fibers.particles.geometry.dispose();
+  resources.fibers.particles.material.dispose();
 }
 
-function createResources(parts: SolidGeometry["parts"], time: number): SculptureResources {
+function createResources(
+  parts: SolidGeometry["parts"],
+  fibers: readonly RenderFiber[],
+  time: number,
+  pixelRatio: number,
+): SculptureResources {
   const uniforms: SculptureUniforms = {
     time: { value: time },
     // The layout effect sets the user's field parameters before the first frame.
@@ -290,51 +649,77 @@ function createResources(parts: SolidGeometry["parts"], time: number): Sculpture
     phase: { value: 0 },
   };
   const meshes: SculptureResources["meshes"] = [];
+  let structure: SculptureResources["structure"] | null = null;
+  let fiberResources: FiberResources | null = null;
   try {
     for (const role of MATERIAL_ORDER) {
-      const matchingParts = parts.filter((part) => part.material === role);
+      const matchingParts = parts.filter(
+        (part) => part.material === role && !HEAD_PART_IDS.has(part.id),
+      );
       if (matchingParts.length === 0) continue;
       const geometry = mergeParts(matchingParts);
       const material = createMaterial(role, uniforms);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = `dragon-${role}`;
-      mesh.renderOrder = role === "membrane" ? 2 : 0;
+      mesh.renderOrder = role === "eye" ? 0 : 1;
       meshes.push(mesh);
     }
-    return { meshes, structure: createStructure(meshes), uniforms };
+    const headParts = parts.filter((part) => HEAD_PART_IDS.has(part.id));
+    if (headParts.length > 0) {
+      const mesh = new THREE.Mesh(mergeParts(headParts), createMaterial("scales", uniforms, true));
+      mesh.name = "dragon-head-core";
+      mesh.renderOrder = 0;
+      meshes.push(mesh);
+    }
+    structure = createStructure(meshes);
+    fiberResources = createFiberResources(fibers, uniforms, pixelRatio);
+    return { meshes, structure, uniforms, fibers: fiberResources };
   } catch (error) {
     for (const mesh of meshes) {
       mesh.geometry.dispose();
       mesh.material.dispose();
+    }
+    structure?.geometry.dispose();
+    structure?.material.dispose();
+    if (fiberResources) {
+      for (const line of fiberResources.lines) {
+        line.geometry.dispose();
+        line.material.dispose();
+      }
+      fiberResources.particles.geometry.dispose();
+      fiberResources.particles.material.dispose();
     }
     throw error;
   }
 }
 
 /**
- * Five batched lit surfaces plus one optional fold overlay. Effect lifetimes own
- * every GPU resource, including React Strict Mode's setup/cleanup replay.
+ * Quiet anatomical cores support four luminous fiber batches and one traveling
+ * point batch. Effect lifetimes own every GPU resource, including Strict Mode replay.
  */
 export function DragonSculpture({ solid, showStructure, motion }: DragonSculptureProps) {
   const anchor = useRef<THREE.Group>(null);
   const resources = useRef<SculptureResources | null>(null);
   const clock = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
+  const pixelRatio = useThree((state) => state.viewport.dpr);
+  const width = useThree((state) => state.size.width);
+  const fibers = solid.fibers ?? NO_FIBERS;
 
   useLayoutEffect(() => {
     const group = anchor.current;
     if (!group) return;
-    const owned = createResources(solid.parts, clock.current);
+    const owned = createResources(solid.parts, fibers, clock.current, pixelRatio);
     resources.current = owned;
-    group.add(...owned.meshes, owned.structure);
+    group.add(...owned.meshes, owned.structure, ...owned.fibers.lines, owned.fibers.particles);
     invalidate();
     return () => {
-      group.remove(...owned.meshes, owned.structure);
+      group.remove(...owned.meshes, owned.structure, ...owned.fibers.lines, owned.fibers.particles);
       disposeResources(owned);
       if (resources.current === owned) resources.current = null;
     };
     // Parameter changes below update uniforms without changing the certified positions.
-  }, [solid.parts, invalidate]);
+  }, [solid.parts, fibers, pixelRatio, invalidate]);
 
   useLayoutEffect(() => {
     if (!resources.current) return;
@@ -342,12 +727,35 @@ export function DragonSculpture({ solid, showStructure, motion }: DragonSculptur
     resources.current.uniforms.phase.value = solid.parameters.phase;
     resources.current.structure.visible = showStructure;
     invalidate();
-  }, [solid.parameters.mode, solid.parameters.phase, showStructure, solid.parts, invalidate]);
+  }, [
+    solid.parameters.mode,
+    solid.parameters.phase,
+    showStructure,
+    solid.parts,
+    fibers,
+    pixelRatio,
+    invalidate,
+  ]);
+
+  useLayoutEffect(() => {
+    if (!resources.current) return;
+    // Prevent overlapping light paths from bleaching the smaller projected silhouette.
+    const density = THREE.MathUtils.clamp((width / 950) ** 0.42, 0.62, 1);
+    for (const line of resources.current.fibers.lines) {
+      const kind = FIBER_KINDS.find((value) => line.name === `dragon-fibers-${value}`);
+      if (kind) line.material.linewidth = FIBER_STYLE[kind].width * density;
+      line.material.opacity = density;
+    }
+    resources.current.fibers.particles.material.uniforms.uParticlePixelRatio.value =
+      pixelRatio * density;
+    invalidate();
+  }, [width, solid.parts, fibers, pixelRatio, invalidate]);
 
   useFrame((_, delta) => {
     if (!motion || !resources.current) return;
     clock.current += Math.min(delta, 0.05);
     resources.current.uniforms.time.value = clock.current;
+    advanceFiberParticles(resources.current.fibers, clock.current);
   });
 
   return <group ref={anchor} name="dragon-sculpture" dispose={null} />;

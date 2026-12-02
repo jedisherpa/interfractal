@@ -26,6 +26,12 @@ import {
   formatSequenceTime,
   MOVEMENT_DURATION_SEC,
 } from "@/lib/instrument/dragon-sequence.ts";
+import {
+  ATLAS_LENS_OPTIONS,
+  EPISTEMIC_TIER_META,
+  getUnifiedVertex,
+  type SingleLensId,
+} from "@/lib/instrument/unified-atlas.ts";
 import { evaluateActiveCdissHopf, useMathDrive } from "@/lib/instrument/math-drive.ts";
 import "../math/math.css";
 
@@ -38,6 +44,8 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeTrackRef = useRef<string>("");
 
+  const activeLens = useMathDrive((s) => s.activeLens);
+  const setActiveLens = useMathDrive((s) => s.setActiveLens);
   const dragonVisible = useMathDrive((s) => s.dragonVisible);
   const latticeVisible = useMathDrive((s) => s.latticeVisible);
   const sequenceMode = useMathDrive((s) => s.sequenceMode);
@@ -396,25 +404,28 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                 const isAntipode = v.index === snap.antipodalVertex.index;
                 const isActive = activeSet.has(v.index);
                 const isShadow = shadowSet.has(v.index);
+                const uEntry = getUnifiedVertex(v.index);
+                const chipLens: SingleLensId = activeLens === "unified" ? "math" : activeLens;
+                const chipAnn = uEntry.lenses[chipLens];
                 return (
                   <button
                     key={v.id}
                     type="button"
                     onClick={() => focusSkillVertex(v.index)}
-                    title={`${v.label} (v${v.index}) — ${v.domain}${isAntipode ? " · antipodal shadow pole" : ""}`}
+                    title={`${chipAnn.title} (v${v.index}) — ${chipAnn.summary}${isAntipode ? " · antipodal shadow pole" : ""}`}
                     className={
                       isNearest
-                        ? "rounded-md border border-[#70dce8] bg-[#133242] px-2.5 py-1.5 text-left text-[0.72rem] font-medium text-[#e8fafc]"
+                        ? "truncate rounded-md border border-[#70dce8] bg-[#133242] px-2.5 py-1.5 text-left text-[0.72rem] font-medium text-[#e8fafc]"
                         : isActive
-                          ? "rounded-md border border-[#5fd3a4]/45 bg-[#102926] px-2.5 py-1.5 text-left text-[0.72rem] text-[#c7f5e2]"
+                          ? "truncate rounded-md border border-[#5fd3a4]/45 bg-[#102926] px-2.5 py-1.5 text-left text-[0.72rem] text-[#c7f5e2]"
                           : isAntipode
-                            ? "rounded-md border border-[#a984e8]/60 bg-[#201633] px-2.5 py-1.5 text-left text-[0.72rem] text-[#dfd0ff]"
+                            ? "truncate rounded-md border border-[#a984e8]/60 bg-[#201633] px-2.5 py-1.5 text-left text-[0.72rem] text-[#dfd0ff]"
                             : isShadow
-                              ? "rounded-md border border-[#a984e8]/25 bg-[#130f20] px-2.5 py-1.5 text-left text-[0.72rem] text-[#a792cc]"
-                              : "rounded-md border border-[#1f2e45] bg-[#0e1623] px-2.5 py-1.5 text-left text-[0.72rem] text-[#8ba0b8] hover:border-[#344b6d] hover:text-[#dce7f3]"
+                              ? "truncate rounded-md border border-[#a984e8]/25 bg-[#130f20] px-2.5 py-1.5 text-left text-[0.72rem] text-[#a792cc]"
+                              : "truncate rounded-md border border-[#1f2e45] bg-[#0e1623] px-2.5 py-1.5 text-left text-[0.72rem] text-[#8ba0b8] hover:border-[#344b6d] hover:text-[#dce7f3]"
                     }
                   >
-                    {v.label}
+                    {chipAnn.shortLabel}
                   </button>
                 );
               })}
@@ -424,30 +435,72 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
 
         {/* Center 3D Stage — 100% unobstructed */}
         <main className="relative flex min-h-[480px] flex-1 flex-col bg-[#04070d]">
-          <div className="pointer-events-none absolute left-5 top-4 z-10 flex flex-col gap-0.5">
-            <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#70dce8]">
-              Edition 01 · CDISS × Hopf State Compass
-            </span>
-            <h1 className="text-xl font-normal tracking-tight text-[#eef4fa]">
-              Icosahedral skill vertices &amp; Hopf fibration
-            </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-3 text-[0.7rem] text-[#8ba0b8]">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#5fd3a4]" />
-                Chorded simplex (+n)
+          <div className="pointer-events-none absolute left-5 right-5 top-4 z-10 flex flex-wrap items-start justify-between gap-2">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#70dce8]">
+                Edition 01 · CDISS × Hopf State Compass
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#a984e8]" />
-                Antipodal shadow (−n)
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#f2c66d]" />
-                Hopf fiber S¹
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#ff8578]" />
-                Chart seam e^iφ
-              </span>
+              <h1 className="text-xl font-normal tracking-tight text-[#eef4fa]">
+                Icosahedral skill vertices &amp; Hopf fibration
+              </h1>
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-[0.7rem] text-[#8ba0b8]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#5fd3a4]" />
+                  Chorded simplex (+n)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#a984e8]" />
+                  Antipodal shadow (−n)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#f2c66d]" />
+                  Hopf fiber S¹
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#ff8578]" />
+                  Chart seam e^iφ
+                </span>
+              </div>
+            </div>
+
+            {/* 5-Pill Unified Atlas Lens Switcher */}
+            <div
+              className="pointer-events-auto inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#1f324a] bg-[#070e18]/90 p-1 font-mono text-[0.64rem] backdrop-blur-sm"
+              role="group"
+              aria-label="Unified atlas interpretive lens"
+            >
+              {ATLAS_LENS_OPTIONS.map((opt) => {
+                const selected = activeLens === opt.id;
+                const tierColor = EPISTEMIC_TIER_META[opt.defaultTier].color;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setActiveLens(opt.id)}
+                    style={
+                      selected
+                        ? {
+                            borderColor: `${tierColor}99`,
+                            background: "#101e30",
+                            color: "#eef4fa",
+                          }
+                        : {
+                            borderColor: "transparent",
+                            background: "transparent",
+                            color: "#8ba0b8",
+                          }
+                    }
+                    className="inline-flex items-center gap-1.5 rounded border px-2 py-1 transition hover:text-[#eef4fa]"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ background: tierColor }}
+                    />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -650,21 +703,98 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
 
         {/* Right Telemetry & Invariants Rail */}
         <aside className="flex flex-col gap-4 border-t border-[#1b293d] bg-[#0a1019] p-4 lg:overflow-y-auto lg:border-l lg:border-t-0">
-          <div className="flex flex-col gap-1 border-b border-[#1b293d] pb-3.5">
-            <div className="flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#70dce8]">
-              <span>Focus · v{snap.nearestVertex.index}</span>
-              <span className="normal-case tracking-normal text-[#8ba0b8]">
-                {snap.nearestVertex.domain}
-              </span>
-            </div>
-            <p className="text-base font-medium text-[#eef4fa]">{snap.nearestVertex.label}</p>
-            <div className="mt-1 flex items-center justify-between rounded-md border border-[#a984e8]/30 bg-[#151024] px-2.5 py-1.5 text-xs">
-              <span className="text-[#b89de8]">Shadow pole (−n)</span>
-              <span className="font-mono text-[#e2d4ff]">
-                {snap.antipodalVertex.label} · v{snap.antipodalVertex.index}
-              </span>
-            </div>
-          </div>
+          {(() => {
+            const focusEntry = getUnifiedVertex(snap.nearestVertex.index);
+            const shadowEntry = getUnifiedVertex(snap.antipodalVertex.index);
+            const singleLens: SingleLensId = activeLens === "unified" ? "math" : activeLens;
+            const focusAnn = focusEntry.lenses[singleLens];
+            const shadowAnn = shadowEntry.lenses[singleLens];
+            return (
+              <div className="flex flex-col gap-1.5 border-b border-[#1b293d] pb-3.5">
+                <div className="flex items-center justify-between font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#70dce8]">
+                  <span>
+                    Focus · v{snap.nearestVertex.index} · {focusEntry.pairId}
+                  </span>
+                  <span className="normal-case tracking-normal text-[#8ba0b8]">
+                    {focusEntry.plane}
+                  </span>
+                </div>
+                <p className="text-base font-medium text-[#eef4fa]">
+                  {activeLens === "unified" ? snap.nearestVertex.label : focusAnn.title}
+                </p>
+
+                {activeLens === "unified" ? (
+                  <div className="mt-1 flex flex-col gap-1.5">
+                    {(["math", "constitution", "psyche", "gita-sutras"] as const).map((lensKey) => {
+                      const ann = focusEntry.lenses[lensKey];
+                      const shAnn = shadowEntry.lenses[lensKey];
+                      const tier = EPISTEMIC_TIER_META[ann.tier];
+                      const lensLabel =
+                        lensKey === "math"
+                          ? "Math"
+                          : lensKey === "constitution"
+                            ? "Const. V3"
+                            : lensKey === "psyche"
+                              ? "Psyche"
+                              : "Gita";
+                      return (
+                        <div
+                          key={lensKey}
+                          className="rounded-md border border-[#1a283d] bg-[#080f1a] px-2.5 py-1.5 text-[0.67rem]"
+                        >
+                          <div className="flex items-center justify-between gap-1 font-mono text-[0.6rem]">
+                            <span className="uppercase tracking-[0.1em] text-[#8ba0b8]">
+                              {lensLabel}
+                            </span>
+                            <span
+                              className="rounded px-1 text-[0.56rem]"
+                              style={{
+                                color: tier.color,
+                                border: `1px solid ${tier.color}55`,
+                              }}
+                            >
+                              {tier.short}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 font-medium text-[#e6edf5]">{ann.title}</div>
+                          <div className="mt-0.5 flex items-center justify-between gap-1 text-[0.62rem] text-[#9eb2c7]">
+                            <span className="truncate">↔ {shAnn.shortLabel}</span>
+                            <span className="shrink-0 font-mono text-[0.58rem] text-[#6d849e]">
+                              {ann.sourceRef}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="mt-0.5 flex flex-col gap-1.5 text-[0.7rem]">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[0.6rem]">
+                      <span className="text-[#7c92ab]">{focusAnn.sourceRef}</span>
+                      <span
+                        className="rounded px-1.5 py-0.5 text-[0.58rem]"
+                        style={{
+                          color: EPISTEMIC_TIER_META[focusAnn.tier].color,
+                          border: `1px solid ${EPISTEMIC_TIER_META[focusAnn.tier].color}55`,
+                        }}
+                      >
+                        {EPISTEMIC_TIER_META[focusAnn.tier].short}
+                      </span>
+                    </div>
+                    <p className="leading-snug text-[#b5c7d9]">{focusAnn.summary}</p>
+                    <p className="text-[0.64rem] text-[#7c92ab]">{focusAnn.boundaryNote}</p>
+                  </div>
+                )}
+
+                <div className="mt-1 flex items-center justify-between rounded-md border border-[#a984e8]/30 bg-[#151024] px-2.5 py-1.5 text-xs">
+                  <span className="text-[#b89de8]">Shadow pole (−n)</span>
+                  <span className="font-mono text-[#e2d4ff]">
+                    {shadowAnn.shortLabel} · v{snap.antipodalVertex.index}
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Topological Chordability */}
           <div className="flex flex-col gap-2">

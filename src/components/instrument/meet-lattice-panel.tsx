@@ -7,6 +7,13 @@ import {
   evaluateMeetLattice,
   type MeetLatticeRegime,
 } from "@/lib/instrument/meet-lattice.ts";
+import {
+  EPISTEMIC_TIER_META,
+  HOLLOW_CENTER_LENSES,
+  UNIFIED_CHARTS,
+  UNIFIED_REGIMES,
+  type SingleLensId,
+} from "@/lib/instrument/unified-atlas.ts";
 
 const REGIME_OPTIONS: readonly { id: MeetLatticeRegime; label: string; hint: string }[] = [
   { id: "genuine", label: "Genuine", hint: "⋀⁴ = ∅ · descent holds" },
@@ -17,15 +24,22 @@ const REGIME_OPTIONS: readonly { id: MeetLatticeRegime; label: string; hint: str
 /**
  * Interactive 15-element 4-Section Tetrahedral Meet-Lattice (L, ∧) inspector.
  * Renders the live Hasse diagram (4 charts → 6 pairwise meets → 4 triple meets → ⊥ = ∅),
- * the 3-regime knife-edge toggle, and the coherence-window persistence slider τ_coh / τ_trans.
+ * the 3-regime knife-edge toggle, coherence-window persistence slider τ_coh / τ_trans,
+ * and active lens annotations (Math | Constitution | Psyche | Gita & Sutras | Unified).
  */
 export function MeetLatticePanel() {
+  const activeLens = useMathDrive((s) => s.activeLens);
   const theta = useMathDrive((s) => s.theta);
   const phi = useMathDrive((s) => s.phi);
   const latticeRegime = useMathDrive((s) => s.latticeRegime);
   const latticeCoherenceRatio = useMathDrive((s) => s.latticeCoherenceRatio);
   const setLatticeRegime = useMathDrive((s) => s.setLatticeRegime);
   const setLatticeCoherenceRatio = useMathDrive((s) => s.setLatticeCoherenceRatio);
+
+  const singleLens: SingleLensId = activeLens === "unified" ? "math" : activeLens;
+  const regimeInfo = UNIFIED_REGIMES[latticeRegime];
+  const regimeLensAnn = regimeInfo.lenses[singleLens];
+  const hollowAnn = HOLLOW_CENTER_LENSES[singleLens];
 
   const evalState = useMemo(
     () => evaluateMeetLattice(theta, phi, latticeRegime, latticeCoherenceRatio),
@@ -245,14 +259,36 @@ export function MeetLatticePanel() {
           fill={isTight ? "#cbd5e1" : "#70dce8"}
           fontFamily="monospace"
         >
-          {isTight ? "⋀⁴ ≠ ∅ (flat)" : "⊥ = ∅ (hollow)"}
+          {isTight ? "⋀⁴ ≠ ∅ (flat)" : `⊥ = ∅ (${hollowAnn.shortLabel})`}
         </text>
       </svg>
+
+      {/* 4 Tetrahedral Chart Lens Chips (U₁..U₄) */}
+      <div className="grid grid-cols-2 gap-1 font-mono text-[0.61rem]">
+        {UNIFIED_CHARTS.map((ch, idx) => {
+          const active = evalState.activeCharts[idx] ?? false;
+          const ann = ch.lenses[singleLens];
+          return (
+            <div
+              key={ch.chartId}
+              title={`${ann.title} — ${ann.summary}`}
+              className={`truncate rounded border px-1.5 py-0.5 ${
+                active
+                  ? "border-[#2f4b6e] bg-[#0e1b2d] text-[#dbeafe]"
+                  : "border-[#162233] bg-[#080f1a] text-[#5e748d]"
+              }`}
+            >
+              <span className="text-[#70dce8]">{ch.chartId}</span> · {ann.shortLabel}
+            </div>
+          );
+        })}
+      </div>
 
       {/* 3-Regime Knife-Edge Selector */}
       <div className="grid grid-cols-3 gap-1">
         {REGIME_OPTIONS.map((opt) => {
           const selected = evalState.regime === opt.id;
+          const lensOptLabel = UNIFIED_REGIMES[opt.id].lenses[singleLens].shortLabel;
           const style = selected
             ? opt.id === "genuine"
               ? { borderColor: "rgba(94,234,212,0.75)", background: "#0d2624", color: "#99f6e4" }
@@ -266,11 +302,11 @@ export function MeetLatticePanel() {
               type="button"
               aria-pressed={selected}
               onClick={() => setLatticeRegime(opt.id)}
-              title={opt.hint}
+              title={`${opt.label} (${opt.hint})`}
               style={style}
-              className="rounded border px-1.5 py-1 text-center font-mono text-[0.65rem] transition"
+              className="truncate rounded border px-1.5 py-1 text-center font-mono text-[0.63rem] transition"
             >
-              {opt.label}
+              {lensOptLabel}
             </button>
           );
         })}
@@ -316,11 +352,24 @@ export function MeetLatticePanel() {
         </div>
       </div>
 
-      <div className={`rounded-md border px-2 py-1.5 text-[0.68rem] leading-snug ${badgeTone}`}>
-        <div className="font-mono text-[0.63rem] uppercase tracking-[0.1em]">
-          {evalState.statusLabel}
+      {/* v2 Comparator-Certified Triaxial Reversal + Active Lens Regime Status */}
+      <div className={`rounded-md border px-2 py-1.5 text-[0.67rem] leading-snug ${badgeTone}`}>
+        <div className="flex items-center justify-between gap-1 font-mono text-[0.62rem] uppercase tracking-[0.08em]">
+          <span className="truncate">{regimeLensAnn.title}</span>
+          <span
+            className="shrink-0 rounded px-1 py-0.2 text-[0.58rem]"
+            style={{
+              color: EPISTEMIC_TIER_META[regimeLensAnn.tier].color,
+              border: `1px solid ${EPISTEMIC_TIER_META[regimeLensAnn.tier].color}55`,
+            }}
+          >
+            {EPISTEMIC_TIER_META[regimeLensAnn.tier].short}
+          </span>
         </div>
-        <p className="mt-0.5 opacity-85">{evalState.statusDetail}</p>
+        <p className="mt-0.5 opacity-90">{regimeLensAnn.summary}</p>
+        <div className="mt-1 font-mono text-[0.59rem] opacity-75">
+          v2 Triaxial: {regimeInfo.tidalLabel} · {regimeLensAnn.sourceRef}
+        </div>
       </div>
     </div>
   );

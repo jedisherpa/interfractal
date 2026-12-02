@@ -12,11 +12,14 @@ import {
   evaluateDragonSequence,
 } from "./dragon-sequence.ts";
 import type { MeetLatticeRegime } from "./meet-lattice.ts";
+import type { AtlasLensId } from "./unified-atlas.ts";
 
 export type SequenceMode = "constitution" | "dragon";
 
 interface MathDriveState {
   enabled: boolean;
+  /** Active interpretive lens across Ed. 01: unified | math | constitution | psyche | gita-sutras. */
+  activeLens: AtlasLensId;
   /** Render the procedural 3D Hopf Dragon mapped directly to S¹, S², chords, and shadow. */
   dragonVisible: boolean;
   /** Render the 3D 4-section tetrahedral meet-lattice (L, ∧) around S². */
@@ -25,7 +28,7 @@ interface MathDriveState {
   latticeRegime: MeetLatticeRegime;
   /** Coherence window ratio ρ = τ_coh / τ_trans ∈ [0.2, 2.0]. */
   latticeCoherenceRatio: number;
-  /** Active live timeline program: 'constitution' (07:14) or 'dragon' (11:11). */
+  /** Active live timeline program: 'constitution' (09:37) or 'dragon' (11:11). */
   sequenceMode: SequenceMode;
   /** Play/pause the active deterministic live choreography (OFF by default). */
   sequencePlaying: boolean;
@@ -48,6 +51,7 @@ interface MathDriveState {
   /** Progress ∈ [0, 1] of the explicit parallel-transport latitude loop. */
   holonomyLoopProgress: number;
   toggle: () => void;
+  setActiveLens: (lens: AtlasLensId) => void;
   toggleDragon: () => void;
   toggleLattice: () => void;
   setLatticeRegime: (regime: MeetLatticeRegime) => void;
@@ -70,6 +74,7 @@ const DEFAULT_VERTEX = SKILL_VERTICES[0]!; // Rationalist
 
 export const useMathDrive = create<MathDriveState>((set, get) => ({
   enabled: true,
+  activeLens: "unified",
   dragonVisible: true,
   latticeVisible: true,
   latticeRegime: "genuine",
@@ -86,6 +91,7 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
   holonomyLoopActive: false,
   holonomyLoopProgress: 0,
   toggle: () => set((s) => ({ enabled: !s.enabled, holonomyLoopActive: false, sequencePlaying: false })),
+  setActiveLens: (activeLens) => set({ activeLens }),
   toggleDragon: () => set((s) => ({ dragonVisible: !s.dragonVisible })),
   toggleLattice: () => set((s) => ({ latticeVisible: !s.latticeVisible })),
   setLatticeRegime: (latticeRegime) =>

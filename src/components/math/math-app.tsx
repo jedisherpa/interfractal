@@ -1,3 +1,4 @@
+import { ExplainerTheaterButton } from "@/components/instrument/explainer-theater-modal.tsx";
 import {
   Component,
   Suspense,
@@ -737,6 +738,7 @@ export function MathApp() {
           </span>
         </a>
         <div className="math-header-actions">
+          <ExplainerTheaterButton />
           <button
             className="math-tour-trigger"
             onClick={tour.open && activeTour === "cosmic" ? tour.close : startCosmicTour}

@@ -11,6 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { ExplainerTheaterButton } from "@/components/instrument/explainer-theater-modal.tsx";
 import { MeetLatticePanel } from "@/components/instrument/meet-lattice-panel.tsx";
 import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
 import {
@@ -125,6 +126,11 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
           </span>
         </a>
         <div className="math-header-actions">
+          <ExplainerTheaterButton
+            onBeforeOpen={() => {
+              if (sequencePlaying) toggleSequence();
+            }}
+          />
           <button
             type="button"
             className="math-tour-trigger"

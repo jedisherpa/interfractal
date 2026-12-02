@@ -16,6 +16,7 @@ import {
   evaluatePentarchySequence,
 } from "./pentarchy-sequence.ts";
 import { orbit } from "./orbit.ts";
+import { W4_MAX_TIME, type W4GridId } from "./w4-quiet-packing.ts";
 import type { MeetLatticeRegime } from "./meet-lattice.ts";
 import type { AtlasLensId } from "./unified-atlas.ts";
 
@@ -29,11 +30,19 @@ interface MathDriveState {
   dragonVisible: boolean;
   /** Render the 3D 4-section tetrahedral meet-lattice (L, ∧) around S². */
   latticeVisible: boolean;
+  /** Render the nested half-radius W4 Quiet-Packing Daughter Shell (Module 44 · Sub-Seam iii). */
+  w4Visible: boolean;
+  /** Selected W4 DNS convergence grid: 64-ns | 96-ns | 128-ns | 96-euler. */
+  w4Grid: W4GridId;
+  /** Current W4 trajectory time t ∈ [0, 0.360] (defaults to peak quiet packing t = 0.144). */
+  w4Time: number;
+  /** Play/pause smooth W4 time scrubber (OFF by default). */
+  w4Playing: boolean;
   /** Meet-lattice descent regime: genuine (⋀⁴=∅), too-loose (δg≠1), or too-tight (global forced). */
   latticeRegime: MeetLatticeRegime;
   /** Coherence window ratio ρ = τ_coh / τ_trans ∈ [0.2, 2.0]. */
   latticeCoherenceRatio: number;
-  /** Active live timeline program: 'constitution' (09:37), 'pentarchy' (02:24), or 'dragon' (11:11). */
+  /** Active live timeline program: 'constitution' (09:37), 'pentarchy' (04:50), or 'dragon' (11:11). */
   sequenceMode: SequenceMode;
   /** Play/pause the active deterministic live choreography (OFF by default). */
   sequencePlaying: boolean;
@@ -61,6 +70,10 @@ interface MathDriveState {
   setActiveLens: (lens: AtlasLensId) => void;
   toggleDragon: () => void;
   toggleLattice: () => void;
+  toggleW4: () => void;
+  setW4Grid: (grid: W4GridId) => void;
+  setW4Time: (t: number) => void;
+  toggleW4Playing: () => void;
   setLatticeRegime: (regime: MeetLatticeRegime) => void;
   setLatticeCoherenceRatio: (ratio: number) => void;
   setSequenceMode: (mode: SequenceMode) => void;
@@ -84,6 +97,10 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
   activeLens: "unified",
   dragonVisible: true,
   latticeVisible: true,
+  w4Visible: true,
+  w4Grid: "128-ns",
+  w4Time: 0.144,
+  w4Playing: false,
   latticeRegime: "genuine",
   latticeCoherenceRatio: 1.25,
   sequenceMode: "constitution",
@@ -102,6 +119,10 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
   setActiveLens: (activeLens) => set({ activeLens }),
   toggleDragon: () => set((s) => ({ dragonVisible: !s.dragonVisible })),
   toggleLattice: () => set((s) => ({ latticeVisible: !s.latticeVisible })),
+  toggleW4: () => set((s) => ({ w4Visible: !s.w4Visible, w4Playing: false })),
+  setW4Grid: (w4Grid) => set({ w4Grid }),
+  setW4Time: (t) => set({ w4Time: Math.max(0, Math.min(W4_MAX_TIME, t)), w4Playing: false }),
+  toggleW4Playing: () => set((s) => ({ w4Playing: !s.w4Playing, w4Visible: true })),
   setLatticeRegime: (latticeRegime) =>
     set((s) => ({
       latticeRegime,

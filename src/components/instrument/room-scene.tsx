@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { WellRig } from "@/components/game/well-rig.tsx";
 import { DragonRig } from "@/components/instrument/dragon-rig.tsx";
 import { MeetLatticeRig } from "@/components/instrument/meet-lattice-rig.tsx";
+import { W4DaughterRig } from "@/components/instrument/w4-daughter-rig.tsx";
 import { FormationRig } from "@/components/instrument/formation-rig.tsx";
 import {
   CUBE_ENTRANCES,
@@ -1437,6 +1438,7 @@ function FunnelMathOverlay() {
       {/* Algorithmic 3D Hopf Dragon + 11:11 sequence clock driver */}
       <DragonRig radius={r} />
       <MeetLatticeRig radius={r} />
+      <W4DaughterRig radius={r} />
     </group>
   );
 }

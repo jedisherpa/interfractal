@@ -32,6 +32,11 @@ import {
   evaluatePentarchySequence,
 } from "@/lib/instrument/pentarchy-sequence.ts";
 import {
+  W4_GRIDS,
+  W4_MAX_TIME,
+  evaluateW4State,
+} from "@/lib/instrument/w4-quiet-packing.ts";
+import {
   ATLAS_LENS_OPTIONS,
   EPISTEMIC_TIER_META,
   getUnifiedVertex,
@@ -53,6 +58,10 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const setActiveLens = useMathDrive((s) => s.setActiveLens);
   const dragonVisible = useMathDrive((s) => s.dragonVisible);
   const latticeVisible = useMathDrive((s) => s.latticeVisible);
+  const w4Visible = useMathDrive((s) => s.w4Visible);
+  const w4Grid = useMathDrive((s) => s.w4Grid);
+  const w4Time = useMathDrive((s) => s.w4Time);
+  const w4Playing = useMathDrive((s) => s.w4Playing);
   const sequenceMode = useMathDrive((s) => s.sequenceMode);
   const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
   const userGrabbingCamera = useMathDrive((s) => s.userGrabbingCamera);
@@ -67,6 +76,10 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const toggleMath = useMathDrive((s) => s.toggle);
   const toggleDragon = useMathDrive((s) => s.toggleDragon);
   const toggleLattice = useMathDrive((s) => s.toggleLattice);
+  const toggleW4 = useMathDrive((s) => s.toggleW4);
+  const setW4Grid = useMathDrive((s) => s.setW4Grid);
+  const setW4Time = useMathDrive((s) => s.setW4Time);
+  const toggleW4Playing = useMathDrive((s) => s.toggleW4Playing);
   const setSequenceMode = useMathDrive((s) => s.setSequenceMode);
   const toggleSequence = useMathDrive((s) => s.toggleSequence);
   const seekSequence = useMathDrive((s) => s.seekSequence);
@@ -84,6 +97,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold, gripBeta, pathIndices),
     [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
   );
+  const w4Snap = useMemo(() => evaluateW4State(w4Grid, w4Time), [w4Grid, w4Time]);
   const dragonFrame = useMemo(() => evaluateDragonSequence(sequenceTimeSec), [sequenceTimeSec]);
   const constitutionFrame = useMemo(
     () => evaluateConstitutionSequence(sequenceTimeSec),
@@ -229,7 +243,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             className={voiceEnabled ? "math-secondary" : "math-quiet"}
             onClick={() => setVoiceEnabled((v) => !v)}
             aria-pressed={voiceEnabled}
-            title="Toggle Bhagavad Gita × Yoga Nidra voiceover narration"
+            title="Toggle voiceover narration"
           >
             {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
             <span>{voiceEnabled ? "Voice · On" : "Voice · Off"}</span>
@@ -253,6 +267,16 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
           >
             <Network size={14} />
             <span>{latticeVisible ? "Lattice · On" : "Lattice · Off"}</span>
+          </button>
+          <button
+            type="button"
+            className={w4Visible ? "math-secondary" : "math-quiet"}
+            onClick={toggleW4}
+            aria-pressed={w4Visible}
+            title="Toggle the nested half-radius W4 Quiet-Packing Daughter Shell (Module 44 · Sub-Seam iii)"
+          >
+            <Orbit size={14} />
+            <span>{w4Visible ? "W4 Shell · On" : "W4 Shell · Off"}</span>
           </button>
           <button
             type="button"
@@ -632,6 +656,161 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   </div>
                 </div>
               </>
+            ) : null}
+
+            {/* Interactive W4 Quiet-Packing Daughter Shell Controls (Bottom-Right) */}
+            {w4Visible ? (
+              <div className="absolute bottom-3 right-3 z-20 w-[268px] rounded-lg border border-[#2dd4bf]/35 bg-[#060d18]/88 p-2.5 font-mono text-[0.62rem] text-[#dbeafe] shadow-lg backdrop-blur-md">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="uppercase tracking-[0.12em] text-[#5eead4]">
+                    W4 Daughter Shell (r = R/2)
+                  </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[0.55rem] font-semibold ${
+                      w4Snap.quietCrossingActive
+                        ? "border border-[#2dd4bf]/60 bg-[#0b2724] text-[#99f6e4]"
+                        : w4Snap.phase === "post-peak-relaxed"
+                          ? "border border-[#f87171]/55 bg-[#2a1215] text-[#fca5a5]"
+                          : "border border-[#38bdf8]/45 bg-[#0d1f33] text-[#bae6fd]"
+                    }`}
+                  >
+                    {w4Snap.quietCrossingActive
+                      ? "QUIET CROSSING"
+                      : w4Snap.phase === "post-peak-relaxed"
+                        ? "SKIN LOUD"
+                        : "UNPACKED"}
+                  </span>
+                </div>
+
+                {/* 4-Grid Convergence Switcher */}
+                <div className="mt-1.5 grid grid-cols-4 gap-1">
+                  {W4_GRIDS.map((g) => {
+                    const active = g.id === w4Grid;
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setW4Grid(g.id)}
+                        className={`rounded border px-1 py-0.5 text-center text-[0.56rem] transition ${
+                          active
+                            ? "border-[#5eead4]/75 bg-[#0d2825] text-[#99f6e4]"
+                            : "border-[#1d2e47] bg-[#0a1220] text-[#7c92ab] hover:text-[#dbeafe]"
+                        }`}
+                      >
+                        {g.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Play/Pause + Time Scrubber (t = 0.000 -> 0.360) */}
+                <div className="mt-2 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleW4Playing}
+                    className="inline-flex shrink-0 items-center gap-1 rounded border border-[#5eead4]/45 bg-[#0f292c] px-1.5 py-0.5 text-[0.58rem] text-[#e6fafc] hover:bg-[#173b40]"
+                  >
+                    {w4Playing ? <Pause size={10} /> : <Play size={10} />}
+                    <span>{w4Playing ? "Pause" : "Scrub"}</span>
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={W4_MAX_TIME}
+                    step={0.002}
+                    value={w4Time}
+                    onChange={(e) => setW4Time(Number(e.target.value))}
+                    aria-label="W4 quiet-packing trajectory time"
+                    className="h-1 flex-1 cursor-pointer accent-[#2dd4bf]"
+                  />
+                  <span className="w-[46px] text-right tabular-nums text-[#70dce8]">
+                    t={w4Time.toFixed(3)}
+                  </span>
+                </div>
+
+                {/* Quick Jump Anchors */}
+                <div className="mt-1 flex items-center justify-between gap-1 text-[0.55rem]">
+                  <button
+                    type="button"
+                    onClick={() => setW4Time(0)}
+                    className="rounded border border-[#1d2e47] bg-[#0a1220] px-1.5 py-0.5 text-[#8ba0b8] hover:text-[#eef4fa]"
+                  >
+                    t=0 (P₀)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setW4Time(w4Snap.grid.firstCrossingT)}
+                    className="rounded border border-[#1d2e47] bg-[#0a1220] px-1.5 py-0.5 text-[#8ba0b8] hover:text-[#eef4fa]"
+                  >
+                    P=1 ({w4Snap.grid.firstCrossingT.toFixed(3)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setW4Time(w4Snap.grid.peakT)}
+                    className="rounded border border-[#f2c66d]/45 bg-[#1c170b] px-1.5 py-0.5 text-[#f7d88b]"
+                  >
+                    Peak (0.144)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setW4Time(W4_MAX_TIME)}
+                    className="rounded border border-[#1d2e47] bg-[#0a1220] px-1.5 py-0.5 text-[#8ba0b8] hover:text-[#eef4fa]"
+                  >
+                    0.360
+                  </button>
+                </div>
+
+                {/* Live Packing, Skin & Gen-2 Telemetry */}
+                <div className="mt-2 grid grid-cols-3 gap-1 text-center text-[0.58rem]">
+                  <div className="rounded border border-[#1b2c44] bg-[#08101c] px-1 py-1">
+                    <div className="text-[0.52rem] text-[#7c92ab]">Packing P</div>
+                    <div
+                      className={`font-semibold tabular-nums ${
+                        w4Snap.packingP > 1 ? "text-[#f2c66d]" : "text-[#cbd5e1]"
+                      }`}
+                    >
+                      {w4Snap.packingP.toFixed(5)}
+                    </div>
+                  </div>
+                  <div className="rounded border border-[#1b2c44] bg-[#08101c] px-1 py-1">
+                    <div className="text-[0.52rem] text-[#7c92ab]">Skin β_surf</div>
+                    <div
+                      className={`font-semibold tabular-nums ${
+                        w4Snap.daughterBeta <= 1 ? "text-[#2dd4bf]" : "text-[#f87171]"
+                      }`}
+                    >
+                      {w4Snap.daughterBeta.toFixed(5)}
+                    </div>
+                  </div>
+                  <div className="rounded border border-[#1b2c44] bg-[#08101c] px-1 py-1">
+                    <div className="text-[0.52rem] text-[#7c92ab]">Gen-2 P₂₁</div>
+                    <div className="font-semibold tabular-nums text-[#94a3b8]">
+                      {w4Snap.gen2PackingP21.toFixed(4)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-1.5 flex items-center justify-between text-[0.55rem] text-[#8ba0b8]">
+                  <span>
+                    ΔE_in{" "}
+                    <strong className="text-[#f2c66d]">
+                      +{w4Snap.innerVarianceDeltaPct.toFixed(2)}%
+                    </strong>
+                  </span>
+                  <span>
+                    ΔE_out{" "}
+                    <strong className="text-[#94a3b8]">
+                      {w4Snap.outerVarianceDeltaPct.toFixed(2)}%
+                    </strong>
+                  </span>
+                  <span>
+                    {w4Snap.grid.highKEnstrophyPct !== null
+                      ? `high-k ${w4Snap.grid.highKEnstrophyPct.toFixed(3)}%`
+                      : "Mod. 44 · Thm 135"}
+                  </span>
+                </div>
+              </div>
             ) : null}
           </div>
 

@@ -1,0 +1,7 @@
+Blue Marble, 2048 × 1024 static satellite mosaic
+NASA/Goddard Space Flight Center Scientific Visualization Studio
+Data: Reto Stockli / NASA Earth Observatory
+Source: https://svs.gsfc.nasa.gov/2915/
+Asset: https://svs.gsfc.nasa.gov/vis/a000000/a002900/a002915/bluemarble-2048.png
+Usage: https://www.nasa.gov/nasa-brand-center/images-and-media/
+Downloaded 2026-12-02. This is a static mosaic, not live Earth imagery.

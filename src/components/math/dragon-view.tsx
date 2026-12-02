@@ -1,11 +1,32 @@
-import { Component, Suspense, lazy, useId, useMemo, useState, type ReactNode } from "react";
-import { ArrowDownToLine, Box, Check, Image, Orbit, RotateCcw, Sparkles } from "lucide-react";
+import {
+  Component,
+  Suspense,
+  lazy,
+  useId,
+  useMemo,
+  useState,
+  useEffect,
+  type ReactNode,
+} from "react";
+import {
+  ArrowDownToLine,
+  Box,
+  Check,
+  Image,
+  Orbit,
+  RotateCcw,
+  Sparkles,
+  Pause,
+  Play,
+  Layers,
+} from "lucide-react";
 import {
   buildDragonGeometry,
   DEFAULT_DRAGON_PARAMETERS,
   DRAGON_SHELL,
   type DragonParameters,
 } from "../../lib/math/dragon.ts";
+import { buildDragonSolidGeometry } from "../../lib/math/dragon-solid.ts";
 import { sliceGeometry } from "../../lib/math/kernel.ts";
 import "./math.css";
 import "./dragon-view.css";
@@ -19,7 +40,7 @@ const ARTWORK_SLICE = sliceGeometry(
   DEFAULT_DRAGON_PARAMETERS.hidden4,
   DEFAULT_DRAGON_PARAMETERS.hidden5,
 );
-type ViewMode = "artwork" | "geometry";
+type ViewMode = "artwork" | "sculpture" | "structure";
 
 function Range({
   label,
@@ -81,13 +102,22 @@ class DragonBoundary extends Component<
 }
 
 export function DragonView() {
-  const [mode, setMode] = useState<ViewMode>("artwork");
+  const [mode, setMode] = useState<ViewMode>("sculpture");
   const [parameters, setParameters] = useState<DragonParameters>({ ...DEFAULT_DRAGON_PARAMETERS });
   const [showShell, setShowShell] = useState(true);
   const [showFibers, setShowFibers] = useState(true);
   const [resetKey, setResetKey] = useState(0);
+  const [motion, setMotion] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setMotion(!query.matches);
+    const update = () => setMotion(!query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [unavailable, setUnavailable] = useState(false);
   const geometry = useMemo(() => buildDragonGeometry(parameters), [parameters]);
+  const solid = useMemo(() => buildDragonSolidGeometry(parameters), [parameters]);
   const displayedRadii = mode === "artwork" ? ARTWORK_SLICE : geometry;
   const change = (update: Partial<DragonParameters>) => {
     setParameters((current) => ({ ...current, ...update }));
@@ -133,25 +163,30 @@ export function DragonView() {
       <div className="dragon-heading">
         <div>
           <p className="dragon-eyebrow">EARTH WITHIN · DRAGON BETWEEN</p>
-          <h1>Dragon in the shell</h1>
-          <p>A living curve architecture between Earth and the outer five-dimensional shell.</p>
+          <h1>The worldkeeper</h1>
+          <p>A sculpted guardian in a three-dimensional slice of five-dimensional space.</p>
         </div>
         <div className="dragon-mode" role="group" aria-label="Dragon view mode">
+          <button
+            type="button"
+            aria-pressed={mode === "sculpture"}
+            onClick={() => switchView("sculpture")}
+          >
+            <Sparkles size={17} /> Sculpture
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "structure"}
+            onClick={() => switchView("structure")}
+          >
+            <Layers size={17} /> Structure
+          </button>
           <button
             type="button"
             aria-pressed={mode === "artwork"}
             onClick={() => switchView("artwork")}
           >
-            <Image size={17} />
-            Artwork
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "geometry"}
-            onClick={() => switchView("geometry")}
-          >
-            <Box size={17} />
-            Live geometry
+            <Image size={17} /> Artwork
           </button>
         </div>
       </div>
@@ -182,6 +217,9 @@ export function DragonView() {
                 >
                   <DragonScene
                     geometry={geometry}
+                    solid={solid}
+                    showStructure={mode === "structure"}
+                    motion={motion}
                     showShell={showShell}
                     showFibers={showFibers}
                     resetKey={resetKey}
@@ -195,7 +233,7 @@ export function DragonView() {
             <p>
               {mode === "artwork"
                 ? "An artistic interpretation of the computed dragon framework."
-                : "Drag to orbit · scroll or pinch to zoom. The geometry stays inside the shell."}
+                : "Drag to orbit · pinch or scroll to explore"}
             </p>
             {mode === "artwork" ? (
               <a href={ARTWORK} download="interfractal-shell-dragon.png">
@@ -203,10 +241,19 @@ export function DragonView() {
                 Save image
               </a>
             ) : (
-              <button type="button" onClick={resetCamera}>
-                <RotateCcw size={16} />
-                Reset camera
-              </button>
+              <div className="dragon-playback">
+                <button
+                  type="button"
+                  onClick={() => setMotion((value) => !value)}
+                  aria-pressed={!motion}
+                >
+                  {motion ? <Pause size={16} /> : <Play size={16} />}
+                  {motion ? "Pause" : "Play"}
+                </button>
+                <button type="button" onClick={resetCamera} aria-label="Reset camera">
+                  <RotateCcw size={16} />
+                </button>
+              </div>
             )}
           </div>
           {unavailable && (
@@ -228,9 +275,9 @@ export function DragonView() {
           <div className="dragon-inspector-title">
             <span>
               <Orbit size={18} />
-              Two boundaries, one space
+              Inside the geometry
             </span>
-            {mode === "geometry" && (
+            {mode !== "artwork" && (
               <button type="button" onClick={reset} aria-label="Reset dragon settings">
                 <RotateCcw size={16} />
               </button>
@@ -261,26 +308,26 @@ export function DragonView() {
             <div className="dragon-artwork-intro">
               <h2>Explore the structure</h2>
               <p>
-                Orbit the parametric dragon, move through the hidden coordinates, and change the
+                Orbit the sculpted dragon, move through the hidden coordinates, and change the
                 harmonic colors.
               </p>
               <button
                 type="button"
                 className="math-tour-trigger"
-                onClick={() => switchView("geometry")}
+                onClick={() => switchView("sculpture")}
               >
                 <Box size={17} />
-                Explore live geometry
+                Explore the sculpture
               </button>
               <p className="dragon-small">
-                The artwork uses the default slice. Live geometry shows the computed curves and
-                their shell bounds.
+                The artwork uses the default slice. The sculpture is generated from bounded
+                parametric surfaces.
               </p>
             </div>
           ) : (
             <>
               <section className="dragon-controls" aria-label="Hidden coordinate controls">
-                <h2>Slice through five dimensions</h2>
+                <h2>The hidden dimensions</h2>
                 <Range
                   label="Fourth coordinate x₄"
                   value={parameters.hidden4}
@@ -323,8 +370,8 @@ export function DragonView() {
                   onChange={(degrees) => change({ phase: (degrees * Math.PI) / 180 })}
                 />
                 <p className="dragon-small">
-                  Mode and phase change color; they keep the dragon’s anatomy and shell boundaries
-                  intact.
+                  Mode and phase color the surface using the source harmonic, with enhanced contrast
+                  to reveal weak modes. Moving light leaves the surface fixed.
                 </p>
               </section>
               <fieldset className="dragon-layer-controls">
@@ -335,7 +382,7 @@ export function DragonView() {
                     checked={showShell}
                     onChange={(event) => setShowShell(event.target.checked)}
                   />
-                  Outer shell &amp; gold cap
+                  Shell boundary &amp; gold cap
                 </label>
                 <label>
                   <input
@@ -348,24 +395,30 @@ export function DragonView() {
               </fieldset>
               <div className="dragon-bounds-status" role="status">
                 <Check size={16} />
-                {geometry.violationCount === 0
-                  ? "All curve segments remain in the shell"
+                {solid.certification.violationCount === 0
+                  ? "Every dragon triangle fits the shell"
                   : "Geometry extends beyond the shell"}
               </div>
               <p className="dragon-small">
-                {geometry.segmentCount.toLocaleString("en-US")} segments · 5D radius{" "}
-                {geometry.minimum5DNorm.toFixed(3)}–{geometry.maximum5DNorm.toFixed(3)}
+                {solid.certification.triangleCount.toLocaleString("en-US")} triangles · 5D radius{" "}
+                {solid.certification.min5DNorm.toFixed(3)}–
+                {solid.certification.max5DNorm.toFixed(3)}
               </p>
             </>
           )}
           <div className="dragon-source-note">
             <p>
-              An authored parametric dragon in a three-dimensional slice of the 5D shell. The
-              equations define its space; they do not uniquely imply a dragon.
+              Curves shape the dragon; the 5D norm constrains its entire surface. Earth is the inner
+              sphere of this fixed slice. This is a mathematical sculpture, not a claim that the
+              equations uniquely produce a dragon.
             </p>
-            <a href="/dragon/geometry-guide.svg" target="_blank" rel="noreferrer">
-              Open the computed guide
-            </a>
+            <a href="/math">Explore the mathematical instrument →</a>
+            <p className="dragon-earth-credit">
+              Earth imagery:{" "}
+              <a href="https://svs.gsfc.nasa.gov/2915/" target="_blank" rel="noreferrer">
+                NASA / GSFC
+              </a>
+            </p>
           </div>
         </aside>
       </div>

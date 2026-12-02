@@ -12,20 +12,16 @@ import {
   events,
   extend,
   useThree,
+  useFrame,
   type ReconcilerRoot,
   type RootStore,
 } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
-import {
-  DRAGON_HARMONIC_AMPLITUDE,
-  DRAGON_SHELL,
-  dragonHarmonic,
-  type DragonCurve,
-  type DragonGeometry,
-  type DragonPoint,
-} from "../../lib/math/dragon.ts";
+import { DRAGON_SHELL, type DragonGeometry } from "../../lib/math/dragon.ts";
+import { DragonSculpture } from "./dragon-sculpture.tsx";
+import type { buildDragonSolidGeometry } from "../../lib/math/dragon-solid.ts";
 import { EARTH_LANDMASSES } from "../../lib/math/earth-coastlines.ts";
 
 const INK = "#030912";
@@ -34,6 +30,9 @@ const GOLD = "#f0d08b";
 
 interface DragonSceneProps {
   geometry: DragonGeometry;
+  solid: ReturnType<typeof buildDragonSolidGeometry>;
+  showStructure: boolean;
+  motion: boolean;
   showShell: boolean;
   showFibers: boolean;
   resetKey: number;
@@ -113,15 +112,15 @@ function ContextMonitor({ onLost }: { onLost: () => void }) {
   return null;
 }
 
-/** Orthographic +Z view agrees with the computed guide and remains fitted on narrow screens. */
+/** A fitted, slightly elevated front view keeps the cradle and face readable on mobile. */
 function CameraControls({ radius }: { radius: number }) {
   const camera = useThree((state) => state.camera) as THREE.OrthographicCamera;
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   const controls = useRef<OrbitControlsImpl | null>(null);
-  const baseZoom = Math.min(size.width, size.height) / (2 * radius * 1.1);
+  const baseZoom = Math.min(size.width, size.height) / (2 * radius * 1.04);
   useEffect(() => {
-    camera.position.set(0, 0, radius * 5);
+    camera.position.set(radius * 0.62, radius * 0.32, radius * 5);
     camera.zoom = baseZoom;
     camera.near = Math.max(0.001, radius / 1000);
     camera.far = radius * 40;
@@ -145,122 +144,53 @@ function CameraControls({ radius }: { radius: number }) {
   );
 }
 
-interface LineBatch {
-  kind: "fine" | "contour" | "fiber";
-  object: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
-}
-
-function createLineBatches(geometry: DragonGeometry): LineBatch[] {
-  const groups = new Map<LineBatch["kind"], { positions: number[]; colors: number[] }>();
-  const cyan = new THREE.Color(CYAN);
-  const violet = new THREE.Color("#b6a0f2");
-  const color = new THREE.Color();
-  const append = (
-    curve: DragonCurve,
-    point: DragonPoint,
-    positions: number[],
-    colors: number[],
-  ) => {
-    positions.push(...point);
-    if (curve.color) {
-      color.set(curve.color);
-    } else {
-      const value = dragonHarmonic(point, geometry.parameters);
-      const intensity = Math.min(1, Math.abs(value) / DRAGON_HARMONIC_AMPLITUDE);
-      color.copy(value >= 0 ? cyan : violet).multiplyScalar(0.66 + 0.34 * intensity);
-    }
-    color.multiplyScalar(curve.opacity);
-    colors.push(color.r, color.g, color.b);
-  };
-  for (const curve of geometry.curves) {
-    const kind = curve.name.includes("hopf") ? "fiber" : curve.stroke >= 2.2 ? "contour" : "fine";
-    let group = groups.get(kind);
-    if (!group) {
-      group = { positions: [], colors: [] };
-      groups.set(kind, group);
-    }
-    for (let i = 1; i < curve.points.length; i += 1) {
-      append(curve, curve.points[i - 1], group.positions, group.colors);
-      append(curve, curve.points[i], group.positions, group.colors);
-    }
-  }
-  return Array.from(groups, ([kind, group]) => {
-    const buffer = new THREE.BufferGeometry();
-    buffer.setAttribute("position", new THREE.Float32BufferAttribute(group.positions, 3));
-    buffer.setAttribute("color", new THREE.Float32BufferAttribute(group.colors, 3));
-    buffer.computeBoundingSphere();
-    const material = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      linewidth: kind === "fine" ? 1 : 2,
-      transparent: true,
-      opacity: kind === "fine" ? 0.86 : 1,
-      depthWrite: false,
-      toneMapped: false,
-      blending: THREE.AdditiveBlending,
-    });
-    return { kind, object: new THREE.LineSegments(buffer, material) };
-  });
-}
-
-function DragonFilaments({
-  geometry,
-  showFibers,
-}: {
-  geometry: DragonGeometry;
-  showFibers: boolean;
-}) {
-  const batches = useMemo(() => createLineBatches(geometry), [geometry]);
-  useEffect(
-    () => () => {
-      for (const batch of batches) {
-        batch.object.geometry.dispose();
-        batch.object.material.dispose();
-      }
-    },
-    [batches],
-  );
-  const nodes = useMemo(() => {
+/** The six linked fibers from the source visualizer; no legacy anatomy lines. */
+function HopfFibers({ geometry, visible }: { geometry: DragonGeometry; visible: boolean }) {
+  const lines = useMemo(() => {
     const positions: number[] = [];
-    for (const curve of geometry.curves) {
-      if (curve.name === "eye") {
-        const center = curve.points.reduce<[number, number, number]>(
-          (sum, point) => [sum[0] + point[0], sum[1] + point[1], sum[2] + point[2]],
-          [0, 0, 0],
-        );
-        positions.push(...center.map((value) => value / curve.points.length));
-      } else if (curve.name.includes("-rib-") || curve.name.startsWith("horn-")) {
-        const point = curve.points.at(-1);
-        if (point) positions.push(...point);
+    for (const curve of geometry.curves.filter((curve) => curve.name.includes("hopf"))) {
+      for (let i = 1; i < curve.points.length; i += 1) {
+        positions.push(...curve.points[i - 1], ...curve.points[i]);
       }
     }
     const buffer = new THREE.BufferGeometry();
     buffer.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     return buffer;
-  }, [geometry.curves]);
-  useEffect(() => () => nodes.dispose(), [nodes]);
+  }, [geometry]);
+  useEffect(() => () => lines.dispose(), [lines]);
   return (
-    <group>
-      {batches.map((batch) => (
-        <primitive
-          key={batch.kind}
-          object={batch.object}
-          visible={batch.kind !== "fiber" || showFibers}
-          dispose={null}
-        />
-      ))}
-      <points geometry={nodes}>
-        <pointsMaterial
-          size={3.4}
-          sizeAttenuation={false}
-          color="#d9ffff"
-          transparent
-          opacity={0.94}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </points>
-    </group>
+    <lineSegments geometry={lines} visible={visible}>
+      <lineBasicMaterial color="#f8ce78" transparent opacity={0.6} depthWrite={false} />
+    </lineSegments>
   );
+}
+
+/** Readable diagnostics on the canvas let browser QA observe the rendered workload. */
+function RenderTelemetry() {
+  const renderer = useThree((state) => state.gl);
+  const frames = useRef(0);
+  const interval = useRef(0);
+  useFrame((_, delta) => {
+    frames.current += 1;
+    interval.current += Math.min(delta, 1);
+    if (frames.current % 60 !== 0) return;
+    renderer.domElement.dataset.drawCalls = String(renderer.info.render.calls);
+    renderer.domElement.dataset.triangles = String(renderer.info.render.triangles);
+    renderer.domElement.dataset.frameIntervalMs = ((interval.current * 1000) / 60).toFixed(1);
+    renderer.domElement.dataset.frames = String(frames.current);
+    interval.current = 0;
+  });
+  return null;
+}
+
+function FramePolicy({ motion }: { motion: boolean }) {
+  const setFrameloop = useThree((state) => state.setFrameloop);
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    setFrameloop(motion ? "always" : "demand");
+    invalidate();
+  }, [motion, setFrameloop, invalidate]);
+  return null;
 }
 
 /** The same schematic land polygons used by the celestial scene; no remote texture or server DOM. */
@@ -317,37 +247,150 @@ function createEarthTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
-function Earth({ radius }: { radius: number }) {
-  const texture = useMemo(createEarthTexture, []);
-  useEffect(() => () => texture?.dispose(), [texture]);
+/** Periodic, softly warped noise avoids seams and obvious repeated cloud stamps. */
+function createCloudTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const pixels = ctx.createImageData(512, 256);
+  const hash = (x: number, y: number, period: number) => {
+    const px = ((x % period) + period) % period;
+    const py = ((y % period) + period) % period;
+    let h = Math.imul(px + 9137, 374761393) ^ Math.imul(py + 41, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const noise = (u: number, v: number, period: number) => {
+    const x = u * period,
+      y = v * period;
+    const ix = Math.floor(x),
+      iy = Math.floor(y),
+      fx = smooth(x - ix),
+      fy = smooth(y - iy);
+    const lower = hash(ix, iy, period) * (1 - fx) + hash(ix + 1, iy, period) * fx;
+    const upper = hash(ix, iy + 1, period) * (1 - fx) + hash(ix + 1, iy + 1, period) * fx;
+    return lower * (1 - fy) + upper * fy;
+  };
+  for (let y = 0; y < 256; y++)
+    for (let x = 0; x < 512; x++) {
+      const u = x / 512,
+        v = y / 256;
+      const wind = u + 0.07 * Math.sin(v * Math.PI * 8);
+      const value =
+        0.5 * noise(wind, v, 8) +
+        0.28 * noise(wind, v, 16) +
+        0.15 * noise(wind, v, 32) +
+        0.07 * noise(wind, v, 64);
+      const cloud = smooth(THREE.MathUtils.clamp((value - 0.48) / 0.27, 0, 1));
+      const i = (y * 512 + x) * 4;
+      pixels.data[i] = 235;
+      pixels.data[i + 1] = 246;
+      pixels.data[i + 2] = 255;
+      pixels.data[i + 3] = Math.round(210 * cloud * (1 - Math.abs(v * 2 - 1) ** 8));
+    }
+  ctx.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
+function makeRimMaterial(color: string, opacity: number) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    uniforms: { tint: { value: new THREE.Color(color) }, opacity: { value: opacity } },
+    vertexShader: `varying vec3 vNormal; varying vec3 vView;
+      void main(){vec4 view=modelViewMatrix*vec4(position,1.); vNormal=normalize(normalMatrix*normal);
+      vView=-view.xyz; gl_Position=projectionMatrix*view;}`,
+    fragmentShader: `uniform vec3 tint; uniform float opacity; varying vec3 vNormal; varying vec3 vView;
+      void main(){float rim=pow(1.-abs(dot(normalize(vNormal),normalize(vView))),3.5);
+      gl_FragColor=vec4(tint,rim*opacity);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }`,
+  });
+}
+
+function Earth({ radius, motion }: { radius: number; motion: boolean }) {
+  const fallback = useMemo(createEarthTexture, []);
+  const [satellite, setSatellite] = useState<THREE.Texture | null>(null);
+  const clouds = useMemo(createCloudTexture, []);
+  const atmosphere = useMemo(() => makeRimMaterial("#53c9ff", 0.65), []);
+  const earth = useRef<THREE.Group>(null);
+  const cloudLayer = useRef<THREE.Mesh>(null);
+  useEffect(() => {
+    let disposed = false;
+    const texture = new THREE.TextureLoader().load(
+      "/dragon/earth-blue-marble.png",
+      () => {
+        if (!disposed) setSatellite(texture);
+      },
+      undefined,
+      () => {
+        /* The procedural Earth remains visible if the image is unavailable. */
+      },
+    );
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return () => {
+      disposed = true;
+      texture.dispose();
+    };
+  }, []);
+  useEffect(
+    () => () => {
+      fallback?.dispose();
+      clouds?.dispose();
+      atmosphere.dispose();
+    },
+    [fallback, clouds, atmosphere],
+  );
+  useFrame((_, delta) => {
+    if (!motion) return;
+    if (earth.current) earth.current.rotation.y += Math.min(delta, 0.05) * 0.026;
+    if (cloudLayer.current) cloudLayer.current.rotation.y += Math.min(delta, 0.05) * 0.034;
+  });
   return (
     <group>
-      <mesh>
-        <sphereGeometry args={[radius, 64, 40]} />
+      <group ref={earth} rotation={[0.12, 2.7, -0.12]}>
+        <mesh>
+          <sphereGeometry args={[radius, 72, 48]} />
+          <meshStandardMaterial
+            map={satellite ?? fallback ?? undefined}
+            color="#ffffff"
+            emissive="#133557"
+            emissiveIntensity={0.2}
+            roughness={0.56}
+            metalness={0.08}
+          />
+        </mesh>
+      </group>
+      <mesh ref={cloudLayer} rotation={[0.12, 2.7, -0.12]}>
+        <sphereGeometry args={[radius * 1.008, 64, 40]} />
         <meshStandardMaterial
-          map={texture ?? undefined}
-          color={texture ? "#ffffff" : "#397ab2"}
-          emissive="#0b284a"
-          emissiveIntensity={0.3}
-          roughness={0.76}
-          metalness={0.08}
+          map={clouds ?? undefined}
+          transparent
+          opacity={0.3}
+          depthWrite={false}
+          roughness={1}
         />
       </mesh>
-      <mesh>
-        <sphereGeometry args={[radius * 1.018, 48, 32]} />
-        <meshBasicMaterial
-          color="#5cc9ef"
-          side={THREE.BackSide}
-          transparent
-          opacity={0.18}
-          depthWrite={false}
-        />
+      <mesh material={atmosphere}>
+        <sphereGeometry args={[radius * 1.025, 64, 40]} />
       </mesh>
     </group>
   );
 }
 
-function CoordinateShell({ radius }: { radius: number }) {
+function CoordinateShell({ radius, structure }: { radius: number; structure: boolean }) {
+  const rim = useMemo(() => makeRimMaterial("#347e98", 0.18), []);
+  useEffect(() => () => rim.dispose(), [rim]);
   const { grid, cap } = useMemo(() => {
     const positions: number[] = [];
     const capPositions: number[] = [];
@@ -399,21 +442,14 @@ function CoordinateShell({ radius }: { radius: number }) {
   );
   return (
     <group>
-      <mesh>
-        <sphereGeometry args={[radius, 48, 32]} />
-        <meshBasicMaterial
-          color="#4c9bb8"
-          transparent
-          opacity={0.025}
-          side={THREE.BackSide}
-          depthWrite={false}
-        />
+      <mesh material={rim}>
+        <sphereGeometry args={[radius, 64, 48]} />
       </mesh>
-      <lineSegments geometry={grid}>
+      <lineSegments geometry={grid} visible={structure}>
         <lineBasicMaterial color="#70b3c4" transparent opacity={0.22} depthWrite={false} />
       </lineSegments>
       <lineSegments geometry={cap}>
-        <lineBasicMaterial color={GOLD} transparent opacity={0.85} depthWrite={false} />
+        <lineBasicMaterial color={GOLD} transparent opacity={0.4} depthWrite={false} />
       </lineSegments>
     </group>
   );
@@ -421,6 +457,9 @@ function CoordinateShell({ radius }: { radius: number }) {
 
 function SceneContent({
   geometry,
+  solid,
+  showStructure,
+  motion,
   showShell,
   showFibers,
   onLost,
@@ -428,14 +467,21 @@ function SceneContent({
   return (
     <>
       <color attach="background" args={[INK]} />
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[-3, 4, 6]} color="#e5f7ff" intensity={2.4} />
-      <directionalLight position={[3, -2, -4]} color="#3e83bd" intensity={0.7} />
+      <ambientLight color="#b3dadd" intensity={0.48} />
+      <hemisphereLight args={["#b7e7f1", "#101c27", 1.35]} />
+      <directionalLight position={[-3, 4, 5]} color="#d8fbff" intensity={3.2} />
+      <directionalLight position={[3, 1, -3]} color="#48d3d0" intensity={3.4} />
+      <directionalLight position={[1, -3, 3]} color="#f0b870" intensity={1.4} />
       <ContextMonitor onLost={onLost} />
+      <FramePolicy motion={motion} />
+      <RenderTelemetry />
       <CameraControls radius={geometry.outerRadius} />
-      <Earth radius={geometry.innerRadius} />
-      <DragonFilaments geometry={geometry} showFibers={showFibers} />
-      {showShell ? <CoordinateShell radius={geometry.outerRadius} /> : null}
+      <Earth radius={geometry.innerRadius} motion={motion} />
+      <DragonSculpture solid={solid} showStructure={showStructure} motion={motion} />
+      <HopfFibers geometry={geometry} visible={showFibers} />
+      {showShell ? (
+        <CoordinateShell radius={geometry.outerRadius} structure={showStructure} />
+      ) : null}
     </>
   );
 }
@@ -443,6 +489,9 @@ function SceneContent({
 /** Own the configure promise so renderer failures cannot escape Canvas's async initializer. */
 function DragonCanvas({
   geometry,
+  solid,
+  showStructure,
+  motion,
   showShell,
   showFibers,
   onUnavailable,
@@ -458,6 +507,9 @@ function DragonCanvas({
       <ContentBoundary onUnavailable={handleLost}>
         <SceneContent
           geometry={geometry}
+          solid={solid}
+          showStructure={showStructure}
+          motion={motion}
           showShell={showShell}
           showFibers={showFibers}
           onLost={handleLost}
@@ -466,7 +518,7 @@ function DragonCanvas({
     );
     content.current = scene;
     root.current?.render(scene);
-  }, [geometry, handleLost, showFibers, showShell]);
+  }, [geometry, solid, showStructure, motion, handleLost, showFibers, showShell]);
 
   useEffect(() => {
     const host = container.current;
@@ -494,9 +546,11 @@ function DragonCanvas({
           Color: THREE.Color,
           AmbientLight: THREE.AmbientLight,
           DirectionalLight: THREE.DirectionalLight,
+          HemisphereLight: THREE.HemisphereLight,
           SphereGeometry: THREE.SphereGeometry,
           Mesh: THREE.Mesh,
           MeshStandardMaterial: THREE.MeshStandardMaterial,
+          MeshPhysicalMaterial: THREE.MeshPhysicalMaterial,
           MeshBasicMaterial: THREE.MeshBasicMaterial,
           Points: THREE.Points,
           PointsMaterial: THREE.PointsMaterial,
@@ -507,8 +561,10 @@ function DragonCanvas({
           canvas: element,
           antialias: true,
           alpha: false,
-          powerPreference: "default",
+          powerPreference: "high-performance",
         });
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
         localRoot = createRoot(element);
         await localRoot.configure({
           gl: renderer,
@@ -584,6 +640,9 @@ export function DragonScene(props: DragonSceneProps) {
       <SceneBoundary key={props.resetKey} onUnavailable={props.onUnavailable}>
         <DragonCanvas
           geometry={props.geometry}
+          solid={props.solid}
+          showStructure={props.showStructure}
+          motion={props.motion}
           showShell={props.showShell}
           showFibers={props.showFibers}
           onUnavailable={props.onUnavailable}

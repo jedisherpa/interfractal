@@ -468,3 +468,95 @@
     height: 38px;
   }
 }
+
+/* The sculpture is the primary surface; controls stay quiet beside it. */
+.dragon-heading {
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+.dragon-heading h1 {
+  font-size: clamp(30px, 3.1vw, 44px);
+}
+.dragon-stage {
+  height: max(620px, calc(100dvh - 255px));
+  min-height: 620px;
+}
+.dragon-stage-panel {
+  border-color: #233d45;
+  background: #030912;
+}
+.dragon-inspector {
+  background: #09141c;
+  border-color: #21343d;
+}
+.dragon-playback {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.dragon-playback button {
+  min-width: 34px;
+  justify-content: center;
+}
+.dragon-stage-caption {
+  background: #08131c;
+}
+.dragon-mode button {
+  padding: 8px 13px;
+}
+.dragon-earth-credit {
+  margin-top: 14px !important;
+  color: #6d8998;
+  font-size: 11px;
+}
+.dragon-earth-credit a {
+  color: #8aaeb8;
+}
+.dragon-app :is(a, button, input):focus-visible {
+  outline: 2px solid #a6e4dc;
+  outline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .dragon-stage {
+    height: 680px;
+    min-height: 540px;
+  }
+  .dragon-workspace {
+    grid-template-columns: minmax(0, 1fr) 275px;
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .dragon-stage {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  .dragon-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dragon-heading {
+    padding-top: 20px;
+    gap: 18px;
+  }
+  .dragon-heading h1 {
+    font-size: 33px;
+  }
+  .dragon-heading > div > p:last-child {
+    line-height: 1.65;
+  }
+  .dragon-mode button {
+    padding: 8px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .dragon-playback {
+    gap: 8px;
+  }
+  .dragon-stage-caption {
+    align-items: center;
+  }
+  .dragon-stage-caption p {
+    max-width: 175px;
+  }
+}

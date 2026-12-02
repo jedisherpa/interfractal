@@ -4,7 +4,7 @@ import { DragonView } from "../components/math/dragon-view.tsx";
 export const Route = createFileRoute("/dragon")({
   head: () => ({
     meta: [
-      { title: "Interfractal · Dragon in the shell" },
+      { title: "Interfractal · The worldkeeper" },
       {
         name: "description",
         content:

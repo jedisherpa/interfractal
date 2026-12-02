@@ -381,6 +381,23 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
       "Two v2 preprints live at math.paulcooper.ai/preprints.html: 151-module Lean corpus (Journal of Automated Reasoning) and post-Sept-2026 fluid mechanics + 26-run 192³ DNS dataset (Experimental Mathematics).",
     ],
   }),
+  record({
+    id: "lean-module-44-w4-quiet-packing",
+    title: "Module 44 · Theorem 135 & W4 First-Generation Quiet-Packing Witness (Sub-Seam iii)",
+    status: "related-source-inspected",
+    sourceUrl: "https://math.paulcooper.ai/preprints.html",
+    declarations: [
+      "F02NavierStokes.WholeSpaceESSLerayTurnoverAndNeedleBarriers.theorem_135_transit_window_equivalence",
+    ],
+    summary:
+      "Module 44 (WholeSpaceESSLerayTurnoverAndNeedleBarriers.lean) compiled cleanly with 4 user theorems and 0 disallowed axioms; Theorem 135 proves the transit-window equivalence for positive scales and energy under the linear-density relation S_surf = 2ΔE/L. Separately, the W4 unforced periodic DNS campaign updates Sub-Seam (iii): unlike H1 (whose daughter surface was already loud), W4 starts unpacked and quiet and crosses P = 1 with the half-radius daughter surface itself quiet (β_surf ≤ 1) at every completed RK4 step through peak packing across 64³ NS (peak P = 1.06761, max β = 0.72817), 96³ NS (1.06429, 0.90309), 128³ NS (1.05980, 0.90614; high-k enstrophy drops 2.743% → 0.999%; inner variance +12.94% vs outer −0.71% by t = 0.144), and 96³ Euler (1.06813, 0.90287).",
+    scope:
+      "Researcher-supplied Module 44 & W4 convergence update (not bundled inside this repo’s archived 34-module VERIFICATION.json snapshot). By t = 0.360 on 128³ NS, packing fell to P = 0.95581 and skin ratio rose to 1.41079; no run reached second-generation packing (max P₂₁ ≤ 0.5365). Supports a first-generation quiet packing event observed across three NS grids; a PDE-certified witness still requires rigorous spatial and time-evolution error bounds keeping P > 1 and β_surf ≤ 1 continuously, including between RK4 endpoints.",
+    assumptions: [
+      "Theorem 135 assumes positive scales, positive energy, and the linear-density relation S_surf = 2ΔE/L.",
+      "W4 is numerical evidence in an unforced periodic flow with a deliberately seeded core — not a computer-assisted PDE proof or a second-generation cascade witness.",
+    ],
+  }),
 ]);
 
 export function getLeanEvidence(id: string): LeanEvidenceRecord | undefined {

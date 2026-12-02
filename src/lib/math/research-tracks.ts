@@ -181,6 +181,24 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
       "H1_alternation_128.json & H4 hardened DNS snapshot arrays.",
     ]),
   }),
+  Object.freeze({
+    id: "rings-module44-w4-quiet-packing",
+    number: 10,
+    title: "A first-generation core can pack while its own skin stays quiet",
+    technicalTitle:
+      "Module 44 (Theorem 135 Transit-Window Equivalence) & W4 Quiet-Packing Witness Across 64³–128³ NS and 96³ Euler",
+    formula: "S_surf = 2ΔE/L · 128³ NS: Peak P = 1.05980, max β_surf = 0.90614 · P₂₁ ≤ 0.5365",
+    explanation:
+      "Updates the verdict on Sub-Seam (iii). Earlier H1 packed while its daughter surface was already loud; W4 starts unpacked and quiet (P₀ ≈ 0.885–0.891) and crosses P = 1 with the half-radius daughter surface itself quiet (β_surf ≤ 1) at every completed RK4 step through peak packing across three Navier–Stokes grids and an Euler control: 64³ NS (peak P = 1.06761, max β = 0.72817), 96³ NS (1.06429, 0.90309), 128³ NS (1.05980, 0.90614), and 96³ Euler (1.06813, 0.90287). On the 128³ grid, high-wavenumber enstrophy at first crossing falls from 2.743% (96³) to 0.999%, and by t = 0.144 inner variance energy rose +12.94% while outer variance fell only −0.71% (packing driven by interior gain). By t = 0.360, P fell to 0.95581 and skin ratio rose to 1.41079; no run reached second-generation packing (max P₂₁ ≤ 0.5365).",
+    analogy:
+      "A single generation can quietly gather energy inside its own boundary without setting off surface alarms—packing past 1 while its skin stays below 1—yet that quiet gain still relaxes back down before a second nested generation can form.",
+    scopeNote:
+      "Module 44 (WholeSpaceESSLerayTurnoverAndNeedleBarriers.lean) passed Lean 4.35.0 build and kernel audit with 4 user theorems and 0 disallowed axioms; Theorem 135 proves the transit-window equivalence under S_surf = 2ΔE/L. W4 supplies separate numerical evidence of a first-generation quiet packing event in an unforced periodic flow with a deliberately seeded core; a PDE-certified witness still requires rigorous spatial and time-evolution error bounds keeping P > 1 and β_surf ≤ 1 continuously, including between RK4 endpoints.",
+    evidenceNeeded: Object.freeze([
+      "Rigorous spatial and time-evolution error bounds certifying P > 1 at a target time and β_surf ≤ 1 continuously between RK4 steps.",
+      "Synced public Lean receipt bundle incorporating Module 44 (WholeSpaceESSLerayTurnoverAndNeedleBarriers.lean) and W4 trajectory data.",
+    ]),
+  }),
 ]);
 
 export const THREE_D_TRACK = Object.freeze({

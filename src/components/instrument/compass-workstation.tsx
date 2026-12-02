@@ -119,7 +119,8 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
-  // Synchronize spoken narration MP3 with Constitution × Math or 11:11 Dragon (Pentarchy 6D is silent)
+  // Synchronize spoken narration MP3 with Constitution × Math, Pentarchy 6D, or 11:11 Dragon
+  // Pauses audio cleanly while the user grabs/explores the 3D instrument and resumes on snap-back.
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!audioRef.current) {
@@ -127,17 +128,21 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
       audioRef.current.preload = "auto";
     }
     const audio = audioRef.current;
-    if (!sequencePlaying || !voiceEnabled || isPentarchyMode) {
+    if (!sequencePlaying || !voiceEnabled || userGrabbingCamera) {
       audio.pause();
       return;
     }
     const trackKey = `${sequenceMode}-${activeChapterIdx}`;
     const trackSrc = isConstitutionMode
       ? constitutionFrame.chapter.audioSrc
-      : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
+      : isPentarchyMode
+        ? pentarchyFrame.beat.audioSrc
+        : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
     const localSec = isConstitutionMode
       ? constitutionFrame.chapterLocalSec
-      : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
+      : isPentarchyMode
+        ? pentarchyFrame.beatLocalSec
+        : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
 
     if (activeTrackRef.current !== trackKey) {
       activeTrackRef.current = trackKey;
@@ -158,9 +163,12 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     constitutionFrame.chapterLocalSec,
     isConstitutionMode,
     isPentarchyMode,
+    pentarchyFrame.beat.audioSrc,
+    pentarchyFrame.beatLocalSec,
     sequenceMode,
     sequencePlaying,
     sequenceTimeSec,
+    userGrabbingCamera,
     voiceEnabled,
   ]);
 
@@ -212,7 +220,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                 : isConstitutionMode
                   ? "Play Constitution · 09:37"
                   : isPentarchyMode
-                    ? "Play Pentarchy 6D · 02:24"
+                    ? `Play Pentarchy 6D · ${formatSequenceTime(PENTARCHY_SEQUENCE_DURATION_SEC)}`
                     : "Play 11:11 Dragon"}
             </span>
           </button>
@@ -598,6 +606,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                         {pentarchyFrame.beat.quote}
                       </span>
                     </div>
+                    <p className="mt-1 text-[0.69rem] leading-snug text-[#dbeafe]">
+                      {pentarchyFrame.beat.visualExplainer}
+                    </p>
                     <div className="mt-1.5 hidden flex-col gap-0.5 border-t border-[#1e3048] pt-1 text-[0.62rem] md:flex">
                       <div className="truncate">
                         <span className="mr-2 font-mono text-[0.57rem] font-semibold uppercase text-[#5eead4]">
@@ -696,7 +707,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                       : isConstitutionMode
                         ? "Play 09:37"
                         : isPentarchyMode
-                          ? "Play 02:24"
+                          ? `Play ${formatSequenceTime(PENTARCHY_SEQUENCE_DURATION_SEC)}`
                           : "Play 11:11"}
                   </span>
                 </button>

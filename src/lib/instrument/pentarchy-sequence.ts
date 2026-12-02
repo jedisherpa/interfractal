@@ -24,11 +24,14 @@ export interface PentarchyBeatSpec {
   readonly num: string;
   readonly chapterCode: string;
   readonly act: string;
+  readonly durationSec: number;
   readonly startSec: number;
   readonly endSec: number;
   readonly title: string;
   readonly subtitle: string;
   readonly quote: string;
+  readonly visualExplainer: string;
+  readonly audioSrc: string;
   readonly primaryVertexIndex: number;
   readonly antipodeVertexIndex: number;
   readonly formalTheorem: string;
@@ -63,15 +66,15 @@ export interface PentarchySequenceFrame {
   readonly cameraRadius: number;
 }
 
-export const PENTARCHY_BEAT_DURATION_SEC = 12;
-
 interface InternalBeat {
   readonly num: string;
   readonly chapterCode: string;
   readonly act: string;
+  readonly durationSec: number;
   readonly title: string;
   readonly subtitle: string;
   readonly quote: string;
+  readonly visualExplainer: string;
   readonly vIdx: number;
   readonly aIdx: number;
   readonly formalTheorem: string;
@@ -105,9 +108,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "01",
     chapterCode: "Ch. 03",
     act: "ACT I · WOUND & SEAL",
+    durationSec: 32.46,
     title: "01 · The Blind",
     subtitle: "v3 Skeptic ↔ v8 Futurist · Near-tangent 5D slice opening",
     quote: "“Build the asking into the walls so it can never stop happening.”",
+    visualExplainer:
+      "From far away, the 5D slice looks almost closed—a quiet pinpoint hiding a full armed shell off-slice. Moving in toward Skeptic ignites the four domes around an empty center.",
     vIdx: 3,
     aIdx: 8,
     formalTheorem: "Hopf S¹ → S³ → S² (|c₁| = 1, no global section) · 5D slice r_vis = √(R_out² − r_hid²)",
@@ -122,9 +128,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "02",
     chapterCode: "Ch. 04",
     act: "ACT I · WOUND & SEAL",
+    durationSec: 22.35,
     title: "02 · The One Who Was Watching",
     subtitle: "v5 Historian ↔ v6 Technologist · Čech 2-cochain defect δg ≠ 1",
     quote: "“My job is just to seal all this and remember.”",
+    visualExplainer:
+      "The lattice turns red as three of four charts lose phase (a cocycle slip), while hidden coordinates shove outward until the visible slice goes completely empty.",
     vIdx: 5,
     aIdx: 6,
     formalTheorem: "Čech 2-cochain defect δgᵢⱼₖ ≠ 1 on active triple meets (H²(S²; C∞(U(1))) = 0)",
@@ -139,9 +148,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "03",
     chapterCode: "Ch. 05",
     act: "ACT I · WOUND & SEAL",
+    durationSec: 24.59,
     title: "03 · The Council That Never Came",
     subtitle: "v0 Rationalist ↔ v11 Critic · Forced global section (Too Tight)",
     quote: "“A self-verifying closed system — C-student invisibility on the outside.”",
+    visualExplainer:
+      "The center goes solid gray: one chart forces a global section, eclipsing Critic on the far side and collapsing surviving phase to 0°.",
     vIdx: 0,
     aIdx: 11,
     formalTheorem: "Contractible nerve ∂Δ³ → Δ³ trivializes transition cocycle gᵢⱼ = 1 (γ_Hopf → 0°)",
@@ -156,9 +168,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "04",
     chapterCode: "Ch. 08",
     act: "ACT II · FIRE & REVERSAL",
+    durationSec: 27.03,
     title: "04 · The Gift and the Catastrophe",
     subtitle: "v8 Futurist ↔ v3 Skeptic · Linked fibers |Lk| = 1 & re-hollowed core",
     quote: "“He threw himself into the same fire — and a woman caught him.”",
+    visualExplainer:
+      "Watch all three regimes flash: Too Loose shatter, Too Tight solid core, then cracking open into a hollow sphere with two Hopf rings that cannot be unlinked.",
     vIdx: 8,
     aIdx: 3,
     formalTheorem: "Hopf linking number |Lk| = 1 · 5D measure r⁴ dr · exponential horizon (1 − e^(−λT))/λ",
@@ -173,9 +188,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "05",
     chapterCode: "Ch. 09",
     act: "ACT II · FIRE & REVERSAL",
+    durationSec: 23.17,
     title: "05 · Around the Fire",
     subtitle: "v9 Storyteller ↔ v2 Synthesizer · 4-chart cover (U₁..U₄) & δg = 1",
     quote: "“Paul. You just did the move.” — Four equals around the Boulder firepit",
+    visualExplainer:
+      "The camera spirals down to eye level around four equal domes. Hidden coordinates drain to zero so nothing sits off-slice, keeping persistence above 1.",
     vIdx: 9,
     aIdx: 2,
     formalTheorem: "Leray 4-hemisphere cover on S²: ⊥ = ⋀⁴ Uᵢ = ∅ · cocycle closure δg = 1",
@@ -190,9 +208,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "06",
     chapterCode: "Ch. 11",
     act: "ACT II · FIRE & REVERSAL",
+    durationSec: 22.79,
     title: "06 · I Thought I Was Building a Cage",
     subtitle: "v11 Critic ↔ v0 Rationalist · Inside-out dive & e^{iφ} welding seam",
     quote: "“A cage and a council are built from the same materials. I am the welding seam.”",
+    visualExplainer:
+      "The camera flies straight through the bars and turns around from inside: zero edges change, only orientation reverses along the glowing equatorial seam.",
     vIdx: 11,
     aIdx: 0,
     formalTheorem: "U(1) gauge orientation reversal (+γ ↔ −γ) on overlap Uᵢⱼ preserving nerve ∂Δ³",
@@ -207,9 +228,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "07",
     chapterCode: "Ch. 12",
     act: "ACT III · WITNESS & FORM",
+    durationSec: 19.09,
     title: "07 · The Footsteps",
     subtitle: "v5 Historian ↔ v6 Technologist · Triple-meet cocycle g₁₂g₂₃g₃₁ = 1",
     quote: "“I was building the council that never came, and the council that never came came.”",
+    visualExplainer:
+      "Hidden coordinates pull back toward zero so the slice that went empty in Rwanda re-opens; the other two charts ignite and triple-meet error snaps to 0°.",
     vIdx: 5,
     aIdx: 6,
     formalTheorem: "Transition cocycle g₁₂g₂₃g₃₁ = 1 on U₁₂₃ · Berry phase γ_Hopf(θ) = ½Ω(θ) > 0",
@@ -224,9 +248,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "08",
     chapterCode: "Ch. 13",
     act: "ACT III · WITNESS & FORM",
+    durationSec: 23.22,
     title: "08 · The Silence That Answered Back",
     subtitle: "v11 Critic ↔ v0 Rationalist · South-pole dive & Zero-Global-Section audit",
     quote: "“Object becomes meta… kiama kia ma — inspect the controls.”",
+    visualExplainer:
+      "The camera dives underneath to the south pole to expose the hidden Critic. The lattice flickers between control and chaos until (x₄, x₅) snaps back to zero.",
     vIdx: 11,
     aIdx: 0,
     formalTheorem: "Zero-Global-Section audit standard (Module 25 / Modules 34–39): no exempt global frame",
@@ -241,9 +268,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "09",
     chapterCode: "Ch. 15",
     act: "ACT III · WITNESS & FORM",
+    durationSec: 23.15,
     title: "09 · The Thing With No Center",
     subtitle: "v7 Artist ↔ v4 Strategist · Deepest dive into ⊥ = ∅ & H(P)/log₂12 ≈ 0.99",
     quote: "“You cannot drift toward a center that was deliberately left empty.”",
+    visualExplainer:
+      "We fly straight into the exact origin—nothing solid here to grab. Grip relaxes across all 12 vertices, then the camera pulls back to frame the whole house outside.",
     vIdx: 7,
     aIdx: 4,
     formalTheorem: "Hollow nerve ∂Δ³ (⊥ = ∅) · Softmax entropy H(P)/log₂12 ≈ 0.99 at β = 0.4",
@@ -258,9 +288,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "10",
     chapterCode: "Ch. 16",
     act: "ACT IV · CODE, LOAD & OPEN SEAT",
+    durationSec: 23.7,
     title: "10 · The Same Problem, a New Substrate",
     subtitle: "v6 Technologist ↔ v5 Historian · Defeating AI Authority Drift (DEC-GATE-01)",
     quote: "“We built the fence, not the animal.” — Active Silence cracks ⊥ = ∅ open",
+    visualExplainer:
+      "Hidden coordinates creep outward, shrinking the visible slice and sealing the center Too Tight—until Active Silence pops ⊥ = ∅ back open. Evidence, never permission.",
     vIdx: 6,
     aIdx: 5,
     formalTheorem: "Contractible nerve collapse vs. preserved ⊥ = ∅ · DEC-GATE-01 (evidence, never permission)",
@@ -275,9 +308,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "11",
     chapterCode: "Ch. 18",
     act: "ACT IV · CODE, LOAD & OPEN SEAT",
+    durationSec: 24.73,
     title: "11 · Reliable Under Load",
     subtitle: "v7 Artist ↔ v4 Strategist · Independent 3D NS triaxial sweep β_S ∈ [−½, +1]",
     quote: "“You don’t win by matching power, you win by geometry.”",
+    visualExplainer:
+      "Watch the top-right 6-kernel Lean readout: while the hollow center holds steady, the independent fluid load ratio sweeps 2:1 tube → 1:1 saddle → 1:2 sheet and back.",
     vIdx: 7,
     aIdx: 4,
     formalTheorem: "v2 6-kernel comparator: 2I₂ ≤ (4/3)S₂W₂ (√2/3), 1/(1+β_S) over [−½,+1], w(K_n) ≥ n−1",
@@ -293,9 +329,12 @@ const RAW_BEATS: readonly InternalBeat[] = [
     num: "12",
     chapterCode: "Ch. 19",
     act: "ACT IV · CODE, LOAD & OPEN SEAT",
+    durationSec: 24.03,
     title: "12 · Somebody Always Asks Now",
     subtitle: "v9 Storyteller ↔ v2 Synthesizer · Emergence out of the empty blind ⊥ = ∅",
     quote: "“Business. Software. A song… They’re all the footsteps. The blind is empty.”",
+    visualExplainer:
+      "Starting right inside the hollow center, the camera glides backward through the open seam until the whole sphere sits in daylight with (x₄, x₅) = (0, 0).",
     vIdx: 9,
     aIdx: 2,
     formalTheorem: "Sustained Leray descent on S³ → S² (|c₁| = 1, |Lk| = 1, ⊥ = ∅, δg = 1)",
@@ -308,26 +347,35 @@ const RAW_BEATS: readonly InternalBeat[] = [
   },
 ];
 
+let pentarchyCursor = 0;
 export const PENTARCHY_BEATS: readonly PentarchyBeatSpec[] = Object.freeze(
-  RAW_BEATS.map((b, index) => ({
-    index,
-    num: b.num,
-    chapterCode: b.chapterCode,
-    act: b.act,
-    startSec: index * PENTARCHY_BEAT_DURATION_SEC,
-    endSec: (index + 1) * PENTARCHY_BEAT_DURATION_SEC,
-    title: b.title,
-    subtitle: b.subtitle,
-    quote: b.quote,
-    primaryVertexIndex: b.vIdx,
-    antipodeVertexIndex: b.aIdx,
-    formalTheorem: b.formalTheorem,
-    instrumentMapping: b.instrumentMapping,
-    narrativeAnalogy: b.narrativeAnalogy,
-  })),
+  RAW_BEATS.map((b, index) => {
+    const startSec = pentarchyCursor;
+    const endSec = pentarchyCursor + b.durationSec;
+    pentarchyCursor = endSec;
+    return {
+      index,
+      num: b.num,
+      chapterCode: b.chapterCode,
+      act: b.act,
+      durationSec: b.durationSec,
+      startSec,
+      endSec,
+      title: b.title,
+      subtitle: b.subtitle,
+      quote: b.quote,
+      visualExplainer: b.visualExplainer,
+      audioSrc: `/compass-views/pentarchy-voice/beat-${b.num}.mp3`,
+      primaryVertexIndex: b.vIdx,
+      antipodeVertexIndex: b.aIdx,
+      formalTheorem: b.formalTheorem,
+      instrumentMapping: b.instrumentMapping,
+      narrativeAnalogy: b.narrativeAnalogy,
+    };
+  }),
 );
 
-export const PENTARCHY_SEQUENCE_DURATION_SEC = RAW_BEATS.length * PENTARCHY_BEAT_DURATION_SEC; // 144s = 02:24
+export const PENTARCHY_SEQUENCE_DURATION_SEC = pentarchyCursor;
 
 const TAU = Math.PI * 2;
 
@@ -354,12 +402,17 @@ function lerpAngle(a: number, b: number, t: number): number {
 
 export function evaluatePentarchySequence(tSec: number): PentarchySequenceFrame {
   const clamped = Math.max(0, Math.min(PENTARCHY_SEQUENCE_DURATION_SEC, tSec));
-  const rawIdx = Math.floor(clamped / PENTARCHY_BEAT_DURATION_SEC);
-  const idx = Math.min(RAW_BEATS.length - 1, Math.max(0, rawIdx));
+  let idx = PENTARCHY_BEATS.length - 1;
+  for (let i = 0; i < PENTARCHY_BEATS.length; i++) {
+    if (clamped < PENTARCHY_BEATS[i]!.endSec) {
+      idx = i;
+      break;
+    }
+  }
   const b = RAW_BEATS[idx]!;
   const beatSpec = PENTARCHY_BEATS[idx]!;
   const beatLocalSec = Math.max(0, clamped - beatSpec.startSec);
-  const u = Math.max(0, Math.min(1, beatLocalSec / PENTARCHY_BEAT_DURATION_SEC));
+  const u = Math.max(0, Math.min(1, beatLocalSec / beatSpec.durationSec));
   const s = smoothstep(u);
 
   const prevV = SKILL_VERTICES[RAW_BEATS[Math.max(0, idx - 1)]!.vIdx]!;

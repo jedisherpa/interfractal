@@ -4,10 +4,16 @@ import {
   SKILL_VERTICES,
 } from "./cdiss-hopf-model.ts";
 import {
+  CONSTITUTION_SEQUENCE_DURATION_SEC,
+  evaluateConstitutionSequence,
+} from "./constitution-sequence.ts";
+import {
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
 } from "./dragon-sequence.ts";
 import type { MeetLatticeRegime } from "./meet-lattice.ts";
+
+export type SequenceMode = "constitution" | "dragon";
 
 interface MathDriveState {
   enabled: boolean;
@@ -19,9 +25,11 @@ interface MathDriveState {
   latticeRegime: MeetLatticeRegime;
   /** Coherence window ratio ρ = τ_coh / τ_trans ∈ [0.2, 2.0]. */
   latticeCoherenceRatio: number;
-  /** Play/pause the deterministic 11:11 (671s) algorithmic dragon choreography (OFF by default). */
+  /** Active live timeline program: 'constitution' (07:14) or 'dragon' (11:11). */
+  sequenceMode: SequenceMode;
+  /** Play/pause the active deterministic live choreography (OFF by default). */
   sequencePlaying: boolean;
-  /** Current timeline cursor in seconds ∈ [0, 671]. */
+  /** Current timeline cursor in seconds. */
   sequenceTimeSec: number;
   /** Polar elevation θ ∈ [0.18, π - 0.18] radians — sets latitude & exact Hopf holonomy Ω(θ) = π(1 − cos θ). */
   theta: number;
@@ -44,6 +52,7 @@ interface MathDriveState {
   toggleLattice: () => void;
   setLatticeRegime: (regime: MeetLatticeRegime) => void;
   setLatticeCoherenceRatio: (ratio: number) => void;
+  setSequenceMode: (mode: SequenceMode) => void;
   toggleSequence: () => void;
   seekSequence: (tSec: number) => void;
   setTheta: (theta: number) => void;
@@ -59,12 +68,13 @@ interface MathDriveState {
 
 const DEFAULT_VERTEX = SKILL_VERTICES[0]!; // Rationalist
 
-export const useMathDrive = create<MathDriveState>((set) => ({
+export const useMathDrive = create<MathDriveState>((set, get) => ({
   enabled: true,
   dragonVisible: true,
   latticeVisible: true,
   latticeRegime: "genuine",
   latticeCoherenceRatio: 1.25,
+  sequenceMode: "constitution",
   sequencePlaying: false,
   sequenceTimeSec: 0,
   theta: DEFAULT_VERTEX.theta,
@@ -100,29 +110,85 @@ export const useMathDrive = create<MathDriveState>((set) => ({
             : "genuine",
     }));
   },
+  setSequenceMode: (mode) => {
+    if (mode === "constitution") {
+      const f = evaluateConstitutionSequence(0);
+      set({
+        sequenceMode: "constitution",
+        sequencePlaying: false,
+        sequenceTimeSec: 0,
+        latticeVisible: true,
+        latticeRegime: f.latticeRegime,
+        latticeCoherenceRatio: f.latticeCoherenceRatio,
+        theta: f.theta,
+        phi: f.phi,
+        gamma: f.gamma,
+        gripBeta: f.gripBeta,
+        chordThreshold: f.chordThreshold,
+        holonomyLoopActive: false,
+      });
+    } else {
+      const f = evaluateDragonSequence(0);
+      set({
+        sequenceMode: "dragon",
+        sequencePlaying: false,
+        sequenceTimeSec: 0,
+        dragonVisible: true,
+        theta: f.theta,
+        phi: f.phi,
+        gamma: f.gamma,
+        gripBeta: f.gripBeta,
+        chordThreshold: f.chordThreshold,
+        holonomyLoopActive: false,
+      });
+    }
+  },
   toggleSequence: () =>
     set((s) => {
+      const dur =
+        s.sequenceMode === "constitution"
+          ? CONSTITUTION_SEQUENCE_DURATION_SEC
+          : DRAGON_SEQUENCE_DURATION_SEC;
       const next = !s.sequencePlaying;
-      const restart = next && s.sequenceTimeSec >= DRAGON_SEQUENCE_DURATION_SEC - 0.1;
+      const restart = next && s.sequenceTimeSec >= dur - 0.1;
       return {
         sequencePlaying: next,
-        dragonVisible: next ? true : s.dragonVisible,
+        dragonVisible: next && s.sequenceMode === "dragon" ? true : s.dragonVisible,
+        latticeVisible: next && s.sequenceMode === "constitution" ? true : s.latticeVisible,
         sequenceTimeSec: restart ? 0 : s.sequenceTimeSec,
         holonomyLoopActive: false,
       };
     }),
   seekSequence: (tSec) => {
-    const clamped = Math.max(0, Math.min(DRAGON_SEQUENCE_DURATION_SEC, tSec));
-    const frame = evaluateDragonSequence(clamped);
-    set({
-      sequenceTimeSec: clamped,
-      theta: frame.theta,
-      phi: frame.phi,
-      gamma: frame.gamma,
-      gripBeta: frame.gripBeta,
-      chordThreshold: frame.chordThreshold,
-      holonomyLoopActive: false,
-    });
+    const mode = get().sequenceMode;
+    if (mode === "constitution") {
+      const clamped = Math.max(0, Math.min(CONSTITUTION_SEQUENCE_DURATION_SEC, tSec));
+      const frame = evaluateConstitutionSequence(clamped);
+      set({
+        sequenceTimeSec: clamped,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        latticeVisible: true,
+        holonomyLoopActive: false,
+      });
+    } else {
+      const clamped = Math.max(0, Math.min(DRAGON_SEQUENCE_DURATION_SEC, tSec));
+      const frame = evaluateDragonSequence(clamped);
+      set({
+        sequenceTimeSec: clamped,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        holonomyLoopActive: false,
+      });
+    }
   },
   setTheta: (theta) =>
     set({

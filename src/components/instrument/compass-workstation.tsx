@@ -15,6 +15,11 @@ import { ExplainerTheaterButton } from "@/components/instrument/explainer-theate
 import { MeetLatticePanel } from "@/components/instrument/meet-lattice-panel.tsx";
 import { SKILL_VERTICES } from "@/lib/instrument/cdiss-hopf-model.ts";
 import {
+  CONSTITUTION_CHAPTERS,
+  CONSTITUTION_SEQUENCE_DURATION_SEC,
+  evaluateConstitutionSequence,
+} from "@/lib/instrument/constitution-sequence.ts";
+import {
   DRAGON_MOVEMENTS,
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
@@ -30,10 +35,11 @@ const DEG_TO_RAD = Math.PI / 180;
 export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const activeTrackRef = useRef<number>(-1);
+  const activeTrackRef = useRef<string>("");
 
   const dragonVisible = useMathDrive((s) => s.dragonVisible);
   const latticeVisible = useMathDrive((s) => s.latticeVisible);
+  const sequenceMode = useMathDrive((s) => s.sequenceMode);
   const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
   const sequenceTimeSec = useMathDrive((s) => s.sequenceTimeSec);
   const theta = useMathDrive((s) => s.theta);
@@ -46,6 +52,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const toggleMath = useMathDrive((s) => s.toggle);
   const toggleDragon = useMathDrive((s) => s.toggleDragon);
   const toggleLattice = useMathDrive((s) => s.toggleLattice);
+  const setSequenceMode = useMathDrive((s) => s.setSequenceMode);
   const toggleSequence = useMathDrive((s) => s.toggleSequence);
   const seekSequence = useMathDrive((s) => s.seekSequence);
   const setTheta = useMathDrive((s) => s.setTheta);
@@ -62,11 +69,29 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     () => evaluateActiveCdissHopf(theta, phi, gamma, chordThreshold, gripBeta, pathIndices),
     [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
   );
-  const seqFrame = useMemo(() => evaluateDragonSequence(sequenceTimeSec), [sequenceTimeSec]);
+  const dragonFrame = useMemo(() => evaluateDragonSequence(sequenceTimeSec), [sequenceTimeSec]);
+  const constitutionFrame = useMemo(
+    () => evaluateConstitutionSequence(sequenceTimeSec),
+    [sequenceTimeSec],
+  );
+  const isConstitutionMode = sequenceMode === "constitution";
+  const activeDurationSec = isConstitutionMode
+    ? CONSTITUTION_SEQUENCE_DURATION_SEC
+    : DRAGON_SEQUENCE_DURATION_SEC;
+  const activeTitle = isConstitutionMode
+    ? constitutionFrame.chapter.title
+    : dragonFrame.movement.title;
+  const activeSubtitle = isConstitutionMode
+    ? constitutionFrame.chapter.subtitle
+    : dragonFrame.movement.subtitle;
+  const activeChapterIdx = isConstitutionMode
+    ? constitutionFrame.chapter.index
+    : dragonFrame.movement.index;
+
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
-  // Synchronize spoken Bhagavad Gita × Yoga Nidra voiceover MP3 with the live 11:11 algorithmic dragon
+  // Synchronize spoken narration MP3 with the live 60fps Constitution × Math OR 11:11 Dragon playback
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!audioRef.current) {
@@ -78,12 +103,17 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
       audio.pause();
       return;
     }
-    const mIdx = seqFrame.movement.index;
-    const localSec = Math.max(0, sequenceTimeSec - mIdx * MOVEMENT_DURATION_SEC);
-    const num = String(mIdx + 1).padStart(2, "0");
-    if (activeTrackRef.current !== mIdx) {
-      activeTrackRef.current = mIdx;
-      audio.src = `/compass-views/voice/dragon-${num}.mp3`;
+    const trackKey = `${sequenceMode}-${activeChapterIdx}`;
+    const trackSrc = isConstitutionMode
+      ? constitutionFrame.chapter.audioSrc
+      : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
+    const localSec = isConstitutionMode
+      ? constitutionFrame.chapterLocalSec
+      : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
+
+    if (activeTrackRef.current !== trackKey) {
+      activeTrackRef.current = trackKey;
+      audio.src = trackSrc;
       audio.currentTime = localSec;
       void audio.play().catch(() => {});
     } else {
@@ -94,7 +124,16 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
         void audio.play().catch(() => {});
       }
     }
-  }, [seqFrame.movement.index, sequencePlaying, sequenceTimeSec, voiceEnabled]);
+  }, [
+    activeChapterIdx,
+    constitutionFrame.chapter.audioSrc,
+    constitutionFrame.chapterLocalSec,
+    isConstitutionMode,
+    sequenceMode,
+    sequencePlaying,
+    sequenceTimeSec,
+    voiceEnabled,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -135,13 +174,15 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             type="button"
             className="math-tour-trigger"
             onClick={toggleSequence}
-            title="Play or pause the deterministic 11:11 (671s) algorithmic Hopf Dragon choreography with Yoga Nidra voiceover"
+            title="Play or pause the live 60fps interactive walkthrough with synchronized voiceover"
           >
             {sequencePlaying ? <Pause size={14} /> : <Play size={14} />}
             <span>
               {sequencePlaying
-                ? `Pause 11:11 · ${formatSequenceTime(sequenceTimeSec)}`
-                : "Play 11:11 Dragon"}
+                ? `Pause · ${formatSequenceTime(sequenceTimeSec)}`
+                : isConstitutionMode
+                  ? "Play Constitution · 07:14"
+                  : "Play 11:11 Dragon"}
             </span>
           </button>
           <button
@@ -411,25 +452,80 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
 
           <div className="min-h-0 flex-1">{stage}</div>
 
-          {/* 11:11 Algorithmic Dragon Sequence Timeline Dock */}
+          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math 07:14 | 11:11 Dragon) */}
           <div className="shrink-0 border-t border-[#1b293d] bg-[#080e17]/95 px-4 py-2.5 font-mono text-[0.68rem]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={toggleSequence}
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#70dce8]/50 bg-[#122b38] px-2.5 py-1 text-[0.66rem] text-[#e8fafc] hover:bg-[#193c4d]"
                 >
                   {sequencePlaying ? <Pause size={12} /> : <Play size={12} />}
-                  <span>{sequencePlaying ? "Pause" : "Play 11:11"}</span>
+                  <span>
+                    {sequencePlaying
+                      ? "Pause"
+                      : isConstitutionMode
+                        ? "Play 07:14"
+                        : "Play 11:11"}
+                  </span>
                 </button>
-                <span className="text-[#eef4fa]">{seqFrame.movement.title}</span>
-                <span className="hidden text-[#7c92ab] xl:inline">
-                  — {seqFrame.movement.subtitle}
-                </span>
+
+                {/* Program Switcher: Constitution × Math vs 11:11 Dragon */}
+                <div
+                  className="inline-flex items-center rounded-md border border-[#22344d] bg-[#060b12] p-0.5"
+                  role="group"
+                  aria-label="Live walkthrough program"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isConstitutionMode}
+                    onClick={() => setSequenceMode("constitution")}
+                    style={
+                      isConstitutionMode
+                        ? {
+                            background: "#1c170b",
+                            color: "#f7d88b",
+                            borderColor: "rgba(242,198,109,0.65)",
+                          }
+                        : {
+                            background: "transparent",
+                            color: "#7c92ab",
+                            borderColor: "transparent",
+                          }
+                    }
+                    className="rounded border px-2 py-0.5 text-[0.64rem] transition"
+                  >
+                    Constitution × Math
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!isConstitutionMode}
+                    onClick={() => setSequenceMode("dragon")}
+                    style={
+                      !isConstitutionMode
+                        ? {
+                            background: "#0d2624",
+                            color: "#99f6e4",
+                            borderColor: "rgba(94,234,212,0.65)",
+                          }
+                        : {
+                            background: "transparent",
+                            color: "#7c92ab",
+                            borderColor: "transparent",
+                          }
+                    }
+                    className="rounded border px-2 py-0.5 text-[0.64rem] transition"
+                  >
+                    11:11 Dragon
+                  </button>
+                </div>
+
+                <span className="text-[#eef4fa]">{activeTitle}</span>
+                <span className="hidden text-[#7c92ab] xl:inline">— {activeSubtitle}</span>
               </div>
               <span className="tabular-nums text-[#70dce8]">
-                {formatSequenceTime(sequenceTimeSec)} / 11:11
+                {formatSequenceTime(sequenceTimeSec)} / {formatSequenceTime(activeDurationSec)}
               </span>
             </div>
 
@@ -437,31 +533,31 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
               <input
                 type="range"
                 min={0}
-                max={DRAGON_SEQUENCE_DURATION_SEC}
+                max={activeDurationSec}
                 step={0.5}
-                value={sequenceTimeSec}
+                value={Math.min(sequenceTimeSec, activeDurationSec)}
                 onChange={(e) => seekSequence(Number(e.target.value))}
-                aria-label="11:11 algorithmic dragon sequence timeline"
+                aria-label="Live interactive sequence timeline"
                 className="h-1.5 flex-1 cursor-pointer accent-[#f2c66d]"
               />
             </div>
 
             <div className="mt-1.5 flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {DRAGON_MOVEMENTS.map((m) => {
-                const active = m.index === seqFrame.movement.index;
+              {(isConstitutionMode ? CONSTITUTION_CHAPTERS : DRAGON_MOVEMENTS).map((item) => {
+                const active = item.index === activeChapterIdx;
                 return (
                   <button
-                    key={m.index}
+                    key={`${sequenceMode}-${item.index}`}
                     type="button"
-                    onClick={() => seekSequence(m.startSec + 0.5)}
-                    title={`${m.title} (${formatSequenceTime(m.startSec)}–${formatSequenceTime(m.endSec)}) — ${m.subtitle}`}
+                    onClick={() => seekSequence(item.startSec + 0.5)}
+                    title={`${item.title} (${formatSequenceTime(item.startSec)}–${formatSequenceTime(item.endSec)}) — ${item.subtitle}`}
                     className={
                       active
                         ? "shrink-0 rounded border border-[#f2c66d]/70 bg-[#251d0d] px-1.5 py-0.5 text-[0.6rem] text-[#f7d88b]"
                         : "shrink-0 rounded border border-[#1b293d] bg-[#0c131f] px-1.5 py-0.5 text-[0.6rem] text-[#6e859e] hover:border-[#344b6d] hover:text-[#c7d7e8]"
                     }
                   >
-                    {String(m.index + 1).padStart(2, "0")}
+                    {String(item.index + 1).padStart(2, "0")}
                   </button>
                 );
               })}

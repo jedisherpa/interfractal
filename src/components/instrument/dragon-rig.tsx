@@ -6,6 +6,10 @@ import {
   SKILL_VERTICES,
 } from "@/lib/instrument/cdiss-hopf-model.ts";
 import {
+  CONSTITUTION_SEQUENCE_DURATION_SEC,
+  evaluateConstitutionSequence,
+} from "@/lib/instrument/constitution-sequence.ts";
+import {
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
 } from "@/lib/instrument/dragon-sequence.ts";
@@ -150,25 +154,42 @@ export function DragonRig({ radius = 1.82 }: { radius?: number }) {
     headRef.current.quaternion.copy(quat);
   }, [dirVec, quat, radius, snap.basePoint, upVec]);
 
-  // 4. Deterministic 11:11 (671s) algorithmic choreography clock (runs ONLY when sequencePlaying is true)
+  // 4. Deterministic 60fps live sequence clock (Constitution × Math 07:14 OR 11:11 Dragon)
   useFrame((_, delta) => {
     if (!sequencePlaying) return;
     const st = useMathDrive.getState();
-    const nextT = Math.min(DRAGON_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + Math.min(delta, 0.05));
-    const frame = evaluateDragonSequence(nextT);
-    useMathDrive.setState({
-      sequenceTimeSec: nextT,
-      theta: frame.theta,
-      phi: frame.phi,
-      gamma: frame.gamma,
-      gripBeta: frame.gripBeta,
-      chordThreshold: frame.chordThreshold,
-      sequencePlaying: nextT < DRAGON_SEQUENCE_DURATION_SEC,
-    });
-    // Smooth algorithmic camera choreography while playing
-    orbit.yaw = frame.cameraYaw;
-    orbit.pitch = Math.max(0.05, Math.min(1.2, frame.cameraPitch));
-    orbit.radius = frame.cameraRadius;
+    const dt = Math.min(delta, 0.05);
+    if (st.sequenceMode === "constitution") {
+      const nextT = Math.min(CONSTITUTION_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + dt);
+      const frame = evaluateConstitutionSequence(nextT);
+      useMathDrive.setState({
+        sequenceTimeSec: nextT,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        sequencePlaying: nextT < CONSTITUTION_SEQUENCE_DURATION_SEC,
+      });
+    } else {
+      const nextT = Math.min(DRAGON_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + dt);
+      const frame = evaluateDragonSequence(nextT);
+      useMathDrive.setState({
+        sequenceTimeSec: nextT,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        sequencePlaying: nextT < DRAGON_SEQUENCE_DURATION_SEC,
+      });
+      // Smooth algorithmic camera choreography while playing 11:11 Dragon
+      orbit.yaw = frame.cameraYaw;
+      orbit.pitch = Math.max(0.05, Math.min(1.2, frame.cameraPitch));
+      orbit.radius = frame.cameraRadius;
+    }
   });
 
   if (!dragonVisible) return null;

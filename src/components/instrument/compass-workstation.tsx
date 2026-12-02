@@ -27,6 +27,11 @@ import {
   MOVEMENT_DURATION_SEC,
 } from "@/lib/instrument/dragon-sequence.ts";
 import {
+  PENTARCHY_BEATS,
+  PENTARCHY_SEQUENCE_DURATION_SEC,
+  evaluatePentarchySequence,
+} from "@/lib/instrument/pentarchy-sequence.ts";
+import {
   ATLAS_LENS_OPTIONS,
   EPISTEMIC_TIER_META,
   getUnifiedVertex,
@@ -50,6 +55,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const latticeVisible = useMathDrive((s) => s.latticeVisible);
   const sequenceMode = useMathDrive((s) => s.sequenceMode);
   const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
+  const userGrabbingCamera = useMathDrive((s) => s.userGrabbingCamera);
   const sequenceTimeSec = useMathDrive((s) => s.sequenceTimeSec);
   const theta = useMathDrive((s) => s.theta);
   const phi = useMathDrive((s) => s.phi);
@@ -83,24 +89,37 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     () => evaluateConstitutionSequence(sequenceTimeSec),
     [sequenceTimeSec],
   );
+  const pentarchyFrame = useMemo(
+    () => evaluatePentarchySequence(sequenceTimeSec),
+    [sequenceTimeSec],
+  );
   const isConstitutionMode = sequenceMode === "constitution";
+  const isPentarchyMode = sequenceMode === "pentarchy";
   const activeDurationSec = isConstitutionMode
     ? CONSTITUTION_SEQUENCE_DURATION_SEC
-    : DRAGON_SEQUENCE_DURATION_SEC;
+    : isPentarchyMode
+      ? PENTARCHY_SEQUENCE_DURATION_SEC
+      : DRAGON_SEQUENCE_DURATION_SEC;
   const activeTitle = isConstitutionMode
     ? constitutionFrame.chapter.title
-    : dragonFrame.movement.title;
+    : isPentarchyMode
+      ? pentarchyFrame.beat.title
+      : dragonFrame.movement.title;
   const activeSubtitle = isConstitutionMode
     ? constitutionFrame.chapter.subtitle
-    : dragonFrame.movement.subtitle;
+    : isPentarchyMode
+      ? pentarchyFrame.beat.subtitle
+      : dragonFrame.movement.subtitle;
   const activeChapterIdx = isConstitutionMode
     ? constitutionFrame.chapter.index
-    : dragonFrame.movement.index;
+    : isPentarchyMode
+      ? pentarchyFrame.beat.index
+      : dragonFrame.movement.index;
 
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
-  // Synchronize spoken narration MP3 with the live 60fps Constitution × Math OR 11:11 Dragon playback
+  // Synchronize spoken narration MP3 with Constitution × Math or 11:11 Dragon (Pentarchy 6D is silent)
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!audioRef.current) {
@@ -108,7 +127,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
       audioRef.current.preload = "auto";
     }
     const audio = audioRef.current;
-    if (!sequencePlaying || !voiceEnabled) {
+    if (!sequencePlaying || !voiceEnabled || isPentarchyMode) {
       audio.pause();
       return;
     }
@@ -138,6 +157,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     constitutionFrame.chapter.audioSrc,
     constitutionFrame.chapterLocalSec,
     isConstitutionMode,
+    isPentarchyMode,
     sequenceMode,
     sequencePlaying,
     sequenceTimeSec,
@@ -183,7 +203,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             type="button"
             className="math-tour-trigger"
             onClick={toggleSequence}
-            title="Play or pause the live 60fps interactive walkthrough with synchronized voiceover"
+            title="Play or pause the live 60fps interactive walkthrough"
           >
             {sequencePlaying ? <Pause size={14} /> : <Play size={14} />}
             <span>
@@ -191,7 +211,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                 ? `Pause · ${formatSequenceTime(sequenceTimeSec)}`
                 : isConstitutionMode
                   ? "Play Constitution · 09:37"
-                  : "Play 11:11 Dragon"}
+                  : isPentarchyMode
+                    ? "Play Pentarchy 6D · 02:24"
+                    : "Play 11:11 Dragon"}
             </span>
           </button>
           <button
@@ -504,7 +526,103 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             </div>
           </div>
 
-          <div className="min-h-0 flex-1">{stage}</div>
+          <div className="relative min-h-0 flex-1">
+            {stage}
+
+            {/* Live Non-Blocking Pentarchy 6D Story & Epistemic Overlay */}
+            {isPentarchyMode ? (
+              <>
+                {/* Top-Right: Live Grab/Snap-Back Status + 5D Slice + Beat 11 Triaxial */}
+                <div className="pointer-events-none absolute right-3 top-3 z-20 flex flex-col items-end gap-1.5 font-mono text-[0.62rem]">
+                  <div
+                    className={`rounded-full border px-2.5 py-1 backdrop-blur-md ${
+                      userGrabbingCamera
+                        ? "border-[#f2c66d]/75 bg-[#241b09]/92 text-[#fde68a]"
+                        : sequencePlaying
+                          ? "border-[#5eead4]/55 bg-[#09201f]/88 text-[#99f6e4]"
+                          : "border-[#334b6b] bg-[#09121f]/88 text-[#a9bfd6]"
+                    }`}
+                  >
+                    {userGrabbingCamera
+                      ? "Manual Grab · Release to Snap Back"
+                      : sequencePlaying
+                        ? "Following Story · Drag or Scroll to Explore"
+                        : "Paused · Press Play or Drag to Explore"}
+                  </div>
+
+                  <div className="rounded-md border border-[#38bdf8]/30 bg-[#060d18]/85 px-2.5 py-1.5 text-right text-[0.6rem] text-[#c7d9ec] backdrop-blur-md">
+                    <div className="text-[#70dce8]">
+                      ℝ⁵ × [0, T] Slice: {pentarchyFrame.slice.kind.toUpperCase()}
+                    </div>
+                    <div className="tabular-nums text-[#9cb3c9]">
+                      (x₄, x₅) = ({pentarchyFrame.hidden4.toFixed(2)},{" "}
+                      {pentarchyFrame.hidden5.toFixed(2)}) · r_vis{" "}
+                      {pentarchyFrame.slice.outerRadius.toFixed(2)}
+                    </div>
+                  </div>
+
+                  {pentarchyFrame.triaxialBetaS !== null &&
+                  pentarchyFrame.triaxialFactor !== null ? (
+                    <div className="rounded-md border border-[#f2c66d]/45 bg-[#1a1407]/90 px-2.5 py-1.5 text-right text-[0.6rem] text-[#fde68a] backdrop-blur-md">
+                      <div>
+                        3D NS Triaxial (Independent): β_S ={" "}
+                        {pentarchyFrame.triaxialBetaS.toFixed(2)} →{" "}
+                        {pentarchyFrame.triaxialFactor.toFixed(2)}×
+                      </div>
+                      <div className="text-[0.57rem] text-[#d6be8a]">
+                        {pentarchyFrame.triaxialBetaS < -0.15
+                          ? "2:1 Resistive Uniaxial Tube"
+                          : pentarchyFrame.triaxialBetaS > 0.15
+                            ? "1:2 Helpful Biaxial Sheet"
+                            : "1:1 Planar Saddle"}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Bottom Subtitle Card: Chapter Title, Quote & 3-Layer Epistemic Strip */}
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-1.5">
+                  <div className="max-w-2xl rounded-lg border border-[#5eead4]/30 bg-[#060d18]/85 px-3.5 py-2 backdrop-blur-md">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#5eead4]">
+                      <span>{pentarchyFrame.beat.act}</span>
+                      <span className="text-[#4b6480]">·</span>
+                      <span>
+                        Beat {pentarchyFrame.beat.num}/12 ({pentarchyFrame.beat.chapterCode})
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5">
+                      <span className="text-[0.98rem] font-semibold tracking-tight text-[#f4f8fc]">
+                        {pentarchyFrame.beat.title}
+                      </span>
+                      <span className="font-serif text-[0.76rem] italic text-[#f7d88b]">
+                        {pentarchyFrame.beat.quote}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 hidden flex-col gap-0.5 border-t border-[#1e3048] pt-1 text-[0.62rem] md:flex">
+                      <div className="truncate">
+                        <span className="mr-2 font-mono text-[0.57rem] font-semibold uppercase text-[#5eead4]">
+                          Formal
+                        </span>
+                        <span className="text-[#cde0f2]">{pentarchyFrame.beat.formalTheorem}</span>
+                      </div>
+                      <div className="truncate">
+                        <span className="mr-2 font-mono text-[0.57rem] font-semibold uppercase text-[#f2c66d]">
+                          Instrument
+                        </span>
+                        <span className="text-[#cde0f2]">{pentarchyFrame.beat.instrumentMapping}</span>
+                      </div>
+                      <div className="truncate">
+                        <span className="mr-2 font-mono text-[0.57rem] font-semibold uppercase text-[#c084fc]">
+                          Analogy
+                        </span>
+                        <span className="text-[#cde0f2]">{pentarchyFrame.beat.narrativeAnalogy}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </div>
 
           {/* Collapsible Plain-English Primer: What Is the Metacanon Constitution? */}
           {isConstitutionMode && showPrimer ? (
@@ -562,7 +680,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             </div>
           ) : null}
 
-          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math 09:37 | 11:11 Dragon) */}
+          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math | Pentarchy 6D | 11:11 Dragon) */}
           <div className="shrink-0 border-t border-[#1b293d] bg-[#080e17]/95 px-4 py-2.5 font-mono text-[0.68rem]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -577,11 +695,13 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                       ? "Pause"
                       : isConstitutionMode
                         ? "Play 09:37"
-                        : "Play 11:11"}
+                        : isPentarchyMode
+                          ? "Play 02:24"
+                          : "Play 11:11"}
                   </span>
                 </button>
 
-                {/* Program Switcher: Constitution × Math vs 11:11 Dragon */}
+                {/* Program Switcher: Constitution × Math | Pentarchy 6D | 11:11 Dragon */}
                 <div
                   className="inline-flex items-center rounded-md border border-[#22344d] bg-[#060b12] p-0.5"
                   role="group"
@@ -610,10 +730,31 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   </button>
                   <button
                     type="button"
-                    aria-pressed={!isConstitutionMode}
+                    aria-pressed={isPentarchyMode}
+                    onClick={() => setSequenceMode("pentarchy")}
+                    style={
+                      isPentarchyMode
+                        ? {
+                            background: "#161129",
+                            color: "#d8b4fe",
+                            borderColor: "rgba(192,132,252,0.7)",
+                          }
+                        : {
+                            background: "transparent",
+                            color: "#7c92ab",
+                            borderColor: "transparent",
+                          }
+                    }
+                    className="rounded border px-2 py-0.5 text-[0.64rem] transition"
+                  >
+                    Pentarchy 6D
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!isConstitutionMode && !isPentarchyMode}
                     onClick={() => setSequenceMode("dragon")}
                     style={
-                      !isConstitutionMode
+                      !isConstitutionMode && !isPentarchyMode
                         ? {
                             background: "#0d2624",
                             color: "#99f6e4",
@@ -677,7 +818,12 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             </div>
 
             <div className="mt-1.5 flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {(isConstitutionMode ? CONSTITUTION_CHAPTERS : DRAGON_MOVEMENTS).map((item) => {
+              {(isConstitutionMode
+                ? CONSTITUTION_CHAPTERS
+                : isPentarchyMode
+                  ? PENTARCHY_BEATS
+                  : DRAGON_MOVEMENTS
+              ).map((item) => {
                 const active = item.index === activeChapterIdx;
                 const pillLabel =
                   "num" in item ? item.num : String(item.index + 1).padStart(2, "0");

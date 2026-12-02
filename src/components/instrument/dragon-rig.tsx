@@ -13,6 +13,10 @@ import {
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
 } from "@/lib/instrument/dragon-sequence.ts";
+import {
+  PENTARCHY_SEQUENCE_DURATION_SEC,
+  evaluatePentarchySequence,
+} from "@/lib/instrument/pentarchy-sequence.ts";
 import { useMathDrive } from "@/lib/instrument/math-drive.ts";
 import { orbit } from "@/lib/instrument/orbit.ts";
 import { fibreSafe, state, stereographic } from "@/workshop/hopf.ts";
@@ -154,11 +158,30 @@ export function DragonRig({ radius = 1.82 }: { radius?: number }) {
     headRef.current.quaternion.copy(quat);
   }, [dirVec, quat, radius, snap.basePoint, upVec]);
 
-  // 4. Deterministic 60fps live sequence clock (Constitution × Math 07:14 OR 11:11 Dragon)
+  // 4. Deterministic 60fps live sequence clock (Constitution × Math | Pentarchy 6D | 11:11 Dragon)
+  //    Supports interactive grab-and-snap-back: dragging/scrolling yields camera & pauses clock;
+  //    releasing springs the camera smoothly back onto the story line.
   useFrame((_, delta) => {
     if (!sequencePlaying) return;
     const st = useMathDrive.getState();
     const dt = Math.min(delta, 0.05);
+    const userGrabbing = orbit.isUserActive();
+    if (st.userGrabbingCamera !== userGrabbing) {
+      useMathDrive.setState({ userGrabbingCamera: userGrabbing });
+    }
+    if (userGrabbing) {
+      // Yield completely to the user while they drag, zoom, or orbit
+      return;
+    }
+
+    const spring = 1 - Math.exp(-dt * 4.5);
+    const springAngle = (cur: number, target: number) => {
+      const TAU = Math.PI * 2;
+      let diff = ((target - cur + Math.PI) % TAU) - Math.PI;
+      if (diff < -Math.PI) diff += TAU;
+      return cur + diff * spring;
+    };
+
     if (st.sequenceMode === "constitution") {
       const nextT = Math.min(CONSTITUTION_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + dt);
       const frame = evaluateConstitutionSequence(nextT);
@@ -173,6 +196,23 @@ export function DragonRig({ radius = 1.82 }: { radius?: number }) {
         latticeCoherenceRatio: frame.latticeCoherenceRatio,
         sequencePlaying: nextT < CONSTITUTION_SEQUENCE_DURATION_SEC,
       });
+    } else if (st.sequenceMode === "pentarchy") {
+      const nextT = Math.min(PENTARCHY_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + dt);
+      const frame = evaluatePentarchySequence(nextT);
+      useMathDrive.setState({
+        sequenceTimeSec: nextT,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        sequencePlaying: nextT < PENTARCHY_SEQUENCE_DURATION_SEC,
+      });
+      orbit.yaw = springAngle(orbit.yaw, frame.cameraYaw);
+      orbit.pitch += (Math.max(-0.85, Math.min(1.2, frame.cameraPitch)) - orbit.pitch) * spring;
+      orbit.radius += (frame.cameraRadius - orbit.radius) * spring;
     } else {
       const nextT = Math.min(DRAGON_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + dt);
       const frame = evaluateDragonSequence(nextT);
@@ -185,10 +225,9 @@ export function DragonRig({ radius = 1.82 }: { radius?: number }) {
         chordThreshold: frame.chordThreshold,
         sequencePlaying: nextT < DRAGON_SEQUENCE_DURATION_SEC,
       });
-      // Smooth algorithmic camera choreography while playing 11:11 Dragon
-      orbit.yaw = frame.cameraYaw;
-      orbit.pitch = Math.max(0.05, Math.min(1.2, frame.cameraPitch));
-      orbit.radius = frame.cameraRadius;
+      orbit.yaw = springAngle(orbit.yaw, frame.cameraYaw);
+      orbit.pitch += (Math.max(0.05, Math.min(1.2, frame.cameraPitch)) - orbit.pitch) * spring;
+      orbit.radius += (frame.cameraRadius - orbit.radius) * spring;
     }
   });
 

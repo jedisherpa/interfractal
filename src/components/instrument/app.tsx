@@ -197,10 +197,21 @@ function Stage() {
       alive = false;
     };
   }, [setFailed]);
+  useEffect(() => {
+    const release = () => orbit.endUserDrag();
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", release);
+    };
+  }, []);
   if (!Scene) return <div className="h-full w-full bg-void" aria-hidden />;
   return (
     <Canvas
-      className="h-full w-full touch-none"
+      className="h-full w-full cursor-grab active:cursor-grabbing touch-none"
       dpr={[1, 1.6]}
       camera={{ fov: 58, near: 0.2, far: 220, position: [0, 3, 16] }}
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: NoToneMapping }}
@@ -208,12 +219,23 @@ function Stage() {
         gl.setClearColor("#16345c");
         gl.localClippingEnabled = true;
       }}
+      onPointerDown={(e) => {
+        if (useInstrument.getState().wellOpen) return;
+        if (e.button === 0) orbit.beginUserDrag();
+      }}
+      onPointerUp={() => orbit.endUserDrag()}
+      onPointerCancel={() => orbit.endUserDrag()}
       onPointerMove={(e) => {
         if (useInstrument.getState().wellOpen) return;
         if (e.buttons === 1) {
+          orbit.beginUserDrag();
           orbit.lookDX += e.movementX;
           orbit.lookDY += e.movementY;
         }
+      }}
+      onWheel={(e) => {
+        if (useInstrument.getState().wellOpen) return;
+        orbit.nudgeZoom(e.deltaY);
       }}
     >
       <Scene />

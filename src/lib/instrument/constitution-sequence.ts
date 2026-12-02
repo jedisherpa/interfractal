@@ -68,7 +68,7 @@ const RAW_CHAPTERS: readonly {
   {
     num: "04",
     durationSec: 53.13,
-    title: "04 · Too Loose (H² Tear)",
+    title: "04 · Too Loose (Čech 2-Cochain Defect)",
     subtitle: "τ_coh < τ_trans · Cocycle slip & relational grit",
   },
   {

@@ -11,10 +11,15 @@ import {
   DRAGON_SEQUENCE_DURATION_SEC,
   evaluateDragonSequence,
 } from "./dragon-sequence.ts";
+import {
+  PENTARCHY_SEQUENCE_DURATION_SEC,
+  evaluatePentarchySequence,
+} from "./pentarchy-sequence.ts";
+import { orbit } from "./orbit.ts";
 import type { MeetLatticeRegime } from "./meet-lattice.ts";
 import type { AtlasLensId } from "./unified-atlas.ts";
 
-export type SequenceMode = "constitution" | "dragon";
+export type SequenceMode = "constitution" | "pentarchy" | "dragon";
 
 interface MathDriveState {
   enabled: boolean;
@@ -28,13 +33,15 @@ interface MathDriveState {
   latticeRegime: MeetLatticeRegime;
   /** Coherence window ratio ρ = τ_coh / τ_trans ∈ [0.2, 2.0]. */
   latticeCoherenceRatio: number;
-  /** Active live timeline program: 'constitution' (09:37) or 'dragon' (11:11). */
+  /** Active live timeline program: 'constitution' (09:37), 'pentarchy' (02:24), or 'dragon' (11:11). */
   sequenceMode: SequenceMode;
   /** Play/pause the active deterministic live choreography (OFF by default). */
   sequencePlaying: boolean;
+  /** True while the user is actively dragging/scrolling/moving the 3D instrument during playback; snaps back on release. */
+  userGrabbingCamera: boolean;
   /** Current timeline cursor in seconds. */
   sequenceTimeSec: number;
-  /** Polar elevation θ ∈ [0.18, π - 0.18] radians — sets latitude & exact Hopf holonomy Ω(θ) = π(1 − cos θ). */
+  /** Polar elevation θ ∈ [0.18, π - 0.18] radians — sets latitude & exact Hopf holonomy γ_Hopf(θ) = π(1 − cos θ). */
   theta: number;
   /** Azimuthal angle φ ∈ [0, 2π] radians — steers state vector & north/south local chart seam e^{iφ}. */
   phi: number;
@@ -81,6 +88,7 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
   latticeCoherenceRatio: 1.25,
   sequenceMode: "constitution",
   sequencePlaying: false,
+  userGrabbingCamera: false,
   sequenceTimeSec: 0,
   theta: DEFAULT_VERTEX.theta,
   phi: DEFAULT_VERTEX.phi,
@@ -122,6 +130,27 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
       set({
         sequenceMode: "constitution",
         sequencePlaying: false,
+        userGrabbingCamera: false,
+        sequenceTimeSec: 0,
+        latticeVisible: true,
+        latticeRegime: f.latticeRegime,
+        latticeCoherenceRatio: f.latticeCoherenceRatio,
+        theta: f.theta,
+        phi: f.phi,
+        gamma: f.gamma,
+        gripBeta: f.gripBeta,
+        chordThreshold: f.chordThreshold,
+        holonomyLoopActive: false,
+      });
+    } else if (mode === "pentarchy") {
+      const f = evaluatePentarchySequence(0);
+      orbit.yaw = f.cameraYaw;
+      orbit.pitch = Math.max(-0.85, Math.min(1.2, f.cameraPitch));
+      orbit.radius = f.cameraRadius;
+      set({
+        sequenceMode: "pentarchy",
+        sequencePlaying: false,
+        userGrabbingCamera: false,
         sequenceTimeSec: 0,
         latticeVisible: true,
         latticeRegime: f.latticeRegime,
@@ -138,6 +167,7 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
       set({
         sequenceMode: "dragon",
         sequencePlaying: false,
+        userGrabbingCamera: false,
         sequenceTimeSec: 0,
         dragonVisible: true,
         theta: f.theta,
@@ -154,13 +184,19 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
       const dur =
         s.sequenceMode === "constitution"
           ? CONSTITUTION_SEQUENCE_DURATION_SEC
-          : DRAGON_SEQUENCE_DURATION_SEC;
+          : s.sequenceMode === "pentarchy"
+            ? PENTARCHY_SEQUENCE_DURATION_SEC
+            : DRAGON_SEQUENCE_DURATION_SEC;
       const next = !s.sequencePlaying;
       const restart = next && s.sequenceTimeSec >= dur - 0.1;
       return {
         sequencePlaying: next,
+        userGrabbingCamera: false,
         dragonVisible: next && s.sequenceMode === "dragon" ? true : s.dragonVisible,
-        latticeVisible: next && s.sequenceMode === "constitution" ? true : s.latticeVisible,
+        latticeVisible:
+          next && (s.sequenceMode === "constitution" || s.sequenceMode === "pentarchy")
+            ? true
+            : s.latticeVisible,
         sequenceTimeSec: restart ? 0 : s.sequenceTimeSec,
         holonomyLoopActive: false,
       };
@@ -170,6 +206,24 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
     if (mode === "constitution") {
       const clamped = Math.max(0, Math.min(CONSTITUTION_SEQUENCE_DURATION_SEC, tSec));
       const frame = evaluateConstitutionSequence(clamped);
+      set({
+        sequenceTimeSec: clamped,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        latticeVisible: true,
+        holonomyLoopActive: false,
+      });
+    } else if (mode === "pentarchy") {
+      const clamped = Math.max(0, Math.min(PENTARCHY_SEQUENCE_DURATION_SEC, tSec));
+      const frame = evaluatePentarchySequence(clamped);
+      orbit.yaw = frame.cameraYaw;
+      orbit.pitch = Math.max(-0.85, Math.min(1.2, frame.cameraPitch));
+      orbit.radius = frame.cameraRadius;
       set({
         sequenceTimeSec: clamped,
         theta: frame.theta,

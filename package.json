@@ -20,11 +20,14 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "build:check": "node scripts/with-app-env.mjs vite build",
-    "test:math": "node --experimental-strip-types --test src/lib/math/*.test.ts src/components/math/scene-geometry.test.ts"
+    "test:math": "node --experimental-strip-types --test src/lib/math/*.test.ts src/components/math/scene-geometry.test.ts",
+    "vault": "node scripts/hollow-vault-cli.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
     "@hookform/resolvers": "^5.7.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-avatar": "^1.1.11",

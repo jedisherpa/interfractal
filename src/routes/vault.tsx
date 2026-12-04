@@ -13,8 +13,11 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
+  applyLocalRefreshDeltas,
+  createLocalRefreshDeltas,
+  encryptChartKeypair,
+  finalizeDistributedRefresh,
   generateChartKeypair,
-  refreshVaultEpoch,
   sealVault,
   unsealVault,
   verifyAuditChain,
@@ -138,23 +141,59 @@ function HollowCenterVaultPage() {
     }
   };
 
+  const [keyPassphrase, setKeyPassphrase] = useState("");
+
   const handleRefresh = async () => {
     if (!vault || keypairs.length !== 4) return;
     setBusy(true);
     setDecryptedOutput(null);
     try {
-      const next = await refreshVaultEpoch(vault, keypairs);
+      const pubs = keypairs.map((k) => k.public);
+      const deltaBundles = await Promise.all(
+        keypairs.map((kp) => createLocalRefreshDeltas(vault, pubs, kp.public.chartId)),
+      );
+      const flat = deltaBundles.flat();
+      const refreshedSlots = await Promise.all(
+        keypairs.map((kp) =>
+          applyLocalRefreshDeltas(
+            vault,
+            kp,
+            flat.filter((d) => d.toChartId === kp.public.chartId),
+          ),
+        ),
+      );
+      const next = await finalizeDistributedRefresh(vault, refreshedSlots, keypairs);
       setVault(next);
       const audit = await verifyAuditChain(next);
       setAuditStatus(audit);
       pushLog(
         "ok",
-        `Proactive Refresh complete: Epoch ${vault.policy.epoch} → Epoch ${next.policy.epoch} (Z(0)=0, DEK never reconstructed).`,
+        `Zero-Dealer Distributed Refresh complete: Epoch ${vault.policy.epoch} → Epoch ${next.policy.epoch} (4 isolated Z_j(0)=0 polynomials, DEK never reconstructed).`,
       );
     } catch (err) {
       pushLog("error", err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleExportKey = async (kp: ChartKeypair) => {
+    const trimmed = keyPassphrase.trim();
+    if (trimmed.length >= 8) {
+      setBusy(true);
+      try {
+        const enc = await encryptChartKeypair(kp, trimmed);
+        downloadJson(`chart-${kp.public.chartId}.enc.key.json`, enc);
+        pushLog(
+          "ok",
+          `Exported Chart ${kp.public.chartId} encrypted at rest (PBKDF2-SHA512 600k + AES-256-GCM).`,
+        );
+      } finally {
+        setBusy(false);
+      }
+    } else {
+      downloadJson(`chart-${kp.public.chartId}.key.json`, kp);
+      pushLog("info", `Exported Chart ${kp.public.chartId} raw .key.json (set ≥8-char passphrase to encrypt at rest).`);
     }
   };
 
@@ -259,15 +298,25 @@ function HollowCenterVaultPage() {
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-[#70dce8]">
               1 · Four Overlapping Charts (Quorum: 3 of 4 · ⋀⁴ = ∅)
             </h2>
-            <span className="font-mono text-xs text-[#8ba0b8]">
-              Selected for Unseal:{" "}
-              <strong
-                className={selectedIds.length >= 3 ? "text-[#2dd4bf]" : "text-[#f87171]"}
-              >
-                {selectedIds.length} / 4
-              </strong>{" "}
-              {selectedIds.length >= 3 ? "(Quorum met)" : "(Hollow Center blocks < 3)"}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="password"
+                value={keyPassphrase}
+                onChange={(e) => setKeyPassphrase(e.target.value)}
+                placeholder="Optional ≥8-char passphrase for .key.json export"
+                aria-label="Optional passphrase for encrypted keyfile export"
+                className="w-64 rounded border border-[#233752] bg-[#060c16] px-2.5 py-1 font-mono text-[0.66rem] text-[#e2ecf7] placeholder:text-[#5b728e] focus:border-[#2dd4bf] focus:outline-none"
+              />
+              <span className="font-mono text-xs text-[#8ba0b8]">
+                Selected:{" "}
+                <strong
+                  className={selectedIds.length >= 3 ? "text-[#2dd4bf]" : "text-[#f87171]"}
+                >
+                  {selectedIds.length} / 4
+                </strong>{" "}
+                {selectedIds.length >= 3 ? "(Quorum met)" : "(Blocked < 3)"}
+              </span>
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -326,11 +375,12 @@ function HollowCenterVaultPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadJson(`chart-${id}.key.json`, kp)}
-                      title="Download this Chart's keypair JSON for CLI use"
-                      className="rounded border border-[#253852] bg-[#0d1624] px-2 py-0.5 font-mono text-[0.6rem] text-[#9bb4cf] hover:border-[#70dce8]/60 hover:text-white"
+                      disabled={busy}
+                      onClick={() => void handleExportKey(kp)}
+                      title="Download this Chart's keypair JSON (encrypted at rest if passphrase >= 8 chars)"
+                      className="rounded border border-[#253852] bg-[#0d1624] px-2 py-0.5 font-mono text-[0.6rem] text-[#9bb4cf] hover:border-[#70dce8]/60 hover:text-white disabled:opacity-40"
                     >
-                      .key.json
+                      {keyPassphrase.trim().length >= 8 ? ".enc.key.json" : ".key.json"}
                     </button>
                   </div>
                 </div>

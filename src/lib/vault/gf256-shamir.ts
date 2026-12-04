@@ -179,3 +179,43 @@ export function refreshShares(
 
   return refreshed;
 }
+
+/**
+ * Generates local zero-constant polynomial deltas Z_j(i) for i = 1..n where Z_j(0) = 0.
+ * Used by true Distributed Zero-Dealer Refresh: each Chart runs this locally without
+ * ever revealing its own share to any dealer or peer.
+ */
+export function generateZeroConstantDeltas(
+  byteLength: number,
+  k: number,
+  n: number,
+): ShamirShare[] {
+  if (k < 2 || k > n || n > 255) {
+    throw new Error(`Invalid parameters for zero-constant deltas: k=${k}, n=${n}`);
+  }
+  const coeffs = new Uint8Array(k);
+  const randBuf = new Uint8Array((k - 1) * byteLength);
+  globalThis.crypto.getRandomValues(randBuf);
+  const deltas: ShamirShare[] = Array.from({ length: n }, (_, idx) => ({
+    x: idx + 1,
+    y: new Uint8Array(byteLength),
+  }));
+
+  try {
+    for (let byteIdx = 0; byteIdx < byteLength; byteIdx++) {
+      coeffs[0] = 0;
+      for (let j = 1; j < k; j++) {
+        coeffs[j] = randBuf[(j - 1) * byteLength + byteIdx]!;
+      }
+      for (let i = 0; i < n; i++) {
+        deltas[i]!.y[byteIdx] = evalPoly(coeffs, i + 1);
+      }
+    }
+  } finally {
+    coeffs.fill(0);
+    randBuf.fill(0);
+  }
+
+  return deltas;
+}
+

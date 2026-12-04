@@ -14,7 +14,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  decryptChartKeypair,
+  encryptChartKeypair,
   generateChartKeypair,
+  KEYFILE_VERSION,
   refreshVaultEpoch,
   sealVault,
   unsealVault,
@@ -49,6 +52,17 @@ function parseArgs(argv) {
 
 function readJson(p) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+
+async function loadKeypair(p, passphrase) {
+  const raw = readJson(p);
+  if (raw && raw.version === KEYFILE_VERSION) {
+    if (!passphrase) {
+      throw new Error(`Keyfile ${p} is encrypted at rest — pass --passphrase "<secret>"`);
+    }
+    return decryptChartKeypair(raw, String(passphrase));
+  }
+  return raw;
 }
 
 function printHelp() {
@@ -148,7 +162,10 @@ async function main() {
     );
     for (const kp of kps) {
       const f = path.join(outDir, `chart-${kp.public.chartId}.key.json`);
-      fs.writeFileSync(f, JSON.stringify(kp, null, 2), { mode: 0o600 });
+      const outObj = flags.passphrase
+        ? await encryptChartKeypair(kp, String(flags.passphrase))
+        : kp;
+      fs.writeFileSync(f, JSON.stringify(outObj, null, 2), { mode: 0o600 });
     }
     const pubPath = path.join(outDir, "charts.pub.json");
     fs.writeFileSync(
@@ -159,7 +176,9 @@ async function main() {
         2,
       ),
     );
-    console.log(`Generated 4 Hybrid PQ Chart keypairs in ${outDir}`);
+    console.log(
+      `Generated 4 Hybrid PQ Chart keypairs in ${outDir}${flags.passphrase ? " (PBKDF2-SHA512 600k + AES-256-GCM encrypted)" : ""}`,
+    );
     console.log(`Public bundle: ${pubPath}`);
     return;
   }
@@ -171,9 +190,11 @@ async function main() {
     const charts = readJson(flags.pub);
     const plaintext = flags.in ? fs.readFileSync(flags.in) : String(flags.text);
     const signers = flags.keys
-      ? String(flags.keys)
-          .split(",")
-          .map((p) => readJson(p.trim()))
+      ? await Promise.all(
+          String(flags.keys)
+            .split(",")
+            .map((p) => loadKeypair(p.trim(), flags.passphrase)),
+        )
       : undefined;
     const vault = await sealVault(plaintext, charts, {
       thresholdK: Number(flags.k || 3),
@@ -189,9 +210,11 @@ async function main() {
       throw new Error("unseal requires --vault <vault.json> --keys <k1,k2,k3>");
     }
     const vault = readJson(flags.vault);
-    const keypairs = String(flags.keys)
-      .split(",")
-      .map((p) => readJson(p.trim()));
+    const keypairs = await Promise.all(
+      String(flags.keys)
+        .split(",")
+        .map((p) => loadKeypair(p.trim(), flags.passphrase)),
+    );
     const res = await unsealVault(vault, keypairs);
     if (flags.out) {
       fs.writeFileSync(flags.out, res.plaintext);
@@ -208,9 +231,11 @@ async function main() {
       throw new Error("refresh requires --vault <vault.json> --keys <k1,k2,k3,k4> --out <vault.json>");
     }
     const vault = readJson(flags.vault);
-    const keypairs = String(flags.keys)
-      .split(",")
-      .map((p) => readJson(p.trim()));
+    const keypairs = await Promise.all(
+      String(flags.keys)
+        .split(",")
+        .map((p) => loadKeypair(p.trim(), flags.passphrase)),
+    );
     const next = await refreshVaultEpoch(vault, keypairs);
     fs.writeFileSync(flags.out, JSON.stringify(next, null, 2));
     console.log(`Proactive refresh complete: Epoch ${vault.policy.epoch} -> Epoch ${next.policy.epoch} (${flags.out})`);

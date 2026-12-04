@@ -2,6 +2,7 @@ import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import {
   combineShares,
+  generateZeroConstantDeltas,
   refreshShares,
   splitSecret,
   type ShamirShare,
@@ -735,3 +736,258 @@ export async function refreshVaultEpoch(
     for (const s of refreshedShares) s.y.fill(0);
   }
 }
+
+// ---------- Encrypted Keyfiles at Rest (PBKDF2-SHA512 600k + AES-256-GCM) ----------
+
+export const KEYFILE_VERSION = "hollow-center-keyfile-v1" as const;
+const KEYFILE_PBKDF2_ITERATIONS = 600_000;
+
+export interface EncryptedChartKeyfile {
+  readonly version: typeof KEYFILE_VERSION;
+  readonly kdf: "PBKDF2-SHA512";
+  readonly iterations: number;
+  readonly salt: string; // base64 (16B)
+  readonly nonce: string; // base64 (12B)
+  readonly public: ChartPublicKey;
+  readonly ciphertext: string; // base64 AES-256-GCM of secret keys JSON
+}
+
+async function derivePassphraseKey(
+  passphrase: string,
+  salt: Uint8Array,
+  iterations: number,
+): Promise<CryptoKey> {
+  const baseKey = await globalThis.crypto.subtle.importKey(
+    "raw",
+    asBufferSource(te.encode(passphrase)),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+  return globalThis.crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      hash: "SHA-512",
+      salt: asBufferSource(salt),
+      iterations,
+    },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+/**
+ * Encrypts a ChartKeypair at rest using PBKDF2-HMAC-SHA512 (600,000 iterations) + AES-256-GCM.
+ */
+export async function encryptChartKeypair(
+  keypair: ChartKeypair,
+  passphrase: string,
+  iterations = KEYFILE_PBKDF2_ITERATIONS,
+): Promise<EncryptedChartKeyfile> {
+  if (!passphrase || passphrase.length < 8) {
+    throw new Error("Passphrase must be at least 8 characters.");
+  }
+  const salt = randomBytes(16);
+  const nonce = randomBytes(12);
+  const key = await derivePassphraseKey(passphrase, salt, iterations);
+  const aad = te.encode(
+    `${KEYFILE_VERSION}|${keypair.public.chartId}|${keypair.public.fingerprint}|${iterations}`,
+  );
+  const secretPayload = te.encode(
+    JSON.stringify({
+      x25519SecretKey: keypair.x25519SecretKey,
+      mlkem768SecretKey: keypair.mlkem768SecretKey,
+      ed25519SecretKey: keypair.ed25519SecretKey,
+    }),
+  );
+  try {
+    const ct = await aesGcmEncrypt(key, nonce, secretPayload, aad);
+    return {
+      version: KEYFILE_VERSION,
+      kdf: "PBKDF2-SHA512",
+      iterations,
+      salt: toBase64(salt),
+      nonce: toBase64(nonce),
+      public: keypair.public,
+      ciphertext: toBase64(ct),
+    };
+  } finally {
+    secretPayload.fill(0);
+  }
+}
+
+export async function decryptChartKeypair(
+  encrypted: EncryptedChartKeyfile,
+  passphrase: string,
+): Promise<ChartKeypair> {
+  if (encrypted.version !== KEYFILE_VERSION) {
+    throw new Error(`Unsupported keyfile version: ${String(encrypted.version)}`);
+  }
+  const salt = fromBase64(encrypted.salt);
+  const nonce = fromBase64(encrypted.nonce);
+  const key = await derivePassphraseKey(passphrase, salt, encrypted.iterations);
+  const aad = te.encode(
+    `${KEYFILE_VERSION}|${encrypted.public.chartId}|${encrypted.public.fingerprint}|${encrypted.iterations}`,
+  );
+  const pt = await aesGcmDecrypt(key, nonce, fromBase64(encrypted.ciphertext), aad);
+  try {
+    const parsed = JSON.parse(td.decode(pt)) as {
+      x25519SecretKey: string;
+      mlkem768SecretKey: string;
+      ed25519SecretKey: string;
+    };
+    return {
+      public: encrypted.public,
+      x25519SecretKey: parsed.x25519SecretKey,
+      mlkem768SecretKey: parsed.mlkem768SecretKey,
+      ed25519SecretKey: parsed.ed25519SecretKey,
+    };
+  } finally {
+    pt.fill(0);
+  }
+}
+
+// ---------- True Distributed Zero-Dealer Proactive Refresh ----------
+
+export interface EncryptedRefreshDelta {
+  readonly fromChartId: number;
+  readonly toChartId: number;
+  readonly targetEpoch: number;
+  readonly wrappedSlot: WrappedChartSlot;
+}
+
+/**
+ * Step 1 (Run independently on Chart j's own device):
+ * Generates a fresh local zero-constant polynomial Z_j(0) = 0 and encrypts
+ * each peer's delta Z_j(i) to peer i's hybrid PQ public key.
+ * No device ever sees another Chart's share.
+ */
+export async function createLocalRefreshDeltas(
+  vault: HollowCenterVault,
+  allPublicKeys: readonly ChartPublicKey[],
+  fromChartId: number,
+): Promise<EncryptedRefreshDelta[]> {
+  const targetEpoch = vault.policy.epoch + 1;
+  const deltaAad = await sha256Hex(
+    `${vault.payloadAadHash}|distributed-delta|from=${fromChartId}|targetEpoch=${targetEpoch}`,
+  );
+  const deltas = generateZeroConstantDeltas(32, vault.policy.thresholdK, vault.policy.totalN);
+  const out: EncryptedRefreshDelta[] = [];
+
+  try {
+    for (let i = 0; i < deltas.length; i++) {
+      const targetPub = allPublicKeys.find((p) => p.chartId === deltas[i]!.x);
+      if (!targetPub) throw new Error(`Missing public key for Chart ${deltas[i]!.x}`);
+      const wrappedSlot = await wrapShareForChart(targetPub, deltas[i]!.y, deltaAad, targetEpoch);
+      out.push({
+        fromChartId,
+        toChartId: targetPub.chartId,
+        targetEpoch,
+        wrappedSlot,
+      });
+    }
+    return out;
+  } finally {
+    for (const d of deltas) d.y.fill(0);
+  }
+}
+
+/**
+ * Step 2 (Run independently on Chart i's own device):
+ * Locally unwraps ONLY Chart i's own share and its N incoming encrypted deltas,
+ * XOR-combines them in GF(2^8), and re-wraps ONLY Chart i's refreshed share for Epoch t+1.
+ */
+export async function applyLocalRefreshDeltas(
+  vault: HollowCenterVault,
+  myKeypair: ChartKeypair,
+  incomingDeltasForMe: readonly EncryptedRefreshDelta[],
+): Promise<WrappedChartSlot> {
+  const myId = myKeypair.public.chartId;
+  const targetEpoch = vault.policy.epoch + 1;
+  if (incomingDeltasForMe.length !== vault.policy.totalN) {
+    throw new Error(
+      `Chart ${myId} expected ${vault.policy.totalN} incoming deltas, got ${incomingDeltasForMe.length}`,
+    );
+  }
+  const myCurrentSlot = vault.charts.find((c) => c.chartId === myId);
+  if (!myCurrentSlot) throw new Error(`Chart ${myId} not found in vault`);
+
+  const myShare = await unwrapShareForChart(
+    myCurrentSlot,
+    myKeypair,
+    vault.epochAadHash,
+    vault.policy.epoch,
+  );
+  const updated = new Uint8Array(myShare.y);
+  myShare.y.fill(0);
+
+  try {
+    const seenFrom = new Set<number>();
+    for (const msg of incomingDeltasForMe) {
+      if (msg.toChartId !== myId || msg.targetEpoch !== targetEpoch) {
+        throw new Error(`Invalid refresh delta routing for Chart ${myId}`);
+      }
+      if (seenFrom.has(msg.fromChartId)) {
+        throw new Error(`Duplicate refresh delta from Chart ${msg.fromChartId}`);
+      }
+      seenFrom.add(msg.fromChartId);
+      const deltaAad = await sha256Hex(
+        `${vault.payloadAadHash}|distributed-delta|from=${msg.fromChartId}|targetEpoch=${targetEpoch}`,
+      );
+      const deltaShare = await unwrapShareForChart(
+        msg.wrappedSlot,
+        myKeypair,
+        deltaAad,
+        targetEpoch,
+      );
+      for (let b = 0; b < updated.length; b++) {
+        updated[b] = (updated[b]! ^ deltaShare.y[b]!) & 0xff;
+      }
+      deltaShare.y.fill(0);
+    }
+
+    const nextEpochAadHash = await sha256Hex(`${vault.payloadAadHash}|epoch=${targetEpoch}`);
+    return await wrapShareForChart(myKeypair.public, updated, nextEpochAadHash, targetEpoch);
+  } finally {
+    updated.fill(0);
+  }
+}
+
+/**
+ * Step 3: Assembles the independently refreshed Chart slots into the Epoch t+1 vault
+ * and appends the pairwise-signed EPOCH_REFRESH transition.
+ */
+export async function finalizeDistributedRefresh(
+  vault: HollowCenterVault,
+  refreshedSlots: readonly WrappedChartSlot[],
+  signers: readonly ChartKeypair[],
+): Promise<HollowCenterVault> {
+  const nextEpoch = vault.policy.epoch + 1;
+  if (refreshedSlots.length !== vault.policy.totalN) {
+    throw new Error(`Expected ${vault.policy.totalN} refreshed slots`);
+  }
+  const sorted = [...refreshedSlots].sort((a, b) => a.chartId - b.chartId);
+  const nextEpochAadHash = await sha256Hex(`${vault.payloadAadHash}|epoch=${nextEpoch}`);
+  const prevHash =
+    vault.auditChain.length > 0
+      ? vault.auditChain[vault.auditChain.length - 1]!.entryHash
+      : "0".repeat(64);
+  const nextEntry = await appendAuditEntry(
+    prevHash,
+    vault.auditChain.length,
+    "EPOCH_REFRESH",
+    nextEpoch,
+    `${vault.vaultId}|epoch=${nextEpoch}|${nextEpochAadHash}|distributed`,
+    signers,
+  );
+  return {
+    ...vault,
+    policy: { ...vault.policy, epoch: nextEpoch },
+    epochAadHash: nextEpochAadHash,
+    charts: sorted,
+    auditChain: [...vault.auditChain, nextEntry],
+  };
+}
+

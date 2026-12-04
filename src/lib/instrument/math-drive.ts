@@ -15,12 +15,17 @@ import {
   PENTARCHY_SEQUENCE_DURATION_SEC,
   evaluatePentarchySequence,
 } from "./pentarchy-sequence.ts";
+import {
+  GRAVITY_SEQUENCE_DURATION_SEC,
+  evaluateGravitySequence,
+} from "./gravity-sequence.ts";
 import { orbit } from "./orbit.ts";
 import { W4_MAX_TIME, type W4GridId } from "./w4-quiet-packing.ts";
+import { getWitnessCutoff, type WitnessCutoffId } from "./witness-return.ts";
 import type { MeetLatticeRegime } from "./meet-lattice.ts";
 import type { AtlasLensId } from "./unified-atlas.ts";
 
-export type SequenceMode = "constitution" | "pentarchy" | "dragon";
+export type SequenceMode = "constitution" | "pentarchy" | "gravity" | "dragon";
 
 interface MathDriveState {
   enabled: boolean;
@@ -38,11 +43,19 @@ interface MathDriveState {
   w4Time: number;
   /** Play/pause smooth W4 time scrubber (OFF by default). */
   w4Playing: boolean;
+  /** Render the 3D 144-Seed No-Slip Witness Return & +9.409° Holonomy Rig. */
+  witnessVisible: boolean;
+  /** Admissible smooth cutoff for 144-seed run (cutoff-a: 0.166050 | cutoff-b: 0.166856). */
+  witnessCutoff: WitnessCutoffId;
+  /** Current 144-seed witness return time t ∈ [0, returnT]. */
+  witnessTime: number;
+  /** Play/pause smooth 144-seed witness scrubber (OFF by default). */
+  witnessPlaying: boolean;
   /** Meet-lattice descent regime: genuine (⋀⁴=∅), too-loose (δg≠1), or too-tight (global forced). */
   latticeRegime: MeetLatticeRegime;
   /** Coherence window ratio ρ = τ_coh / τ_trans ∈ [0.2, 2.0]. */
   latticeCoherenceRatio: number;
-  /** Active live timeline program: 'constitution' (09:37), 'pentarchy' (04:50), or 'dragon' (11:11). */
+  /** Active live timeline program: 'constitution' | 'pentarchy' | 'gravity' | 'dragon'. */
   sequenceMode: SequenceMode;
   /** Play/pause the active deterministic live choreography (OFF by default). */
   sequencePlaying: boolean;
@@ -74,6 +87,10 @@ interface MathDriveState {
   setW4Grid: (grid: W4GridId) => void;
   setW4Time: (t: number) => void;
   toggleW4Playing: () => void;
+  toggleWitness: () => void;
+  setWitnessCutoff: (cutoff: WitnessCutoffId) => void;
+  setWitnessTime: (t: number) => void;
+  toggleWitnessPlaying: () => void;
   setLatticeRegime: (regime: MeetLatticeRegime) => void;
   setLatticeCoherenceRatio: (ratio: number) => void;
   setSequenceMode: (mode: SequenceMode) => void;
@@ -101,6 +118,10 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
   w4Grid: "128-ns",
   w4Time: 0.144,
   w4Playing: false,
+  witnessVisible: false,
+  witnessCutoff: "cutoff-a",
+  witnessTime: 0.16605,
+  witnessPlaying: false,
   latticeRegime: "genuine",
   latticeCoherenceRatio: 1.25,
   sequenceMode: "constitution",
@@ -123,6 +144,18 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
   setW4Grid: (w4Grid) => set({ w4Grid }),
   setW4Time: (t) => set({ w4Time: Math.max(0, Math.min(W4_MAX_TIME, t)), w4Playing: false }),
   toggleW4Playing: () => set((s) => ({ w4Playing: !s.w4Playing, w4Visible: true })),
+  toggleWitness: () => set((s) => ({ witnessVisible: !s.witnessVisible, witnessPlaying: false })),
+  setWitnessCutoff: (witnessCutoff) =>
+    set((s) => {
+      const maxT = getWitnessCutoff(witnessCutoff).returnT;
+      return { witnessCutoff, witnessTime: Math.min(s.witnessTime, maxT) };
+    }),
+  setWitnessTime: (t) =>
+    set((s) => {
+      const maxT = getWitnessCutoff(s.witnessCutoff).returnT;
+      return { witnessTime: Math.max(0, Math.min(maxT, t)), witnessPlaying: false };
+    }),
+  toggleWitnessPlaying: () => set((s) => ({ witnessPlaying: !s.witnessPlaying, witnessVisible: true })),
   setLatticeRegime: (latticeRegime) =>
     set((s) => ({
       latticeRegime,
@@ -183,6 +216,29 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
         chordThreshold: f.chordThreshold,
         holonomyLoopActive: false,
       });
+    } else if (mode === "gravity") {
+      const f = evaluateGravitySequence(0, get().witnessCutoff);
+      orbit.yaw = f.cameraYaw;
+      orbit.pitch = Math.max(-0.85, Math.min(1.2, f.cameraPitch));
+      orbit.radius = f.cameraRadius;
+      set({
+        sequenceMode: "gravity",
+        sequencePlaying: false,
+        userGrabbingCamera: false,
+        sequenceTimeSec: 0,
+        latticeVisible: true,
+        witnessVisible: true,
+        w4Visible: false,
+        witnessTime: f.witnessTime,
+        latticeRegime: f.latticeRegime,
+        latticeCoherenceRatio: f.latticeCoherenceRatio,
+        theta: f.theta,
+        phi: f.phi,
+        gamma: f.gamma,
+        gripBeta: f.gripBeta,
+        chordThreshold: f.chordThreshold,
+        holonomyLoopActive: false,
+      });
     } else {
       const f = evaluateDragonSequence(0);
       set({
@@ -207,15 +263,21 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
           ? CONSTITUTION_SEQUENCE_DURATION_SEC
           : s.sequenceMode === "pentarchy"
             ? PENTARCHY_SEQUENCE_DURATION_SEC
-            : DRAGON_SEQUENCE_DURATION_SEC;
+            : s.sequenceMode === "gravity"
+              ? GRAVITY_SEQUENCE_DURATION_SEC
+              : DRAGON_SEQUENCE_DURATION_SEC;
       const next = !s.sequencePlaying;
       const restart = next && s.sequenceTimeSec >= dur - 0.1;
       return {
         sequencePlaying: next,
         userGrabbingCamera: false,
         dragonVisible: next && s.sequenceMode === "dragon" ? true : s.dragonVisible,
+        witnessVisible: next && s.sequenceMode === "gravity" ? true : s.witnessVisible,
         latticeVisible:
-          next && (s.sequenceMode === "constitution" || s.sequenceMode === "pentarchy")
+          next &&
+          (s.sequenceMode === "constitution" ||
+            s.sequenceMode === "pentarchy" ||
+            s.sequenceMode === "gravity")
             ? true
             : s.latticeVisible,
         sequenceTimeSec: restart ? 0 : s.sequenceTimeSec,
@@ -254,6 +316,26 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
         chordThreshold: frame.chordThreshold,
         latticeRegime: frame.latticeRegime,
         latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        latticeVisible: true,
+        holonomyLoopActive: false,
+      });
+    } else if (mode === "gravity") {
+      const clamped = Math.max(0, Math.min(GRAVITY_SEQUENCE_DURATION_SEC, tSec));
+      const frame = evaluateGravitySequence(clamped, get().witnessCutoff);
+      orbit.yaw = frame.cameraYaw;
+      orbit.pitch = Math.max(-0.85, Math.min(1.2, frame.cameraPitch));
+      orbit.radius = frame.cameraRadius;
+      set({
+        sequenceTimeSec: clamped,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        witnessVisible: frame.showWitnessRig,
+        witnessTime: frame.witnessTime,
         latticeVisible: true,
         holonomyLoopActive: false,
       });

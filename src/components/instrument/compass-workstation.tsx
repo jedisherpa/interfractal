@@ -32,10 +32,19 @@ import {
   evaluatePentarchySequence,
 } from "@/lib/instrument/pentarchy-sequence.ts";
 import {
+  GRAVITY_SCENES,
+  GRAVITY_SEQUENCE_DURATION_SEC,
+  evaluateGravitySequence,
+} from "@/lib/instrument/gravity-sequence.ts";
+import {
   W4_GRIDS,
   W4_MAX_TIME,
   evaluateW4State,
 } from "@/lib/instrument/w4-quiet-packing.ts";
+import {
+  WITNESS_CUTOFFS,
+  evaluateWitnessReturn,
+} from "@/lib/instrument/witness-return.ts";
 import {
   ATLAS_LENS_OPTIONS,
   EPISTEMIC_TIER_META,
@@ -62,6 +71,10 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const w4Grid = useMathDrive((s) => s.w4Grid);
   const w4Time = useMathDrive((s) => s.w4Time);
   const w4Playing = useMathDrive((s) => s.w4Playing);
+  const witnessVisible = useMathDrive((s) => s.witnessVisible);
+  const witnessCutoff = useMathDrive((s) => s.witnessCutoff);
+  const witnessTime = useMathDrive((s) => s.witnessTime);
+  const witnessPlaying = useMathDrive((s) => s.witnessPlaying);
   const sequenceMode = useMathDrive((s) => s.sequenceMode);
   const sequencePlaying = useMathDrive((s) => s.sequencePlaying);
   const userGrabbingCamera = useMathDrive((s) => s.userGrabbingCamera);
@@ -80,6 +93,10 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
   const setW4Grid = useMathDrive((s) => s.setW4Grid);
   const setW4Time = useMathDrive((s) => s.setW4Time);
   const toggleW4Playing = useMathDrive((s) => s.toggleW4Playing);
+  const toggleWitness = useMathDrive((s) => s.toggleWitness);
+  const setWitnessCutoff = useMathDrive((s) => s.setWitnessCutoff);
+  const setWitnessTime = useMathDrive((s) => s.setWitnessTime);
+  const toggleWitnessPlaying = useMathDrive((s) => s.toggleWitnessPlaying);
   const setSequenceMode = useMathDrive((s) => s.setSequenceMode);
   const toggleSequence = useMathDrive((s) => s.toggleSequence);
   const seekSequence = useMathDrive((s) => s.seekSequence);
@@ -98,6 +115,10 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     [theta, phi, gamma, chordThreshold, gripBeta, pathIndices],
   );
   const w4Snap = useMemo(() => evaluateW4State(w4Grid, w4Time), [w4Grid, w4Time]);
+  const witnessSnap = useMemo(
+    () => evaluateWitnessReturn(witnessCutoff, witnessTime),
+    [witnessCutoff, witnessTime],
+  );
   const dragonFrame = useMemo(() => evaluateDragonSequence(sequenceTimeSec), [sequenceTimeSec]);
   const constitutionFrame = useMemo(
     () => evaluateConstitutionSequence(sequenceTimeSec),
@@ -107,33 +128,46 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     () => evaluatePentarchySequence(sequenceTimeSec),
     [sequenceTimeSec],
   );
+  const gravityFrame = useMemo(
+    () => evaluateGravitySequence(sequenceTimeSec, witnessCutoff),
+    [sequenceTimeSec, witnessCutoff],
+  );
   const isConstitutionMode = sequenceMode === "constitution";
   const isPentarchyMode = sequenceMode === "pentarchy";
+  const isGravityMode = sequenceMode === "gravity";
   const activeDurationSec = isConstitutionMode
     ? CONSTITUTION_SEQUENCE_DURATION_SEC
     : isPentarchyMode
       ? PENTARCHY_SEQUENCE_DURATION_SEC
-      : DRAGON_SEQUENCE_DURATION_SEC;
+      : isGravityMode
+        ? GRAVITY_SEQUENCE_DURATION_SEC
+        : DRAGON_SEQUENCE_DURATION_SEC;
   const activeTitle = isConstitutionMode
     ? constitutionFrame.chapter.title
     : isPentarchyMode
       ? pentarchyFrame.beat.title
-      : dragonFrame.movement.title;
+      : isGravityMode
+        ? gravityFrame.scene.title
+        : dragonFrame.movement.title;
   const activeSubtitle = isConstitutionMode
     ? constitutionFrame.chapter.subtitle
     : isPentarchyMode
       ? pentarchyFrame.beat.subtitle
-      : dragonFrame.movement.subtitle;
+      : isGravityMode
+        ? gravityFrame.scene.subtitle
+        : dragonFrame.movement.subtitle;
   const activeChapterIdx = isConstitutionMode
     ? constitutionFrame.chapter.index
     : isPentarchyMode
       ? pentarchyFrame.beat.index
-      : dragonFrame.movement.index;
+      : isGravityMode
+        ? gravityFrame.scene.index
+        : dragonFrame.movement.index;
 
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
-  // Synchronize spoken narration MP3 with Constitution × Math, Pentarchy 6D, or 11:11 Dragon
+  // Synchronize spoken narration MP3 with Constitution × Math, Pentarchy 6D, Gravity of Return, or 11:11 Dragon
   // Pauses audio cleanly while the user grabs/explores the 3D instrument and resumes on snap-back.
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -151,12 +185,16 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
       ? constitutionFrame.chapter.audioSrc
       : isPentarchyMode
         ? pentarchyFrame.beat.audioSrc
-        : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
+        : isGravityMode
+          ? gravityFrame.scene.audioSrc
+          : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
     const localSec = isConstitutionMode
       ? constitutionFrame.chapterLocalSec
       : isPentarchyMode
         ? pentarchyFrame.beatLocalSec
-        : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
+        : isGravityMode
+          ? gravityFrame.sceneLocalSec
+          : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
 
     if (activeTrackRef.current !== trackKey) {
       activeTrackRef.current = trackKey;
@@ -175,7 +213,10 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     activeChapterIdx,
     constitutionFrame.chapter.audioSrc,
     constitutionFrame.chapterLocalSec,
+    gravityFrame.scene.audioSrc,
+    gravityFrame.sceneLocalSec,
     isConstitutionMode,
+    isGravityMode,
     isPentarchyMode,
     pentarchyFrame.beat.audioSrc,
     pentarchyFrame.beatLocalSec,
@@ -235,7 +276,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   ? "Play Constitution · 09:37"
                   : isPentarchyMode
                     ? `Play Pentarchy 6D · ${formatSequenceTime(PENTARCHY_SEQUENCE_DURATION_SEC)}`
-                    : "Play 11:11 Dragon"}
+                    : isGravityMode
+                      ? `Play Gravity Pilot · ${formatSequenceTime(GRAVITY_SEQUENCE_DURATION_SEC)}`
+                      : "Play 11:11 Dragon"}
             </span>
           </button>
           <button
@@ -277,6 +320,16 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
           >
             <Orbit size={14} />
             <span>{w4Visible ? "W4 Shell · On" : "W4 Shell · Off"}</span>
+          </button>
+          <button
+            type="button"
+            className={witnessVisible ? "math-secondary" : "math-quiet"}
+            onClick={toggleWitness}
+            aria-pressed={witnessVisible}
+            title="Toggle the 3D 144-Seed No-Slip Witness Return & +9.409° Holonomy Rig"
+          >
+            <Sparkles size={14} />
+            <span>{witnessVisible ? "Witness 144 · On" : "Witness 144 · Off"}</span>
           </button>
           <button
             type="button"
@@ -658,8 +711,192 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
               </>
             ) : null}
 
-            {/* Interactive W4 Quiet-Packing Daughter Shell Controls (Bottom-Right) */}
-            {w4Visible ? (
+            {/* Live Non-Blocking Gravity of Return Documentary Pilot Overlay */}
+            {isGravityMode ? (
+              <>
+                <div className="pointer-events-none absolute right-3 top-3 z-20 flex flex-col items-end gap-1.5 font-mono text-[0.62rem]">
+                  <div
+                    className={`rounded-full border px-2.5 py-1 backdrop-blur-md ${
+                      userGrabbingCamera
+                        ? "border-[#f2c66d]/75 bg-[#241b09]/92 text-[#fde68a]"
+                        : sequencePlaying
+                          ? "border-[#5eead4]/55 bg-[#09201f]/88 text-[#99f6e4]"
+                          : "border-[#334b6b] bg-[#09121f]/88 text-[#a9bfd6]"
+                    }`}
+                  >
+                    {userGrabbingCamera
+                      ? "Manual Grab · Release to Snap Back"
+                      : sequencePlaying
+                        ? "Following Pilot · Drag or Scroll to Explore"
+                        : "Paused · Press Play or Drag to Explore"}
+                  </div>
+                  <div className="rounded-md border border-[#f2c66d]/35 bg-[#060d18]/85 px-2.5 py-1 text-right text-[0.58rem] text-[#f7d88b] backdrop-blur-md">
+                    This picture is evidence. It is not a Yes.
+                  </div>
+                </div>
+
+                <div className="pointer-events-none absolute bottom-3 left-3 z-20 max-w-xl rounded-lg border border-[#f2c66d]/35 bg-[#060d18]/86 px-3.5 py-2 backdrop-blur-md">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[0.59rem] uppercase tracking-[0.14em] text-[#f2c66d]">
+                    <span>THE GRAVITY OF RETURN · 3D PILOT</span>
+                    <span className="text-[#4b6480]">·</span>
+                    <span>{gravityFrame.scene.actLabel}</span>
+                  </div>
+                  <div className="mt-0.5 text-[0.98rem] font-semibold tracking-tight text-[#f4f8fc]">
+                    {gravityFrame.scene.title}
+                  </div>
+                  <p className="mt-1 text-[0.69rem] leading-snug text-[#dbeafe]">
+                    {gravityFrame.scene.caption}
+                  </p>
+                  <div className="mt-1 font-mono text-[0.57rem] text-[#8ba0b8]">
+                    Numerical NS estimate (ν=1/8, a=1/2) · Lean certifies local transport rule · continuum bound open
+                  </div>
+                </div>
+              </>
+            ) : null}
+
+            {/* Interactive 144-Seed No-Slip Witness Return Controls (Bottom-Right when Witness 144 is On) */}
+            {witnessVisible ? (
+              <div className="absolute bottom-3 right-3 z-20 w-[278px] rounded-lg border border-[#f2c66d]/40 bg-[#060d18]/90 p-2.5 font-mono text-[0.61rem] text-[#dbeafe] shadow-lg backdrop-blur-md">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="uppercase tracking-[0.11em] text-[#f2c66d]">
+                    144-Seed Witness Return
+                  </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[0.54rem] font-semibold ${
+                      witnessSnap.atReturn
+                        ? "border border-[#f2c66d]/65 bg-[#241b09] text-[#fde68a]"
+                        : "border border-[#2ecad3]/55 bg-[#0a2326] text-[#99f6e4]"
+                    }`}
+                  >
+                    {witnessSnap.atReturn ? "RETURN · +9.409°" : `W = ${witnessSnap.totalWitness.toFixed(3)}×`}
+                  </span>
+                </div>
+
+                {/* Admissible Cutoff Switcher */}
+                <div className="mt-1.5 grid grid-cols-2 gap-1">
+                  {WITNESS_CUTOFFS.map((c) => {
+                    const active = c.id === witnessCutoff;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setWitnessCutoff(c.id)}
+                        className={`rounded border px-1.5 py-0.5 text-center text-[0.56rem] transition ${
+                          active
+                            ? "border-[#f2c66d]/75 bg-[#241b09] text-[#fde68a]"
+                            : "border-[#1d2e47] bg-[#0a1220] text-[#7c92ab] hover:text-[#dbeafe]"
+                        }`}
+                      >
+                        {c.shortLabel} ({c.returnT.toFixed(6)})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Scrub Play/Pause + Time Slider */}
+                <div className="mt-2 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleWitnessPlaying}
+                    className="inline-flex shrink-0 items-center gap-1 rounded border border-[#f2c66d]/45 bg-[#22190a] px-1.5 py-0.5 text-[0.57rem] text-[#fde68a] hover:bg-[#31240e]"
+                  >
+                    {witnessPlaying ? <Pause size={10} /> : <Play size={10} />}
+                    <span>{witnessPlaying ? "Pause" : "Scrub"}</span>
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={witnessSnap.cutoff.returnT}
+                    step={0.001}
+                    value={Math.min(witnessTime, witnessSnap.cutoff.returnT)}
+                    onChange={(e) => setWitnessTime(Number(e.target.value))}
+                    aria-label="144-seed witness return time"
+                    className="h-1 flex-1 cursor-pointer accent-[#f2c66d]"
+                  />
+                  <span className="w-[54px] text-right tabular-nums text-[#70dce8]">
+                    {witnessTime.toFixed(4)}
+                  </span>
+                </div>
+
+                {/* Quick Jump Anchors */}
+                <div className="mt-1 flex items-center justify-between gap-1 text-[0.55rem]">
+                  <button
+                    type="button"
+                    onClick={() => setWitnessTime(0)}
+                    className="rounded border border-[#1d2e47] bg-[#0a1220] px-1.5 py-0.5 text-[#8ba0b8] hover:text-[#eef4fa]"
+                  >
+                    Start (100% T)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWitnessTime(witnessSnap.cutoff.peakT)}
+                    className="rounded border border-[#1d2e47] bg-[#0a1220] px-1.5 py-0.5 text-[#8ba0b8] hover:text-[#eef4fa]"
+                  >
+                    Peak (5.048×)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWitnessTime(witnessSnap.cutoff.returnT)}
+                    className="rounded border border-[#f2c66d]/45 bg-[#1c170b] px-1.5 py-0.5 text-[#f7d88b]"
+                  >
+                    Return (1.0)
+                  </button>
+                </div>
+
+                {/* Toroidal (Cyan) vs Poloidal (Gold) Composition Bar */}
+                <div className="mt-2">
+                  <div className="mb-0.5 flex justify-between text-[0.54rem]">
+                    <span className="text-[#2ecad3]">
+                      Toroidal {(witnessSnap.toroidalShare * 100).toFixed(2)}%
+                    </span>
+                    <span className="text-[#f2c66d]">
+                      Poloidal {(witnessSnap.poloidalShare * 100).toFixed(2)}%
+                    </span>
+                  </div>
+                  <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#132033]">
+                    <div
+                      style={{ width: `${(witnessSnap.toroidalShare * 100).toFixed(1)}%` }}
+                      className="bg-[#2ecad3]"
+                    />
+                    <div
+                      style={{ width: `${(witnessSnap.poloidalShare * 100).toFixed(1)}%` }}
+                      className="bg-[#f2c66d]"
+                    />
+                  </div>
+                </div>
+
+                {/* Exact Holonomy, KE, and Tangent Metrics */}
+                <div className="mt-2 grid grid-cols-3 gap-1 text-center text-[0.57rem]">
+                  <div className="rounded border border-[#1b2c44] bg-[#08101c] px-1 py-1">
+                    <div className="text-[0.51rem] text-[#7c92ab]">Tangent Turn</div>
+                    <div className="font-semibold tabular-nums text-[#f2c66d]">
+                      +{witnessSnap.centerTangentDeg.toFixed(3)}°
+                    </div>
+                  </div>
+                  <div className="rounded border border-[#1b2c44] bg-[#08101c] px-1 py-1">
+                    <div className="text-[0.51rem] text-[#7c92ab]">Spin ½-Angle</div>
+                    <div className="font-semibold tabular-nums text-[#5eead4]">
+                      +{witnessSnap.spinHalfAngleRad.toFixed(5)}
+                    </div>
+                  </div>
+                  <div className="rounded border border-[#1b2c44] bg-[#08101c] px-1 py-1">
+                    <div className="text-[0.51rem] text-[#7c92ab]">Ball KE</div>
+                    <div className="font-semibold tabular-nums text-[#cbd5e1]">
+                      {(witnessSnap.kineticEnergyRatio * 100).toFixed(2)}%
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-1 flex justify-between text-[0.53rem] text-[#8ba0b8]">
+                  <span>r=1/4: +{witnessSnap.quarterParticleDeg.toFixed(3)}°</span>
+                  <span>Len: {(witnessSnap.tangentLengthRatio * 100).toFixed(2)}%</span>
+                  <span>Zero global sec.</span>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Interactive W4 Quiet-Packing Daughter Shell Controls (Bottom-Right when W4 On & Witness Off) */}
+            {w4Visible && !witnessVisible ? (
               <div className="absolute bottom-3 right-3 z-20 w-[268px] rounded-lg border border-[#2dd4bf]/35 bg-[#060d18]/88 p-2.5 font-mono text-[0.62rem] text-[#dbeafe] shadow-lg backdrop-blur-md">
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="uppercase tracking-[0.12em] text-[#5eead4]">
@@ -870,7 +1107,7 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
             </div>
           ) : null}
 
-          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math | Pentarchy 6D | 11:11 Dragon) */}
+          {/* Live 60fps Interactive Sequence Timeline Dock (Constitution × Math | Pentarchy 6D | Gravity Pilot | 11:11 Dragon) */}
           <div className="shrink-0 border-t border-[#1b293d] bg-[#080e17]/95 px-4 py-2.5 font-mono text-[0.68rem]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -887,11 +1124,13 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                         ? "Play 09:37"
                         : isPentarchyMode
                           ? `Play ${formatSequenceTime(PENTARCHY_SEQUENCE_DURATION_SEC)}`
-                          : "Play 11:11"}
+                          : isGravityMode
+                            ? `Play ${formatSequenceTime(GRAVITY_SEQUENCE_DURATION_SEC)}`
+                            : "Play 11:11"}
                   </span>
                 </button>
 
-                {/* Program Switcher: Constitution × Math | Pentarchy 6D | 11:11 Dragon */}
+                {/* Program Switcher */}
                 <div
                   className="inline-flex items-center rounded-md border border-[#22344d] bg-[#060b12] p-0.5"
                   role="group"
@@ -941,10 +1180,31 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   </button>
                   <button
                     type="button"
-                    aria-pressed={!isConstitutionMode && !isPentarchyMode}
+                    aria-pressed={isGravityMode}
+                    onClick={() => setSequenceMode("gravity")}
+                    style={
+                      isGravityMode
+                        ? {
+                            background: "#231a08",
+                            color: "#fde68a",
+                            borderColor: "rgba(242,198,109,0.75)",
+                          }
+                        : {
+                            background: "transparent",
+                            color: "#7c92ab",
+                            borderColor: "transparent",
+                          }
+                    }
+                    className="rounded border px-2 py-0.5 text-[0.64rem] transition"
+                  >
+                    Gravity Pilot
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!isConstitutionMode && !isPentarchyMode && !isGravityMode}
                     onClick={() => setSequenceMode("dragon")}
                     style={
-                      !isConstitutionMode && !isPentarchyMode
+                      !isConstitutionMode && !isPentarchyMode && !isGravityMode
                         ? {
                             background: "#0d2624",
                             color: "#99f6e4",
@@ -1012,7 +1272,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                 ? CONSTITUTION_CHAPTERS
                 : isPentarchyMode
                   ? PENTARCHY_BEATS
-                  : DRAGON_MOVEMENTS
+                  : isGravityMode
+                    ? GRAVITY_SCENES
+                    : DRAGON_MOVEMENTS
               ).map((item) => {
                 const active = item.index === activeChapterIdx;
                 const pillLabel =

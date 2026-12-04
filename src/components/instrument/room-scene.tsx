@@ -6,6 +6,7 @@ import { WellRig } from "@/components/game/well-rig.tsx";
 import { DragonRig } from "@/components/instrument/dragon-rig.tsx";
 import { MeetLatticeRig } from "@/components/instrument/meet-lattice-rig.tsx";
 import { W4DaughterRig } from "@/components/instrument/w4-daughter-rig.tsx";
+import { WitnessReturnRig } from "@/components/instrument/witness-return-rig.tsx";
 import { FormationRig } from "@/components/instrument/formation-rig.tsx";
 import {
   CUBE_ENTRANCES,
@@ -1439,6 +1440,7 @@ function FunnelMathOverlay() {
       <DragonRig radius={r} />
       <MeetLatticeRig radius={r} />
       <W4DaughterRig radius={r} />
+      <WitnessReturnRig radius={r} />
     </group>
   );
 }

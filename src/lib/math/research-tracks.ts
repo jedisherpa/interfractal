@@ -199,6 +199,24 @@ export const ANALYTICAL_RESULTS: readonly AnalyticalResearchResult[] = Object.fr
       "Synced public Lean receipt bundle incorporating Module 44 (WholeSpaceESSLerayTurnoverAndNeedleBarriers.lean) and W4 trajectory data.",
     ]),
   }),
+  Object.freeze({
+    id: "rings-144seed-noslip-witness-return",
+    number: 11,
+    title: "The witness returns to 1 — transformed from toroidal to poloidal with a +9.409° turn",
+    technicalTitle:
+      "144-Seed No-Slip Annular Witness Return (t ≈ 0.166050) & Chart-Safe Pairwise Tower Holonomy",
+    formula: "Peak 5.048× → 1 · Tor 100%→3.55% · Pol 0%→96.45% · Turn +9.409° (½-angle +0.0821072 rad)",
+    explanation:
+      "In the simultaneous 144-seed no-slip simulation (ν = 1/8, a = 1/2, smooth cutoff between radii 1/2 and 3/4), the total annular witness peaked at 5.048× its starting value and crossed back through 1 at t ≈ 0.166050 (second admissible cutoff: t ≈ 0.166856, turn +0.165124 rad). Return is unmistakably not a reset: the toroidal share fell from 100% to 3.55% while the poloidal share (measured through vorticity) rose from 0% to 96.45%, kinetic energy dropped to 3.64%, marked center-tangent length stood at 92.83%, and the center tangent turned +0.164214 rad (+9.409°, while the particle initially at r = 1/4 turned 8.119°). Computing parallel transport strictly pairwise from recorded adjacent directions (no global section assumed) yielded spin half-angle +0.0821072 rad, exact conjugate quaternion covariance under observer rotation, and exact cancellation upon loop reversal.",
+    analogy:
+      "Returning to the same numerical value (witness = 1) is never returning to the same state: the entire internal composition flipped from horizontal spin into vertical turnover, and the line came back bent and turned by +9.409°—a kept receipt of the loop.",
+    scopeNote:
+      "Distinguishes the 144-seed no-slip Navier–Stokes holonomy (+0.164214 rad / +9.409°) from the earlier 9/16-radian affine comparison flow. Lean establishes the chart-safe local transport rule; the reported digits are numerical estimates checked across resolutions and cutoffs, and a certified continuum error bound for this fluid run remains open.",
+    evidenceNeeded: Object.freeze([
+      "Certified continuum error bound for the 144-seed no-slip Navier–Stokes trajectory.",
+      "Public archive of final.csv, final.json, transport.json, and verify_transport.py alongside the Lean transport receipts.",
+    ]),
+  }),
 ]);
 
 export const THREE_D_TRACK = Object.freeze({

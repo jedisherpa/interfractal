@@ -398,6 +398,21 @@ export const LEAN_EVIDENCE: readonly LeanEvidenceRecord[] = Object.freeze([
       "W4 is numerical evidence in an unforced periodic flow with a deliberately seeded core — not a computer-assisted PDE proof or a second-generation cascade witness.",
     ],
   }),
+  record({
+    id: "lean-144seed-noslip-witness-return",
+    title: "144-Seed No-Slip Annular Witness Return & Chart-Safe Tower Holonomy (+9.409°)",
+    status: "related-source-inspected",
+    sourceUrl: "https://math.paulcooper.ai/preprints.html",
+    declarations: [],
+    summary:
+      "In the simultaneous 144-seed no-slip Navier–Stokes simulation (ν = 1/8, a = 1/2, smooth cutoff between r = 1/2 and 3/4), the total annular witness peaked at 5.048× its starting value and crossed back through 1 at t ≈ 0.166050. At return, the witness composition had inverted from 100% toroidal (velocity) / 0% poloidal to 3.55% toroidal / 96.45% poloidal (vorticity), kinetic energy stood at 3.64%, marked center-tangent length at 92.83%, and the center tangent had turned +0.164214 rad (+9.409°; particle initially at r = 1/4 turned 8.119°). Chart-safe pairwise parallel transport along recorded adjacent directions (zero global section assumed) yielded spin half-angle +0.0821072 rad, conjugate quaternion covariance under observer rotation, and exact loop-reversal cancellation. A second admissible cutoff returned at t ≈ 0.166856 with turn +0.165124 rad.",
+    scope:
+      "Distinguishes the 144-seed no-slip Navier–Stokes holonomy (+0.164214 rad / +9.409°) from the earlier 9/16-radian affine comparison flow. Lean establishes the chart-safe local transport rule; reported digits are numerical estimates checked across resolutions and two cutoffs, and a certified continuum error bound for this fluid run remains open.",
+    assumptions: [
+      "144-seed sum with ν = 1/8, Gaussian weight a = 1/2, no-slip ball boundary, and specified smooth cutoff between radii 1/2 and 3/4.",
+      "Numerical trajectory estimates checked across resolutions; not yet a continuum PDE error-bound certificate.",
+    ],
+  }),
 ]);
 
 export function getLeanEvidence(id: string): LeanEvidenceRecord | undefined {

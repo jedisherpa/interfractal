@@ -199,6 +199,10 @@ function Stage() {
   }, [setFailed]);
   useEffect(() => {
     const release = () => orbit.endUserDrag();
+    (window as unknown as { __interfractal?: { orbit: typeof orbit; useMathDrive: typeof useMathDrive } }).__interfractal = {
+      orbit,
+      useMathDrive,
+    };
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
     window.addEventListener("blur", release);
@@ -214,7 +218,7 @@ function Stage() {
       className="h-full w-full cursor-grab active:cursor-grabbing touch-none"
       dpr={[1, 1.6]}
       camera={{ fov: 58, near: 0.2, far: 220, position: [0, 3, 16] }}
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: NoToneMapping }}
+      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: NoToneMapping, preserveDrawingBuffer: true }}
       onCreated={({ gl }) => {
         gl.setClearColor("#16345c");
         gl.localClippingEnabled = true;

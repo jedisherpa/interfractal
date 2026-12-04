@@ -37,6 +37,11 @@ import {
   evaluateGravitySequence,
 } from "@/lib/instrument/gravity-sequence.ts";
 import {
+  DOCUMENTARY_ACTS,
+  DOCUMENTARY_SEQUENCE_DURATION_SEC,
+  evaluateDocumentarySequence,
+} from "@/lib/instrument/documentary-sequence.ts";
+import {
   W4_GRIDS,
   W4_MAX_TIME,
   evaluateW4State,
@@ -132,42 +137,55 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     () => evaluateGravitySequence(sequenceTimeSec, witnessCutoff),
     [sequenceTimeSec, witnessCutoff],
   );
+  const documentaryFrame = useMemo(
+    () => evaluateDocumentarySequence(sequenceTimeSec, witnessCutoff),
+    [sequenceTimeSec, witnessCutoff],
+  );
   const isConstitutionMode = sequenceMode === "constitution";
   const isPentarchyMode = sequenceMode === "pentarchy";
   const isGravityMode = sequenceMode === "gravity";
+  const isDocumentaryMode = sequenceMode === "documentary";
   const activeDurationSec = isConstitutionMode
     ? CONSTITUTION_SEQUENCE_DURATION_SEC
     : isPentarchyMode
       ? PENTARCHY_SEQUENCE_DURATION_SEC
       : isGravityMode
         ? GRAVITY_SEQUENCE_DURATION_SEC
-        : DRAGON_SEQUENCE_DURATION_SEC;
+        : isDocumentaryMode
+          ? DOCUMENTARY_SEQUENCE_DURATION_SEC
+          : DRAGON_SEQUENCE_DURATION_SEC;
   const activeTitle = isConstitutionMode
     ? constitutionFrame.chapter.title
     : isPentarchyMode
       ? pentarchyFrame.beat.title
       : isGravityMode
         ? gravityFrame.scene.title
-        : dragonFrame.movement.title;
+        : isDocumentaryMode
+          ? documentaryFrame.dynamicTitle
+          : dragonFrame.movement.title;
   const activeSubtitle = isConstitutionMode
     ? constitutionFrame.chapter.subtitle
     : isPentarchyMode
       ? pentarchyFrame.beat.subtitle
       : isGravityMode
         ? gravityFrame.scene.subtitle
-        : dragonFrame.movement.subtitle;
+        : isDocumentaryMode
+          ? documentaryFrame.dynamicSubtitle
+          : dragonFrame.movement.subtitle;
   const activeChapterIdx = isConstitutionMode
     ? constitutionFrame.chapter.index
     : isPentarchyMode
       ? pentarchyFrame.beat.index
       : isGravityMode
         ? gravityFrame.scene.index
-        : dragonFrame.movement.index;
+        : isDocumentaryMode
+          ? documentaryFrame.act.index
+          : dragonFrame.movement.index;
 
   const activeSet = useMemo(() => new Set(snap.activeVertexIndices), [snap.activeVertexIndices]);
   const shadowSet = useMemo(() => new Set(snap.shadowVertexIndices), [snap.shadowVertexIndices]);
 
-  // Synchronize spoken narration MP3 with Constitution × Math, Pentarchy 6D, Gravity of Return, or 11:11 Dragon
+  // Synchronize spoken narration MP3 with Constitution × Math, Pentarchy 6D, Gravity of Return, Live Doc, or 11:11 Dragon
   // Pauses audio cleanly while the user grabs/explores the 3D instrument and resumes on snap-back.
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -187,14 +205,18 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
         ? pentarchyFrame.beat.audioSrc
         : isGravityMode
           ? gravityFrame.scene.audioSrc
-          : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
+          : isDocumentaryMode
+            ? documentaryFrame.act.audioSrc
+            : `/compass-views/voice/dragon-${String(activeChapterIdx + 1).padStart(2, "0")}.mp3`;
     const localSec = isConstitutionMode
       ? constitutionFrame.chapterLocalSec
       : isPentarchyMode
         ? pentarchyFrame.beatLocalSec
         : isGravityMode
           ? gravityFrame.sceneLocalSec
-          : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
+          : isDocumentaryMode
+            ? documentaryFrame.actLocalSec
+            : Math.max(0, sequenceTimeSec - activeChapterIdx * MOVEMENT_DURATION_SEC);
 
     if (activeTrackRef.current !== trackKey) {
       activeTrackRef.current = trackKey;
@@ -213,9 +235,12 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
     activeChapterIdx,
     constitutionFrame.chapter.audioSrc,
     constitutionFrame.chapterLocalSec,
+    documentaryFrame.act.audioSrc,
+    documentaryFrame.actLocalSec,
     gravityFrame.scene.audioSrc,
     gravityFrame.sceneLocalSec,
     isConstitutionMode,
+    isDocumentaryMode,
     isGravityMode,
     isPentarchyMode,
     pentarchyFrame.beat.audioSrc,
@@ -278,7 +303,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                     ? `Play Pentarchy 6D · ${formatSequenceTime(PENTARCHY_SEQUENCE_DURATION_SEC)}`
                     : isGravityMode
                       ? `Play Gravity Pilot · ${formatSequenceTime(GRAVITY_SEQUENCE_DURATION_SEC)}`
-                      : "Play 11:11 Dragon"}
+                      : isDocumentaryMode
+                        ? `Play Live Doc · ${formatSequenceTime(DOCUMENTARY_SEQUENCE_DURATION_SEC)}`
+                        : "Play 11:11 Dragon"}
             </span>
           </button>
           <button
@@ -754,6 +781,49 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
               </>
             ) : null}
 
+            {/* Live Doc · 5-Act Interactive Close-Up Documentary Overlay (with grab-and-snap-back + live telemetry) */}
+            {isDocumentaryMode ? (
+              <>
+                <div className="pointer-events-none absolute right-3 top-3 z-20 flex flex-col items-end gap-1.5 font-mono">
+                  <div
+                    className={`rounded-md border px-2.5 py-1 text-[0.61rem] uppercase tracking-[0.11em] backdrop-blur-md ${
+                      userGrabbingCamera
+                        ? "border-[#5eead4]/75 bg-[#092023]/90 text-[#99f6e4]"
+                        : "border-[#2dd4bf]/60 bg-[#071920]/88 text-[#99f6e4]"
+                    }`}
+                  >
+                    {userGrabbingCamera
+                      ? "Manual Grab · Release to Snap Back"
+                      : sequencePlaying
+                        ? "Following Live Doc · Drag or Scroll to Explore"
+                        : "Paused · Press Play or Drag to Explore"}
+                  </div>
+                  <div className="rounded-md border border-[#2dd4bf]/45 bg-[#060d18]/86 px-2.5 py-1 text-[0.59rem] text-[#99f6e4] backdrop-blur-md">
+                    {documentaryFrame.telemetry}
+                  </div>
+                  {documentaryFrame.showWatermark ? (
+                    <div className="rounded-md border border-[#f2c66d]/35 bg-[#060d18]/85 px-2.5 py-1 text-right text-[0.58rem] italic text-[#f7d88b] backdrop-blur-md">
+                      This picture is evidence. It is not a Yes.
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="pointer-events-none absolute bottom-3 left-3 z-20 max-w-xl rounded-lg border border-[#2dd4bf]/40 bg-[#060d18]/88 px-3.5 py-2 backdrop-blur-md">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[0.59rem] uppercase tracking-[0.14em] text-[#2dd4bf]">
+                    <span>INTERFRACTAL · LIVE 3D INSTRUMENT DOC</span>
+                    <span className="text-[#4b6480]">·</span>
+                    <span>{documentaryFrame.act.actLabel}</span>
+                  </div>
+                  <div className="mt-0.5 text-[0.98rem] font-semibold tracking-tight text-[#f4f8fc]">
+                    {documentaryFrame.dynamicTitle}
+                  </div>
+                  <p className="mt-1 text-[0.69rem] leading-snug text-[#dbeafe]">
+                    {documentaryFrame.act.caption}
+                  </p>
+                </div>
+              </>
+            ) : null}
+
             {/* Interactive 144-Seed No-Slip Witness Return Controls (Bottom-Right when Witness 144 is On) */}
             {witnessVisible ? (
               <div className="absolute bottom-3 right-3 z-20 w-[278px] rounded-lg border border-[#f2c66d]/40 bg-[#060d18]/90 p-2.5 font-mono text-[0.61rem] text-[#dbeafe] shadow-lg backdrop-blur-md">
@@ -1201,10 +1271,39 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   </button>
                   <button
                     type="button"
-                    aria-pressed={!isConstitutionMode && !isPentarchyMode && !isGravityMode}
+                    aria-pressed={isDocumentaryMode}
+                    onClick={() => setSequenceMode("documentary")}
+                    style={
+                      isDocumentaryMode
+                        ? {
+                            background: "#082226",
+                            color: "#99f6e4",
+                            borderColor: "rgba(45,212,191,0.78)",
+                          }
+                        : {
+                            background: "transparent",
+                            color: "#7c92ab",
+                            borderColor: "transparent",
+                          }
+                    }
+                    className="rounded border px-2 py-0.5 text-[0.64rem] transition"
+                  >
+                    Live Doc · 5 Acts
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={
+                      !isConstitutionMode &&
+                      !isPentarchyMode &&
+                      !isGravityMode &&
+                      !isDocumentaryMode
+                    }
                     onClick={() => setSequenceMode("dragon")}
                     style={
-                      !isConstitutionMode && !isPentarchyMode && !isGravityMode
+                      !isConstitutionMode &&
+                      !isPentarchyMode &&
+                      !isGravityMode &&
+                      !isDocumentaryMode
                         ? {
                             background: "#0d2624",
                             color: "#99f6e4",
@@ -1274,7 +1373,9 @@ export function CompassWorkstation({ stage }: { stage: ReactNode }) {
                   ? PENTARCHY_BEATS
                   : isGravityMode
                     ? GRAVITY_SCENES
-                    : DRAGON_MOVEMENTS
+                    : isDocumentaryMode
+                      ? DOCUMENTARY_ACTS
+                      : DRAGON_MOVEMENTS
               ).map((item) => {
                 const active = item.index === activeChapterIdx;
                 const pillLabel =

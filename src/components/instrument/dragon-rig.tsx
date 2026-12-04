@@ -21,6 +21,10 @@ import {
   GRAVITY_SEQUENCE_DURATION_SEC,
   evaluateGravitySequence,
 } from "@/lib/instrument/gravity-sequence.ts";
+import {
+  DOCUMENTARY_SEQUENCE_DURATION_SEC,
+  evaluateDocumentarySequence,
+} from "@/lib/instrument/documentary-sequence.ts";
 import { useMathDrive } from "@/lib/instrument/math-drive.ts";
 import { orbit } from "@/lib/instrument/orbit.ts";
 import { fibreSafe, state, stereographic } from "@/workshop/hopf.ts";
@@ -232,6 +236,30 @@ export function DragonRig({ radius = 1.82 }: { radius?: number }) {
         witnessVisible: frame.showWitnessRig,
         witnessTime: frame.witnessTime,
         sequencePlaying: nextT < GRAVITY_SEQUENCE_DURATION_SEC,
+      });
+      orbit.yaw = springAngle(orbit.yaw, frame.cameraYaw);
+      orbit.pitch += (Math.max(-0.85, Math.min(1.2, frame.cameraPitch)) - orbit.pitch) * spring;
+      orbit.radius += (frame.cameraRadius - orbit.radius) * spring;
+    } else if (st.sequenceMode === "documentary") {
+      const nextT = Math.min(DOCUMENTARY_SEQUENCE_DURATION_SEC, st.sequenceTimeSec + dt);
+      const frame = evaluateDocumentarySequence(nextT, st.witnessCutoff);
+      useMathDrive.setState({
+        sequenceTimeSec: nextT,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        dragonVisible: frame.dragonVisible,
+        latticeVisible: frame.latticeVisible,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        w4Visible: frame.w4Visible,
+        w4Grid: "128-ns",
+        w4Time: frame.w4Time,
+        witnessVisible: frame.witnessVisible,
+        witnessTime: frame.witnessTime,
+        sequencePlaying: nextT < DOCUMENTARY_SEQUENCE_DURATION_SEC,
       });
       orbit.yaw = springAngle(orbit.yaw, frame.cameraYaw);
       orbit.pitch += (Math.max(-0.85, Math.min(1.2, frame.cameraPitch)) - orbit.pitch) * spring;

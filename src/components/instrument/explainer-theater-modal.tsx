@@ -11,6 +11,14 @@ export interface ExplainerVideoItem {
 
 export const INTERFRACTAL_VIDEOS: readonly ExplainerVideoItem[] = [
   {
+    id: "live-instrument-doc",
+    label: "Live 3D Instrument Doc",
+    duration: "3:48",
+    src: "/compass-views/interfractal-live-instrument-documentary.mp4",
+    summary:
+      "5-Act close-up documentary captured directly from the live 3D Interfractal instrument: Hollow Center (⋀⁴ = ∅), Too Loose → Too Tight → inside-out reversal, W4 128³ NS half-radius daughter shell, 144-seed +9.409° witness return, and the universal 4aW spectral floor.",
+  },
+  {
     id: "constitution-math",
     label: "Constitution × Math",
     duration: "9:37",

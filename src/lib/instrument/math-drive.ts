@@ -19,13 +19,17 @@ import {
   GRAVITY_SEQUENCE_DURATION_SEC,
   evaluateGravitySequence,
 } from "./gravity-sequence.ts";
+import {
+  DOCUMENTARY_SEQUENCE_DURATION_SEC,
+  evaluateDocumentarySequence,
+} from "./documentary-sequence.ts";
 import { orbit } from "./orbit.ts";
 import { W4_MAX_TIME, type W4GridId } from "./w4-quiet-packing.ts";
 import { getWitnessCutoff, type WitnessCutoffId } from "./witness-return.ts";
 import type { MeetLatticeRegime } from "./meet-lattice.ts";
 import type { AtlasLensId } from "./unified-atlas.ts";
 
-export type SequenceMode = "constitution" | "pentarchy" | "gravity" | "dragon";
+export type SequenceMode = "constitution" | "pentarchy" | "gravity" | "documentary" | "dragon";
 
 interface MathDriveState {
   enabled: boolean;
@@ -239,6 +243,34 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
         chordThreshold: f.chordThreshold,
         holonomyLoopActive: false,
       });
+    } else if (mode === "documentary") {
+      const f = evaluateDocumentarySequence(0, get().witnessCutoff);
+      orbit.yaw = f.cameraYaw;
+      orbit.pitch = Math.max(-0.85, Math.min(1.2, f.cameraPitch));
+      orbit.radius = f.cameraRadius;
+      set({
+        sequenceMode: "documentary",
+        sequencePlaying: false,
+        userGrabbingCamera: false,
+        sequenceTimeSec: 0,
+        dragonVisible: f.dragonVisible,
+        latticeVisible: f.latticeVisible,
+        w4Visible: f.w4Visible,
+        w4Grid: "128-ns",
+        w4Time: f.w4Time,
+        w4Playing: false,
+        witnessVisible: f.witnessVisible,
+        witnessTime: f.witnessTime,
+        witnessPlaying: false,
+        latticeRegime: f.latticeRegime,
+        latticeCoherenceRatio: f.latticeCoherenceRatio,
+        theta: f.theta,
+        phi: f.phi,
+        gamma: f.gamma,
+        gripBeta: f.gripBeta,
+        chordThreshold: f.chordThreshold,
+        holonomyLoopActive: false,
+      });
     } else {
       const f = evaluateDragonSequence(0);
       set({
@@ -265,7 +297,9 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
             ? PENTARCHY_SEQUENCE_DURATION_SEC
             : s.sequenceMode === "gravity"
               ? GRAVITY_SEQUENCE_DURATION_SEC
-              : DRAGON_SEQUENCE_DURATION_SEC;
+              : s.sequenceMode === "documentary"
+                ? DOCUMENTARY_SEQUENCE_DURATION_SEC
+                : DRAGON_SEQUENCE_DURATION_SEC;
       const next = !s.sequencePlaying;
       const restart = next && s.sequenceTimeSec >= dur - 0.1;
       return {
@@ -337,6 +371,32 @@ export const useMathDrive = create<MathDriveState>((set, get) => ({
         witnessVisible: frame.showWitnessRig,
         witnessTime: frame.witnessTime,
         latticeVisible: true,
+        holonomyLoopActive: false,
+      });
+    } else if (mode === "documentary") {
+      const clamped = Math.max(0, Math.min(DOCUMENTARY_SEQUENCE_DURATION_SEC, tSec));
+      const frame = evaluateDocumentarySequence(clamped, get().witnessCutoff);
+      orbit.yaw = frame.cameraYaw;
+      orbit.pitch = Math.max(-0.85, Math.min(1.2, frame.cameraPitch));
+      orbit.radius = frame.cameraRadius;
+      set({
+        sequenceTimeSec: clamped,
+        theta: frame.theta,
+        phi: frame.phi,
+        gamma: frame.gamma,
+        gripBeta: frame.gripBeta,
+        chordThreshold: frame.chordThreshold,
+        dragonVisible: frame.dragonVisible,
+        latticeVisible: frame.latticeVisible,
+        latticeRegime: frame.latticeRegime,
+        latticeCoherenceRatio: frame.latticeCoherenceRatio,
+        w4Visible: frame.w4Visible,
+        w4Grid: "128-ns",
+        w4Time: frame.w4Time,
+        w4Playing: false,
+        witnessVisible: frame.witnessVisible,
+        witnessTime: frame.witnessTime,
+        witnessPlaying: false,
         holonomyLoopActive: false,
       });
     } else {

@@ -170,6 +170,25 @@ test("100% single-bit tamper suite: flipping 1 bit in ANY vault field fails loud
   };
   const auditRes = await verifyAuditChain(badSigVault);
   assert.equal(auditRes.valid, false);
+
+  // Flipping 1 bit in the ML-DSA-65 signature must also fail verifyAuditChain
+  const badMldsaVault: HollowCenterVault = {
+    ...vault,
+    auditChain: [
+      {
+        ...vault.auditChain[0]!,
+        signatures: [
+          {
+            ...vault.auditChain[0]!.signatures[0]!,
+            mldsa65Signature: flipBitBase64(vault.auditChain[0]!.signatures[0]!.mldsa65Signature, 42),
+          },
+          ...vault.auditChain[0]!.signatures.slice(1),
+        ],
+      },
+    ],
+  };
+  const mldsaAuditRes = await verifyAuditChain(badMldsaVault);
+  assert.equal(mldsaAuditRes.valid, false);
 });
 
 test("Binary & edge-case payloads: 0B empty, 1B, and 256KB random binary decrypt bit-exact", async () => {

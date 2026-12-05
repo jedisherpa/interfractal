@@ -901,9 +901,19 @@ function PasswordVaultPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="font-mono text-[0.65rem] text-[#6f87a3]">
-                Primitives: ML-KEM-768 (FIPS 203) + X25519 + AES-256-GCM + Ed25519 + GF(2⁸) Shamir
-                + PBKDF2-SHA512 (600k)
+              <div className="space-y-1 font-mono text-[0.65rem] text-[#6f87a3]">
+                <div>
+                  Key establishment: ML-KEM-768 + X25519 (hybrid PQ) · Payload: AES-256-GCM ·
+                  Keyfiles: PBKDF2-SHA512 (600k)
+                </div>
+                <div>
+                  Audit signatures: ML-DSA-65 + Ed25519 (hybrid PQ) · Threshold: 3-of-4 GF(2⁸)
+                  Shamir
+                </div>
+                <div className="text-[#8ba0b8]">
+                  Boundary: Standardized primitives alone do not prove whole-system quantum
+                  resistance or implementation correctness; this is an un-audited prototype.
+                </div>
               </div>
             </div>
 

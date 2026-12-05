@@ -1,4 +1,5 @@
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import {
   combineShares,
@@ -9,16 +10,17 @@ import {
 } from "./gf256-shamir.ts";
 
 /**
- * Hollow Center Post-Quantum Vault (hollow-center-v1)
+ * Hollow Center Threshold Vault Prototype (hollow-center-v1)
  *
- * Uses audited primitives exclusively:
- *   - Hybrid Post-Quantum KEM: X25519 + NIST FIPS 203 ML-KEM-768
+ * Uses standardized primitives:
+ *   - Hybrid PQ Key Establishment: X25519 + NIST FIPS 203 ML-KEM-768
+ *   - Hybrid PQ Audit Signatures: Ed25519 + NIST FIPS 204 ML-DSA-65
  *   - Authenticated Encryption: Web Crypto AES-256-GCM
  *   - Key Derivation & Hashing: Web Crypto HKDF-SHA256 & SHA-256
- *   - Signatures: Ed25519
- *   - Threshold Splitting & Proactive Refresh: Exact Shamir over GF(2^8)
+ *   - Threshold Splitting & Zero-Dealer Refresh: Exact Shamir over GF(2^8)
  *
- * Works identically in modern browsers and Node 22+ CLI.
+ * NOTE: Using post-quantum primitives does not by itself prove whole-system
+ * quantum resistance or implementation correctness; this is an un-audited prototype.
  */
 
 export const VAULT_VERSION = "hollow-center-v1" as const;
@@ -30,6 +32,7 @@ export interface ChartPublicKey {
   readonly x25519PublicKey: string; // base64 (32B)
   readonly mlkem768PublicKey: string; // base64 (1184B)
   readonly ed25519PublicKey: string; // base64 (32B)
+  readonly mldsa65PublicKey: string; // base64 (1952B)
 }
 
 export interface ChartKeypair {
@@ -37,6 +40,7 @@ export interface ChartKeypair {
   readonly x25519SecretKey: string; // base64 (32B)
   readonly mlkem768SecretKey: string; // base64 (2400B)
   readonly ed25519SecretKey: string; // base64 (32B)
+  readonly mldsa65SecretKey: string; // base64 (4032B)
 }
 
 export interface VaultPolicy {
@@ -59,8 +63,10 @@ export interface WrappedChartSlot {
 
 export interface AuditChainSignature {
   readonly chartId: number;
-  readonly ed25519PublicKey: string;
-  readonly signature: string; // base64 (64B)
+  readonly ed25519PublicKey: string; // base64 (32B)
+  readonly signature: string; // base64 Ed25519 (64B)
+  readonly mldsa65PublicKey: string; // base64 (1952B)
+  readonly mldsa65Signature: string; // base64 ML-DSA-65 (3309B)
 }
 
 export interface AuditChainEntry {
@@ -247,7 +253,7 @@ function makeUuid(): string {
   return toHex(randomBytes(16));
 }
 
-// ---------- Key Generation (Hybrid X25519 + ML-KEM-768 + Ed25519) ----------
+// ---------- Key Generation (Hybrid X25519 + ML-KEM-768 + Ed25519 + ML-DSA-65) ----------
 
 export async function generateChartKeypair(
   chartId: number,
@@ -256,9 +262,10 @@ export async function generateChartKeypair(
   const xKeys = x25519.keygen();
   const pqKeys = ml_kem768.keygen();
   const edKeys = ed25519.keygen();
+  const dsaKeys = ml_dsa65.keygen();
 
   const fp = await sha256Hex(
-    concatBytes(xKeys.publicKey, pqKeys.publicKey, edKeys.publicKey),
+    concatBytes(xKeys.publicKey, pqKeys.publicKey, edKeys.publicKey, dsaKeys.publicKey),
   );
 
   return {
@@ -269,10 +276,12 @@ export async function generateChartKeypair(
       x25519PublicKey: toBase64(xKeys.publicKey),
       mlkem768PublicKey: toBase64(pqKeys.publicKey),
       ed25519PublicKey: toBase64(edKeys.publicKey),
+      mldsa65PublicKey: toBase64(dsaKeys.publicKey),
     },
     x25519SecretKey: toBase64(xKeys.secretKey),
     mlkem768SecretKey: toBase64(pqKeys.secretKey),
     ed25519SecretKey: toBase64(edKeys.secretKey),
+    mldsa65SecretKey: toBase64(dsaKeys.secretKey),
   };
 }
 
@@ -446,14 +455,22 @@ async function appendAuditEntry(
   const msgBytes = te.encode(entryHash);
 
   const signatures: AuditChainSignature[] = signers.map((kp) => {
-    const sk = fromBase64(kp.ed25519SecretKey);
-    const sig = ed25519.sign(msgBytes, sk);
-    sk.fill(0);
-    return {
-      chartId: kp.public.chartId,
-      ed25519PublicKey: kp.public.ed25519PublicKey,
-      signature: toBase64(sig),
-    };
+    const edSk = fromBase64(kp.ed25519SecretKey);
+    const dsaSk = fromBase64(kp.mldsa65SecretKey);
+    try {
+      const edSig = ed25519.sign(msgBytes, edSk);
+      const dsaSig = ml_dsa65.sign(msgBytes, dsaSk);
+      return {
+        chartId: kp.public.chartId,
+        ed25519PublicKey: kp.public.ed25519PublicKey,
+        signature: toBase64(edSig),
+        mldsa65PublicKey: kp.public.mldsa65PublicKey,
+        mldsa65Signature: toBase64(dsaSig),
+      };
+    } finally {
+      edSk.fill(0);
+      dsaSk.fill(0);
+    }
   });
 
   return {
@@ -512,16 +529,35 @@ export async function verifyAuditChain(
         return { valid: false, checkedTransitions: i, error: `Duplicate signer Chart ${s.chartId}` };
       }
       seenSigners.add(s.chartId);
-      const ok = ed25519.verify(
+      const edOk = ed25519.verify(
         fromBase64(s.signature),
         msgBytes,
         fromBase64(s.ed25519PublicKey),
       );
-      if (!ok) {
+      if (!edOk) {
         return {
           valid: false,
           checkedTransitions: i,
           error: `Invalid Ed25519 signature from Chart ${s.chartId} at index ${i}`,
+        };
+      }
+      if (!s.mldsa65PublicKey || !s.mldsa65Signature) {
+        return {
+          valid: false,
+          checkedTransitions: i,
+          error: `Missing ML-DSA-65 signature from Chart ${s.chartId} at index ${i}`,
+        };
+      }
+      const dsaOk = ml_dsa65.verify(
+        fromBase64(s.mldsa65Signature),
+        msgBytes,
+        fromBase64(s.mldsa65PublicKey),
+      );
+      if (!dsaOk) {
+        return {
+          valid: false,
+          checkedTransitions: i,
+          error: `Invalid ML-DSA-65 signature from Chart ${s.chartId} at index ${i}`,
         };
       }
     }
@@ -800,6 +836,7 @@ export async function encryptChartKeypair(
       x25519SecretKey: keypair.x25519SecretKey,
       mlkem768SecretKey: keypair.mlkem768SecretKey,
       ed25519SecretKey: keypair.ed25519SecretKey,
+      mldsa65SecretKey: keypair.mldsa65SecretKey,
     }),
   );
   try {
@@ -837,12 +874,14 @@ export async function decryptChartKeypair(
       x25519SecretKey: string;
       mlkem768SecretKey: string;
       ed25519SecretKey: string;
+      mldsa65SecretKey: string;
     };
     return {
       public: encrypted.public,
       x25519SecretKey: parsed.x25519SecretKey,
       mlkem768SecretKey: parsed.mlkem768SecretKey,
       ed25519SecretKey: parsed.ed25519SecretKey,
+      mldsa65SecretKey: parsed.mldsa65SecretKey,
     };
   } finally {
     pt.fill(0);

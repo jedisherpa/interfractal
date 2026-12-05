@@ -67,8 +67,9 @@ async function loadKeypair(p, passphrase) {
 
 function printHelp() {
   console.log(`
-Hollow Center Post-Quantum Vault CLI (hollow-center-v1)
-Primitives: ML-KEM-768 (FIPS 203) + X25519 + AES-256-GCM + Ed25519 + GF(2^8) Shamir
+Hollow Center Threshold Vault CLI Prototype (hollow-center-v1)
+Key establishment: ML-KEM-768 + X25519 (hybrid PQ) | Audit signatures: ML-DSA-65 + Ed25519 (hybrid PQ)
+Payload: AES-256-GCM | Threshold: GF(2^8) Shamir | Note: un-audited prototype
 
 Usage:
   node scripts/hollow-vault-cli.mjs demo
@@ -81,10 +82,10 @@ Usage:
 }
 
 async function runDemo() {
-  console.log("╔══════════════════════════════════════════════════════════════════╗");
-  console.log("║  HOLLOW CENTER POST-QUANTUM VAULT · LIVE CLI DEMO (v1)          ║");
-  console.log("║  ML-KEM-768 + X25519 + AES-256-GCM + Ed25519 + GF(2^8) Shamir   ║");
-  console.log("╚══════════════════════════════════════════════════════════════════╝\n");
+  console.log("╔════════════════════════════════════════════════════════════════════════╗");
+  console.log("║  HOLLOW CENTER THRESHOLD VAULT · LIVE CLI DEMO (v1 prototype)         ║");
+  console.log("║  KEM: ML-KEM-768+X25519 | Sigs: ML-DSA-65+Ed25519 | AES-256-GCM       ║");
+  console.log("╚════════════════════════════════════════════════════════════════════════╝\n");
 
   console.log("1. Generating 4 independent Hybrid PQ Chart keypairs...");
   const kps = await Promise.all(

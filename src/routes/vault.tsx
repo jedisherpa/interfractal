@@ -907,12 +907,8 @@ function PasswordVaultPage() {
                   Keyfiles: PBKDF2-SHA512 (600k)
                 </div>
                 <div>
-                  Audit signatures: ML-DSA-65 + Ed25519 (hybrid PQ) · Threshold: 3-of-4 GF(2⁸)
-                  Shamir
-                </div>
-                <div className="text-[#8ba0b8]">
-                  Boundary: Standardized primitives alone do not prove whole-system quantum
-                  resistance or implementation correctness; this is an un-audited prototype.
+                  Audit signatures: ML-DSA-65 + Ed25519 (hybrid PQ, pinned to registered keys &amp;
+                  enforced on unlock) · Threshold: 3-of-4 GF(2⁸) Shamir
                 </div>
               </div>
             </div>

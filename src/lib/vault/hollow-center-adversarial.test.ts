@@ -189,6 +189,29 @@ test("100% single-bit tamper suite: flipping 1 bit in ANY vault field fails loud
   };
   const mldsaAuditRes = await verifyAuditChain(badMldsaVault);
   assert.equal(mldsaAuditRes.valid, false);
+  await assert.rejects(() => unsealVault(badMldsaVault, trio), /Audit chain verification failed/);
+
+  // Rogue signer substitution: replacing Chart 1's signature with a fresh attacker keypair must fail pinning
+  const rogueKp = await generateChartKeypair(1, "Rogue");
+  const rogueVault: HollowCenterVault = {
+    ...vault,
+    auditChain: [
+      {
+        ...vault.auditChain[0]!,
+        signatures: [
+          {
+            ...vault.auditChain[0]!.signatures[0]!,
+            ed25519PublicKey: rogueKp.public.ed25519PublicKey,
+            mldsa65PublicKey: rogueKp.public.mldsa65PublicKey,
+          },
+          ...vault.auditChain[0]!.signatures.slice(1),
+        ],
+      },
+    ],
+  };
+  const rogueRes = await verifyAuditChain(rogueVault);
+  assert.equal(rogueRes.valid, false);
+  assert.match(rogueRes.error ?? "", /Rogue signing key substitution/);
 });
 
 test("Binary & edge-case payloads: 0B empty, 1B, and 256KB random binary decrypt bit-exact", async () => {

@@ -53,6 +53,8 @@ export interface WrappedChartSlot {
   readonly chartId: number;
   readonly label: string;
   readonly recipientFp: string;
+  readonly ed25519PublicKey: string; // pinned signer key (base64, 32B)
+  readonly mldsa65PublicKey: string; // pinned PQ signer key (base64, 1952B)
   readonly epoch: number;
   readonly x25519EphemeralPk: string; // base64 (32B)
   readonly mlkem768Ct: string; // base64 (1088B)
@@ -352,6 +354,8 @@ async function wrapShareForChart(
     chartId: chart.chartId,
     label: chart.label,
     recipientFp: chart.fingerprint,
+    ed25519PublicKey: chart.ed25519PublicKey,
+    mldsa65PublicKey: chart.mldsa65PublicKey,
     epoch,
     x25519EphemeralPk: toBase64(eph.publicKey),
     mlkem768Ct: toBase64(pqCt),
@@ -529,10 +533,28 @@ export async function verifyAuditChain(
         return { valid: false, checkedTransitions: i, error: `Duplicate signer Chart ${s.chartId}` };
       }
       seenSigners.add(s.chartId);
+      const registered = vault.charts.find((c) => c.chartId === s.chartId);
+      if (!registered) {
+        return {
+          valid: false,
+          checkedTransitions: i,
+          error: `Unregistered signer Chart ${s.chartId} at index ${i}`,
+        };
+      }
+      if (
+        s.ed25519PublicKey !== registered.ed25519PublicKey ||
+        s.mldsa65PublicKey !== registered.mldsa65PublicKey
+      ) {
+        return {
+          valid: false,
+          checkedTransitions: i,
+          error: `Rogue signing key substitution detected for Chart ${s.chartId} at index ${i}`,
+        };
+      }
       const edOk = ed25519.verify(
         fromBase64(s.signature),
         msgBytes,
-        fromBase64(s.ed25519PublicKey),
+        fromBase64(registered.ed25519PublicKey),
       );
       if (!edOk) {
         return {
@@ -551,7 +573,7 @@ export async function verifyAuditChain(
       const dsaOk = ml_dsa65.verify(
         fromBase64(s.mldsa65Signature),
         msgBytes,
-        fromBase64(s.mldsa65PublicKey),
+        fromBase64(registered.mldsa65PublicKey),
       );
       if (!dsaOk) {
         return {
@@ -568,6 +590,20 @@ export async function verifyAuditChain(
 }
 
 // ---------- Public Vault Operations: Seal, Unseal, Proactive Refresh ----------
+
+async function computePayloadAadHash(
+  version: string,
+  vaultId: string,
+  thresholdK: number,
+  totalN: number,
+  chartSigners: readonly { chartId: number; recipientFp: string; ed25519PublicKey: string; mldsa65PublicKey: string }[],
+): Promise<string> {
+  const canonicalCharts = [...chartSigners]
+    .sort((a, b) => a.chartId - b.chartId)
+    .map((c) => `${c.chartId}:${c.recipientFp}:${c.ed25519PublicKey}:${c.mldsa65PublicKey}`)
+    .join("|");
+  return sha256Hex(`${version}|${vaultId}|k=${thresholdK}|n=${totalN}|${canonicalCharts}`);
+}
 
 export async function sealVault(
   plaintext: string | Uint8Array,
@@ -588,8 +624,17 @@ export async function sealVault(
   const epoch = 1;
   const policy: VaultPolicy = { thresholdK, totalN, epoch };
 
-  const payloadAadHash = await sha256Hex(
-    `${VAULT_VERSION}|${vaultId}|k=${thresholdK}|n=${totalN}`,
+  const payloadAadHash = await computePayloadAadHash(
+    VAULT_VERSION,
+    vaultId,
+    thresholdK,
+    totalN,
+    charts.map((c) => ({
+      chartId: c.chartId,
+      recipientFp: c.fingerprint,
+      ed25519PublicKey: c.ed25519PublicKey,
+      mldsa65PublicKey: c.mldsa65PublicKey,
+    })),
   );
   const epochAadHash = await sha256Hex(`${payloadAadHash}|epoch=${epoch}`);
 
@@ -637,7 +682,7 @@ export async function sealVault(
       auditChain,
     };
   } finally {
-    // Immediate memory zeroization of DEK and raw Shamir shares
+    // Best-effort memory clearing of DEK and raw Shamir shares
     dek.fill(0);
     for (const s of shares) s.y.fill(0);
   }
@@ -656,12 +701,30 @@ export async function unsealVault(
     );
   }
 
-  // Re-verify immutable payload AAD hash against policy
-  const expectedPayloadAad = await sha256Hex(
-    `${vault.version}|${vault.vaultId}|k=${vault.policy.thresholdK}|n=${vault.policy.totalN}`,
+  // Re-verify immutable payload AAD hash (binding policy + registered Chart signer keys)
+  const expectedPayloadAad = await computePayloadAadHash(
+    vault.version,
+    vault.vaultId,
+    vault.policy.thresholdK,
+    vault.policy.totalN,
+    vault.charts,
   );
   if (expectedPayloadAad !== vault.payloadAadHash) {
     throw new Error("Vault policy/AAD tamper detected before decryption.");
+  }
+
+  // Re-verify epoch AAD hash against current epoch
+  const expectedEpochAad = await sha256Hex(`${vault.payloadAadHash}|epoch=${vault.policy.epoch}`);
+  if (expectedEpochAad !== vault.epochAadHash) {
+    throw new Error("Vault epoch AAD tamper detected before decryption.");
+  }
+
+  // Automatically verify pinned hybrid ML-DSA-65 + Ed25519 audit chain when present
+  if (vault.auditChain.length > 0) {
+    const audit = await verifyAuditChain(vault);
+    if (!audit.valid) {
+      throw new Error(`Audit chain verification failed before decryption: ${audit.error}`);
+    }
   }
 
   const shares: ShamirShare[] = [];

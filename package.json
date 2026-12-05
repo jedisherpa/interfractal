@@ -21,9 +21,16 @@
     "format": "prettier --write .",
     "build:check": "node scripts/with-app-env.mjs vite build",
     "test:math": "node --experimental-strip-types --test src/lib/math/*.test.ts src/components/math/scene-geometry.test.ts",
-    "vault": "node scripts/hollow-vault-cli.mjs"
+    "vault": "node scripts/hollow-vault-cli.mjs",
+    "vault:build": "vite build --config vite.vault.config.ts",
+    "mobile:sync": "npm run vault:build && npx cap sync",
+    "mobile:ios": "npm run mobile:sync && npx cap open ios",
+    "mobile:android": "npm run mobile:sync && npx cap open android",
+    "desktop:dev": "npx tauri dev",
+    "desktop:build": "npx tauri build"
   },
   "dependencies": {
+    "@capacitor/core": "^8.6.3",
     "@electric-sql/pglite": "^0.5.4",
     "@hookform/resolvers": "^5.7.0",
     "@noble/curves": "^2.4.0",
@@ -83,7 +90,9 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^9.20.0",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.16.5",
     "@types/pg": "^8.11.10",
     "@types/react": "^19.2.0",

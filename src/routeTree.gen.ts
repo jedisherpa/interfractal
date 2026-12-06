@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DragonRouteImport } from './routes/dragon'
 import { Route as EnvironmentRouteImport } from './routes/environment'
 import { Route as MathRouteImport } from './routes/math'
-import { Route as PincushionRouteImport } from './routes/pincushion'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as VaultRouteImport } from './routes/vault'
 
@@ -37,11 +36,6 @@ const MathRoute = MathRouteImport.update({
   path: '/math',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PincushionRoute = PincushionRouteImport.update({
-  id: '/pincushion',
-  path: '/pincushion',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResearchRoute = ResearchRouteImport.update({
   id: '/research',
   path: '/research',
@@ -58,7 +52,6 @@ export interface FileRoutesByFullPath {
   '/dragon': typeof DragonRoute
   '/environment': typeof EnvironmentRoute
   '/math': typeof MathRoute
-  '/pincushion': typeof PincushionRoute
   '/research': typeof ResearchRoute
   '/vault': typeof VaultRoute
 }
@@ -67,7 +60,6 @@ export interface FileRoutesByTo {
   '/dragon': typeof DragonRoute
   '/environment': typeof EnvironmentRoute
   '/math': typeof MathRoute
-  '/pincushion': typeof PincushionRoute
   '/research': typeof ResearchRoute
   '/vault': typeof VaultRoute
 }
@@ -77,36 +69,20 @@ export interface FileRoutesById {
   '/dragon': typeof DragonRoute
   '/environment': typeof EnvironmentRoute
   '/math': typeof MathRoute
-  '/pincushion': typeof PincushionRoute
   '/research': typeof ResearchRoute
   '/vault': typeof VaultRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/dragon'
-    | '/environment'
-    | '/math'
-    | '/pincushion'
-    | '/research'
-    | '/vault'
+  fullPaths: '/' | '/dragon' | '/environment' | '/math' | '/research' | '/vault'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/dragon'
-    | '/environment'
-    | '/math'
-    | '/pincushion'
-    | '/research'
-    | '/vault'
+  to: '/' | '/dragon' | '/environment' | '/math' | '/research' | '/vault'
   id:
     | '__root__'
     | '/'
     | '/dragon'
     | '/environment'
     | '/math'
-    | '/pincushion'
     | '/research'
     | '/vault'
   fileRoutesById: FileRoutesById
@@ -116,7 +92,6 @@ export interface RootRouteChildren {
   DragonRoute: typeof DragonRoute
   EnvironmentRoute: typeof EnvironmentRoute
   MathRoute: typeof MathRoute
-  PincushionRoute: typeof PincushionRoute
   ResearchRoute: typeof ResearchRoute
   VaultRoute: typeof VaultRoute
 }
@@ -151,13 +126,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MathRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pincushion': {
-      id: '/pincushion'
-      path: '/pincushion'
-      fullPath: '/pincushion'
-      preLoaderRoute: typeof PincushionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/research': {
       id: '/research'
       path: '/research'
@@ -180,7 +148,6 @@ const rootRouteChildren: RootRouteChildren = {
   DragonRoute: DragonRoute,
   EnvironmentRoute: EnvironmentRoute,
   MathRoute: MathRoute,
-  PincushionRoute: PincushionRoute,
   ResearchRoute: ResearchRoute,
   VaultRoute: VaultRoute,
 }

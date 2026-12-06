@@ -22,6 +22,7 @@
     "build:check": "node scripts/with-app-env.mjs vite build",
     "test:math": "node --experimental-strip-types --test src/lib/math/*.test.ts src/components/math/scene-geometry.test.ts",
     "vault": "node scripts/hollow-vault-cli.mjs",
+    "pincushion:ingest": "node scripts/pincushion-ingest-cli.mjs",
     "vault:build": "vite build --config vite.vault.config.ts",
     "mobile:sync": "npm run vault:build && npx cap sync",
     "mobile:ios": "npm run mobile:sync && npx cap open ios",

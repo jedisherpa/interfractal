@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MathApp } from "../components/math/math-app.tsx";
+import { InterfractalGateway } from "@/components/home/interfractal-gateway";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Interfractal · Mathematical instrument" },
+      { title: "Interfractal · Nothing single can hold the whole" },
       {
         name: "description",
         content:
-          "Explore five-dimensional shell geometry, constrained selection, and near-axis flow diagnostics in coordinated 3D views.",
+          "Interfractal shows — in geometry, fluid physics, and post-quantum cryptography — why durable systems keep an empty, uncapturable center where partial views hold each other in balance.",
       },
     ],
   }),
-  component: MathApp,
+  component: InterfractalGateway,
 });

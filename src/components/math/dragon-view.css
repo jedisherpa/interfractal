@@ -337,6 +337,63 @@
   flex-shrink: 0;
   margin-top: 1px;
 }
+.dragon-why-card {
+  margin-top: 22px;
+  padding: 15px 16px;
+  border: 1px solid #234150;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #0f202c 0%, #0b1620 100%);
+}
+.dragon-why-card h2 {
+  margin: 0 0 8px;
+  color: #e6f4f7;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.dragon-why-card p {
+  margin: 0 0 14px;
+  color: #a9c2cf;
+  font-size: 12.5px;
+  line-height: 1.62;
+}
+.dragon-bridge-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dragon-bridge-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #2b4554;
+  border-radius: 5px;
+  background: #10202b;
+  color: #c5e8ec;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.dragon-bridge-link:hover {
+  background: #17303f;
+  border-color: #4f8e9b;
+  color: #f0fbfc;
+}
+.dragon-bridge-link-primary {
+  background: #143640;
+  border-color: #3d7d8a;
+  color: #ccf6f7;
+}
+.dragon-bridge-link-primary:hover {
+  background: #1a4754;
+  border-color: #6bc4cc;
+}
 .dragon-source-note {
   border-top: 1px solid var(--m-line);
   padding-top: 16px;

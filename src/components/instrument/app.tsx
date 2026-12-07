@@ -24,23 +24,25 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
   const routeSearch = search ?? parseFunnelSearch(typeof window !== "undefined" ? window.location.search : "");
   const funnel = isFunnelArrival(routeSearch);
   const chamber = isFunnelChamberCell(routeSearch);
-  const warmup = isWarmup(routeSearch);
-  const [woken, setWoken] = useState(!warmup);
+  const warmup = isWarmup(routeSearch) || routeSearch.warmup === (true as unknown as string);
+  const funnelWarmup = funnel && warmup;
+  const [woken, setWoken] = useState(!funnelWarmup);
   const storePhase = useInstrument((s) => s.phase);
   const webglFailed = useInstrument((s) => s.webglFailed);
   const mathEnabled = useMathDrive((s) => s.enabled);
   const closeReadySent = useRef(false);
 
   const landNow = funnel && woken;
-  const phase = landNow && (storePhase === "pulse" || storePhase === "gate") ? "room" : storePhase;
-  const holdRenderer = warmup && !woken;
+  const holdRenderer = funnelWarmup && !woken;
+  const skipPrologue = landNow || (!funnel && !warmup);
+  const phase = skipPrologue && (storePhase === "pulse" || storePhase === "gate") ? "room" : storePhase;
 
   useEffect(() => {
     installQaHooks();
   }, []);
 
   useEffect(() => {
-    if (!warmup) return;
+    if (!funnelWarmup) return;
     postFunnelEvent("stage-warming");
     let alive = true;
     void import("@/components/instrument/room-scene")
@@ -58,15 +60,15 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
       alive = false;
       window.removeEventListener("message", onMessage);
     };
-  }, [warmup]);
+  }, [funnelWarmup]);
 
   useEffect(() => {
-    if (!landNow) return;
+    if (!skipPrologue) return;
     const instrument = useInstrument.getState();
     if (instrument.phase === "pulse" || instrument.phase === "gate" || instrument.phase === "intro") {
       instrument.skipIntro();
     }
-  }, [landNow]);
+  }, [skipPrologue]);
 
   useEffect(() => {
     if (!landNow) return;
@@ -146,7 +148,7 @@ export function InstrumentApp({ search }: { search?: FunnelSearch } = {}) {
     };
   }, []);
 
-  const showFirstPage = !holdRenderer && !landNow && (phase === "pulse" || phase === "gate");
+  const showFirstPage = !holdRenderer && !skipPrologue && (phase === "pulse" || phase === "gate");
   const inRoom = !holdRenderer && phase !== "pulse" && phase !== "gate";
   const showModernWorkstation = inRoom && phase !== "intro" && !webglFailed && mathEnabled;
 

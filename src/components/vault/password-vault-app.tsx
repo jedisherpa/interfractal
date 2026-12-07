@@ -142,6 +142,14 @@ export function PasswordVaultApp({
   const [rawNote, setRawNote] = useState("");
   const [rawUnlocked, setRawUnlocked] = useState<string | null>(null);
 
+  // Interactive Hollow Center Rule mini-simulator (independent of real vault key selection)
+  const [simKeys, setSimKeys] = useState<number[]>([1, 2]);
+  const toggleSimKey = (id: number) => {
+    setSimKeys((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id].sort((a, b) => a - b),
+    );
+  };
+
   const vaultFileRef = useRef<HTMLInputElement>(null);
   const keyFileRef = useRef<HTMLInputElement>(null);
 
@@ -1166,6 +1174,75 @@ export function PasswordVaultApp({
             </div>
           </section>
         )}
+
+        {/* Interactive 2-of-4 vs 3-of-4 Hollow Center Rule Mini-Simulator */}
+        <section
+          aria-label="Try the Hollow Center Rule (2-of-4 vs 3-of-4)"
+          className="rounded-xl border border-[#192638] bg-[#08101c] px-4 py-3.5"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                <KeyRound size={14} className="shrink-0 text-[#f2c66d]" />
+                <span>Try the Hollow Center Rule (2-of-4 vs 3-of-4)</span>
+              </div>
+              <p className="mt-0.5 text-[0.72rem] text-[#7c92ab]">
+                Toggle recovery keys to test a 2-key heist versus a 3-key quorum.
+              </p>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 sm:flex sm:shrink-0">
+              {[1, 2, 3, 4].map((id) => {
+                const active = simKeys.includes(id);
+                const reached = simKeys.length >= 3;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleSimKey(id)}
+                    className={`h-8 rounded-lg border px-2.5 text-[0.72rem] font-medium transition ${
+                      active
+                        ? reached
+                          ? "border-[#2dd4bf]/70 bg-[#0b2c30] text-[#99f6e4] shadow-[0_0_12px_rgba(45,212,191,0.18)]"
+                          : "border-[#f87171]/60 bg-[#2a1016] text-[#fecaca]"
+                        : "border-[#1d2e45] bg-[#060c16] text-[#6f87a3] hover:border-[#324a68] hover:text-[#cbd5e1]"
+                    }`}
+                  >
+                    Key {id}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mt-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+              simKeys.length >= 3
+                ? "border-[#2dd4bf]/50 bg-gradient-to-r from-[#082428] via-[#0c2627] to-[#231b0a] text-[#99f6e4]"
+                : "border-[#f87171]/45 bg-[#220c11] text-[#fca5a5]"
+            }`}
+          >
+            {simKeys.length >= 3 ? (
+              <>
+                <Unlock size={14} className="shrink-0 text-[#f2c66d]" />
+                <span>
+                  <strong className="font-semibold text-[#fde68a]">Quorum Reached</strong> ·{" "}
+                  {simKeys.length}/4 unlocks without any master key
+                </span>
+              </>
+            ) : (
+              <>
+                <Lock size={14} className="shrink-0 text-[#f87171]" />
+                <span>
+                  <strong className="font-semibold text-[#fecaca]">Locked</strong> ·{" "}
+                  {simKeys.length}/4 reveals zero bits (Hollow Center holds)
+                </span>
+              </>
+            )}
+          </div>
+        </section>
 
         {/* Collapsed-by-Default Recovery Keys & Security Details Drawer */}
         <details

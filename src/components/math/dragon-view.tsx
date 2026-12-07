@@ -358,6 +358,23 @@ export function DragonView() {
               </p>
             </>
           )}
+          <section className="dragon-why-card" aria-label="Why a Dragon?">
+            <h2>Why a Dragon?</h2>
+            <p>
+              Every curve of the dragon traces the safe corridor between the inner sphere and the
+              five-dimensional outer shell, showing how complex motion stays bounded without
+              collapsing the hollow center. What looks mythical is a direct visual map of the same
+              shell geometry behind the Math Lab and our formal proofs.
+            </p>
+            <div className="dragon-bridge-links">
+              <a href="/math" className="dragon-bridge-link dragon-bridge-link-primary">
+                Open in Math Lab →
+              </a>
+              <a href="/research" className="dragon-bridge-link">
+                Read the Proofs →
+              </a>
+            </div>
+          </section>
           <div className="dragon-source-note">
             <p>
               An authored parametric dragon in a three-dimensional slice of the 5D shell. The

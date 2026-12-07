@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   ArrowDownToLine,
+  ArrowLeft,
   Check,
   ChevronRight,
   CircleDot,
@@ -158,6 +159,32 @@ const SCENARIOS = [
   },
 ] as const;
 
+const GLOSSARY_TITLES = {
+  ckn: "CKN (Caffarelli–Kohn–Nirenberg): the classic partial regularity framework bounding local energy and dissipation on balls B_R in 3D Navier–Stokes.",
+  pHarm:
+    "p_harm (Harmonic pressure gauge, Δp_harm = 0): an arbitrary harmonic function you can add to local pressure inside a ball without changing the local Poisson equation.",
+  module37:
+    "Module 37 (Theorem 102a): proves a 2:1 geometric asymmetry where polar compression resists blow-up twice as strongly (+24) as equatorial stretching assists it (−12).",
+  so3: "SO(3) (3D rotation group): quantities that are SO(3)-invariant stay identical no matter how you rotate the 3D coordinate axes.",
+} as const;
+
+const CLEAN_STAGE_CAPTIONS: Record<MathScenario, string> = {
+  "local-chart":
+    "Drag to orbit the 5D sphere slice and inner local ball B_R — adjust its radius or switch between 3D slice and 5D projection.",
+  celestial:
+    "Live 3D ephemeris of Earth, Moon, Sun, and planets with real-time tidal geometry and SO(3)-invariant aspect chords.",
+  shell:
+    "Explore a 3D cross-section of a 5D spherical shell while the full five-dimensional integral stays exact underneath.",
+  selection:
+    "Visualizing the 5D bathtub optimum: gold fills the highest-scoring samples first up to your mass budget.",
+  capacity:
+    "Geometric reference for the Module 31 capacity ceiling linking radial growth (p) and radius shrinkage (c_R).",
+  ring: "Schematic vortex ring exploring the fourth-power shedding threshold as circulation Reynolds number grows.",
+  wall: "Comparing relative wall-bleed onset and turnover scales across circulation and viscosity regimes.",
+  outflow:
+    "One-way radial outflow diagnostic: inward flow reads zero while outward push approaches the strict ceiling of 2.",
+};
+
 const fmt = (value: number | undefined, digits = 5) =>
   value === undefined
     ? "…"
@@ -283,14 +310,16 @@ function Metric({
   value,
   detail,
   accent,
+  title,
 }: {
   label: string;
   value: ReactNode;
   detail: string;
   accent?: boolean;
+  title?: string;
 }) {
   return (
-    <div className={`math-metric${accent ? " is-accent" : ""}`}>
+    <div className={`math-metric${accent ? " is-accent" : ""}`} title={title}>
       <span>{label}</span>
       <strong>{value}</strong>
       <small>{detail}</small>
@@ -333,6 +362,7 @@ const INTERACTION_KEYS = [
 ];
 
 export function MathApp() {
+  const [labMode, setLabMode] = useState(false);
   const [manualScenario, setScenario] = useState<MathScenario>("local-chart");
   const [manualLocalChart, setLocalChart] = useState<LocalChartParameters>({
     ...DEFAULT_LOCAL_CHART,
@@ -723,225 +753,308 @@ export function MathApp() {
 
   return (
     <main
-      className={`math-app${tour.open ? " math-app--guided" : ""}`}
+      className={`math-app${tour.open ? " math-app--guided" : ""}${!labMode ? " math-app--clean" : ""}`}
       data-testid="math-app"
+      data-lab-mode={labMode ? "true" : "false"}
       data-guide-focus={tour.open ? chapter.focus : undefined}
       data-guide-chapter={tour.open ? chapter.id : undefined}
     >
-      <header className="math-header">
-        <a href="/math" className="math-brand" aria-label="Interfractal mathematical instrument">
-          <span className="math-logo">
-            <Orbit size={25} strokeWidth={1.3} />
-          </span>
-          <span>
-            INTERFRACTAL<small>Mathematical instrument</small>
-          </span>
-        </a>
-        <div className="math-header-actions">
-          <ExplainerTheaterButton />
-          <button
-            className="math-tour-trigger"
-            onClick={tour.open && activeTour === "cosmic" ? tour.close : startCosmicTour}
-            aria-label={
-              tour.open && activeTour === "cosmic"
-                ? "End cosmic tour and restore my settings"
-                : "Start Attenborough-style cosmic and math tour"
-            }
-          >
-            {tour.open && activeTour === "cosmic" ? <X size={16} /> : <Orbit size={16} />}
-            <span>{tour.open && activeTour === "cosmic" ? "End cosmic tour" : "Cosmic tour"}</span>
-          </button>
-          <button
-            className="math-secondary"
-            onClick={tour.open && activeTour === "guide" ? tour.close : startTour}
-            aria-label={
-              tour.open && activeTour === "guide"
-                ? "End guided tour and restore my settings"
-                : "Start guided tour"
-            }
-          >
-            {tour.open && activeTour === "guide" ? <X size={16} /> : <Play size={16} />}
-            <span>{tour.open && activeTour === "guide" ? "End tour" : "Guide me"}</span>
-          </button>
-          {tour.open && (
-            <button
-              className="math-quiet math-tour-mobile-play"
-              onClick={toggleTourPlayback}
-              aria-label={tour.running ? "Pause guided tour" : "Play guided tour"}
-            >
-              {tour.running ? <Pause size={18} /> : <Play size={18} />}
-            </button>
-          )}
-          <button
-            className="math-quiet math-research-trigger"
-            aria-label="Research layer on the five-dimensional sphere"
-            aria-pressed={researchActive}
-            onClick={() => {
-              takeControl();
-              if (scenario !== "shell" && !isLocalChart) openSphereResearch();
-              else setResearch((current) => ({ ...current, enabled: !current.enabled }));
-            }}
-          >
-            <Waves size={16} />
-            <span>Research layer</span>
-          </button>
-          <button
-            className="math-quiet"
-            aria-label="Celestial space and harmonic comparison"
-            aria-pressed={scenario === "celestial"}
-            onClick={() => {
-              takeControl();
-              setScenario("celestial");
-            }}
-          >
-            <Orbit size={16} />
-            <span>Celestial</span>
-          </button>
-          <button className="math-quiet" aria-label="Sources" onClick={() => openSources()}>
-            <CircleHelp size={16} />
-            <span>Sources</span>
-          </button>
-          <button
-            className="math-quiet"
-            aria-label="Compare data"
-            onClick={() => {
-              tour.pause();
-              setPanel("data");
-            }}
-          >
-            <Database size={16} />
-            <span>Compare data</span>
-            {dataset && <span className="math-count">{dataset.rows.length}</span>}
-          </button>
-          <button
-            className="math-export"
-            aria-label={exported ? "Exported" : "Export"}
-            onClick={exportExperiment}
-          >
-            {exported ? <Check size={16} /> : <ArrowDownToLine size={16} />}
-            <span>{exported ? "Exported" : "Export"}</span>
-          </button>
+      {!labMode ? (
+        <div className="math-clean-toolbar" role="region" aria-label="Math stage controls">
+          <div className="math-clean-toolbar-inner max-w-6xl mx-auto">
+            <div className="math-clean-select-wrap">
+              <active.icon size={16} strokeWidth={1.6} aria-hidden="true" />
+              <label htmlFor="math-clean-scenario-select" className="math-sr-only">
+                Scenario
+              </label>
+              <select
+                id="math-clean-scenario-select"
+                className="math-clean-select"
+                aria-label="Mathematical scenario"
+                value={scenario}
+                onChange={(e) => chooseScenario(e.target.value as MathScenario)}
+              >
+                {SCENARIOS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title} — {s.subtitle}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="math-clean-toolbar-actions">
+              <button
+                type="button"
+                className="math-tour-trigger"
+                onClick={tour.open && activeTour === "guide" ? tour.close : startTour}
+                aria-label={
+                  tour.open && activeTour === "guide"
+                    ? "End guided tour and restore my settings"
+                    : "Start guided tour"
+                }
+              >
+                {tour.open && activeTour === "guide" ? <X size={15} /> : <Play size={15} />}
+                <span>{tour.open && activeTour === "guide" ? "End tour" : "Guide me"}</span>
+              </button>
+              <button
+                type="button"
+                className="math-lab-toggle"
+                onClick={() => setLabMode(true)}
+                aria-label="Open Lab and Advanced controls"
+              >
+                <SlidersHorizontal size={15} />
+                <span>Lab / Advanced</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </header>
+      ) : (
+        <>
+          <header className="math-header">
+            <div className="math-header-left">
+              <button
+                type="button"
+                className="math-clean-back"
+                onClick={() => setLabMode(false)}
+                aria-label="Return to Clean Stage"
+              >
+                <ArrowLeft size={15} />
+                <span>Clean Stage</span>
+              </button>
+              <a
+                href="/math"
+                className="math-brand"
+                aria-label="Interfractal mathematical instrument"
+              >
+                <span className="math-logo">
+                  <Orbit size={25} strokeWidth={1.3} />
+                </span>
+                <span>
+                  INTERFRACTAL<small>Mathematical instrument</small>
+                </span>
+              </a>
+            </div>
+            <div className="math-header-actions">
+              <ExplainerTheaterButton />
+              <button
+                className="math-tour-trigger"
+                onClick={tour.open && activeTour === "cosmic" ? tour.close : startCosmicTour}
+                aria-label={
+                  tour.open && activeTour === "cosmic"
+                    ? "End cosmic tour and restore my settings"
+                    : "Start Attenborough-style cosmic and math tour"
+                }
+              >
+                {tour.open && activeTour === "cosmic" ? <X size={16} /> : <Orbit size={16} />}
+                <span>
+                  {tour.open && activeTour === "cosmic" ? "End cosmic tour" : "Cosmic tour"}
+                </span>
+              </button>
+              <button
+                className="math-secondary"
+                onClick={tour.open && activeTour === "guide" ? tour.close : startTour}
+                aria-label={
+                  tour.open && activeTour === "guide"
+                    ? "End guided tour and restore my settings"
+                    : "Start guided tour"
+                }
+              >
+                {tour.open && activeTour === "guide" ? <X size={16} /> : <Play size={16} />}
+                <span>{tour.open && activeTour === "guide" ? "End tour" : "Guide me"}</span>
+              </button>
+              {tour.open && (
+                <button
+                  className="math-quiet math-tour-mobile-play"
+                  onClick={toggleTourPlayback}
+                  aria-label={tour.running ? "Pause guided tour" : "Play guided tour"}
+                >
+                  {tour.running ? <Pause size={18} /> : <Play size={18} />}
+                </button>
+              )}
+              <button
+                className="math-quiet math-research-trigger"
+                aria-label="Research layer on the five-dimensional sphere"
+                aria-pressed={researchActive}
+                onClick={() => {
+                  takeControl();
+                  if (scenario !== "shell" && !isLocalChart) openSphereResearch();
+                  else setResearch((current) => ({ ...current, enabled: !current.enabled }));
+                }}
+              >
+                <Waves size={16} />
+                <span>Research layer</span>
+              </button>
+              <button
+                className="math-quiet"
+                aria-label="Celestial space and harmonic comparison"
+                aria-pressed={scenario === "celestial"}
+                onClick={() => {
+                  takeControl();
+                  setScenario("celestial");
+                }}
+              >
+                <Orbit size={16} />
+                <span>Celestial</span>
+              </button>
+              <button className="math-quiet" aria-label="Sources" onClick={() => openSources()}>
+                <CircleHelp size={16} />
+                <span>Sources</span>
+              </button>
+              <button
+                className="math-quiet"
+                aria-label="Compare data"
+                onClick={() => {
+                  tour.pause();
+                  setPanel("data");
+                }}
+              >
+                <Database size={16} />
+                <span>Compare data</span>
+                {dataset && <span className="math-count">{dataset.rows.length}</span>}
+              </button>
+              <button
+                className="math-export"
+                aria-label={exported ? "Exported" : "Export"}
+                onClick={exportExperiment}
+              >
+                {exported ? <Check size={16} /> : <ArrowDownToLine size={16} />}
+                <span>{exported ? "Exported" : "Export"}</span>
+              </button>
+            </div>
+          </header>
 
-      <div className="math-editions" role="navigation" aria-label="Canonical visualizer editions">
-        <span className="math-editions-label">Canonical editions</span>
-        <button
-          type="button"
-          className={isLocalChart ? "active" : ""}
-          aria-pressed={isLocalChart}
-          onClick={() => chooseScenario("local-chart")}
-        >
-          <strong>Ed. 03</strong> Blended 5D Sphere &amp; Local Chart
-          <span className="math-edition-tag">Latest</span>
-        </button>
-        <button
-          type="button"
-          className={!isLocalChart ? "active" : ""}
-          aria-pressed={!isLocalChart}
-          onClick={() => {
-            if (isLocalChart) chooseScenario("shell");
-          }}
-        >
-          <strong>Ed. 02</strong> 5D Sphere &amp; Research
-        </button>
-        <a href="/environment?funnel=1" className="math-edition-link">
-          <strong>Ed. 01</strong> Original Hopf Funnel
-        </a>
-      </div>
+          <div className="math-editions" role="navigation" aria-label="Canonical visualizer editions">
+            <span className="math-editions-label">Canonical editions</span>
+            <button
+              type="button"
+              className={isLocalChart ? "active" : ""}
+              aria-pressed={isLocalChart}
+              onClick={() => chooseScenario("local-chart")}
+            >
+              <strong>Ed. 03</strong> Blended 5D Sphere &amp; Local Chart
+              <span className="math-edition-tag">Latest</span>
+            </button>
+            <button
+              type="button"
+              className={!isLocalChart ? "active" : ""}
+              aria-pressed={!isLocalChart}
+              onClick={() => {
+                if (isLocalChart) chooseScenario("shell");
+              }}
+            >
+              <strong>Ed. 02</strong> 5D Sphere &amp; Research
+            </button>
+            <a href="/environment?funnel=1" className="math-edition-link">
+              <strong>Ed. 01</strong> Original Hopf Funnel
+            </a>
+          </div>
 
-      <nav className="math-scenarios" aria-label="Mathematical scenarios">
-        <a className="math-scenario-dragon" href="/dragon">
-          <Sparkles size={17} strokeWidth={1.5} />Dragon view
-        </a>
-        {SCENARIOS.map((s) => (
-          <button
-            key={s.id}
-            aria-pressed={scenario === s.id}
-            className={scenario === s.id ? "active" : ""}
-            onClick={() => chooseScenario(s.id)}
-          >
-            <s.icon size={17} strokeWidth={1.5} />
-            {s.title}
-          </button>
-        ))}
-      </nav>
+          <nav className="math-scenarios" aria-label="Mathematical scenarios">
+            <a className="math-scenario-dragon" href="/dragon">
+              <Sparkles size={17} strokeWidth={1.5} />Dragon view
+            </a>
+            {SCENARIOS.map((s) => (
+              <button
+                key={s.id}
+                aria-pressed={scenario === s.id}
+                className={scenario === s.id ? "active" : ""}
+                onClick={() => chooseScenario(s.id)}
+              >
+                <s.icon size={17} strokeWidth={1.5} />
+                {s.title}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
 
       <div
-        className={`math-workspace${scenario === "shell" || isLocalChart ? " math-workspace--sphere" : ""}`}
+        className={`math-workspace${!labMode ? " math-workspace--clean" : ""}${scenario === "shell" || isLocalChart ? " math-workspace--sphere" : ""}`}
       >
         {/* LEFT FLANKING RAIL: Simple Spatial, Local Chart, 5D Slice & Primary Geometry Controls */}
-        <aside
-          className="math-rail math-rail--left"
-          aria-label="Geometry and coordinate controls"
-        >
-          <div
-            className="math-manual-controls"
-            onPointerDownCapture={takeControl}
-            onChangeCapture={takeControl}
-            onKeyDownCapture={handleManualKeyCapture}
+        {labMode && (
+          <aside
+            className="math-rail math-rail--left"
+            aria-label="Geometry and coordinate controls"
           >
-            <div className="math-controls-heading">
-              <h2>
-                <SlidersHorizontal size={17} />
-                {isLocalChart
-                  ? "Local chart B_R"
-                  : isField
-                    ? "5D space & slice"
-                    : "Model parameters"}
-              </h2>
-              <button onClick={reset}>Reset</button>
-            </div>
+            <div
+              className="math-manual-controls"
+              onPointerDownCapture={takeControl}
+              onChangeCapture={takeControl}
+              onKeyDownCapture={handleManualKeyCapture}
+            >
+              <div className="math-controls-heading">
+                <h2>
+                  <SlidersHorizontal size={17} />
+                  {isLocalChart
+                    ? "Local chart B_R"
+                    : isField
+                      ? "5D space & slice"
+                      : "Model parameters"}
+                </h2>
+                <button onClick={reset}>Reset</button>
+              </div>
 
-            {isLocalChart && (
-              <section className="math-control-section" data-section-focus="geometry">
-                <h3>
-                  Local CKN ball <small>no global pole</small>
-                </h3>
-                <Slider
-                  label="Ball radius R"
-                  value={localChart.ballRadius}
-                  min={0.4}
-                  max={2.2}
-                  step={0.05}
-                  onChange={(v) => setLocalChart((c) => ({ ...c, ballRadius: v }))}
-                />
-                <Slider
-                  label="Axis-crossing m = ±1"
-                  value={localChart.axisCrossingShift}
-                  min={0}
-                  max={1}
-                  step={0.02}
-                  onChange={(v) => setLocalChart((c) => ({ ...c, axisCrossingShift: v }))}
-                />
-                <Slider
-                  label="∂B_R flux inflow (× |diss|)"
-                  value={localChart.boundaryFluxInflow}
-                  min={-2}
-                  max={18}
-                  step={0.1}
-                  onChange={(v) => setLocalChart((c) => ({ ...c, boundaryFluxInflow: v }))}
-                />
-                <label className="math-check">
-                  <input
-                    type="checkbox"
-                    checked={localChart.showNeighbors}
-                    onChange={(e) =>
-                      setLocalChart((c) => ({ ...c, showNeighbors: e.target.checked }))
-                    }
-                  />{" "}
-                  Show overlapping neighbor charts
-                </label>
-                <label className="math-check">
-                  <input
-                    type="checkbox"
-                    checked={localChart.showKelvinAsymmetry ?? true}
-                    onChange={(e) =>
-                      setLocalChart((c) => ({ ...c, showKelvinAsymmetry: e.target.checked }))
-                    }
-                  />{" "}
-                  Module 37: 2:1 resist/help &amp; Kelvin image
-                </label>
+              {isLocalChart && (
+                <section className="math-control-section" data-section-focus="geometry">
+                  <h3>
+                    <span>
+                      Local{" "}
+                      <abbr className="math-abbr" title={GLOSSARY_TITLES.ckn}>
+                        CKN
+                      </abbr>{" "}
+                      ball
+                    </span>{" "}
+                    <small>no global pole</small>
+                  </h3>
+                  <Slider
+                    label="Ball radius R"
+                    value={localChart.ballRadius}
+                    min={0.4}
+                    max={2.2}
+                    step={0.05}
+                    onChange={(v) => setLocalChart((c) => ({ ...c, ballRadius: v }))}
+                  />
+                  <Slider
+                    label="Axis-crossing m = ±1"
+                    value={localChart.axisCrossingShift}
+                    min={0}
+                    max={1}
+                    step={0.02}
+                    onChange={(v) => setLocalChart((c) => ({ ...c, axisCrossingShift: v }))}
+                  />
+                  <Slider
+                    label="∂B_R flux inflow (× |diss|)"
+                    value={localChart.boundaryFluxInflow}
+                    min={-2}
+                    max={18}
+                    step={0.1}
+                    onChange={(v) => setLocalChart((c) => ({ ...c, boundaryFluxInflow: v }))}
+                  />
+                  <label className="math-check">
+                    <input
+                      type="checkbox"
+                      checked={localChart.showNeighbors}
+                      onChange={(e) =>
+                        setLocalChart((c) => ({ ...c, showNeighbors: e.target.checked }))
+                      }
+                    />{" "}
+                    Show overlapping neighbor charts
+                  </label>
+                  <label className="math-check">
+                    <input
+                      type="checkbox"
+                      checked={localChart.showKelvinAsymmetry ?? true}
+                      onChange={(e) =>
+                        setLocalChart((c) => ({ ...c, showKelvinAsymmetry: e.target.checked }))
+                      }
+                    />{" "}
+                    <span>
+                      <abbr className="math-abbr" title={GLOSSARY_TITLES.module37}>
+                        Module 37
+                      </abbr>
+                      : 2:1 resist/help &amp; Kelvin image
+                    </span>
+                  </label>
                 {(localChart.showKelvinAsymmetry ?? true) && (
                   <>
                     <button
@@ -1154,7 +1267,13 @@ export function MathApp() {
                   </div>
                 )}
                 <h3>
-                  Celestial frame <small>VSOP87 · SO(3)</small>
+                  Celestial frame{" "}
+                  <small>
+                    VSOP87 ·{" "}
+                    <abbr className="math-abbr" title={GLOSSARY_TITLES.so3}>
+                      SO(3)
+                    </abbr>
+                  </small>
                 </h3>
                 <div className="math-chart-modes" role="group" aria-label="Zodiac coordinate frame">
                   {(["tropical", "sidereal"] as const).map((f) => (
@@ -1353,8 +1472,9 @@ export function MathApp() {
                 <p>Click the sphere surface or any projected dot to inspect all 5 coordinates.</p>
               </div>
             )}
-          </div>
-        </aside>
+              </div>
+            </aside>
+        )}
 
         {/* CENTERPIECE: Tall, Expansive 3D Sphere Stage & Compact Instrument Readouts */}
         <section className="math-visual" aria-label={active.subtitle}>
@@ -1660,347 +1780,528 @@ export function MathApp() {
             </div>
           )}
 
-          <div
-            className="math-readouts"
-            aria-live={tour.running ? "off" : "polite"}
-            aria-atomic="true"
-          >
-            {isLocalChart && (
-              <>
-                <Metric
-                  label="Δp − 2Q residual"
-                  value={fmt(localChartEval.laplacianResidual, 3)}
-                  detail="Identically 0 under Serrin p_harm"
-                />
-                <Metric
-                  label="Local ∫ tr(SΠ°_harm)"
-                  value={fmt(localChartEval.localPiolaIntegral, 4)}
-                  detail="8π a R³ · flips freely with gauge a"
-                  accent
-                />
-                <Metric
-                  label="Local dE/dt / |diss|"
-                  value={`${localChartEval.localEnergyRateRatio >= 0 ? "+" : ""}${fmt(localChartEval.localEnergyRateRatio, 3)}×`}
-                  detail={
-                    localChartEval.localEnergyRateRatio > 0
-                      ? "Local surge while global dE/dt < 0"
-                      : "Net local dissipation on B_R"
-                  }
-                />
-                {(localChart.showKelvinAsymmetry ?? true) && (
+          {!labMode ? (
+            <div className="math-clean-dock">
+              <p className="math-clean-caption">{CLEAN_STAGE_CAPTIONS[scenario]}</p>
+              <div
+                className="math-clean-controls"
+                onPointerDownCapture={takeControl}
+                onChangeCapture={takeControl}
+                onKeyDownCapture={handleManualKeyCapture}
+              >
+                <div className="math-clean-control-primary">
+                  {isLocalChart ? (
+                    <Slider
+                      label="Ball radius R"
+                      value={localChart.ballRadius}
+                      min={0.4}
+                      max={2.2}
+                      step={0.05}
+                      onChange={(v) => setLocalChart((c) => ({ ...c, ballRadius: v }))}
+                    />
+                  ) : scenario === "celestial" ? (
+                    <button
+                      type="button"
+                      className={celestialPlaying ? "math-tour-trigger" : "math-secondary"}
+                      onClick={() => setCelestialPlaying((v) => !v)}
+                      aria-pressed={celestialPlaying}
+                    >
+                      {celestialPlaying ? <Pause size={15} /> : <Play size={15} />}
+                      <span>{celestialPlaying ? "Pause orbits" : "Play orbits"}</span>
+                    </button>
+                  ) : isField ? (
+                    <Slider
+                      label="Outer radius"
+                      value={shell.outerRadius}
+                      min={shell.innerRadius + 0.1}
+                      max={4}
+                      step={0.05}
+                      onChange={(v) => setShell((s) => ({ ...s, outerRadius: v }))}
+                    />
+                  ) : scenario === "outflow" ? (
+                    <Slider
+                      label="Radial velocity uᵣ"
+                      value={radialVelocity}
+                      min={-0.05}
+                      max={0.05}
+                      step={0.001}
+                      onChange={setRadialVelocity}
+                    />
+                  ) : (
+                    <Slider
+                      label="Circulation ReΓ (log₁₀)"
+                      value={Math.log10(reGamma)}
+                      min={0}
+                      max={5}
+                      step={0.05}
+                      format={(x) => fmt(10 ** x, 4)}
+                      onChange={(x) => setReGamma(Math.min(100000, Math.max(1, 10 ** x)))}
+                    />
+                  )}
+                </div>
+
+                {isField ? (
+                  <button
+                    type="button"
+                    className="math-secondary math-clean-toggle-view"
+                    aria-pressed={view.mode === "projection"}
+                    onClick={() =>
+                      setView((v) => ({
+                        ...v,
+                        mode: v.mode === "slice" ? "projection" : "slice",
+                      }))
+                    }
+                  >
+                    <Layers3 size={15} />
+                    <span>
+                      {view.mode === "slice" ? "3D slice → 5D projection" : "5D projection → 3D slice"}
+                    </span>
+                  </button>
+                ) : scenario === "celestial" ? (
+                  <button
+                    type="button"
+                    className="math-secondary math-clean-toggle-view"
+                    onClick={() =>
+                      setCelestialVantage((v) =>
+                        v === "geocentric" ? "heliocentric" : "geocentric",
+                      )
+                    }
+                  >
+                    <Orbit size={15} />
+                    <span>
+                      {celestialVantage === "geocentric"
+                        ? "Earth → Sun vantage"
+                        : "Sun → Earth vantage"}
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="math-secondary math-clean-toggle-view"
+                    onClick={() => resetCamera.current?.()}
+                  >
+                    <RotateCcw size={15} />
+                    <span>Reset camera</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="math-lab-toggle"
+                  onClick={() => setLabMode(true)}
+                >
+                  <SlidersHorizontal size={15} />
+                  <span>Open Lab Controls</span>
+                </button>
+              </div>
+              {evaluation?.error && (
+                <p role="alert" className="math-error">
+                  {evaluation.error}
+                </p>
+              )}
+              {tour.open && (
+                <div className="math-clean-tour-wrap">
+                  <GuidedWalkthrough
+                    title={
+                      activeTour === "cosmic" ? "Cosmic tour · Naturalist" : "Guided walkthrough"
+                    }
+                    chapters={tourChapters}
+                    index={tour.index}
+                    progress={tour.progress}
+                    running={tour.running}
+                    voiceEnabled={tour.voiceEnabled}
+                    voiceStatus={tour.voiceStatus}
+                    playbackRate={tour.playbackRate}
+                    overallElapsedSeconds={tour.overallElapsedSeconds}
+                    totalTourSeconds={tour.totalTourSeconds}
+                    onPlayPause={toggleTourPlayback}
+                    onClose={tour.close}
+                    onPrevious={() => {
+                      tour.previous();
+                      revealTourStage();
+                    }}
+                    onNext={() => {
+                      tour.next();
+                      revealTourStage();
+                    }}
+                    onSelect={(index) => {
+                      tour.select(index);
+                      revealTourStage();
+                    }}
+                    onVoiceToggle={tour.toggleVoice}
+                    onRestart={activeTour === "cosmic" ? startCosmicTour : startTour}
+                    onEvidence={() => openSources(chapter.evidenceIds)}
+                    onSeek={tour.seek}
+                    onPlaybackRateChange={tour.setPlaybackRate}
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div
+                className="math-readouts"
+                aria-live={tour.running ? "off" : "polite"}
+                aria-atomic="true"
+              >
+                {isLocalChart && (
                   <>
                     <Metric
-                      label="Mod 37 Thm 102(a)"
-                      value="M ∈ [−12, +24]"
-                      detail="Resists (+24) 2× harder than it helps (−12)"
+                      label="Δp − 2Q residual"
+                      value={fmt(localChartEval.laplacianResidual, 3)}
+                      detail="Identically 0 under Serrin p_harm"
+                      title={GLOSSARY_TITLES.pHarm}
+                    />
+                    <Metric
+                      label="Local ∫ tr(SΠ°_harm)"
+                      value={fmt(localChartEval.localPiolaIntegral, 4)}
+                      detail="8π a R³ · flips freely with gauge a"
+                      title={GLOSSARY_TITLES.pHarm}
                       accent
                     />
                     <Metric
-                      label="Kelvin tensor residual"
-                      value={`${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].residualPct.toFixed(1)}%`}
-                      detail={`${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].label} · ${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].ratioText}`}
+                      label="Local dE/dt / |diss|"
+                      value={`${localChartEval.localEnergyRateRatio >= 0 ? "+" : ""}${fmt(localChartEval.localEnergyRateRatio, 3)}×`}
+                      detail={
+                        localChartEval.localEnergyRateRatio > 0
+                          ? "Local surge while global dE/dt < 0"
+                          : "Net local dissipation on B_R"
+                      }
+                    />
+                    {(localChart.showKelvinAsymmetry ?? true) && (
+                      <>
+                        <Metric
+                          label="Mod 37 Thm 102(a)"
+                          value="M ∈ [−12, +24]"
+                          detail="Resists (+24) 2× harder than it helps (−12)"
+                          title={GLOSSARY_TITLES.module37}
+                          accent
+                        />
+                        <Metric
+                          label="Kelvin tensor residual"
+                          value={`${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].residualPct.toFixed(1)}%`}
+                          detail={`${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].label} · ${KELVIN_SNAPSHOTS[localChart.kelvinSnapshot ?? "h1-080"].ratioText}`}
+                        />
+                        <Metric
+                          label="Mod 35 Thm 95(c)"
+                          value="2 I₂ ≤ (4/3) S₂ W₂"
+                          detail="Proved in NestedBallTidalCouplingAndCKNBarriers.lean"
+                          title={GLOSSARY_TITLES.ckn}
+                        />
+                      </>
+                    )}
+                  </>
+                )}
+                {scenario === "celestial" && (
+                  <>
+                    <Metric
+                      label="Moon + Sun ℓ=2 tide"
+                      value={`${(((celestialSnapshot.bodies[0]?.tidalShare ?? 0) + (celestialSnapshot.bodies[1]?.tidalShare ?? 0)) * 100).toFixed(2)}%`}
+                      detail="Outer planets geometrically screened (<0.01%)"
                     />
                     <Metric
-                      label="Mod 35 Thm 95(c)"
-                      value="2 I₂ ≤ (4/3) S₂ W₂"
-                      detail="Proved in NestedBallTidalCouplingAndCKNBarriers.lean"
+                      label="Dominant harmonic"
+                      value={`m = ${celestialSnapshot.dominantHarmonic.mode} (${celestialSnapshot.dominantHarmonic.amplitude.toFixed(2)})`}
+                      detail={`${celestialSnapshot.dominantHarmonic.aspectName} · SO(3)-invariant`}
+                      title={GLOSSARY_TITLES.so3}
+                      accent
+                    />
+                    <Metric
+                      label="g₁₂ tilt / g₁₃ shift"
+                      value={`${celestialSnapshot.obliquityDeg.toFixed(2)}° / ${celestialSnapshot.ayanamsaDeg.toFixed(2)}°`}
+                      detail={`Equatorial obliquity · ${celestialSnapshot.frame} frame`}
                     />
                   </>
                 )}
-              </>
-            )}
-            {scenario === "celestial" && (
-              <>
-                <Metric
-                  label="Moon + Sun ℓ=2 tide"
-                  value={`${(((celestialSnapshot.bodies[0]?.tidalShare ?? 0) + (celestialSnapshot.bodies[1]?.tidalShare ?? 0)) * 100).toFixed(2)}%`}
-                  detail="Outer planets geometrically screened (<0.01%)"
+                {(scenario === "shell" || isLocalChart) && (
+                  <>
+                    <Metric
+                      label="S⁴ cap fraction"
+                      value={evaluation?.shell ? `${fmt(evaluation.shell.capFraction * 100, 5)}%` : "…"}
+                      detail="Full 4-sphere surface measure"
+                    />
+                    <Metric
+                      label="Space–time integral"
+                      value={fmt(evaluation?.shell?.spaceTimeIntegral)}
+                      detail="Exact fixed-cap 5D reference"
+                      accent
+                    />
+                    <Metric
+                      label="Quadrature difference"
+                      value={fmt(evaluation?.shell?.quadratureDifference, 3)}
+                      detail="Independent numerical check"
+                    />
+                  </>
+                )}
+                {scenario === "selection" && (
+                  <>
+                    <Metric
+                      label="Selected mass"
+                      value={
+                        evaluation?.selection
+                          ? `${fmt((100 * evaluation.selection.selectedMass) / evaluation.selection.totalMass, 5)}%`
+                          : "…"
+                      }
+                      detail="Fraction of the full 5D shell"
+                    />
+                    <Metric
+                      label="Objective"
+                      value={fmt(evaluation?.selection?.objective)}
+                      detail="Weighted discrete maximum"
+                      accent
+                    />
+                    <Metric
+                      label="Constraint residual"
+                      value={fmt(evaluation?.selection?.massResidual, 3)}
+                      detail="Fractional threshold ties retained"
+                    />
+                  </>
+                )}
+                {scenario === "capacity" && (
+                  <>
+                    <Metric
+                      label="Target relation"
+                      value={
+                        <>
+                          2p + c<sub>R</sub> ≤ 1
+                        </>
+                      }
+                      detail="Module 31 / Theorem 71"
+                      accent
+                    />
+                    <Metric
+                      label="Evaluator"
+                      value="Source linked"
+                      detail="Theorem 71 · hypotheses apply; evaluator not connected"
+                    />
+                    <Metric
+                      label="Imported observations"
+                      value={bounds.length}
+                      detail="Observations carry their own provenance"
+                    />
+                  </>
+                )}
+                {scenario === "ring" && (
+                  <>
+                    <Metric
+                      label="Circulation Reynolds no."
+                      value={fmt(reGamma)}
+                      detail="Source normalization required"
+                    />
+                    <Metric
+                      label="Predicted Peᵣ*"
+                      value={fmt(sheddingPrediction(reGamma))}
+                      detail="0.00774 × ReΓ⁴"
+                      accent
+                    />
+                    <Metric
+                      label="Comparison rows"
+                      value={visibleRows.length}
+                      detail={
+                        dataset?.kind === "illustrative-fixture"
+                          ? "Illustrative fixture, not DNS"
+                          : "Imported observations"
+                      }
+                    />
+                  </>
+                )}
+                {scenario === "wall" && (
+                  <>
+                    <Metric
+                      label="Relative bleed scale"
+                      value={`${fmt(bleedScale)}×`}
+                      detail={`Compared with ReΓ = ${fmt(referenceRe)}`}
+                      accent
+                    />
+                    <Metric
+                      label="Relative turnover radius"
+                      value={`${fmt(turnoverScale)}×`}
+                      detail="Compared with ν = 0.01; fixed β*"
+                    />
+                    <Metric
+                      label="Predicted core Pe band"
+                      value="55–85"
+                      detail="Reported prediction; DNS pending"
+                    />
+                  </>
+                )}
+                {scenario === "outflow" && (
+                  <>
+                    <Metric
+                      label="Positive radial velocity"
+                      value={fmt(Math.max(radialVelocity, 0))}
+                      detail="uᵣ⁺ = max(uᵣ, 0)"
+                    />
+                    <Metric label="Outflow diagnostic" value={fmt(outflow)} detail="r uᵣ⁺ / ν" accent />
+                    <Metric
+                      label="Margin to 2"
+                      value={fmt(outflowMargin)}
+                      detail={
+                        outflowMargin > 0
+                          ? "Selected point satisfies the strict condition"
+                          : outflowMargin === 0
+                            ? "At the boundary; strict condition fails"
+                            : "Selected point exceeds the threshold"
+                      }
+                    />
+                  </>
+                )}
+              </div>
+              {evaluation?.error && (
+                <p role="alert" className="math-error">
+                  {evaluation.error}
+                </p>
+              )}
+              <p className="math-explanation">{active.description}</p>
+              {(scenario === "shell" || isLocalChart) && (
+                <SphereResearchPanel
+                  state={research}
+                  onChange={(next) => {
+                    takeControl();
+                    setResearch(next);
+                  }}
+                  shell={shell}
+                  view={view}
+                  onOpenData={() => {
+                    tour.pause();
+                    setPanel("data");
+                  }}
+                  onOpenSources={() => openSources()}
                 />
-                <Metric
-                  label="Dominant harmonic"
-                  value={`m = ${celestialSnapshot.dominantHarmonic.mode} (${celestialSnapshot.dominantHarmonic.amplitude.toFixed(2)})`}
-                  detail={`${celestialSnapshot.dominantHarmonic.aspectName} · SO(3)-invariant`}
-                  accent
-                />
-                <Metric
-                  label="g₁₂ tilt / g₁₃ shift"
-                  value={`${celestialSnapshot.obliquityDeg.toFixed(2)}° / ${celestialSnapshot.ayanamsaDeg.toFixed(2)}°`}
-                  detail={`Equatorial obliquity · ${celestialSnapshot.frame} frame`}
-                />
-              </>
-            )}
-            {(scenario === "shell" || isLocalChart) && (
-              <>
-                <Metric
-                  label="S⁴ cap fraction"
-                  value={evaluation?.shell ? `${fmt(evaluation.shell.capFraction * 100, 5)}%` : "…"}
-                  detail="Full 4-sphere surface measure"
-                />
-                <Metric
-                  label="Space–time integral"
-                  value={fmt(evaluation?.shell?.spaceTimeIntegral)}
-                  detail="Exact fixed-cap 5D reference"
-                  accent
-                />
-                <Metric
-                  label="Quadrature difference"
-                  value={fmt(evaluation?.shell?.quadratureDifference, 3)}
-                  detail="Independent numerical check"
-                />
-              </>
-            )}
-            {scenario === "selection" && (
-              <>
-                <Metric
-                  label="Selected mass"
-                  value={
-                    evaluation?.selection
-                      ? `${fmt((100 * evaluation.selection.selectedMass) / evaluation.selection.totalMass, 5)}%`
-                      : "…"
-                  }
-                  detail="Fraction of the full 5D shell"
-                />
-                <Metric
-                  label="Objective"
-                  value={fmt(evaluation?.selection?.objective)}
-                  detail="Weighted discrete maximum"
-                  accent
-                />
-                <Metric
-                  label="Constraint residual"
-                  value={fmt(evaluation?.selection?.massResidual, 3)}
-                  detail="Fractional threshold ties retained"
-                />
-              </>
-            )}
-            {scenario === "capacity" && (
-              <>
-                <Metric
-                  label="Target relation"
-                  value={
-                    <>
-                      2p + c<sub>R</sub> ≤ 1
-                    </>
-                  }
-                  detail="Module 31 / Theorem 71"
-                  accent
-                />
-                <Metric
-                  label="Evaluator"
-                  value="Source linked"
-                  detail="Theorem 71 · hypotheses apply; evaluator not connected"
-                />
-                <Metric
-                  label="Imported observations"
-                  value={bounds.length}
-                  detail="Observations carry their own provenance"
-                />
-              </>
-            )}
-            {scenario === "ring" && (
-              <>
-                <Metric
-                  label="Circulation Reynolds no."
-                  value={fmt(reGamma)}
-                  detail="Source normalization required"
-                />
-                <Metric
-                  label="Predicted Peᵣ*"
-                  value={fmt(sheddingPrediction(reGamma))}
-                  detail="0.00774 × ReΓ⁴"
-                  accent
-                />
-                <Metric
-                  label="Comparison rows"
-                  value={visibleRows.length}
-                  detail={
-                    dataset?.kind === "illustrative-fixture"
-                      ? "Illustrative fixture, not DNS"
-                      : "Imported observations"
-                  }
-                />
-              </>
-            )}
-            {scenario === "wall" && (
-              <>
-                <Metric
-                  label="Relative bleed scale"
-                  value={`${fmt(bleedScale)}×`}
-                  detail={`Compared with ReΓ = ${fmt(referenceRe)}`}
-                  accent
-                />
-                <Metric
-                  label="Relative turnover radius"
-                  value={`${fmt(turnoverScale)}×`}
-                  detail="Compared with ν = 0.01; fixed β*"
-                />
-                <Metric
-                  label="Predicted core Pe band"
-                  value="55–85"
-                  detail="Reported prediction; DNS pending"
-                />
-              </>
-            )}
-            {scenario === "outflow" && (
-              <>
-                <Metric
-                  label="Positive radial velocity"
-                  value={fmt(Math.max(radialVelocity, 0))}
-                  detail="uᵣ⁺ = max(uᵣ, 0)"
-                />
-                <Metric label="Outflow diagnostic" value={fmt(outflow)} detail="r uᵣ⁺ / ν" accent />
-                <Metric
-                  label="Margin to 2"
-                  value={fmt(outflowMargin)}
-                  detail={
-                    outflowMargin > 0
-                      ? "Selected point satisfies the strict condition"
-                      : outflowMargin === 0
-                        ? "At the boundary; strict condition fails"
-                        : "Selected point exceeds the threshold"
-                  }
-                />
-              </>
-            )}
-          </div>
-          {evaluation?.error && (
-            <p role="alert" className="math-error">
-              {evaluation.error}
-            </p>
-          )}
-          <p className="math-explanation">{active.description}</p>
-          {(scenario === "shell" || isLocalChart) && (
-            <SphereResearchPanel
-              state={research}
-              onChange={(next) => {
-                takeControl();
-                setResearch(next);
-              }}
-              shell={shell}
-              view={view}
-              onOpenData={() => {
-                tour.pause();
-                setPanel("data");
-              }}
-              onOpenSources={() => openSources()}
-            />
-          )}
-          {scenario === "ring" && <AmrPlan />}
-          {(scenario === "ring" || scenario === "outflow") && (
-            <div className="math-research-link">
-              <span>Testing the rings from every angle</span>
-              <p>Explore the five analytical limits and compare symmetric rings with 3D ripples.</p>
-              <button
-                className="math-secondary"
-                onClick={() =>
-                  openSphereResearch(scenario === "ring" ? "modes" : "rings-radial-weight-barrier")
-                }
-              >
-                <Waves size={16} />
-                Explore research on the sphere
-              </button>
-            </div>
+              )}
+              {scenario === "ring" && <AmrPlan />}
+              {(scenario === "ring" || scenario === "outflow") && (
+                <div className="math-research-link">
+                  <span>Testing the rings from every angle</span>
+                  <p>
+                    Explore the five analytical limits and compare symmetric rings with 3D ripples.
+                  </p>
+                  <button
+                    className="math-secondary"
+                    onClick={() =>
+                      openSphereResearch(
+                        scenario === "ring" ? "modes" : "rings-radial-weight-barrier",
+                      )
+                    }
+                  >
+                    <Waves size={16} />
+                    Explore research on the sphere
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
 
         {/* RIGHT FLANKING RAIL: Guided Walkthrough & Gauge / Wave / Time / Diagnostic Controls */}
-        <aside
-          className="math-controls math-rail math-rail--right"
-          aria-label="Model and view controls"
-        >
-          {tour.open && (
-            <GuidedWalkthrough
-              title={activeTour === "cosmic" ? "Cosmic tour · Naturalist" : "Guided walkthrough"}
-              chapters={tourChapters}
-              index={tour.index}
-              progress={tour.progress}
-              running={tour.running}
-              voiceEnabled={tour.voiceEnabled}
-              voiceStatus={tour.voiceStatus}
-              playbackRate={tour.playbackRate}
-              overallElapsedSeconds={tour.overallElapsedSeconds}
-              totalTourSeconds={tour.totalTourSeconds}
-              onPlayPause={toggleTourPlayback}
-              onClose={tour.close}
-              onPrevious={() => {
-                tour.previous();
-                revealTourStage();
-              }}
-              onNext={() => {
-                tour.next();
-                revealTourStage();
-              }}
-              onSelect={(index) => {
-                tour.select(index);
-                revealTourStage();
-              }}
-              onVoiceToggle={tour.toggleVoice}
-              onRestart={activeTour === "cosmic" ? startCosmicTour : startTour}
-              onEvidence={() => openSources(chapter.evidenceIds)}
-              onSeek={tour.seek}
-              onPlaybackRateChange={tour.setPlaybackRate}
-            />
-          )}
-          <div
-            className="math-manual-controls"
-            onPointerDownCapture={takeControl}
-            onChangeCapture={takeControl}
-            onKeyDownCapture={handleManualKeyCapture}
+        {labMode && (
+          <aside
+            className="math-controls math-rail math-rail--right"
+            aria-label="Model and view controls"
           >
-            <div className="math-controls-heading">
-              <h2>
-                <Waves size={17} />
-                {isLocalChart
-                  ? "Gauge & invariants"
-                  : scenario === "shell"
-                    ? "Waves & time memory"
-                    : scenario === "selection"
-                      ? "Selection budget"
-                      : "Scaling & thresholds"}
-              </h2>
-              <button onClick={reset}>Reset all</button>
-            </div>
-
-            {isLocalChart && (
-              <section className="math-control-section" data-section-focus="diagnostics">
-                <h3>
-                  Serrin local gauge <span className="math-formula">p_harm</span>
-                </h3>
-                <Slider
-                  label="Harmonic gauge a"
-                  value={localChart.serrinGauge}
-                  min={-3}
-                  max={3}
-                  step={0.05}
-                  onChange={(v) => setLocalChart((c) => ({ ...c, serrinGauge: v }))}
-                />
-                <div className="math-equation">p_harm = (a/2)(x² + y² − 2z²)</div>
-                <div className="math-chart-modes" role="group" aria-label="Local chart surface coloring">
-                  {(
-                    [
-                      ["invariants", "Smooth SO(3) invariants"],
-                      ["serrin-gauge", "Serrin p_harm quadrupole"],
-                      ["eigenframe-defect", "Z₂ eigenframe seam"],
-                    ] as readonly [LocalChartColorMode, string][]
-                  ).map(([modeId, label]) => (
-                    <button
-                      key={modeId}
-                      type="button"
-                      className="math-secondary"
-                      aria-pressed={localChart.colorMode === modeId}
-                      onClick={() => setLocalChart((c) => ({ ...c, colorMode: modeId }))}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <p className="math-note">
-                  Smooth invariants (S₂ = {fmt(localChartEval.invariantS2, 3)}, Q ={" "}
-                  {fmt(localChartEval.invariantQ, 3)}) have zero frame jumps. Switching to the
-                  eigenframe seam reveals the Z₂ cowlick where λ₁ = λ₂.
-                </p>
-              </section>
+            {tour.open && (
+              <GuidedWalkthrough
+                title={activeTour === "cosmic" ? "Cosmic tour · Naturalist" : "Guided walkthrough"}
+                chapters={tourChapters}
+                index={tour.index}
+                progress={tour.progress}
+                running={tour.running}
+                voiceEnabled={tour.voiceEnabled}
+                voiceStatus={tour.voiceStatus}
+                playbackRate={tour.playbackRate}
+                overallElapsedSeconds={tour.overallElapsedSeconds}
+                totalTourSeconds={tour.totalTourSeconds}
+                onPlayPause={toggleTourPlayback}
+                onClose={tour.close}
+                onPrevious={() => {
+                  tour.previous();
+                  revealTourStage();
+                }}
+                onNext={() => {
+                  tour.next();
+                  revealTourStage();
+                }}
+                onSelect={(index) => {
+                  tour.select(index);
+                  revealTourStage();
+                }}
+                onVoiceToggle={tour.toggleVoice}
+                onRestart={activeTour === "cosmic" ? startCosmicTour : startTour}
+                onEvidence={() => openSources(chapter.evidenceIds)}
+                onSeek={tour.seek}
+                onPlaybackRateChange={tour.setPlaybackRate}
+              />
             )}
+            <div
+              className="math-manual-controls"
+              onPointerDownCapture={takeControl}
+              onChangeCapture={takeControl}
+              onKeyDownCapture={handleManualKeyCapture}
+            >
+              <div className="math-controls-heading">
+                <h2>
+                  <Waves size={17} />
+                  {isLocalChart
+                    ? "Gauge & invariants"
+                    : scenario === "shell"
+                      ? "Waves & time memory"
+                      : scenario === "selection"
+                        ? "Selection budget"
+                        : "Scaling & thresholds"}
+                </h2>
+                <button onClick={reset}>Reset all</button>
+              </div>
+
+              {isLocalChart && (
+                <section className="math-control-section" data-section-focus="diagnostics">
+                  <h3>
+                    Serrin local gauge{" "}
+                    <abbr className="math-formula math-abbr" title={GLOSSARY_TITLES.pHarm}>
+                      p_harm
+                    </abbr>
+                  </h3>
+                  <Slider
+                    label="Harmonic gauge a"
+                    value={localChart.serrinGauge}
+                    min={-3}
+                    max={3}
+                    step={0.05}
+                    onChange={(v) => setLocalChart((c) => ({ ...c, serrinGauge: v }))}
+                  />
+                  <div className="math-equation" title={GLOSSARY_TITLES.pHarm}>
+                    p_harm = (a/2)(x² + y² − 2z²)
+                  </div>
+                  <div
+                    className="math-chart-modes"
+                    role="group"
+                    aria-label="Local chart surface coloring"
+                  >
+                    {(
+                      [
+                        ["invariants", "Smooth SO(3) invariants", GLOSSARY_TITLES.so3],
+                        ["serrin-gauge", "Serrin p_harm quadrupole", GLOSSARY_TITLES.pHarm],
+                        ["eigenframe-defect", "Z₂ eigenframe seam", undefined],
+                      ] as readonly [LocalChartColorMode, string, string | undefined][]
+                    ).map(([modeId, label, tooltip]) => (
+                      <button
+                        key={modeId}
+                        type="button"
+                        className="math-secondary"
+                        title={tooltip}
+                        aria-pressed={localChart.colorMode === modeId}
+                        onClick={() => setLocalChart((c) => ({ ...c, colorMode: modeId }))}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="math-note">
+                    Smooth invariants (S₂ = {fmt(localChartEval.invariantS2, 3)}, Q ={" "}
+                    {fmt(localChartEval.invariantQ, 3)}) have zero frame jumps. Switching to the
+                    eigenframe seam reveals the Z₂ cowlick where λ₁ = λ₂.
+                  </p>
+                </section>
+              )}
 
             {(scenario === "shell" || isLocalChart) && (
               <>
@@ -2207,8 +2508,9 @@ export function MathApp() {
                 </button>
               </div>
             )}
-          </div>
-        </aside>
+            </div>
+          </aside>
+        )}
       </div>
       <footer className="math-footer">
         <span>Full state retained. Views are coordinated.</span>

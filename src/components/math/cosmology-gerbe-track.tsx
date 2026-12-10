@@ -15,15 +15,15 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
   {
     id: "part-1",
     part: "Part I",
-    title: "Inside One of the Four Spheres",
-    duration: "06:10",
+    title: "Inside One of the Four Spheres: The Hollow Center Cosmology Theorem",
+    duration: "06:18",
     src: "/compass-views/inside-one-of-the-four-spheres.mp4",
     summary:
-      "What if our observable universe is one causal sphere U₀ inside a minimal four-sphere Hollow Center cover? A beat-by-beat 3D field guide to local vacuum cancellation, zero-wall seams, and induced far-face Čech closure.",
+      "The formal proposition of the Hollow Center Cosmology Theorem: our observable universe is one causal sphere U₀ inside a minimal 4-sphere cover on ℝ³ \\ {0}, proving empty quadruple intersection, local vacuum sequestering, d² = 0 Čech–de Rham 2-gerbe gluing, and 36 Lean 4 theorems.",
     highlights: [
-      "Tetrahedral Hollow Center (d = 1.00, R = 0.960, ⋂⁴ Uᵢ = ∅)",
-      "Pairwise Cellular Stokes balance & zero domain walls",
-      "Hidden far-face Čech closure (τ₁₂ + τ₂₃ + τ₃₁ = 0)",
+      "Proved geometric obstruction: ∑ ⟨x, vᵢ⟩ = 0 ⇒ ⋂⁴ Uᵢ = ∅ on ℝ³ \\ {0}",
+      "Oriented Cellular Stokes balance, zero walls & Dirac 0-DoF ghost-freedom",
+      "d² = 0 Čech–de Rham 2-cocycle & hidden far-face closure (36 Lean 4 theorems)",
     ],
   },
   {

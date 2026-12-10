@@ -85,7 +85,7 @@ const EXHIBIT_ROOMS: readonly ExhibitRoom[] = [
     realmTone: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
     to: "/research",
     hash: "track-cosmology",
-    hook: "Inspect 28 Lean 4 Cosmology & String-Bridge theorems, fluid DNS records, and the 3-part 3D Field Guide Trilogy.",
+    hook: "Inspect 36 Lean 4 Cosmology & String-Bridge theorems, fluid DNS records, and the 3-part 3D Field Guide Trilogy.",
     icon: Scale,
     visual: { kind: "proofs" },
   },
@@ -102,7 +102,7 @@ const EXHIBIT_ROOMS: readonly ExhibitRoom[] = [
 ];
 
 const CHARTER_STATS = [
-  "151 Core + 28 Cosmology & String Bridge Lean 4 Theorems · 0 sorry",
+  "151 Core + 36 Cosmology & String Bridge Lean 4 Theorems · 0 sorry",
   "26-Run 192³ 3D DNS · 3-Part Field Guide Trilogy",
   "3-of-4 ML-KEM-768 + ML-DSA-65 Vault",
 ] as const;

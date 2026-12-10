@@ -196,17 +196,17 @@ export function ResearchTrackPage() {
               type="button"
               aria-pressed={track === "cosmology"}
               aria-controls="research-track-content"
-              aria-label="Open Track 3: Hollow Center Cosmology, String Bridge and 28 Lean 4 proofs"
+              aria-label="Open Track 3: Hollow Center Cosmology, String Bridge and 36 Lean 4 proofs"
               onClick={() => chooseTrack("cosmology")}
             >
               <span className="research-track-number">Track 03 · New</span>
               <strong>Cosmology &amp; String Bridge</strong>
               <span className="research-track-description">
-                28 machine-checked Lean 4 theorems (0 sorry) connecting the 4-sphere Hollow Center
-                to vacuum sequestering, planetary stability, and String Theory — plus the 3-part
-                Field Guide Trilogy.
+                36 machine-checked Lean 4 theorems (0 sorry) across 4 modules connecting the 4-sphere
+                Hollow Center to vacuum sequestering, geometric Čech–de Rham gluing, and String Theory
+                — plus the 3-part Field Guide Trilogy.
               </span>
-              <span className="research-track-action">Inspect 28 proofs &amp; watch trilogy</span>
+              <span className="research-track-action">Inspect 36 proofs &amp; watch trilogy</span>
             </button>
           </nav>
           <p className="research-intro-close">{RESEARCH_INTRO[4]}</p>

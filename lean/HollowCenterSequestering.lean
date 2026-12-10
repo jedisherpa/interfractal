@@ -112,13 +112,16 @@ theorem pairwise_seam_cancellation (A : LocalHollowAtlas) (i j : Fin 4) :
   have h := A.seam_antisymm i j
   linarith
 
-/-- Solid-harmonic nested-ball screening factor θ^(2k) for multipole excess k = ℓ - 2. -/
+/-- Solid-harmonic nested-ball screening factor θ^(2k):
+    - For a scalar harmonic potential h_ℓ, k = ℓ (ℓ = 0 monopole -> 1, ℓ = 2 quadrupole -> 1/16).
+    - For a tidal/Hessian tensor ∇²h_ℓ (matching F02NavierStokes Thm 91), k = ℓ - 2
+      (ℓ = 2 quadrupole -> 1, ℓ = 3 octupole -> 1/4, ℓ = 4 quartic serrinH4 -> 1/16). -/
 def nestedScreeningFactor (theta : ℝ) (k : ℕ) : ℝ :=
   theta ^ (2 * k)
 
-/-- Theorem 5 (Monopole vs. Multipole Screening Contrast):
-    Quartic multipoles (k = 2) decay by 1/16 per shell, while the isotropic
-    monopole (k = 0) stays unscreened (1). -/
+/-- Theorem 5 (Unscreened Base Mode vs. k = 2 Multipole Screening Contrast):
+    At half-radius shell ratio θ = 1/2, the base mode (k = 0: scalar ℓ = 0 monopole
+    or tidal ℓ = 2 quadrupole) stays unscreened (1), while k = 2 decays by 1/16 per shell. -/
 theorem monopole_vs_multipole_screening :
     nestedScreeningFactor (1 / 2 : ℝ) 0 = 1 ∧
     nestedScreeningFactor (1 / 2 : ℝ) 2 = (1 / 16 : ℝ) := by

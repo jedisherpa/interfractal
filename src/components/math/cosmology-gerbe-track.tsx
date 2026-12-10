@@ -266,6 +266,57 @@ const PROOF_SUITES: readonly ProofSuite[] = [
       },
     ],
   },
+  {
+    id: "geometric-cover",
+    label: "Geometric Cover & Čech–de Rham",
+    file: "GeometricHollowCoverAndCechDeRham.lean",
+    count: 8,
+    leanHref: "/research/GeometricHollowCoverAndCechDeRham.lean",
+    summary:
+      "Proves the tetrahedral Hollow Center cover geometrically on ℝ³ \\ {0}, builds the general d² = 0 Čech–de Rham 2-gerbe complex, and derives seam cancellation from opposite boundary orientations.",
+    theorems: [
+      {
+        name: "tetrahedral_vertices_sum_zero",
+        formula: "∑ᵢ₌₀³ ⟨x, vᵢ⟩ = 0  (∀ x ∈ ℝ³)",
+        meaning: "The 4 regular tetrahedral vertex functionals on ℝ³ cancel identically.",
+      },
+      {
+        name: "tetrahedral_hemispheres_hollow_center",
+        formula: "¬ ∃ x ∈ ℝ³, ∀ i : Fin 4, ⟨x, vᵢ⟩ > 0",
+        meaning: "Geometric proof of hollow_center: the 4 open tetrahedral hemispheres have empty quadruple intersection.",
+      },
+      {
+        name: "tetrahedral_triple_overlaps_nonempty",
+        formula: "∀ l : Fin 4, ∃ x, ∀ i ≠ l, ⟨x, vᵢ⟩ > 0",
+        meaning: "Every triple intersection Uᵢ ∩ Uⱼ ∩ Uₖ is explicitly inhabited by the antipodal witness −v_l.",
+      },
+      {
+        name: "tetrahedral_cover_covers_nonzero_space",
+        formula: "x ≠ 0 ⇒ ∃ i : Fin 4, ⟨x, vᵢ⟩ > 0",
+        meaning: "The 4 open tetrahedral hemispheres cover all of ℝ³ \\ {0}.",
+      },
+      {
+        name: "cech_derham_coboundary_squared_zero",
+        formula: "δ₁(δ₀ A) = 0  ∧  δ₂(δ₁ B) = 0",
+        meaning: "Exact Čech coboundary-squared-zero identities over any additive abelian group of differential forms.",
+      },
+      {
+        name: "gerbe_field_strength_gluing_invariance",
+        formula: "A₃,ⱼ − A₃,ᵢ = d(B₂,ᵢⱼ), d² = 0 ⇒ d(A₃,ⱼ) = d(A₃,ᵢ)",
+        meaning: "Exact field-strength agreement across every overlap without any global 3-form potential A₃.",
+      },
+      {
+        name: "gerbe_triple_overlap_2_cocycle_closure",
+        formula: "d(Ωᵢⱼₖ) = 0  ∧  (δ₂ Ω)ᵢⱼₖₗ = 0",
+        meaning: "The triple-overlap 2-cocycle Ωᵢⱼₖ = (δ₁ B₂)ᵢⱼₖ is both d-closed and Čech 2-closed.",
+      },
+      {
+        name: "oriented_seam_incidence_cancellation",
+        formula: "oriᵢⱼ = −oriⱼᵢ, magᵢⱼ = magⱼᵢ ⇒ Jᵢⱼ + Jⱼᵢ = 0",
+        meaning: "Derives pairwise Cellular Stokes seam cancellation directly from opposite boundary orientations.",
+      },
+    ],
+  },
 ];
 
 export function CosmologyGerbeTrack() {
@@ -287,11 +338,11 @@ export function CosmologyGerbeTrack() {
         <div>
           <span className="research-eyebrow">Track 03 · Zero Global Sections</span>
           <h2 id="cosmology-track-title">
-            Hollow Center Cosmology, String Bridge &amp; 28 Lean 4 Proofs
+            Hollow Center Cosmology, String Bridge &amp; 36 Lean 4 Proofs
           </h2>
         </div>
         <span className="research-section-note">
-          28 theorems · 0 sorry · 0 custom axioms
+          36 theorems · 0 sorry · 0 custom axioms
         </span>
       </div>
 
@@ -375,15 +426,15 @@ export function CosmologyGerbeTrack() {
         </div>
       </div>
 
-      {/* 28 Lean 4.35.0 Theorems Suite */}
+      {/* 36 Lean 4.35.0 Theorems Suite */}
       <div className="rounded-2xl border border-emerald-400/20 bg-[#070d1a]/90 p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300/85">
-              Machine-Checked Lean 4.35.0 + Mathlib · 0 sorry · 0 custom axioms
+              Machine-Checked Lean 4.35.0 + Mathlib Lake Package · 0 sorry · 0 custom axioms
             </p>
             <h3 className="mt-1 text-xl font-semibold text-slate-100">
-              28 Formalized Theorems Across Three Standalone Files
+              36 Formalized Theorems Across Four Modules
             </h3>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -420,6 +471,14 @@ export function CosmologyGerbeTrack() {
             >
               <FileCode2 size={14} />
               Download .lean
+            </a>
+            <a
+              href="/research/reports/AxiomAudit.lean"
+              download="AxiomAudit.lean"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-3 py-1.5 font-mono text-xs text-cyan-200 transition hover:bg-cyan-400/20"
+            >
+              <CheckCircle2 size={14} />
+              AxiomAudit.lean (36)
             </a>
             {activeSuite.paperHref && activeSuite.paperLabel ? (
               <a

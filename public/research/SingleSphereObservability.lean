@@ -181,14 +181,15 @@ theorem single_sphere_horizon_imprint
   field_simp [h2, h4]
   ring
 
-/-- Nested-ball solid-harmonic screening factor θ^(2k) for multipole excess k. -/
+/-- Nested-ball solid-harmonic screening factor θ^(2k):
+    - Scalar harmonic potential h_ℓ: k = ℓ (ℓ = 0 isotropic monopole -> 1, ℓ = 1 -> 1/4, ℓ = 2 -> 1/16).
+    - Tidal/Hessian tensor ∇²h_ℓ (F02NavierStokes Thm 91): k = ℓ - 2 (ℓ = 2 -> 1, ℓ = 3 -> 1/4, ℓ = 4 -> 1/16). -/
 def screeningFactor (theta : ℝ) (k : ℕ) : ℝ :=
   theta ^ (2 * k)
 
-/-- Theorem 8 (Tetrahedral Multipole Screening Hierarchy):
-    With shell ratio θ = 1/2, the isotropic monopole (k = 0) passes unscreened (1),
-    while dipole/quadrupole excess (k = 1 -> 1/4) and quartic/tetrahedral multipoles
-    (k = 2 -> 1/16) are strictly suppressed per shell: 1/16 < 1/4 < 1. -/
+/-- Theorem 8 (Multipole Screening Hierarchy):
+    With half-radius shell ratio θ = 1/2, the base mode (k = 0) passes unscreened (1),
+    while k = 1 (1/4) and k = 2 (1/16) are strictly suppressed per shell: 1/16 < 1/4 < 1. -/
 theorem tetrahedral_multipole_screening_hierarchy :
     screeningFactor (1 / 2 : ℝ) 2 < screeningFactor (1 / 2 : ℝ) 1 ∧
     screeningFactor (1 / 2 : ℝ) 1 < screeningFactor (1 / 2 : ℝ) 0 ∧

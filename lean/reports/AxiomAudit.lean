@@ -1,0 +1,54 @@
+import HollowCenterCosmology
+
+/-!
+# Hollow Center Cosmology — Axiom Audit (36 Theorems)
+
+Run `lake env lean reports/AxiomAudit.lean` to verify that every theorem in the
+4-module Hollow Center Cosmology suite depends strictly on Lean's standard core
+axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms
+and zero `sorryAx`.
+-/
+
+-- Suite 1: HollowCenterSequestering (11 theorems)
+#print axioms Interfractal.ZeroGlobalSequestering.local_chart_sequestering_cancel
+#print axioms Interfractal.ZeroGlobalSequestering.chart_phase_transition_invariance
+#print axioms Interfractal.ZeroGlobalSequestering.cech_cocycle_on_triple_overlaps
+#print axioms Interfractal.ZeroGlobalSequestering.pairwise_seam_cancellation
+#print axioms Interfractal.ZeroGlobalSequestering.monopole_vs_multipole_screening
+#print axioms Interfractal.ZeroGlobalSequestering.local_horizon_patch_ckn_scaling
+#print axioms Interfractal.ZeroGlobalSequestering.unimodular_vs_local_atlas_contrast
+#print axioms Interfractal.ZeroGlobalSequestering.variational_local_sequestering_derivation
+#print axioms Interfractal.ZeroGlobalSequestering.bianchi_seam_smoothness
+#print axioms Interfractal.ZeroGlobalSequestering.dirac_bulk_zero_propagating_dof
+#print axioms Interfractal.ZeroGlobalSequestering.dirac_overlap_bf_zero_ghosts
+
+-- Suite 2: SingleSphereObservability (9 theorems)
+#print axioms Interfractal.SingleSphereProposition.hollow_center_no_global_anchor
+#print axioms Interfractal.SingleSphereProposition.single_sphere_vacuum_decoupling
+#print axioms Interfractal.SingleSphereProposition.other_spheres_heterogeneity_invariance
+#print axioms Interfractal.SingleSphereProposition.three_neighbor_seam_balance
+#print axioms Interfractal.SingleSphereProposition.three_triple_overlap_cocycle_closure
+#print axioms Interfractal.SingleSphereProposition.zero_wall_seam_invisibility
+#print axioms Interfractal.SingleSphereProposition.single_sphere_horizon_imprint
+#print axioms Interfractal.SingleSphereProposition.tetrahedral_multipole_screening_hierarchy
+#print axioms Interfractal.SingleSphereProposition.single_sphere_proposition_bundled
+
+-- Suite 3: HigherGerbeStringBridge (8 theorems)
+#print axioms Interfractal.HigherGerbeStringBridge.swampland_no_global_ds_anchor
+#print axioms Interfractal.HigherGerbeStringBridge.higher_gerbe_transition_cocycle
+#print axioms Interfractal.HigherGerbeStringBridge.t_fold_non_geometric_seam_invariance
+#print axioms Interfractal.HigherGerbeStringBridge.bousso_polchinski_vs_gerbe_sequestering
+#print axioms Interfractal.HigherGerbeStringBridge.heterogeneous_string_vacua_decoupling
+#print axioms Interfractal.HigherGerbeStringBridge.dimensional_economy_zero_moduli_dof
+#print axioms Interfractal.HigherGerbeStringBridge.uv_modes_inside_ir_gerbe_separation
+#print axioms Interfractal.HigherGerbeStringBridge.higher_gerbe_string_bridge_bundled
+
+-- Suite 4: GeometricHollowCoverAndCechDeRham (8 theorems)
+#print axioms Interfractal.GeometricHollowCover.tetrahedral_vertices_sum_zero
+#print axioms Interfractal.GeometricHollowCover.tetrahedral_hemispheres_hollow_center
+#print axioms Interfractal.GeometricHollowCover.tetrahedral_triple_overlaps_nonempty
+#print axioms Interfractal.GeometricHollowCover.tetrahedral_cover_covers_nonzero_space
+#print axioms Interfractal.GeometricHollowCover.cech_derham_coboundary_squared_zero
+#print axioms Interfractal.GeometricHollowCover.gerbe_field_strength_gluing_invariance
+#print axioms Interfractal.GeometricHollowCover.gerbe_triple_overlap_2_cocycle_closure
+#print axioms Interfractal.GeometricHollowCover.oriented_seam_incidence_cancellation

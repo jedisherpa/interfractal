@@ -8,13 +8,14 @@ import {
   THREE_D_TRACK,
   type AnalyticalResearchResult,
 } from "../../lib/math/research-tracks.ts";
+import { CosmologyGerbeTrack } from "./cosmology-gerbe-track.tsx";
 import { ResultDiagram } from "./research-diagrams.tsx";
 import "./math.css";
 import "./research-track.css";
 
 const AzimuthalModeExplorer = lazy(() => import("./azimuthal-mode-explorer.tsx"));
 const NARRATIVE_URL = "/research/testing-the-rings-narrative.md";
-type Track = "theory" | "three-dimensional";
+type Track = "theory" | "three-dimensional" | "cosmology";
 
 function scrollToSection(id: string) {
   window.requestAnimationFrame(() => {
@@ -83,6 +84,7 @@ export function ResearchTrackPage() {
     const readHash = () => {
       const hash = window.location.hash.slice(1);
       if (hash === "track-3d") setTrack("three-dimensional");
+      else if (hash === "track-cosmology") setTrack("cosmology");
       else if (hash === "track-theory") setTrack("theory");
       else {
         const index = ANALYTICAL_RESULTS.findIndex((item) => item.id === hash);
@@ -102,7 +104,12 @@ export function ResearchTrackPage() {
   };
   const chooseTrack = (next: Track) => {
     setTrack(next);
-    const id = next === "theory" ? "track-theory" : "track-3d";
+    const id =
+      next === "theory"
+        ? "track-theory"
+        : next === "cosmology"
+          ? "track-cosmology"
+          : "track-3d";
     updateHash(id);
     scrollToSection(id);
   };
@@ -137,14 +144,14 @@ export function ResearchTrackPage() {
             <div>
               <span className="research-eyebrow research-kicker">
                 <span />
-                Two complementary tracks
+                Three complementary tracks
               </span>
               <h1 id="research-title">
                 Testing the rings
                 <br />
                 from every angle
               </h1>
-              <p className="research-subtitle">Theory, receipts & real 3D</p>
+              <p className="research-subtitle">Theory, receipts, 3D &amp; Lean 4 Cosmology</p>
             </div>
             <aside className="research-status" aria-label="Research source status">
               <span className="research-status-label">
@@ -185,12 +192,30 @@ export function ResearchTrackPage() {
               <span className="research-track-description">{RESEARCH_INTRO[3]}</span>
               <span className="research-track-action">Explore azimuthal modes</span>
             </button>
+            <button
+              type="button"
+              aria-pressed={track === "cosmology"}
+              aria-controls="research-track-content"
+              aria-label="Open Track 3: Hollow Center Cosmology, String Bridge and 28 Lean 4 proofs"
+              onClick={() => chooseTrack("cosmology")}
+            >
+              <span className="research-track-number">Track 03 · New</span>
+              <strong>Cosmology &amp; String Bridge</strong>
+              <span className="research-track-description">
+                28 machine-checked Lean 4 theorems (0 sorry) connecting the 4-sphere Hollow Center
+                to vacuum sequestering, planetary stability, and String Theory — plus the 3-part
+                Field Guide Trilogy.
+              </span>
+              <span className="research-track-action">Inspect 28 proofs &amp; watch trilogy</span>
+            </button>
           </nav>
           <p className="research-intro-close">{RESEARCH_INTRO[4]}</p>
         </section>
 
         <div id="research-track-content">
-          {track === "theory" ? (
+          {track === "cosmology" ? (
+            <CosmologyGerbeTrack />
+          ) : track === "theory" ? (
             <section
               id="track-theory"
               className="research-theory"

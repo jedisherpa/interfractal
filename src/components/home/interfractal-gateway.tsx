@@ -26,6 +26,7 @@ interface ExhibitRoom {
   realm: string;
   realmTone: string;
   to: "/environment" | "/dragon" | "/math" | "/research" | "/vault";
+  hash?: string;
   hook: string;
   icon: typeof Compass;
   visual:
@@ -83,7 +84,8 @@ const EXHIBIT_ROOMS: readonly ExhibitRoom[] = [
     realm: "Formal Proof",
     realmTone: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
     to: "/research",
-    hook: "Inspect machine-checked Lean theorems and fluid simulation records backing every geometric claim.",
+    hash: "track-cosmology",
+    hook: "Inspect 28 Lean 4 Cosmology & String-Bridge theorems, fluid DNS records, and the 3-part 3D Field Guide Trilogy.",
     icon: Scale,
     visual: { kind: "proofs" },
   },
@@ -100,8 +102,8 @@ const EXHIBIT_ROOMS: readonly ExhibitRoom[] = [
 ];
 
 const CHARTER_STATS = [
-  "151 Lean 4.35.0 Modules · 0 sorry",
-  "26-Run 192³ 3D DNS",
+  "151 Core + 28 Cosmology & String Bridge Lean 4 Theorems · 0 sorry",
+  "26-Run 192³ 3D DNS · 3-Part Field Guide Trilogy",
   "3-of-4 ML-KEM-768 + ML-DSA-65 Vault",
 ] as const;
 
@@ -634,6 +636,7 @@ export function InterfractalGateway() {
                 <Link
                   key={room.to}
                   to={room.to}
+                  hash={room.hash}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b101b]/90 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/40 hover:bg-[#0e1524] hover:shadow-[0_16px_40px_rgba(0,0,0,0.45)]"
                 >
                   <ExhibitRoomBanner room={room} />

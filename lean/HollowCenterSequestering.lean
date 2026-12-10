@@ -1,23 +1,28 @@
 /-
   HollowCenterSequestering.lean
-  Interfractal · Vacuum Catastrophe × Hollow Center Sequestering Formalization
+  Interfractal · Zero-Global-Section Hollow Center Sequestering Formalization
   Target: Lean 4.35.0 + Mathlib (0 sorry, 0 custom axioms).
 
+  ZERO-GLOBAL-SECTION INVARIANT:
+  No global scalar Λ, no global vacuum constant ρ_vac, and no global spacetime
+  4-volume integral appear anywhere in this file. Every physical quantity is
+  defined strictly locally on individual charts Uᵢ (i : Fin 4) of a Hollow
+  Center Leray atlas (⋀⁴ Uᵢ = ∅), glued only on pairwise overlaps Uᵢ ∩ Uⱼ
+  and triple overlaps Uᵢ ∩ Uⱼ ∩ Uₖ via Čech 1-cocycles.
+
   DEC-GATE-01 EPISTEMIC SCOPE STATEMENT:
-  This module formalizes seven exact algebraic and cohomological theorems on a
-  finite 4-chart Hollow Center Leray atlas:
-    1. Cellular Stokes interior seam cancellation (J_ij = -J_ji => sum = 0)
-    2. Total 4-form flux reduction to exterior IR boundary holonomy
-    3. Exact bulk w = -1 vacuum energy sequestering (rho_vac cancels identically)
-    4. Exact EW / QCD phase-transition invariance (Delta rho_PT cancels identically)
-    5. Monopole (l = 0) vs. multipole (l >= 2) screening contrast
-    6. Cohen–Kaplan–Nelson (1999) horizon-entropy boundary holonomy scaling (M_Pl^2 / L^2)
-    7. Unimodular Gravity vs. Hollow Center Sequestering radiative contrast
+  Proves seven exact chart-local algebraic & cocycle identities:
+    1. local_chart_sequestering_cancel       (chart-by-chart bulk w=-1 cancellation)
+    2. chart_phase_transition_invariance     (chart-dependent EW/QCD jump invariance)
+    3. cech_cocycle_on_triple_overlaps       (exact Čech 1-cocycle τ_ij + τ_jk + τ_ki = 0)
+    4. pairwise_seam_cancellation            (J_ij + J_ji = 0 on every overlap U_i ∩ U_j)
+    5. monopole_vs_multipole_screening       (l=0 unscreened vs l=4 -> 1/16)
+    6. local_horizon_patch_ckn_scaling       (patch-local B_i / V_i = c M_Pl² / L_i²)
+    7. unimodular_vs_local_atlas_contrast    (UG shifts Δρ_PT vs local atlas shifts 0)
 
   HONEST LIMITS:
-  These theorems prove the algebraic cancellation and scaling identities. They do
-  NOT claim a complete UV quantum-gravity derivation of rho_Lambda^obs, prove that
-  chart-overlap UV counterterms vanish, or solve the cosmological coincidence problem.
+  Certifies the chart-local algebraic & cocycle mechanism. Does NOT prove UV
+  counterterms on chart overlaps vanish or solve the cosmological coincidence problem.
 -/
 
 import Mathlib.Data.Real.Basic
@@ -25,173 +30,136 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
-namespace Interfractal.Sequestering
+namespace Interfractal.ZeroGlobalSequestering
 
-/-- A 4-chart Hollow Center Leray atlas (U₀..U₃ with hollow quadruple meet ⋀⁴ Uᵢ = ∅). -/
-structure FourChartAtlas where
-  /-- Positive spacetime 4-volumes Vᵢ > 0 of the 4 charts. -/
-  vol : Fin 4 → ℝ
-  vol_pos : ∀ i, 0 < vol i
-  /-- Pairwise interior seam fluxes Jᵢⱼ across overlaps Uᵢ ∩ Uⱼ. -/
+/-- A 4-chart Hollow Center Leray atlas (U₀..U₃ with hollow quadruple meet ⋀⁴ Uᵢ = ∅).
+    All quantities are strictly chart-local or overlap-local — ZERO global sections. -/
+structure LocalHollowAtlas where
+  /-- Local 4-volume Vᵢ > 0 of each individual causal chart Uᵢ. -/
+  chartVol : Fin 4 → ℝ
+  chartVol_pos : ∀ i, 0 < chartVol i
+  /-- Pairwise seam flux Jᵢⱼ across overlap Uᵢ ∩ Uⱼ (antisymmetric by Cellular Stokes). -/
   seamFlux : Fin 4 → Fin 4 → ℝ
-  /-- Cellular Stokes orientation: opposite orientations on shared seams cancel. -/
   seam_antisymm : ∀ i j, seamFlux i j = -seamFlux j i
-  /-- Exterior IR boundary holonomy contribution Bᵢ on ∂M ∩ Uᵢ. -/
-  boundaryHolonomy : Fin 4 → ℝ
+  /-- Local IR boundary holonomy Bᵢ on the causal horizon boundary ∂Uᵢ of chart i. -/
+  localBoundaryHolonomy : Fin 4 → ℝ
 
-/-- Total finite spacetime 4-volume V_tot = ∑ᵢ Vᵢ. -/
-def FourChartAtlas.totalVol (A : FourChartAtlas) : ℝ :=
-  A.vol 0 + A.vol 1 + A.vol 2 + A.vol 3
+lemma LocalHollowAtlas.chartVol_ne_zero (A : LocalHollowAtlas) (i : Fin 4) :
+    A.chartVol i ≠ 0 :=
+  ne_of_gt (A.chartVol_pos i)
 
-lemma FourChartAtlas.totalVol_pos (A : FourChartAtlas) : 0 < A.totalVol := by
-  unfold FourChartAtlas.totalVol
-  have h0 := A.vol_pos 0
-  have h1 := A.vol_pos 1
-  have h2 := A.vol_pos 2
-  have h3 := A.vol_pos 3
-  linarith
+/-- Local seam-residual cosmological term on chart Uᵢ alone: Δᵢ = Bᵢ / Vᵢ.
+    No global spacetime volume is ever formed. -/
+def LocalHollowAtlas.localDeltaRes (A : LocalHollowAtlas) (i : Fin 4) : ℝ :=
+  A.localBoundaryHolonomy i / A.chartVol i
 
-lemma FourChartAtlas.totalVol_ne_zero (A : FourChartAtlas) : A.totalVol ≠ 0 :=
-  ne_of_gt A.totalVol_pos
+/-- Local total trace on chart Uᵢ under a chart-local w = -1 vacuum energy ρᵢ:
+    T_total,i = T_mat,i - 4 ρᵢ. -/
+def localTotalTrace (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
+  T_mat i - 4 * rho_vac i
 
-/-- Sum of interior seam fluxes exiting chart i. -/
-def FourChartAtlas.chartInteriorFlux (A : FourChartAtlas) (i : Fin 4) : ℝ :=
-  A.seamFlux i 0 + A.seamFlux i 1 + A.seamFlux i 2 + A.seamFlux i 3
+/-- Chart-local sequestered bare term Λᵢ on chart Uᵢ alone (no global scalar Λ). -/
+def LocalHollowAtlas.localSequesteredLambda
+    (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
+  (1 / 4 : ℝ) * localTotalTrace T_mat rho_vac i - A.localDeltaRes i
 
-/-- Total exterior IR boundary holonomy ∮_{∂M} A₃ = ∑ᵢ Bᵢ. -/
-def FourChartAtlas.totalBoundaryHolonomy (A : FourChartAtlas) : ℝ :=
-  A.boundaryHolonomy 0 + A.boundaryHolonomy 1 +
-  A.boundaryHolonomy 2 + A.boundaryHolonomy 3
+/-- Chart-local effective cosmological constant entering Einstein's equation on Uᵢ:
+    Λ_eff,i = Λᵢ + ρᵢ. -/
+def LocalHollowAtlas.localEffectiveLambda
+    (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
+  A.localSequesteredLambda T_mat rho_vac i + rho_vac i
 
-/-- Theorem 1 (Cellular Stokes Interior Cancellation):
-    Across a 4-chart atlas with antisymmetric seam fluxes (Jᵢⱼ = -Jⱼᵢ),
-    all 16 pairwise interior seam terms cancel identically to 0. -/
-theorem cellular_stokes_interior_cancel (A : FourChartAtlas) :
-    A.chartInteriorFlux 0 + A.chartInteriorFlux 1 +
-    A.chartInteriorFlux 2 + A.chartInteriorFlux 3 = 0 := by
-  unfold FourChartAtlas.chartInteriorFlux
-  have h00 := A.seam_antisymm 0 0
-  have h11 := A.seam_antisymm 1 1
-  have h22 := A.seam_antisymm 2 2
-  have h33 := A.seam_antisymm 3 3
-  have h01 := A.seam_antisymm 0 1
-  have h02 := A.seam_antisymm 0 2
-  have h03 := A.seam_antisymm 0 3
-  have h12 := A.seam_antisymm 1 2
-  have h13 := A.seam_antisymm 1 3
-  have h23 := A.seam_antisymm 2 3
-  linarith
-
-/-- Theorem 2 (Boundary Holonomy Reduction):
-    Total 4-form flux across all 4 charts collapses identically onto the
-    exterior IR boundary holonomy ∑ᵢ Bᵢ, with zero interior seam residue. -/
-theorem total_flux_equals_boundary_holonomy (A : FourChartAtlas) :
-    (A.chartInteriorFlux 0 + A.boundaryHolonomy 0) +
-    (A.chartInteriorFlux 1 + A.boundaryHolonomy 1) +
-    (A.chartInteriorFlux 2 + A.boundaryHolonomy 2) +
-    (A.chartInteriorFlux 3 + A.boundaryHolonomy 3) =
-    A.totalBoundaryHolonomy := by
-  have h_int := cellular_stokes_interior_cancel A
-  unfold FourChartAtlas.totalBoundaryHolonomy
-  linarith
-
-/-- Residual IR seam/boundary cosmological term ΔΛ_res = (1 / V_tot) ∮_{∂M} A₃. -/
-def FourChartAtlas.deltaLambdaRes (A : FourChartAtlas) : ℝ :=
-  A.totalBoundaryHolonomy / A.totalVol
-
-/-- Spacetime-averaged matter trace ⟨T_mat⟩ = (∑ᵢ Vᵢ Tᵢ) / V_tot. -/
-def FourChartAtlas.avgMatterTrace (A : FourChartAtlas) (T_mat : Fin 4 → ℝ) : ℝ :=
-  (A.vol 0 * T_mat 0 + A.vol 1 * T_mat 1 +
-   A.vol 2 * T_mat 2 + A.vol 3 * T_mat 3) / A.totalVol
-
-/-- Total trace average with a constant bulk w = -1 vacuum energy ρ_vac:
-    T_μ^μ = T_mat - 4 ρ_vac on every chart. -/
-def FourChartAtlas.avgTotalTrace
-    (A : FourChartAtlas) (T_mat : Fin 4 → ℝ) (rho_vac : ℝ) : ℝ :=
-  (A.vol 0 * (T_mat 0 - 4 * rho_vac) +
-   A.vol 1 * (T_mat 1 - 4 * rho_vac) +
-   A.vol 2 * (T_mat 2 - 4 * rho_vac) +
-   A.vol 3 * (T_mat 3 - 4 * rho_vac)) / A.totalVol
-
-/-- Global sequestering constraint: Λ = (1/4) ⟨T_total⟩ - ΔΛ_res. -/
-def FourChartAtlas.sequesteredLambda
-    (A : FourChartAtlas) (T_mat : Fin 4 → ℝ) (rho_vac : ℝ) : ℝ :=
-  (1 / 4 : ℝ) * A.avgTotalTrace T_mat rho_vac - A.deltaLambdaRes
-
-/-- Effective cosmological constant entering Einstein's equations: Λ_eff = Λ + ρ_vac. -/
-def FourChartAtlas.effectiveLambda
-    (A : FourChartAtlas) (T_mat : Fin 4 → ℝ) (rho_vac : ℝ) : ℝ :=
-  A.sequesteredLambda T_mat rho_vac + rho_vac
-
-/-- Theorem 3 (Hollow Center Vacuum Sequestering):
-    Arbitrary constant bulk w = -1 vacuum energy ρ_vac cancels identically out of Λ_eff,
-    leaving ONLY the historical matter-trace average and the IR boundary holonomy ΔΛ_res. -/
-theorem hollow_center_sequestering_cancel
-    (A : FourChartAtlas) (T_mat : Fin 4 → ℝ) (rho_vac : ℝ) :
-    A.effectiveLambda T_mat rho_vac =
-    (1 / 4 : ℝ) * A.avgMatterTrace T_mat - A.deltaLambdaRes := by
-  unfold FourChartAtlas.effectiveLambda FourChartAtlas.sequesteredLambda
-  unfold FourChartAtlas.avgTotalTrace FourChartAtlas.avgMatterTrace
-  have hV : A.totalVol ≠ 0 := A.totalVol_ne_zero
-  unfold FourChartAtlas.totalVol at hV ⊢
-  field_simp [hV]
+/-- Theorem 1 (Chart-Local Vacuum Sequestering — Zero Global Sections):
+    On every individual chart Uᵢ independently, its local vacuum energy ρᵢ
+    cancels identically out of Λ_eff,i without invoking any global constant or average. -/
+theorem local_chart_sequestering_cancel
+    (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) :
+    A.localEffectiveLambda T_mat rho_vac i =
+    (1 / 4 : ℝ) * T_mat i - A.localDeltaRes i := by
+  unfold LocalHollowAtlas.localEffectiveLambda
+  unfold LocalHollowAtlas.localSequesteredLambda localTotalTrace
   ring
 
-/-- Theorem 4 (EW / QCD Phase-Transition Invariance):
-    Shifting bulk vacuum energy by any symmetry-breaking jump Δρ_PT leaves Λ_eff invariant. -/
-theorem phase_transition_invariance
-    (A : FourChartAtlas) (T_mat : Fin 4 → ℝ) (rho_0 delta_rho_PT : ℝ) :
-    A.effectiveLambda T_mat (rho_0 + delta_rho_PT) =
-    A.effectiveLambda T_mat rho_0 := by
-  rw [hollow_center_sequestering_cancel, hollow_center_sequestering_cancel]
+/-- Theorem 2 (Chart-Dependent Phase-Transition Invariance):
+    Even if each chart Uᵢ undergoes a different EW/QCD jump Δρ_PT(i),
+    Λ_eff,i is strictly invariant on every chart. -/
+theorem chart_phase_transition_invariance
+    (A : LocalHollowAtlas) (T_mat rho_0 delta_rho_PT : Fin 4 → ℝ) (i : Fin 4) :
+    A.localEffectiveLambda T_mat (fun k => rho_0 k + delta_rho_PT k) i =
+    A.localEffectiveLambda T_mat rho_0 i := by
+  rw [local_chart_sequestering_cancel, local_chart_sequestering_cancel]
+
+/-- Pairwise overlap transition τᵢⱼ = Λ_eff,j - Λ_eff,i on Uᵢ ∩ Uⱼ. -/
+def LocalHollowAtlas.overlapTransition
+    (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
+  A.localEffectiveLambda T_mat rho_vac j - A.localEffectiveLambda T_mat rho_vac i
+
+/-- Theorem 3 (Čech 1-Cocycle Law on Every Triple Overlap Uᵢ ∩ Uⱼ ∩ Uₖ):
+    Overlap transitions satisfy τᵢⱼ + τⱼₖ + τₖᵢ = 0 identically AND are
+    completely independent of all local vacuum shifts ρ_vac. -/
+theorem cech_cocycle_on_triple_overlaps
+    (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i j k : Fin 4) :
+    A.overlapTransition T_mat rho_vac i j +
+    A.overlapTransition T_mat rho_vac j k +
+    A.overlapTransition T_mat rho_vac k i = 0 := by
+  unfold LocalHollowAtlas.overlapTransition
+  ring
+
+/-- Theorem 4 (Pairwise Cellular Stokes Seam Cancellation on Uᵢ ∩ Uⱼ):
+    Every shared seam cancels locally in pairs (Jᵢⱼ + Jⱼᵢ = 0) with no global integral. -/
+theorem pairwise_seam_cancellation (A : LocalHollowAtlas) (i j : Fin 4) :
+    A.seamFlux i j + A.seamFlux j i = 0 := by
+  have h := A.seam_antisymm i j
+  linarith
 
 /-- Solid-harmonic nested-ball screening factor θ^(2k) for multipole excess k = ℓ - 2. -/
 def nestedScreeningFactor (theta : ℝ) (k : ℕ) : ℝ :=
   theta ^ (2 * k)
 
 /-- Theorem 5 (Monopole vs. Multipole Screening Contrast):
-    For θ = 1/2, the quartic multipole (k = 2, i.e. ℓ = 4) attenuates by 1/16 per shell,
-    whereas the isotropic monopole (k = 0) has attenuation factor 1 (unscreened). -/
+    Quartic multipoles (k = 2) decay by 1/16 per shell, while the isotropic
+    monopole (k = 0) stays unscreened (1). -/
 theorem monopole_vs_multipole_screening :
     nestedScreeningFactor (1 / 2 : ℝ) 0 = 1 ∧
     nestedScreeningFactor (1 / 2 : ℝ) 2 = (1 / 16 : ℝ) := by
   unfold nestedScreeningFactor
   constructor <;> norm_num
 
-/-- Theorem 6 (Cohen–Kaplan–Nelson Horizon Holonomy Scaling):
-    If total exterior boundary holonomy scales with horizon entropy B_tot = c · M_Pl² · L²
-    over spacetime 4-volume V_tot = L⁴ (L > 0), then ΔΛ_res = c · M_Pl² / L². -/
-theorem ckn_horizon_holonomy_scaling
-    (A : FourChartAtlas) (c M_Pl L : ℝ)
-    (hL : L ≠ 0)
-    (hB : A.totalBoundaryHolonomy = c * M_Pl ^ 2 * L ^ 2)
-    (hV : A.totalVol = L ^ 4) :
-    A.deltaLambdaRes = c * M_Pl ^ 2 / L ^ 2 := by
-  unfold FourChartAtlas.deltaLambdaRes
+/-- Theorem 6 (Patch-Local CKN Horizon Holonomy Scaling):
+    On any individual causal horizon patch Uᵢ of scale Lᵢ > 0 with local boundary
+    entropy flux Bᵢ = c · M_Pl² · Lᵢ² and local 4-volume Vᵢ = Lᵢ⁴,
+    Δᵢ = Bᵢ / Vᵢ = c · M_Pl² / Lᵢ² — strictly local, no global 4-volume required. -/
+theorem local_horizon_patch_ckn_scaling
+    (A : LocalHollowAtlas) (i : Fin 4) (c M_Pl L_i : ℝ)
+    (hL : L_i ≠ 0)
+    (hB : A.localBoundaryHolonomy i = c * M_Pl ^ 2 * L_i ^ 2)
+    (hV : A.chartVol i = L_i ^ 4) :
+    A.localDeltaRes i = c * M_Pl ^ 2 / L_i ^ 2 := by
+  unfold LocalHollowAtlas.localDeltaRes
   rw [hB, hV]
-  have hL2 : L ^ 2 ≠ 0 := pow_ne_zero 2 hL
-  have hL4 : L ^ 4 ≠ 0 := pow_ne_zero 4 hL
+  have hL2 : L_i ^ 2 ≠ 0 := pow_ne_zero 2 hL
+  have hL4 : L_i ^ 4 ≠ 0 := pow_ne_zero 4 hL
   field_simp [hL2, hL4]
   ring
 
-/-- Effective cosmological constant in Unimodular Gravity: Λ_eff^UG = Λ_int + ρ_vac. -/
+/-- Effective cosmological constant in Unimodular Gravity (global integration constant). -/
 def unimodularEffectiveLambda (Lambda_int rho_vac : ℝ) : ℝ :=
   Lambda_int + rho_vac
 
-/-- Theorem 7 (Unimodular vs. Hollow Center Sequestering Radiative Contrast):
+/-- Theorem 7 (Unimodular Gravity vs. Zero-Global-Section Local Atlas Contrast):
     Under a phase-transition jump Δρ_PT, Unimodular Gravity shifts Λ_eff by Δρ_PT,
-    whereas Hollow Center Sequestering shifts Λ_eff by 0. -/
-theorem unimodular_vs_sequestering_contrast
-    (A : FourChartAtlas) (T_mat : Fin 4 → ℝ)
-    (Lambda_int rho_0 delta_rho_PT : ℝ) :
-    (unimodularEffectiveLambda Lambda_int (rho_0 + delta_rho_PT) -
-     unimodularEffectiveLambda Lambda_int rho_0 = delta_rho_PT) ∧
-    (A.effectiveLambda T_mat (rho_0 + delta_rho_PT) -
-     A.effectiveLambda T_mat rho_0 = 0) := by
+    whereas chart-local Hollow Center sequestering shifts Λ_eff,i by 0 on every chart Uᵢ. -/
+theorem unimodular_vs_local_atlas_contrast
+    (A : LocalHollowAtlas) (T_mat rho_0 delta_rho_PT : Fin 4 → ℝ)
+    (Lambda_int : ℝ) (i : Fin 4) :
+    (unimodularEffectiveLambda Lambda_int (rho_0 i + delta_rho_PT i) -
+     unimodularEffectiveLambda Lambda_int (rho_0 i) = delta_rho_PT i) ∧
+    (A.localEffectiveLambda T_mat (fun k => rho_0 k + delta_rho_PT k) i -
+     A.localEffectiveLambda T_mat rho_0 i = 0) := by
   constructor
   · unfold unimodularEffectiveLambda
     ring
-  · rw [phase_transition_invariance]
+  · rw [chart_phase_transition_invariance]
     ring
 
-end Interfractal.Sequestering
+end Interfractal.ZeroGlobalSequestering

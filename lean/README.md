@@ -1,20 +1,17 @@
-# Interfractal Lean 4 · Hollow Center Sequestering Proofs
+# Interfractal Lean 4 · Zero-Global-Section Hollow Center Sequestering
 
-[`HollowCenterSequestering.lean`](./HollowCenterSequestering.lean) formalizes seven exact algebraic and cohomological theorems connecting **Cellular Stokes interior seam cancellation** and **4-chart Hollow Center ($\bigwedge^4 U_i = \emptyset$) atlases** to **Kaloper–Padilla-style bulk $w = -1$ vacuum sequestering** and **Cohen–Kaplan–Nelson horizon-holonomy scaling**.
+[`HollowCenterSequestering.lean`](./HollowCenterSequestering.lean) formalizes seven exact **chart-local and overlap-cocycle** theorems on a 4-chart Hollow Center Leray atlas ($\bigcap_{i=0}^3 U_i = \emptyset$) — with **zero global sections, zero global constants, and zero global spacetime averages**.
 
 ## Theorems (0 `sorry`, 0 custom axioms)
-1. `cellular_stokes_interior_cancel` — All 16 pairwise interior seam fluxes ($J_{ij} = -J_{ji}$) cancel identically to `0`.
-2. `total_flux_equals_boundary_holonomy` — Total 4-form flux reduces identically to the exterior IR boundary holonomy $\sum_{i=0}^3 B_i$.
-3. `hollow_center_sequestering_cancel` — Arbitrary constant bulk $w = -1$ vacuum energy $\rho_{\text{vac}}$ cancels identically out of $\Lambda_{\text{eff}} = \Lambda + \rho_{\text{vac}}$.
-4. `phase_transition_invariance` — Electroweak / QCD symmetry-breaking jumps $\Delta\rho_{\text{PT}}$ leave $\Lambda_{\text{eff}}$ invariant.
-5. `monopole_vs_multipole_screening` — Formalizes why quartic nested-ball screening gives $1/16$ per shell while the $\ell = 0$ monopole is unscreened (`1`).
-6. `ckn_horizon_holonomy_scaling` — Proves $B_{\text{tot}} / V_{\text{tot}} = (c M_{\text{Pl}}^2 L^2) / L^4 = c M_{\text{Pl}}^2 / L^2$.
-7. `unimodular_vs_sequestering_contrast` — Proves Unimodular Gravity shifts $\Lambda_{\text{eff}}$ by $\Delta\rho_{\text{PT}}$ while Hollow Center Sequestering shifts it by `0`.
+1. `local_chart_sequestering_cancel` — Each individual chart $U_i$ cancels its own local $w = -1$ vacuum energy $\rho_i$ identically without referencing any global constant.
+2. `chart_phase_transition_invariance` — Even chart-dependent EW/QCD phase-transition jumps $\Delta\rho_{\text{PT}}(i)$ leave $\Lambda_{\text{eff}, i}$ strictly invariant on every chart $U_i$.
+3. `cech_cocycle_on_triple_overlaps` — Pairwise overlap transitions $\tau_{ij} = \Lambda_{\text{eff}, j} - \Lambda_{\text{eff}, i}$ obey the exact Čech 1-cocycle law $\tau_{ij} + \tau_{jk} + \tau_{ki} = 0$ on every triple overlap $U_i \cap U_j \cap U_k$.
+4. `pairwise_seam_cancellation` — Cellular Stokes seam fluxes cancel locally in pairs ($J_{ij} + J_{ji} = 0$) on every shared overlap $U_i \cap U_j$.
+5. `monopole_vs_multipole_screening` — Formalizes why quartic nested-ball screening decays by $1/16$ per shell while the $\ell = 0$ monopole stays unscreened (`1`).
+6. `local_horizon_patch_ckn_scaling` — On any local causal horizon patch $U_i$ of scale $L_i > 0$, $B_i / V_i = (c M_{\text{Pl}}^2 L_i^2) / L_i^4 = c M_{\text{Pl}}^2 / L_i^2$ — strictly local, no global 4-volume needed.
+7. `unimodular_vs_local_atlas_contrast` — Unimodular Gravity shifts $\Lambda_{\text{eff}}$ by $\Delta\rho_{\text{PT}}$; chart-local Hollow Center sequestering shifts $\Lambda_{\text{eff}, i}$ by `0` on every chart $U_i$.
 
 ## Local Compilation (Lean 4.35.0 + Mathlib)
-Drop `HollowCenterSequestering.lean` into your `Lean 4.35.0` / Mathlib `lake` workspace and run:
 ```bash
 lake env lean lean/HollowCenterSequestering.lean
 ```
-
-> **`DEC-GATE-01` Scope:** These proofs certify the algebraic cancellation and scaling identities. They do **not** prove UV chart-overlap counterterms vanish or solve the cosmological coincidence problem.

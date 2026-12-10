@@ -16,7 +16,7 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "part-1",
     part: "Part I",
     title: "Inside One of the Four Spheres: The Hollow Center Cosmology Theorem",
-    duration: "06:18",
+    duration: "07:13",
     src: "/compass-views/inside-one-of-the-four-spheres.mp4",
     summary:
       "The formal proposition of the Hollow Center Cosmology Theorem: our observable universe is one causal sphere U₀ inside a minimal 4-sphere cover on ℝ³ \\ {0}, proving empty quadruple intersection, local vacuum sequestering, d² = 0 Čech–de Rham 2-gerbe gluing, and 36 Lean 4 theorems.",
@@ -30,21 +30,21 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "part-2",
     part: "Part II",
     title: "The Quiet Sky: Why the Planets Still Orbit",
-    duration: "05:47",
+    duration: "05:56",
     src: "/compass-views/the-quiet-sky-why-the-planets-still-orbit.mp4",
     summary:
       "Across three scales — our Solar System, the unbroken night sky, and the cosmic horizon — how zero-DoF 3-form gerbe gravity keeps Kepler and Einstein orbits intact without 120-digit fine-tuning.",
     highlights: [
       "Dirac 0-DoF bulk & overlap BF proofs (strictly 2 graviton modes)",
       "Unbroken constellations across all three neighbor seams",
-      "Inward half-radius screening cascade (1/16 → 1/256 → 1/4096)",
+      "Inward half-radius screening cascade (4× dipole, ≥16× quadrupole+)",
     ],
   },
   {
     id: "part-3",
     part: "Part III",
     title: "Beyond the Landscape: Strings, Gerbes & the Empty Center",
-    duration: "06:23",
+    duration: "05:54",
     src: "/compass-views/beyond-the-landscape-strings-gerbes-and-the-empty-center.mp4",
     summary:
       "Where the Hollow Center meets String Theory: the Swampland de Sitter frontier, C₃/B₂ higher gerbes, non-geometric T-folds, Bousso–Polchinski fluxes without a 10⁵⁰⁰ lottery, and Substance vs. Seam.",
@@ -58,7 +58,7 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "prelude",
     part: "Prelude",
     title: "What's Einstein's Problem?",
-    duration: "02:41",
+    duration: "02:50",
     src: "/compass-views/whats-einsteins-problem.mp4",
     summary:
       "A direct 2m41s briefing on the hidden one-global-map assumption inside Einstein's field equation and why dropping the global section resolves the 120-order-of-magnitude vacuum catastrophe.",

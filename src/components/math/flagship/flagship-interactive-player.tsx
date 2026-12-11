@@ -22,6 +22,7 @@ import {
   formatTimecode,
   getActiveCard,
   getActiveChapter,
+  mapAudioToStoryTime,
   type ExplainerCard,
 } from "./flagship-data.ts";
 import { FlagshipStoryStage } from "./flagship-story-stage.tsx";
@@ -247,7 +248,7 @@ export function FlagshipInteractivePlayer({
         onClick={togglePlay}
         onDoubleClick={toggleFullscreen}
       >
-        <FlagshipStoryStage currentTime={currentTime} isPlaying={isPlaying} />
+        <FlagshipStoryStage currentTime={mapAudioToStoryTime(currentTime)} isPlaying={isPlaying} />
 
         {/* Subtle Top Chapter HUD */}
         <div className="pointer-events-none absolute inset-x-4 top-3 z-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em]">

@@ -23,7 +23,22 @@ export type ExplainerCard = {
   isModule47Draft?: boolean;
 };
 
-export const FLAGSHIP_TOTAL_DURATION = 797.3;
+export const FLAGSHIP_TOTAL_DURATION = 796.98;
+
+const V4_BOUNDS = [0.0, 109.79, 204.91, 347.2, 476.53, 596.59, 700.76, 797.29] as const;
+const V5_BOUNDS = [0.0, 106.95, 240.12, 368.2, 483.19, 595.86, 690.47, 796.98] as const;
+
+/** Maps live Calm Storyteller (v5) audio time into the choreographed v4 story timeline. */
+export function mapAudioToStoryTime(t: number): number {
+  if (t <= 0) return 0;
+  for (let i = 0; i < 7; i++) {
+    if (t <= V5_BOUNDS[i + 1] || i === 6) {
+      const frac = Math.max(0, Math.min(1, (t - V5_BOUNDS[i]) / (V5_BOUNDS[i + 1] - V5_BOUNDS[i])));
+      return V4_BOUNDS[i] + frac * (V4_BOUNDS[i + 1] - V4_BOUNDS[i]);
+    }
+  }
+  return V4_BOUNDS[7];
+}
 
 export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
   {
@@ -32,7 +47,7 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     title: "The Hidden Assumption & The Orange Peel",
     shortTitle: "The Theory Stated",
     start: 0.0,
-    end: 109.79,
+    end: 106.95,
     accent: "cyan",
     toyTitle: "Press the Orange Peel Flat",
     toyPrompt: "Press a curved peel flat until it tears — then see 4 neighborhoods balance.",
@@ -42,8 +57,8 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     code: "02",
     title: "The Staircase & The Roman Stone Arch",
     shortTitle: "The Stone Arch",
-    start: 109.79,
-    end: 204.91,
+    start: 106.95,
+    end: 240.12,
     accent: "cyan",
     toyTitle: "Try to Stand in All 4 Spheres",
     toyPrompt: "Drag the dot across the 4 spheres — try to step into the empty center.",
@@ -53,8 +68,8 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     code: "03",
     title: "Cosmology: Noise-Canceling Empty Space",
     shortTitle: "Cosmology",
-    start: 204.91,
-    end: 347.2,
+    start: 240.12,
+    end: 368.2,
     accent: "emerald",
     toyTitle: "Noise-Canceling Cosmos",
     toyPrompt: "Trigger early-universe surges and watch the local mirror keep U0 calm.",
@@ -64,8 +79,8 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     code: "04",
     title: "Fluids: Harbor Breakwaters & Compass Memory",
     shortTitle: "Fluids & Thm 91",
-    start: 347.2,
-    end: 476.53,
+    start: 368.2,
+    end: 483.19,
     accent: "cyan",
     toyTitle: "Harbor Breakwater Damper",
     toyPrompt: "Tap the outer wall to watch rough swells turn glass-calm inside.",
@@ -75,8 +90,8 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     code: "05",
     title: "Module 47: Guitar Strings & The River of Time",
     shortTitle: "Waves & Time",
-    start: 476.53,
-    end: 596.59,
+    start: 483.19,
+    end: 595.86,
     accent: "amber",
     toyTitle: "Space vs. Time & String Waves",
     toyPrompt: "Compare an all-space world to space + time, and pluck whole wave steps.",
@@ -86,8 +101,8 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     code: "06",
     title: "Glass Prism, Nuclear Color & Piano Octaves",
     shortTitle: "Prism & Matter",
-    start: 596.59,
-    end: 700.76,
+    start: 595.86,
+    end: 690.47,
     accent: "violet",
     toyTitle: "Prism & Three Piano Octaves",
     toyPrompt: "Switch between the 3 generations and filter Leptons vs. 3-Color Quarks.",
@@ -97,8 +112,8 @@ export const FLAGSHIP_CHAPTERS: readonly ChapterDef[] = [
     code: "07",
     title: "The Charted Coastline & Open Ocean",
     shortTitle: "Open Horizons",
-    start: 700.76,
-    end: 797.3,
+    start: 690.47,
+    end: 796.98,
     accent: "emerald",
     toyTitle: "Charted Coast vs. Open Ocean",
     toyPrompt: "Tap any charted inner track or outer open horizon to inspect its status.",
@@ -275,8 +290,9 @@ export function getActiveChapter(t: number): ChapterDef {
 }
 
 export function getActiveCard(t: number): ExplainerCard | null {
+  const st = mapAudioToStoryTime(t);
   for (const c of EXPLAINER_CARDS) {
-    if (t >= c.start && t <= c.end) return c;
+    if (st >= c.start && st <= c.end) return c;
   }
   return null;
 }

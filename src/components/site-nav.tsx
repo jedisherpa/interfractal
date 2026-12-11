@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 
 interface NavItem {
   label: string;
-  to: "/" | "/environment" | "/math" | "/research" | "/dragon" | "/vault";
+  to: "/" | "/environment" | "/math" | "/research" | "/theater" | "/visualizer" | "/dragon" | "/vault";
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -10,6 +10,8 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: "Play", to: "/environment" },
   { label: "Math Lab", to: "/math" },
   { label: "Proofs", to: "/research" },
+  { label: "Theater", to: "/theater" },
+  { label: "Visualizer", to: "/visualizer" },
   { label: "Dragon", to: "/dragon" },
   { label: "Vault", to: "/vault" },
 ];

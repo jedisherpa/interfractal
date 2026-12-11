@@ -15,7 +15,9 @@ import { Route as EnvironmentRouteImport } from './routes/environment'
 import { Route as FlagshipRouteImport } from './routes/flagship'
 import { Route as MathRouteImport } from './routes/math'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as TheaterRouteImport } from './routes/theater'
 import { Route as VaultRouteImport } from './routes/vault'
+import { Route as VisualizerRouteImport } from './routes/visualizer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,9 +49,19 @@ const ResearchRoute = ResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TheaterRoute = TheaterRouteImport.update({
+  id: '/theater',
+  path: '/theater',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VaultRoute = VaultRouteImport.update({
   id: '/vault',
   path: '/vault',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisualizerRoute = VisualizerRouteImport.update({
+  id: '/visualizer',
+  path: '/visualizer',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -60,7 +72,9 @@ export interface FileRoutesByFullPath {
   '/flagship': typeof FlagshipRoute
   '/math': typeof MathRoute
   '/research': typeof ResearchRoute
+  '/theater': typeof TheaterRoute
   '/vault': typeof VaultRoute
+  '/visualizer': typeof VisualizerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +83,9 @@ export interface FileRoutesByTo {
   '/flagship': typeof FlagshipRoute
   '/math': typeof MathRoute
   '/research': typeof ResearchRoute
+  '/theater': typeof TheaterRoute
   '/vault': typeof VaultRoute
+  '/visualizer': typeof VisualizerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +95,9 @@ export interface FileRoutesById {
   '/flagship': typeof FlagshipRoute
   '/math': typeof MathRoute
   '/research': typeof ResearchRoute
+  '/theater': typeof TheaterRoute
   '/vault': typeof VaultRoute
+  '/visualizer': typeof VisualizerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +108,9 @@ export interface FileRouteTypes {
     | '/flagship'
     | '/math'
     | '/research'
+    | '/theater'
     | '/vault'
+    | '/visualizer'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +119,9 @@ export interface FileRouteTypes {
     | '/flagship'
     | '/math'
     | '/research'
+    | '/theater'
     | '/vault'
+    | '/visualizer'
   id:
     | '__root__'
     | '/'
@@ -108,7 +130,9 @@ export interface FileRouteTypes {
     | '/flagship'
     | '/math'
     | '/research'
+    | '/theater'
     | '/vault'
+    | '/visualizer'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +142,9 @@ export interface RootRouteChildren {
   FlagshipRoute: typeof FlagshipRoute
   MathRoute: typeof MathRoute
   ResearchRoute: typeof ResearchRoute
+  TheaterRoute: typeof TheaterRoute
   VaultRoute: typeof VaultRoute
+  VisualizerRoute: typeof VisualizerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,11 +191,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/theater': {
+      id: '/theater'
+      path: '/theater'
+      fullPath: '/theater'
+      preLoaderRoute: typeof TheaterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vault': {
       id: '/vault'
       path: '/vault'
       fullPath: '/vault'
       preLoaderRoute: typeof VaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visualizer': {
+      id: '/visualizer'
+      path: '/visualizer'
+      fullPath: '/visualizer'
+      preLoaderRoute: typeof VisualizerRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -182,7 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   FlagshipRoute: FlagshipRoute,
   MathRoute: MathRoute,
   ResearchRoute: ResearchRoute,
+  TheaterRoute: TheaterRoute,
   VaultRoute: VaultRoute,
+  VisualizerRoute: VisualizerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

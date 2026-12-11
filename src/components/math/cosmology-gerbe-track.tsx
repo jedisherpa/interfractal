@@ -16,7 +16,7 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "flagship",
     part: "Flagship",
     title: "The Hollow Center Theory (Full 178-File Lean 4 Library + Module 47)",
-    duration: "10:11",
+    duration: "11:38",
     src: "/compass-views/the-hollow-center-theory.mp4",
     summary:
       "The complete statement of the Hollow Center Theory backed by all 178 unique Lean 4.35.0 files (165,938 LOC, 3,900 verified theorems, 0 sorry, 0 admit, 0 custom axioms) across 4 repositories — uniting the S¹³\\S⁸ Hopf tower, 36 Cosmology theorems, 119k+ LOC Navier–Stokes & Linked Calculations, and newly drafted Module 47 (Dirac–Witten U(1) quantization, Plebanski Lorentzian signature, and Octonion SU(3) ⊂ G₂ / Spin(8) triality).",

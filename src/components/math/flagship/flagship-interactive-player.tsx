@@ -24,6 +24,7 @@ import {
   getActiveChapter,
   type ExplainerCard,
 } from "./flagship-data.ts";
+import { FlagshipStoryStage } from "./flagship-story-stage.tsx";
 import { ActiveChapterToy } from "./flagship-toys.tsx";
 
 type OverlayMode = "full" | "minimal" | "off";
@@ -43,12 +44,13 @@ const ACCENT_TEXT: Record<ExplainerCard["accent"], string> = {
 };
 
 export function FlagshipInteractivePlayer({
-  src = "/compass-views/the-hollow-center-theory.mp4",
+  audioSrc = "/compass-views/the-hollow-center-theory-audio.m4a",
 }: {
   src?: string;
+  audioSrc?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const wasPlayingBeforePauseRef = useRef(false);
   const pendingSeekRef = useRef<number | null>(null);
 
@@ -68,7 +70,7 @@ export function FlagshipInteractivePlayer({
 
   const activeChapter = getActiveChapter(currentTime);
   const activeCard = getActiveCard(currentTime);
-  const isEndCard = currentTime >= 680;
+  const isEndCard = currentTime >= 780;
   const isTitleCard = currentTime < 7.5;
 
   // Keep expandedCardId cleared if user scrubs away from that card
@@ -103,14 +105,14 @@ export function FlagshipInteractivePlayer({
   }, []);
 
   const togglePlay = useCallback(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      void v.play();
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) {
+      void a.play();
       setPausedForExplore(false);
       setPulseIcon("play");
     } else {
-      v.pause();
+      a.pause();
       setPulseIcon("pause");
     }
     window.setTimeout(() => setPulseIcon(null), 320);
@@ -118,16 +120,16 @@ export function FlagshipInteractivePlayer({
 
   const seekTo = useCallback(
     (sec: number) => {
-      const v = videoRef.current;
+      const a = audioRef.current;
       const clamped = Math.max(0, Math.min(duration, sec));
       setCurrentTime(clamped);
-      if (v) {
-        if (v.readyState >= 1) {
-          v.currentTime = clamped;
+      if (a) {
+        if (a.readyState >= 1) {
+          a.currentTime = clamped;
           pendingSeekRef.current = null;
         } else {
           pendingSeekRef.current = clamped;
-          v.load();
+          a.load();
         }
       }
     },
@@ -136,18 +138,18 @@ export function FlagshipInteractivePlayer({
 
   const skipBy = useCallback(
     (delta: number) => {
-      const v = videoRef.current;
-      const base = v ? v.currentTime : currentTime;
+      const a = audioRef.current;
+      const base = a && a.readyState >= 1 ? a.currentTime : currentTime;
       seekTo(base + delta);
     },
     [currentTime, seekTo],
   );
 
   const pauseForDeepDive = useCallback(() => {
-    const v = videoRef.current;
-    if (v && !v.paused) {
+    const a = audioRef.current;
+    if (a && !a.paused) {
       wasPlayingBeforePauseRef.current = true;
-      v.pause();
+      a.pause();
       setPausedForExplore(true);
     }
   }, []);
@@ -155,12 +157,12 @@ export function FlagshipInteractivePlayer({
   const resumeFromExplore = useCallback(() => {
     setExpandedCardId(null);
     setPausedForExplore(false);
-    const v = videoRef.current;
-    if (v && wasPlayingBeforePauseRef.current) {
+    const a = audioRef.current;
+    if (a && wasPlayingBeforePauseRef.current) {
       wasPlayingBeforePauseRef.current = false;
-      void v.play();
-    } else if (v && v.paused) {
-      void v.play();
+      void a.play();
+    } else if (a && a.paused) {
+      void a.play();
     }
   }, []);
 
@@ -180,7 +182,6 @@ export function FlagshipInteractivePlayer({
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  // Keyboard shortcuts when player is focused or hovered
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -200,52 +201,63 @@ export function FlagshipInteractivePlayer({
   const cycleRate = () => {
     const next: 1 | 1.25 | 1.5 = rate === 1 ? 1.25 : rate === 1.25 ? 1.5 : 1;
     setRate(next);
-    if (videoRef.current) videoRef.current.playbackRate = next;
+    if (audioRef.current) audioRef.current.playbackRate = next;
   };
 
   const toggleMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setMuted(v.muted);
+    const a = audioRef.current;
+    if (!a) return;
+    a.muted = !a.muted;
+    setMuted(a.muted);
   };
 
   const isExpanded = Boolean(activeCard && expandedCardId === activeCard.id);
 
   return (
     <div ref={containerRef} className="overflow-hidden rounded-2xl border border-slate-700/80 bg-[#040812] shadow-2xl">
-      {/* 16:9 Cinema Stage */}
+      {/* Hidden Master Narration Audio Track */}
+      <audio
+        ref={audioRef}
+        src={audioSrc}
+        preload="metadata"
+        onTimeUpdate={(e) => {
+          if (pendingSeekRef.current === null && e.currentTarget.readyState >= 1) {
+            setCurrentTime(e.currentTarget.currentTime);
+          }
+        }}
+        onLoadedMetadata={(e) => {
+          if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+            setDuration(e.currentTarget.duration);
+          }
+          if (pendingSeekRef.current !== null) {
+            e.currentTarget.currentTime = pendingSeekRef.current;
+            pendingSeekRef.current = null;
+          }
+        }}
+        onPlay={() => {
+          setIsPlaying(true);
+          setPausedForExplore(false);
+        }}
+        onPause={() => setIsPlaying(false)}
+      />
+
+      {/* 16:9 Live 60fps Formula-Free Entity & Analogy Stage */}
       <div
-        className="relative aspect-video w-full select-none bg-black"
+        className="relative aspect-video w-full select-none bg-[#040710]"
         onClick={togglePlay}
         onDoubleClick={toggleFullscreen}
       >
-        <video
-          ref={videoRef}
-          src={src}
-          playsInline
-          preload="metadata"
-          className="h-full w-full bg-black object-contain"
-          onTimeUpdate={(e) => {
-            if (pendingSeekRef.current === null && e.currentTarget.readyState >= 1) {
-              setCurrentTime(e.currentTarget.currentTime);
-            }
-          }}
-          onLoadedMetadata={(e) => {
-            if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-              setDuration(e.currentTarget.duration);
-            }
-            if (pendingSeekRef.current !== null) {
-              e.currentTarget.currentTime = pendingSeekRef.current;
-              pendingSeekRef.current = null;
-            }
-          }}
-          onPlay={() => {
-            setIsPlaying(true);
-            setPausedForExplore(false);
-          }}
-          onPause={() => setIsPlaying(false)}
-        />
+        <FlagshipStoryStage currentTime={currentTime} isPlaying={isPlaying} />
+
+        {/* Subtle Top Chapter HUD */}
+        <div className="pointer-events-none absolute inset-x-4 top-3 z-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em]">
+          <span className="text-amber-200/90">
+            {activeChapter.code} / 07 — {activeChapter.shortTitle}
+          </span>
+          <span className="hidden sm:inline-block rounded-full border border-slate-700/70 bg-[#070d1a]/75 px-2.5 py-0.5 text-[9px] text-emerald-300/90 backdrop-blur-sm">
+            Zero Formulas · Entities, Analogies &amp; Live Animations
+          </span>
+        </div>
 
         {/* Subtle center play/pause feedback pulse */}
         {pulseIcon && (
@@ -258,21 +270,21 @@ export function FlagshipInteractivePlayer({
 
         {/* Initial centered play CTA before playback starts */}
         {!isPlaying && currentTime < 0.2 && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-gradient-to-t from-black/50 via-transparent to-black/25">
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-gradient-to-t from-black/45 via-transparent to-black/20">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 togglePlay();
               }}
-              className="pointer-events-auto group flex items-center gap-3 rounded-full border border-amber-300/60 bg-[#070d1a]/85 px-6 py-3.5 text-slate-100 shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-md transition hover:scale-[1.03] hover:border-amber-200 hover:bg-[#0b1529]"
+              className="pointer-events-auto group flex items-center gap-3 rounded-full border border-amber-300/60 bg-[#070d1a]/88 px-6 py-3.5 text-slate-100 shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-md transition hover:scale-[1.03] hover:border-amber-200 hover:bg-[#0b1529]"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-300 text-slate-950 transition group-hover:bg-amber-200">
                 <Play size={18} className="ml-0.5 fill-current" />
               </span>
               <span className="text-left">
                 <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-amber-300">
-                  Interactive Cinema · 11:38 HD
+                  Interactive Animated Presentation · 13:17
                 </span>
                 <span className="block text-sm font-semibold">Watch The Hollow Center Theory</span>
               </span>

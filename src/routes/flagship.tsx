@@ -14,13 +14,13 @@ function FlagshipCinemaPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300">
               <Sparkles size={12} />
-              Interactive Flagship Cinema · 11:38 HD
+              Interactive Animated Presentation · 13:17
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">
               The Hollow Center Theory
             </h1>
             <p className="text-sm text-slate-400">
-              Live timecoded conceptual cards &amp; 7 chapter-synced physics toys layered over the film.
+              Zero formulas — every entity, real-world analogy, and action animated live in sync with the narration.
             </p>
           </div>
           <div className="flex items-center gap-2">

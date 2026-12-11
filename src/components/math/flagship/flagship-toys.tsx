@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw, Sparkles, Zap } from "lucide-react";
+import { RotateCcw, Sparkles } from "lucide-react";
 
 type ToyProps = {
   onInteract?: () => void;
 };
 
 /* ============================================================================
- * SCENE 1 — "Stress-Test the Single Map" (1-Map Fracture -> 4-Sphere Balance)
+ * SCENE 1 — "Press the Orange Peel Flat" (Single Map Tears -> 4-Sphere Balance)
  * ========================================================================== */
 const CRACK_PATHS = [
   "M 110 62 L 94 48 L 78 52 L 66 38",
@@ -18,18 +18,17 @@ const CRACK_PATHS = [
 ];
 
 export function Scene1MapStressToy({ onInteract }: ToyProps) {
-  const [stress, setStress] = useState(0); // 0..3 single map, 4 = shattered into 4-sphere balance
+  const [stress, setStress] = useState(0); // 0..3 tearing, 4 = 4 overlapping neighborhoods
   const [pulse, setPulse] = useState(0);
   const [shake, setShake] = useState(false);
 
   const isBalanced = stress >= 4;
-  const exponents = ["10⁰", "10⁴⁰", "10⁸⁰", "10¹²⁰", "BALANCED"];
+  const labels = ["Calm", "Stretching", "Tearing", "Splitting!", "Balanced"];
 
   function pushStress() {
     onInteract?.();
     if (!isBalanced) {
-      const next = stress + 1;
-      setStress(next);
+      setStress((s) => s + 1);
       setShake(true);
       window.setTimeout(() => setShake(false), 260);
     } else {
@@ -45,22 +44,17 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
         }`}
       >
         <svg viewBox="0 0 220 124" className="h-full w-full">
-          <defs>
-            <radialGradient id="s1Single" cx="42%" cy="35%" r="60%">
-              <stop offset="0%" stopColor={stress >= 3 ? "#fb7185" : "#38bdf8"} stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#0f172a" stopOpacity="0.1" />
-            </radialGradient>
-          </defs>
           {!isBalanced ? (
             <g>
-              <circle
+              <ellipse
                 cx="110"
                 cy="62"
-                r="42"
-                fill="url(#s1Single)"
-                stroke={stress >= 2 ? "#fb7185" : "#38bdf8"}
-                strokeWidth="1.5"
-                strokeOpacity="0.8"
+                rx={40 + stress * 7}
+                ry={40 - stress * 4}
+                fill={stress >= 2 ? "#fb7185" : "#f59e0b"}
+                fillOpacity="0.22"
+                stroke={stress >= 2 ? "#fb7185" : "#fbbf24"}
+                strokeWidth="1.7"
               />
               <circle cx="110" cy="62" r="4.5" fill="#fde68a" />
               {CRACK_PATHS.slice(0, stress * 2).map((d, i) => (
@@ -69,31 +63,25 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
                   d={d}
                   fill="none"
                   stroke="#fb7185"
-                  strokeWidth="1.6"
+                  strokeWidth="1.8"
                   strokeLinecap="round"
-                  opacity={0.85}
                 />
               ))}
-              <text
-                x="110"
-                y="115"
-                textAnchor="middle"
-                className="fill-slate-400 font-mono text-[9px]"
-              >
+              <text x="110" y="115" textAnchor="middle" className="fill-slate-400 font-mono text-[9px]">
                 {stress === 0
-                  ? "Single global map · master center"
+                  ? "Pressing a curved peel flat"
                   : stress < 3
-                    ? `Fracturing under ${exponents[stress]} stress`
-                    : "Critical! One more push shatters it"}
+                    ? "Edges ripping under pressure"
+                    : "One more press breaks it apart"}
               </text>
             </g>
           ) : (
             <g>
               {[
-                { cx: 88, cy: 52, col: "#38bdf8", lbl: "U₀" },
-                { cx: 132, cy: 52, col: "#34d399", lbl: "U₁" },
-                { cx: 110, cy: 36, col: "#f59e0b", lbl: "U₂" },
-                { cx: 110, cy: 76, col: "#a78bfa", lbl: "U₃" },
+                { cx: 88, cy: 52, col: "#38bdf8", lbl: "U0" },
+                { cx: 132, cy: 52, col: "#34d399", lbl: "U1" },
+                { cx: 110, cy: 36, col: "#f59e0b", lbl: "U2" },
+                { cx: 110, cy: 76, col: "#a78bfa", lbl: "U3" },
               ].map((s, idx) => (
                 <g key={s.lbl}>
                   <circle
@@ -103,7 +91,7 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
                     fill={s.col}
                     fillOpacity="0.16"
                     stroke={s.col}
-                    strokeWidth="1.35"
+                    strokeWidth="1.4"
                     className="transition-all duration-300"
                     style={{ transitionDelay: `${idx * 35}ms` }}
                   />
@@ -119,15 +107,10 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
                 </g>
               ))}
               <circle cx="110" cy="56" r="5" fill="#050914" stroke="#fde68a" strokeWidth="1.6" />
-              <text
-                x="110"
-                y="115"
-                textAnchor="middle"
-                className="fill-emerald-300 font-mono text-[9px]"
-              >
+              <text x="110" y="115" textAnchor="middle" className="fill-emerald-300 font-mono text-[9px]">
                 {pulse > 0
-                  ? `Pulse #${pulse} absorbed across 4 seams · core ∅`
-                  : "4-sphere balance · proved empty core ∅"}
+                  ? `Wave #${pulse} shared across 4 seams`
+                  : "4 neighborhoods balanced · empty core"}
               </text>
             </g>
           )}
@@ -135,18 +118,10 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
       </div>
 
       <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-        <span className="text-slate-400">STRESS SCALE</span>
-        <span className={isBalanced ? "text-emerald-300" : stress >= 2 ? "text-rose-300" : "text-cyan-300"}>
-          {exponents[stress]}
+        <span className="text-slate-400">MAP TENSION</span>
+        <span className={isBalanced ? "text-emerald-300" : stress >= 2 ? "text-rose-300" : "text-amber-300"}>
+          {labels[stress]}
         </span>
-      </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-        <div
-          className={`h-full transition-all duration-300 ${
-            isBalanced ? "bg-emerald-400" : stress >= 2 ? "bg-rose-400" : "bg-cyan-400"
-          }`}
-          style={{ width: `${isBalanced ? 100 : (stress / 3) * 100}%` }}
-        />
       </div>
 
       <div className="flex items-center gap-2">
@@ -159,7 +134,7 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
               : "border-rose-400/50 bg-rose-400/15 text-rose-200 hover:bg-rose-400/25"
           }`}
         >
-          {isBalanced ? "✦ Pulse 4-Sphere Balance" : `⚡ Push Stress (${stress}/3)`}
+          {isBalanced ? "✦ Test 4-Sphere Balance" : `Press Flat (${stress}/3)`}
         </button>
         {stress > 0 && (
           <button
@@ -169,7 +144,7 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
               setStress(0);
               setPulse(0);
             }}
-            title="Reset to single map"
+            title="Reset"
             className="rounded-lg border border-slate-700 bg-slate-900/80 p-1.5 text-slate-300 hover:border-slate-500 hover:text-white"
           >
             <RotateCcw size={13} />
@@ -181,13 +156,13 @@ export function Scene1MapStressToy({ onInteract }: ToyProps) {
 }
 
 /* ============================================================================
- * SCENE 2 — "Try to Stand in All 4 Spheres" (Elastic Empty-Core Repulsion)
+ * SCENE 2 — "Try to Stand in All 4 Spheres" (Stone Arch / Empty Core Repulsion)
  * ========================================================================== */
 const S2_SPHERES = [
-  { id: "U₀", cx: 88, cy: 62, r: 42, col: "#38bdf8" },
-  { id: "U₁", cx: 132, cy: 62, r: 42, col: "#34d399" },
-  { id: "U₂", cx: 110, cy: 42, r: 42, col: "#f59e0b" },
-  { id: "U₃", cx: 110, cy: 82, r: 42, col: "#a78bfa" },
+  { id: "U0", cx: 88, cy: 62, r: 42, col: "#38bdf8" },
+  { id: "U1", cx: 132, cy: 62, r: 42, col: "#34d399" },
+  { id: "U2", cx: 110, cy: 42, r: 42, col: "#f59e0b" },
+  { id: "U3", cx: 110, cy: 82, r: 42, col: "#a78bfa" },
 ];
 const S2_CENTER = { x: 110, y: 62, minR: 21 };
 
@@ -229,7 +204,6 @@ export function Scene2HollowCoreToy({ onInteract }: ToyProps) {
     }
   }
 
-  // Count how many spheres contain probe (cap visual count to 3 since core is excluded)
   const inside = S2_SPHERES.filter((s) => Math.hypot(probe.x - s.cx, probe.y - s.cy) <= s.r).slice(0, 3);
   const count = inside.length;
 
@@ -267,7 +241,6 @@ export function Scene2HollowCoreToy({ onInteract }: ToyProps) {
               />
             );
           })}
-          {/* Proved empty core */}
           <circle
             cx={S2_CENTER.x}
             cy={S2_CENTER.y}
@@ -277,16 +250,10 @@ export function Scene2HollowCoreToy({ onInteract }: ToyProps) {
             strokeWidth={repelled ? 2.2 : 1.3}
             strokeDasharray={repelled ? undefined : "3 3"}
           />
-          <text
-            x={S2_CENTER.x}
-            y={S2_CENTER.y + 3.5}
-            textAnchor="middle"
-            className="fill-amber-200 font-mono text-[10px] font-bold"
-          >
-            ∅
+          <text x={S2_CENTER.x} y={S2_CENTER.y + 3} textAnchor="middle" className="fill-amber-200 font-mono text-[8px] font-bold">
+            EMPTY
           </text>
 
-          {/* Elastic tether when repelled */}
           {repelled && pointer && (
             <line
               x1={probe.x}
@@ -300,29 +267,18 @@ export function Scene2HollowCoreToy({ onInteract }: ToyProps) {
             />
           )}
 
-          {/* Draggable probe */}
           <circle cx={probe.x} cy={probe.y} r="7" fill="#ffffff" fillOpacity="0.22" />
           <circle cx={probe.x} cy={probe.y} r="4.2" fill="#ffffff" stroke="#38bdf8" strokeWidth="1.3" />
         </svg>
       </div>
 
       <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-        <span
-          className={
-            repelled
-              ? "text-amber-300"
-              : count === 3
-                ? "text-violet-300"
-                : count === 2
-                  ? "text-emerald-300"
-                  : "text-cyan-300"
-          }
-        >
+        <span className={repelled ? "text-amber-300" : count === 3 ? "text-violet-300" : count === 2 ? "text-emerald-300" : "text-cyan-300"}>
           {repelled
-            ? "4/4 IMPOSSIBLE · ⋂ Uᵢ = ∅"
+            ? "All 4 at once? Center is empty!"
             : count === 0
               ? "Drag into the spheres"
-              : `${count}/4 · ${inside.map((s) => s.id).join(" ∩ ")}`}
+              : `Inside ${count} of 4 (${inside.map((s) => s.id).join(", ")})`}
         </span>
         {attempts > 0 && <span className="text-slate-400">Tries: {attempts}</span>}
       </div>
@@ -331,7 +287,7 @@ export function Scene2HollowCoreToy({ onInteract }: ToyProps) {
 }
 
 /* ============================================================================
- * SCENE 3 — "Vacuum Lock Seismograph" (60fps Canvas2D Oscilloscope)
+ * SCENE 3 — "Noise-Canceling Cosmos" (Local Mirror Wave Keeps U0 Calm)
  * ========================================================================== */
 export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -344,7 +300,7 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
     u2Hist: new Array<number>(96).fill(0),
     t: 0,
   });
-  const [lastEvent, setLastEvent] = useState("U₀ vacuum locked flat · 10⁻¹²²");
+  const [lastEvent, setLastEvent] = useState("Our neighborhood stays calm & flat");
 
   useEffect(() => {
     let raf = 0;
@@ -377,7 +333,6 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
           const H = c.height;
           ctx.clearRect(0, 0, W, H);
 
-          // Grid lines
           ctx.strokeStyle = "rgba(148,163,184,0.12)";
           ctx.lineWidth = 1;
           for (const y of [28, 56, 84, 108]) {
@@ -400,9 +355,7 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
             ctx.stroke();
           };
 
-          // Top crimson: quantum vacuum + phase transitions
           drawLine(st.vacHist, 34, 24, "#fb7185", 1.7);
-          // Bottom gold: local bare term locking in exact opposite
           drawLine(
             st.vacHist.map((v) => -v),
             78,
@@ -410,7 +363,6 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
             "#f59e0b",
             1.7,
           );
-          // Center emerald: U0 effective vacuum (DEAD FLAT!)
           ctx.beginPath();
           ctx.strokeStyle = "#34d399";
           ctx.lineWidth = 2.2;
@@ -418,19 +370,18 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
           ctx.lineTo(W, 56);
           ctx.stroke();
 
-          // Bottom strip: U1-U3 neighbor histories
           drawLine(st.u1Hist, 108, 12, "#38bdf8", 1.1);
           drawLine(st.u2Hist, 108, 12, "#a78bfa", 1.1);
 
           ctx.font = "9px monospace";
           ctx.fillStyle = "rgba(251,113,133,0.9)";
-          ctx.fillText("ρ_vac", 5, 13);
+          ctx.fillText("SURGE", 5, 13);
           ctx.fillStyle = "rgba(52,211,153,0.95)";
-          ctx.fillText("U₀ FLAT", 5, 52);
+          ctx.fillText("CALM U0", 5, 52);
           ctx.fillStyle = "rgba(245,158,11,0.9)";
-          ctx.fillText("Λ_bare", 5, 92);
+          ctx.fillText("MIRROR", 5, 92);
           ctx.fillStyle = "rgba(167,139,250,0.85)";
-          ctx.fillText("U₁–U₃", 5, 118);
+          ctx.fillText("NEIGHBORS", 5, 118);
         }
       }
       raf = requestAnimationFrame(render);
@@ -451,33 +402,33 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
           onClick={() => {
             onInteract?.();
             stateRef.current.ewSpike = 1.15;
-            setLastEvent("EW transition cancelled · ΔU₀ = 0");
+            setLastEvent("Weak-force surge mirrored & canceled");
           }}
           className="rounded-lg border border-rose-400/40 bg-rose-400/15 px-1.5 py-1.5 font-mono text-[10px] text-rose-200 hover:bg-rose-400/25"
         >
-          ⚡ EW
+          ⚡ Surge 1
         </button>
         <button
           type="button"
           onClick={() => {
             onInteract?.();
             stateRef.current.qcdSpike = 1.05;
-            setLastEvent("QCD jump cancelled · ΔU₀ = 0");
+            setLastEvent("Quark-lock surge mirrored & canceled");
           }}
           className="rounded-lg border border-amber-400/40 bg-amber-400/15 px-1.5 py-1.5 font-mono text-[10px] text-amber-200 hover:bg-amber-400/25"
         >
-          🔥 QCD
+          🔥 Surge 2
         </button>
         <button
           type="button"
           onClick={() => {
             onInteract?.();
             stateRef.current.neighborNoise = 1.1;
-            setLastEvent("U₁–U₃ perturbed · U₀ invariant");
+            setLastEvent("Neighbor storm · our sky unaffected");
           }}
           className="rounded-lg border border-violet-400/40 bg-violet-400/15 px-1.5 py-1.5 font-mono text-[10px] text-violet-200 hover:bg-violet-400/25"
         >
-          🌊 U₁–U₃
+          🌊 Storm
         </button>
       </div>
     </div>
@@ -485,16 +436,16 @@ export function Scene3VacuumLockToy({ onInteract }: ToyProps) {
 }
 
 /* ============================================================================
- * SCENE 4 — "Theorem 91 Shell Damper" (Nested Half-Radius Harmonic Damper)
+ * SCENE 4 — "Harbor Breakwater Damper" (Theorem 91 Nested Shell Smoothing)
  * ========================================================================== */
-type RippleMode = "quad" | "dipole" | "mixed";
+type RippleMode = "jagged" | "lopsided" | "mixed";
 
 export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [mode, setMode] = useState<RippleMode>("quad");
+  const [mode, setMode] = useState<RippleMode>("jagged");
   const waveRef = useRef<{ r: number; mode: RippleMode; angle: number } | null>({
     r: 56,
-    mode: "quad",
+    mode: "jagged",
     angle: 0,
   });
 
@@ -517,12 +468,11 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
           const cy = H / 2;
           ctx.clearRect(0, 0, W, H);
 
-          const shells = [
-            { r: 56, col: "#38bdf8", lbl: "R" },
-            { r: 34, col: "#f59e0b", lbl: "R/2" },
-            { r: 16, col: "#34d399", lbl: "R/4" },
-          ];
-          for (const sh of shells) {
+          for (const sh of [
+            { r: 56, col: "#38bdf8" },
+            { r: 34, col: "#f59e0b" },
+            { r: 16, col: "#34d399" },
+          ]) {
             ctx.beginPath();
             ctx.arc(cx, cy, sh.r, 0, Math.PI * 2);
             ctx.strokeStyle = sh.col;
@@ -536,19 +486,17 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
           if (w) {
             w.r -= 0.48;
             if (w.r < 6) w.r = 58;
-            // Compute damping factor as wave moves inward from 58 -> 16
-            const stepProgress = Math.max(0, (58 - w.r) / 21); // ~0 at R, 1 at R/2, 2 at R/4
-            const dipoleAmp = 8.5 * Math.pow(0.25, stepProgress);
-            const quadAmp = 9.5 * Math.pow(0.0625, stepProgress);
+            const stepProgress = Math.max(0, (58 - w.r) / 21);
+            const lopsidedAmp = 8.5 * Math.pow(0.25, stepProgress);
+            const jaggedAmp = 9.5 * Math.pow(0.0625, stepProgress);
 
             ctx.beginPath();
-            const steps = 96;
-            for (let i = 0; i <= steps; i++) {
-              const th = (i / steps) * Math.PI * 2;
+            for (let i = 0; i <= 96; i++) {
+              const th = (i / 96) * Math.PI * 2;
               let dr = 0;
-              if (w.mode === "dipole") dr = dipoleAmp * Math.cos(th - w.angle);
-              else if (w.mode === "quad") dr = quadAmp * Math.cos(4 * (th - w.angle));
-              else dr = dipoleAmp * 0.6 * Math.cos(th - w.angle) + quadAmp * 0.8 * Math.cos(4 * (th - w.angle));
+              if (w.mode === "lopsided") dr = lopsidedAmp * Math.cos(th - w.angle);
+              else if (w.mode === "jagged") dr = jaggedAmp * Math.cos(4 * (th - w.angle));
+              else dr = lopsidedAmp * 0.6 * Math.cos(th - w.angle) + jaggedAmp * 0.8 * Math.cos(4 * (th - w.angle));
               const rr = Math.max(3, w.r + dr);
               const x = cx + Math.cos(th) * rr;
               const y = cy + Math.sin(th) * rr;
@@ -561,7 +509,6 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
             ctx.stroke();
           }
 
-          // Calm core dot
           ctx.beginPath();
           ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
           ctx.fillStyle = "#fde68a";
@@ -569,11 +516,9 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
 
           ctx.font = "9px monospace";
           ctx.fillStyle = "#38bdf8";
-          ctx.fillText("R", cx + 59, cy + 3);
-          ctx.fillStyle = "#f59e0b";
-          ctx.fillText("R/2", cx + 36, cy - 10);
+          ctx.fillText("Outer", cx + 59, cy + 3);
           ctx.fillStyle = "#34d399";
-          ctx.fillText("R/4", cx + 18, cy + 16);
+          ctx.fillText("Calm", cx + 18, cy + 16);
         }
       }
       raf = requestAnimationFrame(render);
@@ -583,11 +528,11 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
   }, []);
 
   const stats =
-    mode === "dipole"
-      ? "ℓ = 1 dipole: 100% → 25% → 6.25% (×1/4 per shell)"
-      : mode === "quad"
-        ? "ℓ ≥ 2 jagged: 100% → 6.25% → 0.39% (≤×1/16)"
-        : "Mixed wave: jagged dies 16×, core stays smooth";
+    mode === "lopsided"
+      ? "Lopsided swells shrink 4× behind each wall"
+      : mode === "jagged"
+        ? "Jagged waves fade 16× behind each wall"
+        : "Storm outside · glass-calm harbor inside";
 
   return (
     <div className="space-y-2">
@@ -609,9 +554,9 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
       <div className="grid grid-cols-3 gap-1.5">
         {(
           [
-            ["quad", "Jagged ℓ≥2"],
-            ["dipole", "Dipole ℓ=1"],
-            ["mixed", "Mixed"],
+            ["jagged", "Jagged"],
+            ["lopsided", "Lopsided"],
+            ["mixed", "Storm"],
           ] as const
         ).map(([m, label]) => (
           <button
@@ -633,12 +578,11 @@ export function Scene4ShellDamperToy({ onInteract }: ToyProps) {
 }
 
 /* ============================================================================
- * SCENE 5 — "Space vs. Spacetime Switch (Thm 146) + Quantum Detent (Thm 145)"
+ * SCENE 5 — "Space vs. Time Switch (Thm 146) + Guitar String Steps (Thm 145)"
  * ========================================================================== */
 export function Scene5SpacetimeSwitchToy({ onInteract }: ToyProps) {
-  const [sig, setSig] = useState<"lorentzian" | "euclidean">("lorentzian");
-  const [kStep, setKStep] = useState(1);
-  const [snapMsg, setSnapMsg] = useState("Whole steps only · ΔI = 2πk");
+  const [sig, setSig] = useState<"spacetime" | "allspace">("spacetime");
+  const [harmonic, setHarmonic] = useState(2);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -656,37 +600,26 @@ export function Scene5SpacetimeSwitchToy({ onInteract }: ToyProps) {
           const cy = H / 2;
           ctx.clearRect(0, 0, W, H);
 
-          if (sig === "euclidean") {
-            const jx = Math.sin(phase * 13) * 1.5;
-            const jy = Math.cos(phase * 17) * 1.5;
+          if (sig === "allspace") {
+            const jx = Math.sin(phase * 13) * 1.6;
+            const jy = Math.cos(phase * 17) * 1.6;
             ctx.strokeStyle = "rgba(251,113,133,0.85)";
-            ctx.lineWidth = 1.25;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.arc(cx + jx, cy + jy, 34, 0, Math.PI * 2);
             ctx.stroke();
-            for (const rx of [12, 24]) {
-              ctx.beginPath();
-              ctx.ellipse(cx + jx, cy + jy, rx, 34, 0, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-            for (const ry of [12, 24]) {
-              ctx.beginPath();
-              ctx.ellipse(cx + jx, cy + jy, 34, ry, 0, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-            // Crimson X slash
-            ctx.strokeStyle = "#fb7185";
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
-            ctx.moveTo(cx - 26, cy - 26);
-            ctx.lineTo(cx + 26, cy + 26);
+            ctx.moveTo(cx - 24, cy - 24);
+            ctx.lineTo(cx + 24, cy + 24);
+            ctx.moveTo(cx + 24, cy - 24);
+            ctx.lineTo(cx - 24, cy + 24);
             ctx.stroke();
           } else {
-            // Glowing double light cone
             const coneH = 38;
             const coneR = 32;
             ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(cx - coneR, cy - coneH);
             ctx.lineTo(cx + coneR, cy + coneH);
@@ -701,7 +634,6 @@ export function Scene5SpacetimeSwitchToy({ onInteract }: ToyProps) {
             ctx.ellipse(cx, cy + coneH, coneR, 7.5, 0, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Rising causal pulse ring
             const p = (phase * 0.45) % 1;
             const py = cy - p * coneH;
             const pr = p * coneR;
@@ -711,16 +643,9 @@ export function Scene5SpacetimeSwitchToy({ onInteract }: ToyProps) {
             ctx.ellipse(cx, py, pr, pr * 0.23, 0, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Time axis arrow
-            ctx.strokeStyle = "#fde68a";
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy + coneH + 4);
-            ctx.lineTo(cx, cy - coneH - 8);
-            ctx.stroke();
             ctx.fillStyle = "#fde68a";
             ctx.font = "9px monospace";
-            ctx.fillText("time", cx + 6, cy - coneH - 2);
+            ctx.fillText("future", cx + 8, cy - coneH + 4);
           }
         }
       }
@@ -737,69 +662,63 @@ export function Scene5SpacetimeSwitchToy({ onInteract }: ToyProps) {
           type="button"
           onClick={() => {
             onInteract?.();
-            setSig("euclidean");
+            setSig("allspace");
           }}
           className={`rounded-lg border px-2 py-1 font-mono text-[10px] transition ${
-            sig === "euclidean"
+            sig === "allspace"
               ? "border-rose-400/60 bg-rose-400/20 text-rose-100"
               : "border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200"
           }`}
         >
-          Space (+,+,+,+)
+          All-Space World
         </button>
         <button
           type="button"
           onClick={() => {
             onInteract?.();
-            setSig("lorentzian");
+            setSig("spacetime");
           }}
           className={`rounded-lg border px-2 py-1 font-mono text-[10px] transition ${
-            sig === "lorentzian"
+            sig === "spacetime"
               ? "border-cyan-400/60 bg-cyan-400/20 text-cyan-100"
               : "border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200"
           }`}
         >
-          Time (−,+,+,+)
+          Space + Time
         </button>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-700/60 bg-[#050914]/90">
-        <canvas ref={canvasRef} width={256} height={100} className="block h-[100px] w-full" />
+        <canvas ref={canvasRef} width={256} height={96} className="block h-[96px] w-full" />
       </div>
 
-      <div
-        className={`font-mono text-[10px] ${
-          sig === "euclidean" ? "text-rose-300" : "text-cyan-300"
-        }`}
-      >
-        {sig === "euclidean"
-          ? "Thm 146: Reality fails on every diagonal"
-          : "Thm 146: Light cones & causality hold"}
+      <div className={`font-mono text-[10px] ${sig === "allspace" ? "text-rose-300" : "text-cyan-300"}`}>
+        {sig === "allspace"
+          ? "Thm 146: Breaks down in every direction"
+          : "Thm 146: Light cones & cause-and-effect hold"}
       </div>
 
-      {/* Theorem 145 integer detent */}
       <div className="rounded-lg border border-amber-400/25 bg-amber-400/5 px-2.5 py-1.5">
         <div className="flex items-center justify-between font-mono text-[10px]">
-          <span className="text-amber-200">Thm 145 · k = {kStep}</span>
-          <span className="text-slate-400">{snapMsg}</span>
+          <span className="text-amber-200">Thm 145 · Pluck String</span>
+          <span className="text-slate-300">Whole wave #{harmonic}</span>
         </div>
         <div className="mt-1.5 flex items-center gap-1.5">
-          {[-2, -1, 0, 1, 2].map((k) => (
+          {[1, 2, 3, 4].map((n) => (
             <button
-              key={k}
+              key={n}
               type="button"
               onClick={() => {
                 onInteract?.();
-                setKStep(k);
-                setSnapMsg(`Snapped to integer k=${k}`);
+                setHarmonic(n);
               }}
               className={`flex-1 rounded border py-0.5 font-mono text-[10px] transition ${
-                kStep === k
+                harmonic === n
                   ? "border-amber-300 bg-amber-300/25 text-amber-100"
                   : "border-slate-700 bg-slate-900/70 text-slate-400 hover:border-slate-500"
               }`}
             >
-              {k > 0 ? `+${k}` : k}
+              {n} {n === 1 ? "wave" : "waves"}
             </button>
           ))}
         </div>
@@ -809,29 +728,26 @@ export function Scene5SpacetimeSwitchToy({ onInteract }: ToyProps) {
 }
 
 /* ============================================================================
- * SCENE 6 — "Triality Prism Spinner" (3 Generations x 16 States = 48)
+ * SCENE 6 — "Prism & Three Piano Octaves" (Theorem 147 Generations & Channels)
  * ========================================================================== */
 const GENERATIONS = [
   {
-    seam: "U₁",
-    gen: "Gen 1",
-    color: "#34d399",
-    leptons: ["e⁻", "νₑ", "e⁺", "ν̄ₑ"],
-    quarks: ["uR", "uG", "uB", "dR", "dG", "dB", "ūR", "ūG", "ūB", "d̄R", "d̄G", "d̄B"],
+    seam: "U1",
+    gen: "Octave 1",
+    leptons: ["Electron", "Neutrino", "Positron", "Anti-ν"],
+    quarks: ["Up R", "Up G", "Up B", "Down R", "Down G", "Down B", "Anti-uR", "Anti-uG", "Anti-uB", "Anti-dR", "Anti-dG", "Anti-dB"],
   },
   {
-    seam: "U₂",
-    gen: "Gen 2",
-    color: "#f59e0b",
-    leptons: ["μ⁻", "ν_μ", "μ⁺", "ν̄_μ"],
-    quarks: ["cR", "cG", "cB", "sR", "sG", "sB", "c̄R", "c̄G", "c̄B", "s̄R", "s̄G", "s̄B"],
+    seam: "U2",
+    gen: "Octave 2",
+    leptons: ["Muon", "μ-Neutrino", "Anti-μ", "Anti-ν"],
+    quarks: ["Charm R", "Charm G", "Charm B", "Strange R", "Strange G", "Strange B", "Anti-cR", "Anti-cG", "Anti-cB", "Anti-sR", "Anti-sG", "Anti-sB"],
   },
   {
-    seam: "U₃",
-    gen: "Gen 3",
-    color: "#a78bfa",
-    leptons: ["τ⁻", "ν_τ", "τ⁺", "ν̄_τ"],
-    quarks: ["tR", "tG", "tB", "bR", "bG", "bB", "t̄R", "t̄G", "t̄B", "b̄R", "b̄G", "b̄B"],
+    seam: "U3",
+    gen: "Octave 3",
+    leptons: ["Tau", "τ-Neutrino", "Anti-τ", "Anti-ν"],
+    quarks: ["Top R", "Top G", "Top B", "Bottom R", "Bottom G", "Bottom B", "Anti-tR", "Anti-tG", "Anti-tB", "Anti-bR", "Anti-bG", "Anti-bB"],
   },
 ] as const;
 
@@ -842,7 +758,6 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
 
   return (
     <div className="space-y-2">
-      {/* 3 Seam selector / Triality spinner */}
       <div className="flex items-center gap-1.5">
         {GENERATIONS.map((item, i) => (
           <button
@@ -858,18 +773,17 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
                 : "border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200"
             }`}
           >
-            {item.seam} · {item.gen}
+            {item.seam} · Gen {i + 1}
           </button>
         ))}
       </div>
 
-      {/* Filter Leptons vs 3-Color Quarks */}
       <div className="flex items-center gap-1 font-mono text-[10px]">
         {(
           [
             ["all", "All (16)"],
-            ["leptons", "Leptons ℂ (4)"],
-            ["quarks", "Quarks ℂ³ (12)"],
+            ["leptons", "Leptons (4)"],
+            ["quarks", "3-Color Quarks (12)"],
           ] as const
         ).map(([k, lbl]) => (
           <button
@@ -890,14 +804,13 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
         ))}
       </div>
 
-      {/* 4x4 16-state matrix */}
       <div className="grid grid-cols-4 gap-1 rounded-xl border border-slate-700/60 bg-[#050914]/90 p-2">
         {g.leptons.map((p) => {
           const dim = filter === "quarks";
           return (
             <div
               key={p}
-              className={`rounded border px-1 py-1 text-center font-mono text-[10px] transition ${
+              className={`truncate rounded border px-1 py-1 text-center font-mono text-[9px] transition ${
                 dim
                   ? "border-slate-800/50 bg-slate-900/30 text-slate-600"
                   : "border-amber-300/50 bg-amber-300/15 text-amber-200"
@@ -918,7 +831,7 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
           return (
             <div
               key={p}
-              className={`rounded border px-1 py-1 text-center font-mono text-[10px] transition ${
+              className={`truncate rounded border px-1 py-1 text-center font-mono text-[9px] transition ${
                 dim ? "border-slate-800/50 bg-slate-900/30 text-slate-600" : colorClass
               }`}
             >
@@ -929,7 +842,7 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
       </div>
 
       <div className="flex items-center justify-between font-mono text-[10px] text-slate-300">
-        <span>3 seams × 16 = 48 states</span>
+        <span>3 generations · 48 matter states</span>
         <button
           type="button"
           onClick={() => {
@@ -938,7 +851,7 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
           }}
           className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200"
         >
-          <Sparkles size={11} /> Spin Triality
+          <Sparkles size={11} /> Next Octave
         </button>
       </div>
     </div>
@@ -946,7 +859,7 @@ export function Scene6TrialityPrismToy({ onInteract }: ToyProps) {
 }
 
 /* ============================================================================
- * SCENE 7 — "Verified vs. Open Horizons Radar"
+ * SCENE 7 — "Charted Coastline vs. Open Ocean"
  * ========================================================================== */
 type RadarNode = {
   id: string;
@@ -957,19 +870,19 @@ type RadarNode = {
 };
 
 const RADAR_NODES: readonly RadarNode[] = [
-  { id: "tower", label: "Linked Tower", ring: "inner", status: "verified", detail: "S¹³\\S⁸ Hopf ladder · Verified (0 sorry)." },
-  { id: "cosmo", label: "Cosmology", ring: "inner", status: "verified", detail: "36 Lean 4 theorems across 4 modules · Verified." },
-  { id: "fluids", label: "Fluids / NS", ring: "inner", status: "verified", detail: "119k+ LOC · Theorem 91 & 144-seed return · Verified." },
-  { id: "riemann", label: "Riemann", ring: "inner", status: "verified", detail: "Formal F04 track · Verified (0 sorry)." },
-  { id: "ym", label: "Yang–Mills", ring: "inner", status: "verified", detail: "Formal F05 track · Structural proofs verified." },
-  { id: "hodge", label: "Hodge & BSD", ring: "inner", status: "verified", detail: "Formal tracks · Verified (0 sorry)." },
-  { id: "pnp", label: "P vs NP & Poinc.", ring: "inner", status: "verified", detail: "Formal tracks · Verified (0 sorry)." },
-  { id: "m47", label: "Module 47", ring: "inner", status: "draft", detail: "Thms 145–147 · Drafted 0 sorry · Local compile NOT_RUN." },
-  { id: "born", label: "Born Rule", ring: "outer", status: "open", detail: "Open horizon: deriving quantum probability rule." },
-  { id: "hbar", label: "Value of ℏ", ring: "outer", status: "open", detail: "Open horizon: exact measured Planck constant." },
-  { id: "gap", label: "YM Mass Gap", ring: "outer", status: "open", detail: "Open horizon: full dynamical mass gap." },
-  { id: "yukawa", label: "Particle Masses", ring: "outer", status: "open", detail: "Open horizon: Yukawa fermion mass hierarchy." },
-  { id: "clay", label: "Clay A/B", ring: "outer", status: "open", detail: "Open horizon: remaining Millennium Prize gaps." },
+  { id: "tower", label: "Linked Tower", ring: "inner", status: "verified", detail: "Staircase of nested spaces · Verified (zero gaps)." },
+  { id: "cosmo", label: "Cosmology", ring: "inner", status: "verified", detail: "36 verified theorems calming vacuum energy locally." },
+  { id: "fluids", label: "Fluids", ring: "inner", status: "verified", detail: "119,000+ lines · Theorem 91 smoothing & path memory." },
+  { id: "riemann", label: "Riemann", ring: "inner", status: "verified", detail: "Verified formal track (zero skipped steps)." },
+  { id: "ym", label: "Yang–Mills", ring: "inner", status: "verified", detail: "Structural proofs verified (zero skipped steps)." },
+  { id: "hodge", label: "Hodge & BSD", ring: "inner", status: "verified", detail: "Verified formal tracks across open repositories." },
+  { id: "pnp", label: "P vs NP & Poinc.", ring: "inner", status: "verified", detail: "Verified formal tracks (zero skipped steps)." },
+  { id: "m47", label: "Module 47", ring: "inner", status: "draft", detail: "Theorems 145–147 · Drafted cleanly · Compile pending." },
+  { id: "born", label: "Born Rule", ring: "outer", status: "open", detail: "Open ocean: why quantum probabilities follow the Born rule." },
+  { id: "hbar", label: "Planck's Constant", ring: "outer", status: "open", detail: "Open ocean: why Planck's constant has its exact value." },
+  { id: "gap", label: "Mass Gap", ring: "outer", status: "open", detail: "Open ocean: full dynamical strong-force mass gap." },
+  { id: "yukawa", label: "Particle Weights", ring: "outer", status: "open", detail: "Open ocean: why each elementary particle has its weight." },
+  { id: "clay", label: "Millennium Gaps", ring: "outer", status: "open", detail: "Open ocean: remaining Millennium Prize frontiers." },
 ];
 
 export function Scene7HonestyRadarToy({ onInteract }: ToyProps) {
@@ -984,15 +897,7 @@ export function Scene7HonestyRadarToy({ onInteract }: ToyProps) {
       <div className="overflow-hidden rounded-xl border border-slate-700/60 bg-[#050914]/90">
         <svg viewBox="0 0 220 122" className="h-[122px] w-full">
           <circle cx="110" cy="61" r="30" fill="none" stroke="rgba(52,211,153,0.28)" strokeWidth="1" />
-          <circle
-            cx="110"
-            cy="61"
-            r="50"
-            fill="none"
-            stroke="rgba(148,163,184,0.3)"
-            strokeWidth="1"
-            strokeDasharray="3 3"
-          />
+          <circle cx="110" cy="61" r="50" fill="none" stroke="rgba(148,163,184,0.3)" strokeWidth="1" strokeDasharray="3 3" />
           <circle cx="110" cy="61" r="4.5" fill="#050914" stroke="#fde68a" strokeWidth="1.4" />
 
           {inner.map((n, i) => {
@@ -1033,9 +938,7 @@ export function Scene7HonestyRadarToy({ onInteract }: ToyProps) {
                   setSelectedId(n.id);
                 }}
               >
-                {active && (
-                  <line x1="110" y1="61" x2={x} y2={y} stroke="#94a3b8" strokeWidth="1" strokeDasharray="2 2" />
-                )}
+                {active && <line x1="110" y1="61" x2={x} y2={y} stroke="#94a3b8" strokeWidth="1" strokeDasharray="2 2" />}
                 <circle
                   cx={x}
                   cy={y}
@@ -1063,11 +966,7 @@ export function Scene7HonestyRadarToy({ onInteract }: ToyProps) {
                   : "bg-slate-700/60 text-slate-300"
             }`}
           >
-            {selected.status === "verified"
-              ? "Verified"
-              : selected.status === "draft"
-                ? "Draft · NOT_RUN"
-                : "Open Horizon"}
+            {selected.status === "verified" ? "Charted" : selected.status === "draft" ? "Draft · Pending" : "Open Horizon"}
           </span>
         </div>
         <p className="mt-1 text-[11px] leading-snug text-slate-300">{selected.detail}</p>
@@ -1094,5 +993,3 @@ export function ActiveChapterToy({ scene, onInteract }: { scene: number; onInter
       return <Scene7HonestyRadarToy onInteract={onInteract} />;
   }
 }
-
-export { Zap };

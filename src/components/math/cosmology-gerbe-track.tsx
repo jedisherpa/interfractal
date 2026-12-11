@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2, Download, FileCode2, FileText, Film, Sparkles } from "lucide-react";
+import { FlagshipInteractivePlayer } from "./flagship/flagship-interactive-player.tsx";
 
 type FilmEntry = {
   id: string;
@@ -13,10 +14,24 @@ type FilmEntry = {
 
 const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
   {
+    id: "flagship",
+    part: "Flagship",
+    title: "The Hollow Center Theory (Full 178-File Lean 4 Library + Module 47)",
+    duration: "13:17",
+    src: "/compass-views/the-hollow-center-theory.mp4",
+    summary:
+      "The complete statement of the Hollow Center Theory backed by all 178 unique Lean 4.35.0 files (165,938 LOC, 3,900 verified theorems, 0 sorry, 0 admit, 0 custom axioms) across 4 repositories — uniting the S¹³\\S⁸ Hopf tower, 36 Cosmology theorems, 119k+ LOC Navier–Stokes & Linked Calculations, and newly drafted Module 47 (Dirac–Witten U(1) quantization, Plebanski Lorentzian signature, and Octonion SU(3) ⊂ G₂ / Spin(8) triality).",
+    highlights: [
+      "178 Lean 4.35.0 files · 165,938 LOC · 3,900 verified theorems · 0 sorry",
+      "S¹³\\S⁸ Hopf ladder, 192 material panels (±2×10⁻⁹) & 144-seed witness (+9.409°)",
+      "Module 47 (0 sorry, NOT_RUN): Plebanski Lorentzian time & O = ℂ ⊕ ℂ³ triality (3×16 = 48)",
+    ],
+  },
+  {
     id: "part-1",
     part: "Part I",
     title: "Inside One of the Four Spheres: The Hollow Center Cosmology Theorem",
-    duration: "07:13",
+    duration: "07:18",
     src: "/compass-views/inside-one-of-the-four-spheres.mp4",
     summary:
       "The formal proposition of the Hollow Center Cosmology Theorem: our observable universe is one causal sphere U₀ inside a minimal 4-sphere cover on ℝ³ \\ {0}, proving empty quadruple intersection, local vacuum sequestering, d² = 0 Čech–de Rham 2-gerbe gluing, and 36 Lean 4 theorems.",
@@ -30,7 +45,7 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "part-2",
     part: "Part II",
     title: "The Quiet Sky: Why the Planets Still Orbit",
-    duration: "05:56",
+    duration: "05:46",
     src: "/compass-views/the-quiet-sky-why-the-planets-still-orbit.mp4",
     summary:
       "Across three scales — our Solar System, the unbroken night sky, and the cosmic horizon — how zero-DoF 3-form gerbe gravity keeps Kepler and Einstein orbits intact without 120-digit fine-tuning.",
@@ -44,7 +59,7 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "part-3",
     part: "Part III",
     title: "Beyond the Landscape: Strings, Gerbes & the Empty Center",
-    duration: "05:54",
+    duration: "05:45",
     src: "/compass-views/beyond-the-landscape-strings-gerbes-and-the-empty-center.mp4",
     summary:
       "Where the Hollow Center meets String Theory: the Swampland de Sitter frontier, C₃/B₂ higher gerbes, non-geometric T-folds, Bousso–Polchinski fluxes without a 10⁵⁰⁰ lottery, and Substance vs. Seam.",
@@ -58,10 +73,10 @@ const FIELD_GUIDE_FILMS: readonly FilmEntry[] = [
     id: "prelude",
     part: "Prelude",
     title: "What's Einstein's Problem?",
-    duration: "02:50",
+    duration: "02:44",
     src: "/compass-views/whats-einsteins-problem.mp4",
     summary:
-      "A direct 2m41s briefing on the hidden one-global-map assumption inside Einstein's field equation and why dropping the global section resolves the 120-order-of-magnitude vacuum catastrophe.",
+      "A direct 2m44s briefing on the hidden one-global-map assumption inside Einstein's field equation and why dropping the global section resolves the 120-order-of-magnitude vacuum catastrophe.",
     highlights: [
       "G_μν + [Λ] g_μν = 8π G T_μν and the hidden global-section trap",
       "Patch-local horizon residual Δᵢ = c M_Pl² / Lᵢ² ≈ 10⁻¹²² M_Pl⁴",
@@ -372,20 +387,11 @@ export function CosmologyGerbeTrack() {
           </a>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-          <div className="overflow-hidden rounded-xl border border-slate-700/70 bg-black">
-            <video
-              key={activeFilm.src}
-              controls
-              playsInline
-              preload="metadata"
-              className="aspect-video w-full bg-black"
-              src={activeFilm.src}
-            />
-          </div>
+        {activeFilm.id === "flagship" ? (
+          <div className="space-y-4">
+            <FlagshipInteractivePlayer src={activeFilm.src} />
 
-          <div className="flex flex-col justify-between gap-4">
-            <div className="space-y-2">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
               {FIELD_GUIDE_FILMS.map((film) => {
                 const selected = film.id === activeFilm.id;
                 return (
@@ -393,37 +399,80 @@ export function CosmologyGerbeTrack() {
                     key={film.id}
                     type="button"
                     onClick={() => setActiveFilmId(film.id)}
-                    className={`w-full rounded-xl border p-3 text-left transition ${
+                    className={`rounded-xl border p-3 text-left transition ${
                       selected
                         ? "border-amber-300/60 bg-amber-300/10 text-slate-50"
                         : "border-slate-700/60 bg-slate-900/50 text-slate-300 hover:border-slate-500/80 hover:bg-slate-800/60"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider">
                       <span className={selected ? "text-amber-200" : "text-cyan-300/80"}>
                         {film.part}
                       </span>
                       <span className="text-slate-400">{film.duration}</span>
                     </div>
-                    <div className="mt-1 text-sm font-medium leading-snug">{film.title}</div>
+                    <div className="mt-1 line-clamp-2 text-xs font-medium leading-snug">
+                      {film.title}
+                    </div>
                   </button>
                 );
               })}
             </div>
+          </div>
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            <div className="overflow-hidden rounded-xl border border-slate-700/70 bg-black">
+              <video
+                key={activeFilm.src}
+                controls
+                playsInline
+                preload="metadata"
+                className="aspect-video w-full bg-black"
+                src={activeFilm.src}
+              />
+            </div>
 
-            <div className="rounded-xl border border-slate-700/60 bg-slate-950/70 p-3.5 text-xs leading-relaxed text-slate-300">
-              <p className="mb-2 text-slate-200">{activeFilm.summary}</p>
-              <ul className="space-y-1 text-slate-400">
-                {activeFilm.highlights.map((h) => (
-                  <li key={h} className="flex items-start gap-1.5">
-                    <Sparkles size={12} className="mt-0.5 shrink-0 text-amber-300" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                {FIELD_GUIDE_FILMS.map((film) => {
+                  const selected = film.id === activeFilm.id;
+                  return (
+                    <button
+                      key={film.id}
+                      type="button"
+                      onClick={() => setActiveFilmId(film.id)}
+                      className={`w-full rounded-xl border p-3 text-left transition ${
+                        selected
+                          ? "border-amber-300/60 bg-amber-300/10 text-slate-50"
+                          : "border-slate-700/60 bg-slate-900/50 text-slate-300 hover:border-slate-500/80 hover:bg-slate-800/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
+                        <span className={selected ? "text-amber-200" : "text-cyan-300/80"}>
+                          {film.part}
+                        </span>
+                        <span className="text-slate-400">{film.duration}</span>
+                      </div>
+                      <div className="mt-1 text-sm font-medium leading-snug">{film.title}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl border border-slate-700/60 bg-slate-950/70 p-3.5 text-xs leading-relaxed text-slate-300">
+                <p className="mb-2 text-slate-200">{activeFilm.summary}</p>
+                <ul className="space-y-1 text-slate-400">
+                  {activeFilm.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-1.5">
+                      <Sparkles size={12} className="mt-0.5 shrink-0 text-amber-300" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* 36 Lean 4.35.0 Theorems Suite */}

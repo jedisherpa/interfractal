@@ -84,6 +84,58 @@
     background: linear-gradient(135deg, #10b981, #62ffe0); color: #031c18; border-color: #62ffe0;
     box-shadow: 0 0 18px rgba(98, 255, 224, 0.45);
   }
+  /* Guided Tour & Plain-English Field Guide */
+  .tour-btn {
+    background: linear-gradient(135deg, rgba(247, 207, 118, 0.28), rgba(98, 255, 224, 0.22));
+    border-color: rgba(247, 207, 118, 0.65); color: #fff6dc; font-weight: 700;
+  }
+  .tour-btn.active {
+    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #051618; border-color: #f7cf76;
+  }
+  .tour-card {
+    position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%) translateY(20px);
+    width: min(560px, calc(100vw - 36px)); z-index: 15;
+    background: rgba(5, 18, 22, 0.90); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--gold); border-radius: 18px; padding: 16px 20px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.68);
+    opacity: 0; pointer-events: none; transition: all 0.28s cubic-bezier(.22,1,.36,1);
+  }
+  .tour-card.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .tour-step { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mint); }
+  .tour-card h3 { margin: 4px 0 6px; font-family: Georgia, serif; font-size: 20px; font-weight: 400; color: #fffdf7; }
+  .tour-card p { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: #dceae7; }
+  .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tour-math { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: var(--gold); opacity: 0.9; }
+
+  .guide-drawer {
+    position: fixed; left: 20px; top: 96px; width: min(370px, calc(100vw - 40px)); max-height: calc(100dvh - 230px);
+    overflow-y: auto; z-index: 14;
+    background: rgba(5, 18, 22, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.68);
+    transform: translateX(-410px); opacity: 0; pointer-events: none;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
+  }
+  .guide-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .guide-drawer h2 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 21px; font-weight: 400; color: #fffdf7; }
+  .guide-item { padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.09); }
+  .guide-item strong { display: block; font-size: 12.5px; color: var(--gold); margin-bottom: 3px; }
+  .guide-item p { margin: 0; font-size: 12.2px; line-height: 1.52; color: #d5e5e2; }
+  .guide-footer { margin-top: 12px; display: flex; gap: 8px; }
+
+  /* Subtle First-Visit Welcome Pill (non-blocking, auto-dismissable) */
+  .welcome-pill {
+    position: fixed; right: 20px; bottom: 72px; z-index: 12; max-width: 340px;
+    background: rgba(5, 18, 22, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--gold); border-radius: 16px; padding: 12px 15px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .welcome-pill.hidden { opacity: 0; pointer-events: none; transform: translateY(12px); }
+  .welcome-pill strong { display: block; font-size: 12.5px; color: var(--gold); margin-bottom: 4px; }
+  .welcome-pill p { margin: 0 0 10px; font-size: 12px; line-height: 1.48; color: #d9e8e5; }
+  .welcome-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+
   .audio-status { font-size: 11px; color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Floating Specimen Inspector Card */
@@ -166,6 +218,9 @@
       <button class="btn mint" data-cam="canopy">Hopf Canopy</button>
     </div>
     <div class="divider"></div>
+    <button class="btn tour-btn" id="btnTour">▶ Guided Tour</button>
+    <button class="btn" id="btnGuide">? How It Works</button>
+    <div class="divider"></div>
     <button class="btn mint active" id="hopfToggle">NS Hopf Flow</button>
     <label class="slider-wrap">Range <input id="motionRange" type="range" min="0.4" max="2.2" step="0.1" value="1.25" /></label>
     <label class="slider-wrap">Flow <input id="speedRange" type="range" min="0.2" max="2.5" step="0.1" value="1.0" /></label>
@@ -187,8 +242,69 @@
     <img id="insImgAdult" alt="Blown-glass adult" />
   </div>
   <p class="ins-note" id="insNote"></p>
+  <p class="ins-note" id="insBehavior" style="color:#a7f3d0;font-size:12px;border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;"></p>
   <button class="summon-btn" id="summonBtn">Summon to Witness Shrine (−v₀)</button>
 </aside>
+
+<!-- Plain-English Field Guide Drawer -->
+<aside class="guide-drawer" id="guideDrawer">
+  <div class="ins-head">
+    <div>
+      <div class="tour-step">Plain-English Field Guide</div>
+      <h2>What You’re Looking At</h2>
+    </div>
+    <button class="ins-close" id="closeGuide" title="Close">&times;</button>
+  </div>
+  <p style="margin:6px 0 10px;font-size:12.5px;line-height:1.52;color:#d5e5e2;">
+    This is a living 3D sanctuary of <strong>10 real Colorado butterflies &amp; moths</strong> moving inside geometry derived from Paul Cooper’s Lean 4 fluid-motion and Hollow Center proofs.
+  </p>
+  <div class="guide-item">
+    <strong>1. Why the Center Is Empty (The Hollow Center ∅)</strong>
+    <p>Nothing sits in the middle. Four arched glass vaults hold the center open from all sides, while 4 giant 6-armed caterpillars sit on the outer witness shrines looking inward across it.</p>
+  </div>
+  <div class="guide-item">
+    <strong>2. Why the Caterpillars Never Flip Upside-Down</strong>
+    <p>Instead of one rigid global “up” direction (which twists creatures like a Möbius strip), each of the 10 volumetric 3D caterpillars passes its own local orientation smoothly from segment to segment as it loops around the golden Hopf rings.</p>
+  </div>
+  <div class="guide-item">
+    <strong>3. 10 Species, 10 Living Personalities</strong>
+    <p>They don’t just drift with the math. <em>Polyphemus</em> pauses to rear and meditate, <em>White-lined Sphinx</em> darts and hovers like a hummingbird, <em>Western Tiger Swallowtail</em> puffs its false eyespots, and <em>Achemon Sphinx</em> tucks its head and peeks out. Click any species below to follow it.</p>
+  </div>
+  <div class="guide-item">
+    <strong>4. Sync to Music Playing in Your Room</strong>
+    <p>Play any song out loud and click <strong>● Live Listen (Room)</strong>. Bass drives the big guardians’ bounce, mids drive the crawling waves, and treble speeds up the curved 3D butterfly wings and vortex rings.</p>
+  </div>
+  <div class="guide-footer">
+    <button class="btn tour-btn" id="guideStartTour">▶ Take 30-Second Guided Tour</button>
+    <button class="btn" id="guideCloseBtn">Got It</button>
+  </div>
+</aside>
+
+<!-- 5-Stop Guided Tour Caption Card -->
+<section class="tour-card" id="tourCard">
+  <div class="tour-step" id="tourStep">STOP 1 OF 5</div>
+  <h3 id="tourTitle">The Hollow Center (∅)</h3>
+  <p id="tourBody"></p>
+  <div class="tour-actions">
+    <span class="tour-math" id="tourMath"></span>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" id="tourPrev">← Prev</button>
+      <button class="btn tour-btn" id="tourNext">Next →</button>
+      <button class="btn" id="tourExit">Done</button>
+    </div>
+  </div>
+</section>
+
+<!-- Non-blocking First-Visit Welcome Card -->
+<div class="welcome-pill" id="welcomePill">
+  <strong>Welcome to the Colorado Glass Cathedral</strong>
+  <p>10 Colorado caterpillars &amp; butterflies moving in real 3D around a Hollow Center — synced to your room’s music.</p>
+  <div class="welcome-btns">
+    <button class="btn tour-btn" id="welcomeTour">▶ 5-Stop Tour</button>
+    <button class="btn" id="welcomeGuide">? How It Works</button>
+    <button class="btn" id="welcomeDismiss">Dismiss</button>
+  </div>
+</div>
 
 <div class="audio-dock">
   <span class="audio-label">Music Sync</span>

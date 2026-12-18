@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sacred Geometry Forest · Colorado Blown-Glass Butterflies &amp; Moths</title>
+<style>
+  :root {
+    --glass: rgba(6, 20, 24, 0.72);
+    --border: rgba(247, 207, 118, 0.28);
+    --gold: #f7cf76;
+    --mint: #62ffe0;
+    --text: #f7f4ec;
+    --muted: #a6c4bf;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #031317; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  }
+  #forestCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #forestCanvas:active { cursor: grabbing; }
+
+  /* Floating Top Header */
+  .top-hud {
+    position: fixed; top: 18px; left: 20px; right: 20px; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 12px; pointer-events: none;
+  }
+  .brand {
+    pointer-events: auto;
+    background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 12px 18px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  }
+  .brand .eye { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .brand h1 { margin: 2px 0 0; font-family: Georgia, serif; font-size: 22px; font-weight: 400; color: #fffdf7; }
+  .brand h1 em { font-style: italic; color: var(--mint); }
+  .brand .sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+
+  .controls-pill {
+    pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 5px; }
+  .divider { width: 1px; height: 22px; background: rgba(255,255,255,0.14); margin: 0 4px; }
+  .btn {
+    cursor: pointer; border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 600;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: var(--text);
+    transition: all 0.16s ease;
+  }
+  .btn:hover { border-color: var(--gold); color: #fff; }
+  .btn.active { background: var(--gold); color: #0a1414; border-color: var(--gold); }
+  .btn.mint.active { background: var(--mint); color: #041c1a; border-color: var(--mint); }
+
+  .slider-wrap { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); padding: 0 4px; }
+  .slider-wrap input[type=range] { width: 64px; accent-color: var(--gold); cursor: pointer; }
+
+  /* Music Sync Bar */
+  .audio-dock {
+    position: fixed; bottom: 72px; left: 20px; z-index: 11;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 8px 14px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  }
+  .audio-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .meter {
+    display: flex; align-items: flex-end; gap: 3px; height: 22px; padding: 2px 6px;
+    background: rgba(0,0,0,0.35); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .meter span { display: block; width: 5px; height: 15%; border-radius: 3px; transition: height 0.06s linear; }
+  #barBass { background: #f7cf76; }
+  #barMid { background: #62ffe0; }
+  #barHigh { background: #d08cff; }
+  .audio-status { font-size: 11px; color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Floating Specimen Inspector Card */
+  .inspector {
+    position: fixed; right: 20px; top: 96px; width: 320px; z-index: 12;
+    background: rgba(5, 18, 22, 0.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--gold); border-radius: 18px; padding: 16px;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.65);
+    transform: translateX(360px); opacity: 0; pointer-events: none;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), opacity 0.24s ease;
+  }
+  .inspector.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .ins-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ins-head h2 { margin: 0; font-family: Georgia, serif; font-size: 21px; font-weight: 400; color: #fffdf7; }
+  .ins-sci { font-family: Georgia, serif; font-style: italic; font-size: 13px; color: var(--mint); margin-top: 2px; }
+  .ins-kind {
+    display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--gold);
+  }
+  .ins-close {
+    cursor: pointer; background: rgba(255,255,255,0.08); border: none; color: #fff;
+    width: 28px; height: 28px; border-radius: 50%; font-size: 16px; line-height: 1;
+  }
+  .ins-imgs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0;
+    background: radial-gradient(circle, rgba(20,66,64,0.55), rgba(3,12,15,0.92));
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px;
+  }
+  .ins-imgs img { width: 100%; height: 112px; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.6)); }
+  .ins-note { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: #d9e8e5; }
+  .summon-btn {
+    width: 100%; cursor: pointer; padding: 10px 14px; border-radius: 11px; border: none;
+    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #061818;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em;
+  }
+  .summon-btn:hover { filter: brightness(1.08); }
+
+  /* Bottom Species Ribbon */
+  .bottom-bar {
+    position: fixed; bottom: 16px; left: 20px; right: 20px; z-index: 10;
+    display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 8px 12px;
+    background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    scrollbar-width: none;
+  }
+  .bottom-bar::-webkit-scrollbar { display: none; }
+  .sp-chip {
+    flex: 0 0 auto; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: var(--text);
+    transition: all 0.16s ease;
+  }
+  .sp-chip:hover { border-color: var(--gold); background: rgba(247,207,118,0.12); }
+  .sp-chip.active { border-color: var(--mint); background: rgba(98,255,224,0.18); color: #fff; }
+  .sp-chip .dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+</style>
+</head>
+<body>
+<canvas id="forestCanvas"></canvas>
+
+<div class="top-hud">
+  <div class="brand">
+    <div class="eye">Live 3D Sacred Geometry Sanctuary</div>
+    <h1>Colorado <em>Glass</em> Forest</h1>
+    <div class="sub">Drag to orbit · Scroll to dive · Click any creature to follow &amp; summon</div>
+  </div>
+
+  <div class="controls-pill">
+    <div class="ctrl-group">
+      <button class="btn active" data-realm="emerald">Emerald Hopf</button>
+      <button class="btn" data-realm="aurora">Psychedelic Aurora</button>
+      <button class="btn" data-realm="copper">Copper Solstice</button>
+    </div>
+    <div class="divider"></div>
+    <div class="ctrl-group">
+      <button class="btn mint active" data-cam="drift">Auto Drift</button>
+      <button class="btn mint" data-cam="altar">Altar Close-Up</button>
+      <button class="btn mint" data-cam="canopy">Canopy Orbit</button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn mint active" id="hopfToggle">NS Hopf Flow</button>
+    <label class="slider-wrap">Range <input id="motionRange" type="range" min="0.4" max="2.2" step="0.1" value="1.25" /></label>
+    <label class="slider-wrap">Flow <input id="speedRange" type="range" min="0.2" max="2.5" step="0.1" value="1.0" /></label>
+    <label class="slider-wrap">Trip <input id="tripRange" type="range" min="0.4" max="2.2" step="0.1" value="1.0" /></label>
+  </div>
+</div>
+
+<aside class="inspector" id="inspector">
+  <div class="ins-head">
+    <div>
+      <h2 id="insName">Polyphemus Moth</h2>
+      <div class="ins-sci" id="insSci">Antheraea polyphemus</div>
+      <span class="ins-kind" id="insKind">6-Armed Guardian</span>
+    </div>
+    <button class="ins-close" id="closeInspector" title="Close">&times;</button>
+  </div>
+  <div class="ins-imgs">
+    <img id="insImgBig" src="assets/big/polyphemus-moth.webp" alt="6-armed caterpillar" />
+    <img id="insImgAdult" src="assets/adults/polyphemus-moth.webp" alt="Blown-glass adult" />
+  </div>
+  <p class="ins-note" id="insNote"></p>
+  <button class="summon-btn" id="summonBtn">Summon as 6-Armed Altar Guardian</button>
+</aside>
+
+<div class="audio-dock">
+  <span class="audio-label">Music Sync</span>
+  <button class="btn mint" id="btnAudioTab" data-audio="tab">YouTube Tab Audio</button>
+  <button class="btn mint" id="btnAudioMic" data-audio="mic">Mac Mic / Speakers</button>
+  <button class="btn" id="btnAudioDemo" data-audio="demo">Demo Groove</button>
+  <button class="btn active" id="btnAudioOff" data-audio="off">Off</button>
+  <div class="meter" title="Live Bass · Mid · Treble">
+    <span id="barBass"></span><span id="barMid"></span><span id="barHigh"></span>
+  </div>
+  <span class="audio-status" id="audioStatus">Play YouTube Music → click YouTube Tab Audio</span>
+</div>
+
+<nav class="bottom-bar" id="speciesBar"></nav>
+
+<script src="assets-inline.js"></script>
+<script src="forest-bundle.js"></script>
+</body>
+</html>

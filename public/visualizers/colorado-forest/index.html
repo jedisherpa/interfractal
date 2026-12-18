@@ -136,6 +136,73 @@
   .welcome-pill p { margin: 0 0 10px; font-size: 12px; line-height: 1.48; color: #d9e8e5; }
   .welcome-btns { display: flex; gap: 7px; flex-wrap: wrap; }
 
+  /* Open White Space Threshold Veil (Act I — Waldorf / Montessori / Hogwarts Greeting) */
+  .intro-veil {
+    position: fixed; inset: 0; z-index: 40;
+    background: #f8f7f2; color: #16241f;
+    transition: opacity 1.15s cubic-bezier(.22,1,.36,1), transform 1.15s cubic-bezier(.22,1,.36,1);
+  }
+  .intro-veil.parting { opacity: 0; transform: scale(1.06); pointer-events: none; }
+  .intro-veil.gone { display: none; }
+  #introCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .intro-top {
+    position: absolute; top: 22px; left: 26px; right: 26px; z-index: 2;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .intro-chip {
+    cursor: pointer; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,0.78); border: 1px solid rgba(22,36,31,0.14); color: #2b4239;
+    backdrop-filter: blur(8px); transition: all 0.16s ease;
+  }
+  .intro-chip:hover { border-color: #164e3f; color: #0e241e; }
+  .intro-chip.active { background: #164e3f; color: #fffdf8; border-color: #164e3f; }
+  .intro-dialog {
+    position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 2;
+    width: min(640px, calc(100vw - 36px)); text-align: center;
+    background: rgba(255, 254, 250, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(22, 56, 44, 0.12); border-radius: 24px; padding: 24px 28px 20px;
+    box-shadow: 0 24px 70px rgba(18, 42, 34, 0.10);
+  }
+  .intro-eyebrow {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+    color: #1e6b52; margin-bottom: 8px;
+  }
+  .intro-line {
+    margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(20px, 2.5vw, 27px); font-weight: 400; line-height: 1.32; color: #12221d;
+  }
+  .intro-sub {
+    margin: 0 auto 18px; max-width: 540px; font-size: 14px; line-height: 1.58; color: #415850;
+  }
+  .intro-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .intro-btn {
+    cursor: pointer; border-radius: 999px; padding: 11px 22px; font-size: 13.5px; font-weight: 600;
+    transition: all 0.18s ease; border: 1px solid transparent;
+  }
+  .intro-btn.primary {
+    background: #144d3c; color: #fffdf7; box-shadow: 0 8px 24px rgba(20, 77, 60, 0.24);
+  }
+  .intro-btn.primary:hover { background: #1a634d; transform: translateY(-1px); }
+  .intro-btn.ghost {
+    background: transparent; color: #2b4239; border-color: rgba(22, 56, 44, 0.24);
+  }
+  .intro-btn.ghost:hover { border-color: #144d3c; background: rgba(20, 77, 60, 0.05); }
+  .intro-chat {
+    display: flex; gap: 8px; max-width: 480px; margin: 0 auto;
+    border-top: 1px solid rgba(22, 56, 44, 0.10); padding-top: 12px;
+  }
+  .intro-chat input {
+    flex: 1; border-radius: 999px; border: 1px solid rgba(22, 56, 44, 0.18);
+    background: rgba(255,255,255,0.9); padding: 8px 14px; font-size: 12.5px; color: #16241f;
+    outline: none;
+  }
+  .intro-chat input:focus { border-color: #1e6b52; }
+  .intro-chat button {
+    cursor: pointer; border-radius: 999px; border: 1px solid rgba(22, 56, 44, 0.2);
+    background: rgba(20, 77, 60, 0.08); color: #144d3c; padding: 8px 14px; font-size: 12px; font-weight: 600;
+  }
+  .intro-chat button:hover { background: #144d3c; color: #fff; }
+
   .audio-status { font-size: 11px; color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Floating Specimen Inspector Card */
@@ -196,6 +263,25 @@
 </style>
 </head>
 <body>
+<!-- ACT I: OPEN WHITE THRESHOLD & LIVING 3D POLYPHEMUS GREETER -->
+<div class="intro-veil" id="introVeil">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro-top">
+    <button class="intro-chip" id="introVoiceToggle">🔇 Read Silently</button>
+    <button class="intro-chip" id="introSkip">Skip straight to cathedral →</button>
+  </div>
+  <div class="intro-dialog">
+    <div class="intro-eyebrow" id="introEyebrow">A QUIET THRESHOLD</div>
+    <h2 class="intro-line" id="introLine">Hello. Take a breath. You’re in a quiet place.</h2>
+    <p class="intro-sub" id="introSub"></p>
+    <div class="intro-actions" id="introActions"></div>
+    <form class="intro-chat" id="introChatForm">
+      <input id="introChatInput" type="text" placeholder="Ask Polyphemus anything before we enter (e.g., Why is the center hollow?)" autocomplete="off" />
+      <button type="submit">Ask</button>
+    </form>
+  </div>
+</div>
+
 <canvas id="forestCanvas"></canvas>
 
 <div class="top-hud">
@@ -218,6 +304,7 @@
       <button class="btn mint" data-cam="canopy">Hopf Canopy</button>
     </div>
     <div class="divider"></div>
+    <button class="btn" id="btnReopenIntro">Greet Polyphemus</button>
     <button class="btn tour-btn" id="btnTour">▶ Guided Tour</button>
     <button class="btn" id="btnGuide">? How It Works</button>
     <div class="divider"></div>
@@ -295,16 +382,8 @@
   </div>
 </section>
 
-<!-- Non-blocking First-Visit Welcome Card -->
-<div class="welcome-pill" id="welcomePill">
-  <strong>Welcome to the Colorado Glass Cathedral</strong>
-  <p>10 Colorado caterpillars &amp; butterflies moving in real 3D around a Hollow Center — synced to your room’s music.</p>
-  <div class="welcome-btns">
-    <button class="btn tour-btn" id="welcomeTour">▶ 5-Stop Tour</button>
-    <button class="btn" id="welcomeGuide">? How It Works</button>
-    <button class="btn" id="welcomeDismiss">Dismiss</button>
-  </div>
-</div>
+<!-- Hidden welcome-pill placeholder kept harmlessly hidden since Polyphemus greets on the white threshold -->
+<div class="welcome-pill hidden" id="welcomePill"></div>
 
 <div class="audio-dock">
   <span class="audio-label">Music Sync</span>

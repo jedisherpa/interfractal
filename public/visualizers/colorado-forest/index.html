@@ -269,6 +269,34 @@
     cursor: pointer; border-radius: 999px; border: 1px solid rgba(22, 56, 44, 0.2);
     background: rgba(20, 77, 60, 0.08); color: #144d3c; padding: 8px 14px; font-size: 12px; font-weight: 600;
   }
+
+  /* Whisper-Minimal Floating Dance Floor Pill Bar */
+  .dance-bar {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 12;
+    display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
+    max-width: calc(100vw - 32px); padding: 6px 10px;
+    background: rgba(2, 10, 16, 0.68); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(247, 207, 118, 0.28); border-radius: 999px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    transition: opacity 0.24s ease, transform 0.24s ease;
+    scrollbar-width: none;
+  }
+  .dance-bar::-webkit-scrollbar { display: none; }
+  body.cinema-mode .dance-bar { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-10px); }
+  .dance-tag {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); padding: 0 6px 0 4px; white-space: nowrap;
+  }
+  .dance-pill {
+    cursor: pointer; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e8f5f2;
+    white-space: nowrap; transition: all 0.16s ease;
+  }
+  .dance-pill:hover { border-color: var(--gold); color: #fff; }
+  .dance-pill.active {
+    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #041816; border-color: #f7cf76;
+    box-shadow: 0 0 16px rgba(98, 255, 224, 0.35);
+  }
 </style>
 </head>
 <body>
@@ -309,6 +337,18 @@
     <button class="pill" id="btnCinemaMode" title="Pure full-bleed mode (H)">◯ Cinema</button>
   </div>
 </header>
+
+<!-- Dance Floor & Catwalk Posture Switcher -->
+<nav class="dance-bar" id="danceBar" aria-label="Caterpillar Dance Styles">
+  <span class="dance-tag">Dance Floor</span>
+  <button class="dance-pill active" data-dance="cypher">✦ Cypher (All)</button>
+  <button class="dance-pill" data-dance="breakdance">⚡ Breakdance</button>
+  <button class="dance-pill" data-dance="salsa">💃 Salsa</button>
+  <button class="dance-pill" data-dance="merengue">🥁 Merengue</button>
+  <button class="dance-pill" data-dance="zouk">🌊 Zouk</button>
+  <button class="dance-pill" data-dance="hiphop">🎤 Hip-Hop</button>
+  <button class="dance-pill" data-dance="catwalk">👑 Catwalk</button>
+</nav>
 
 <button class="pill cinema-restore" id="btnCinemaRestore">Show Controls (H)</button>
 

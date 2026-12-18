@@ -76,6 +76,14 @@
   #barBass { background: #f7cf76; }
   #barMid { background: #62ffe0; }
   #barHigh { background: #d08cff; }
+  .btn.live-listen {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(98, 255, 224, 0.20));
+    border-color: rgba(98, 255, 224, 0.55); color: #d6fff6; font-weight: 700;
+  }
+  .btn.live-listen.active {
+    background: linear-gradient(135deg, #10b981, #62ffe0); color: #031c18; border-color: #62ffe0;
+    box-shadow: 0 0 18px rgba(98, 255, 224, 0.45);
+  }
   .audio-status { font-size: 11px; color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Floating Specimen Inspector Card */
@@ -184,14 +192,15 @@
 
 <div class="audio-dock">
   <span class="audio-label">Music Sync</span>
-  <button class="btn mint" id="btnAudioTab" data-audio="tab">YouTube Tab Audio</button>
-  <button class="btn mint" id="btnAudioMic" data-audio="mic">Mac Mic / Speakers</button>
+  <button class="btn live-listen" id="btnAudioMic" data-audio="mic">● Live Listen (Room)</button>
+  <button class="btn mint" id="btnAudioTab" data-audio="tab">YouTube Tab</button>
   <button class="btn" id="btnAudioDemo" data-audio="demo">Demo Groove</button>
   <button class="btn active" id="btnAudioOff" data-audio="off">Off</button>
+  <label class="slider-wrap">Gain <input id="gainRange" type="range" min="0.5" max="3.0" step="0.1" value="1.35" /></label>
   <div class="meter" title="Live Bass · Mid · Treble">
     <span id="barBass"></span><span id="barMid"></span><span id="barHigh"></span>
   </div>
-  <span class="audio-status" id="audioStatus">Play YouTube Music → click YouTube Tab Audio</span>
+  <span class="audio-status" id="audioStatus">Click ● Live Listen to sync to music playing in your room</span>
 </div>
 
 <nav class="bottom-bar" id="speciesBar"></nav>

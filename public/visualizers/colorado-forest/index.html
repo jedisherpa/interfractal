@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Colorado Glass Cathedral · Lean 4 Hollow Center &amp; Desert Dwellers</title>
+<title>The Point · Grand Opening in the Ninth Dimension</title>
 <style>
   :root {
     --glass: rgba(3, 10, 15, 0.62);
@@ -63,6 +63,47 @@
   .pill.active { background: var(--gold); color: #051216; border-color: var(--gold); }
   .pill.mint.active { background: var(--mint); color: #031917; border-color: var(--mint); }
 
+  /* Translucent Borderless Serif Premiere Title Card (upper-center, never obscures chrome/pool/sub) */
+  .premiere-card {
+    position: fixed; top: 86px; left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 11; pointer-events: none;
+    width: min(640px, calc(100vw - 48px));
+    padding: 14px 34px 16px;
+    border-radius: 28px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 48%, rgba(2, 8, 13, 0.74) 0%, rgba(2, 8, 13, 0.42) 55%, rgba(2, 8, 13, 0) 82%);
+    border: none;
+    opacity: 0;
+    transition: opacity 0.75s cubic-bezier(.22,1,.36,1), transform 0.75s cubic-bezier(.22,1,.36,1);
+  }
+  .premiere-card.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .pc-kicker {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  }
+  .pc-title {
+    margin: 6px 0 0; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(24px, 3vw, 38px); font-weight: 400; letter-spacing: 0.03em; line-height: 1.15;
+    color: #fffdf7;
+    text-shadow: 0 0 28px rgba(247, 207, 118, 0.42), 0 2px 18px rgba(0, 0, 0, 0.88);
+  }
+  .pc-rule {
+    width: 64px; height: 1px; margin: 10px auto 10px;
+    background: linear-gradient(90deg, rgba(247, 207, 118, 0), rgba(247, 207, 118, 0.88), rgba(247, 207, 118, 0));
+  }
+  .pc-epigraph {
+    margin: 0 auto; max-width: 560px;
+    font-family: Georgia, "Times New Roman", serif; font-style: italic;
+    font-size: 13.5px; line-height: 1.52;
+    color: rgba(242, 248, 246, 0.90);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.90);
+  }
+
   /* Smoked-Glass Cinema Lower-Third (effortless legibility over any 3D motion) */
   .cinema-sub {
     position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 9;
@@ -70,7 +111,7 @@
     background: rgba(2, 9, 14, 0.56); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 12px 24px 13px;
     box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
-    transition: opacity 0.4s ease, transform 0.4s ease, bottom 0.35s ease;
+    transition: opacity 0.4s ease, transform 0.4s ease, bottom 0.35s ease, left 0.26s cubic-bezier(.22,1,.36,1), width 0.26s cubic-bezier(.22,1,.36,1);
   }
   .sub-title {
     font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
@@ -81,6 +122,11 @@
     font-size: clamp(20px, 2.2vw, 27px); font-weight: 400; color: var(--gold);
     letter-spacing: 0.02em; text-shadow: 0 0 22px rgba(247,207,118,0.22);
   }
+  .sub-formula sub, .sub-formula sup {
+    font-size: 0.62em; line-height: 0; position: relative; vertical-align: baseline;
+  }
+  .sub-formula sup { top: -0.45em; }
+  .sub-formula sub { bottom: -0.22em; }
   .sub-live {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
     color: #c8fff4; letter-spacing: 0.03em;
@@ -94,19 +140,19 @@
   .stage-deck {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 12;
     max-width: calc(100vw - 28px);
-    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; overflow-x: auto;
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
     background: rgba(3, 12, 18, 0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(247, 207, 118, 0.26); border-radius: 999px; padding: 7px 14px;
+    border: 1px solid rgba(247, 207, 118, 0.26); border-radius: 999px; padding: 5px 10px;
     box-shadow: 0 18px 50px rgba(0,0,0,0.65);
     scrollbar-width: none; transition: opacity 0.35s ease, transform 0.35s ease;
   }
   .stage-deck::-webkit-scrollbar { display: none; }
   .deck-div { width: 1px; height: 22px; background: rgba(255,255,255,0.14); flex: 0 0 auto; }
 
-  .act-pills { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .act-pills { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
   .act-pill {
     position: relative; overflow: hidden;
-    cursor: pointer; border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; border-radius: 999px; padding: 5px 6.5px; font-size: 10.8px; font-weight: 600;
     background: transparent; border: 1px solid transparent; color: rgba(235,244,242,0.74);
     transition: all 0.16s ease; white-space: nowrap;
   }
@@ -122,13 +168,16 @@
     transition: width 0.12s linear;
   }
 
-  .dd-inline { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .dd-inline { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
   .play-dd {
-    cursor: pointer; border-radius: 999px; padding: 6px 13px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700;
     background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #041518; border: none;
     white-space: nowrap; transition: transform 0.14s ease, filter 0.14s ease;
   }
   .play-dd:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  #btnAudioMic, #btnPremiereScore { padding: 5px 10px; font-size: 11px; }
+  #btnAutoShow { padding: 5px 11px; font-size: 11px; }
+  #btnPremiereScore.active.ducked { opacity: 0.62; }
   .meter {
     display: flex; align-items: flex-end; gap: 2.5px; height: 18px; padding: 2px 5px;
     background: rgba(0,0,0,0.40); border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);
@@ -206,6 +255,99 @@
     font-size: 12px; font-weight: 700;
   }
 
+  /* Slide-Over 9D Proofs & Links Observatory Drawer (canonical stylesheet; closed by default!) */
+  .proofs-drawer {
+    position: fixed; top: 64px; right: 20px; width: 358px; max-height: calc(100dvh - 144px);
+    overflow-y: auto; overscroll-behavior: contain; z-index: 15;
+    background: rgba(3, 12, 18, 0.90); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(247, 207, 118, 0.34); border-radius: 16px; padding: 10px 12px 10px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.76), inset 0 1px 0 rgba(255,255,255,0.06);
+    color: var(--text);
+    transform: translateX(404px); opacity: 0; pointer-events: none;
+    transition: transform 0.26s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
+    scrollbar-width: thin; scrollbar-color: rgba(247, 207, 118, 0.30) transparent;
+  }
+  .proofs-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .proofs-drawer::-webkit-scrollbar { width: 5px; }
+  .proofs-drawer::-webkit-scrollbar-track { background: transparent; }
+  .proofs-drawer::-webkit-scrollbar-thumb { background: rgba(247, 207, 118, 0.28); border-radius: 999px; }
+  .proofs-drawer .dd-head {
+    position: sticky; top: -10px; z-index: 3;
+    background: rgba(3, 12, 18, 0.96);
+    margin: -10px -12px 6px; padding: 9px 12px 7px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .pf-sec {
+    margin-top: 7px; padding-top: 7px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .proofs-drawer .pf-sec:first-of-type,
+  .proofs-drawer > .dd-head + .pf-sec {
+    margin-top: 2px; padding-top: 2px; border-top: none;
+  }
+  .pf-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+    margin-bottom: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .pf-cite {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px; font-weight: 500; letter-spacing: 0.03em; text-transform: none;
+    color: rgba(98, 255, 224, 0.78); white-space: nowrap;
+  }
+  .pf-hint {
+    margin: 0 0 5px; font-size: 10.5px; line-height: 1.32; color: var(--muted);
+  }
+  .pf-row { display: flex; gap: 5px; align-items: center; }
+  .pf-btn {
+    flex: 1; cursor: pointer; border-radius: 999px; padding: 4.5px 8px;
+    font-size: 10.8px; font-weight: 600; white-space: nowrap;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.13);
+    color: var(--text); transition: all 0.15s ease;
+  }
+  .pf-btn:hover { border-color: var(--gold); color: #fff; background: rgba(247,207,118,0.12); }
+  .pf-btn.active {
+    background: rgba(98,255,224,0.18); border-color: rgba(98,255,224,0.68);
+    color: #fff; box-shadow: 0 0 12px rgba(98,255,224,0.18);
+  }
+  .pf-btn.primary {
+    background: linear-gradient(135deg, #f7cf76, #62ffe0); border-color: transparent;
+    color: #041518; font-weight: 700;
+  }
+  .pf-btn.primary:hover { filter: brightness(1.08); transform: translateY(-1px); color: #041518; }
+  .pf-range-row,
+  .po-range-row {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 5px;
+  }
+  .pf-range {
+    flex: 1; margin: 0; accent-color: #62ffe0; cursor: pointer; height: 4px;
+  }
+  .po-range-val {
+    min-width: 40px; text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--gold);
+  }
+  .pf-readout {
+    margin-top: 5px; padding: 4px 8px; border-radius: 8px;
+    background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.08);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; line-height: 1.35; font-variant-numeric: tabular-nums;
+    color: #c8fff4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .po-kbd-footer {
+    margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    font-size: 9.5px; color: var(--muted);
+  }
+  .po-kbd-item { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .po-kbd-item kbd {
+    display: inline-block; padding: 1px 4px; border-radius: 4px;
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.15);
+    color: var(--gold); font-family: ui-monospace, Menlo, monospace; font-size: 9px;
+    font-weight: 700; line-height: 1.2; flex: 0 0 auto;
+  }
+
   /* Pure Cinema / Idle Fullscreen Auto-Fade */
   body.cinema-mode .top-chrome,
   body.cinema-mode .stage-deck,
@@ -216,12 +358,85 @@
   body.fs-idle .dance-bar {
     opacity: 0; pointer-events: none; transform: translateY(10px);
   }
+  body.cinema-mode .proofs-drawer,
+  body.awakening .proofs-drawer,
+  body.fs-idle .proofs-drawer {
+    opacity: 0; pointer-events: none; transform: translateX(404px);
+  }
   body.cinema-mode .cinema-sub,
   body.fs-idle .cinema-sub { bottom: 24px; }
+  body.awakening .cinema-sub {
+    opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(10px);
+  }
+  body.awakening .act-pill.active {
+    background: transparent; border-color: transparent; color: rgba(235, 244, 242, 0.74);
+  }
+  body.awakening .act-pill.active span { color: var(--gold); }
+  body.awakening .act-pill.active .act-prog { opacity: 0; }
+  body.awakening .act-pill.active:hover { color: #fff; background: rgba(255,255,255,0.07); }
   .cinema-restore {
     position: fixed; top: 18px; right: 24px; z-index: 20; display: none;
   }
   body.cinema-mode .cinema-restore { display: block; }
+
+  /* Subtle Resume Premiere Pill (appears ONLY when user orbits freely; never overlaps cinema-sub) */
+  .resume-premiere {
+    position: fixed; bottom: 78px; right: 24px; z-index: 14;
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    background: rgba(3, 16, 20, 0.78);
+    border-color: rgba(98, 255, 224, 0.46);
+    color: var(--mint);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.54), 0 0 18px rgba(98, 255, 224, 0.16);
+    transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  }
+  .resume-premiere:hover {
+    background: var(--mint); border-color: var(--mint); color: #031917;
+  }
+  .resume-premiere.visible {
+    opacity: 1; pointer-events: auto; transform: translateY(0);
+  }
+  body.cinema-mode .resume-premiere,
+  body.awakening .resume-premiere,
+  body.fs-idle .resume-premiere {
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+  }
+  @media (max-width: 1240px) {
+    .top-pills { gap: 5px; }
+    .top-pills .pill { padding: 5px 9px; font-size: 11px; }
+  }
+  @media (max-width: 1140px) {
+    .resume-premiere {
+      top: 68px; bottom: auto; right: 18px;
+    }
+  }
+  @media (min-width: 1080px) {
+    body.proofs-open:not(.cinema-mode):not(.fs-idle):not(.awakening) .cinema-sub {
+      left: calc(50% - 190px);
+      width: min(700px, calc(100vw - 420px));
+    }
+  }
+  body.proofs-open .resume-premiere {
+    left: 24px; right: auto;
+  }
+  @media (max-width: 1400px) {
+    body.proofs-open .resume-premiere {
+      top: 68px; bottom: auto; left: 24px; right: auto;
+    }
+  }
+  @media (max-width: 768px) {
+    .resume-premiere {
+      right: 14px;
+      padding: 5px 11px; font-size: 11px;
+    }
+    body.proofs-open .resume-premiere {
+      left: 14px; right: auto;
+    }
+  }
+  @media (max-width: 640px) {
+    .proofs-drawer, .species-drawer, .dd-dock {
+      right: 12px; width: calc(100vw - 24px);
+    }
+  }
 
   /* Open White Space Threshold Veil (Act 0 — Polyphemus Greeter) */
   .intro-veil {
@@ -321,11 +536,11 @@
   <canvas id="introCanvas"></canvas>
   <div class="intro-top">
     <button class="intro-chip" id="introVoiceToggle">🔇 Read Silently</button>
-    <button class="intro-chip" id="introSkip">Enter Cathedral →</button>
+    <button class="intro-chip" id="introSkip">Enter The Point →</button>
   </div>
   <div class="intro-dialog">
-    <div class="intro-eyebrow" id="introEyebrow">A QUIET THRESHOLD</div>
-    <h2 class="intro-line" id="introLine">Hello. Take a breath. You’re in a quiet place.</h2>
+    <div class="intro-eyebrow" id="introEyebrow">GRAND OPENING · A QUIET THRESHOLD</div>
+    <h2 class="intro-line" id="introLine">Welcome. Take a breath. You are standing at the doorway of The Point.</h2>
     <p class="intro-sub" id="introSub"></p>
     <div class="intro-actions" id="introActions"></div>
     <form class="intro-chat" id="introChatForm">
@@ -341,17 +556,27 @@
 <!-- Whisper-Minimal Top Chrome -->
 <header class="top-chrome">
   <div class="title-mark">
-    <div class="eyebrow">Darpan Metamorphosis · On Growth &amp; Form · Lean 4 Hopf Vivarium</div>
-    <h1>Colorado <em>Glass</em> Cathedral</h1>
+    <div class="eyebrow">GRAND OPENING · NINTH DIMENSION · LEAN 4 LIVING PROOF</div>
+    <h1>The <em>Point</em></h1>
   </div>
   <div class="top-pills">
+    <button class="pill" id="btnReplayOpening" title="Replay 12-second Grand Opening Awakening (R)">✦ Opening</button>
     <button class="pill" id="btnDdToggle" title="Show/Hide Desert Dwellers YouTube player">♫ Video</button>
     <button class="pill" id="btnDanceToggle" title="Show/Hide Caterpillar Dance Floor styles">💃 Dance</button>
-    <button class="pill" id="btnSpeciesToggle" title="Inspect & summon all 12 species">✦ 12 Species</button>
+    <button class="pill" id="btnSpeciesToggle" title="Inspect &amp; summon all 12 species">✦ 12 Species</button>
+    <button class="pill" id="btnProofsToggle" title="Open 9D Proofs &amp; Links Observatory (L)">◈ Proofs</button>
     <button class="pill" id="btnRealmCycle" title="Switch color palette">◐ Emerald</button>
     <button class="pill mint" id="btnFullscreen" title="Enter native browser Fullscreen (F)">⛶ Fullscreen</button>
   </div>
 </header>
+
+<!-- Translucent Serif Premiere Title Card (Opening & Act Chapter Cards) -->
+<aside class="premiere-card" id="premiereCard" aria-live="polite">
+  <div class="pc-kicker" id="pcKicker"></div>
+  <h2 class="pc-title" id="pcTitle"></h2>
+  <div class="pc-rule"></div>
+  <p class="pc-epigraph" id="pcEpigraph"></p>
+</aside>
 
 <!-- Dance Floor & Catwalk Posture Switcher -->
 <nav class="dance-bar" id="danceBar" aria-label="Caterpillar Dance Styles">
@@ -369,17 +594,20 @@
 
 <!-- Borderless Cinema Equation Lower-Third Subtitle -->
 <section class="cinema-sub" id="cinemaSub">
-  <div class="sub-title" id="subTitle">ACT I · THE HOLLOW CENTER &amp; ČECH CANCELLATION</div>
-  <div class="sub-formula" id="subFormula">⋂ᵢ₌₀³ Uᵢ = ∅ · Jᵢⱼ + Jⱼᵢ = 0</div>
+  <div class="sub-title" id="subTitle">ACT II · THE HOLLOW CENTER &amp; ČECH CANCELLATION</div>
+  <div class="sub-formula" id="subFormula">⋂<sub>i=0</sub><sup>3</sup> U<sub>i</sub> = ∅ · J<sub>ij</sub> + J<sub>ji</sub> = 0</div>
   <div class="sub-live" id="subLive"></div>
   <p class="sub-plain" id="subPlain"></p>
 </section>
+
+<button class="pill mint resume-premiere" id="btnResumePremiere" title="Glide smoothly back into the guided Premiere camera">✦ Resume Premiere</button>
 
 <!-- Single Unified Bottom Stage Deck -->
 <nav class="stage-deck">
   <div class="dd-inline">
     <button class="play-dd" id="ddPlaySync">▶ Desert Dwellers</button>
     <button class="pill mint" id="btnAudioMic" data-audio="mic" title="Sync to music playing out loud in your room">🎙 Room</button>
+    <button class="pill" id="btnPremiereScore" title="Toggle procedural 9D Ceremonial Score (M)">♪ Score</button>
     <div class="meter" title="Live Bass · Mid · Treble">
       <span id="barBass"></span><span id="barMid"></span><span id="barHigh"></span>
     </div>
@@ -407,7 +635,7 @@
   </div>
 </aside>
 
-<!-- Slide-Over 10 Colorado Species Drawer (closed by default) -->
+<!-- Slide-Over 12 Glass Species Drawer (closed by default) -->
 <aside class="species-drawer" id="speciesDrawer">
   <div class="dd-head">
     <span class="dd-eyebrow">12 Species · 36 Caterpillars · 12 Butterflies</span>
@@ -426,6 +654,9 @@
     <button class="summon-btn" id="summonBtn">Summon to Witness Shrine (−v₀)</button>
   </div>
 </aside>
+
+<!-- Slide-Over 9D Proofs & Links Observatory Drawer (closed by default) -->
+<aside class="proofs-drawer" id="proofsDrawer" aria-label="9D Proofs &amp; Links Observatory"></aside>
 
 <script src="assets-inline.js"></script>
 <script src="forest-bundle.js"></script>

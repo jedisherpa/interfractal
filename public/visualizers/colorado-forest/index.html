@@ -6,89 +6,143 @@
 <title>The Point · Grand Opening in the Ninth Dimension</title>
 <style>
   :root {
-    --glass: rgba(3, 10, 15, 0.62);
-    --border: rgba(247, 207, 118, 0.24);
+    --glass: rgba(3, 10, 16, 0.76);
+    --glass-soft: rgba(3, 10, 16, 0.62);
+    --glass-deep: rgba(2, 9, 15, 0.92);
+    --border: rgba(247, 207, 118, 0.26);
+    --border-soft: rgba(255, 255, 255, 0.12);
     --gold: #f7cf76;
     --mint: #62ffe0;
+    --rose: #ff7e9d;
     --text: #f7f4ec;
     --muted: #9ab9b5;
+    --drawer-w: 356px;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     background: #01060b; color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   #forestCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
   #forestCanvas:active { cursor: grabbing; }
 
-  /* Subtle Cinema Vignette (never blocks center art, makes borderless typography sing) */
+  /* Subtle Cinema Vignette (frames typography cleanly while leaving 85%+ open canvas) */
   .cinema-vignette {
     position: fixed; inset: 0; pointer-events: none; z-index: 4;
     background:
-      linear-gradient(to bottom, rgba(1,6,11,0.52) 0%, rgba(1,6,11,0) 14%),
-      linear-gradient(to top, rgba(1,6,11,0.84) 0%, rgba(1,6,11,0.42) 18%, rgba(1,6,11,0) 34%);
+      linear-gradient(to bottom, rgba(1,6,11,0.48) 0%, rgba(1,6,11,0) 13%),
+      linear-gradient(to top, rgba(1,6,11,0.80) 0%, rgba(1,6,11,0.34) 17%, rgba(1,6,11,0) 32%);
     transition: opacity 0.4s ease;
   }
 
-  /* Whisper-Minimal Top Bar */
+  /* ========================================================================
+     ZONE 3 — UNIFIED TOP BAR (Minimal Title Mark + 3 Purpose Menus + 3 Icons)
+     ======================================================================== */
   .top-chrome {
-    position: fixed; top: 18px; left: 24px; right: 24px; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease;
+    position: fixed; top: 16px; left: 20px; right: 20px; z-index: 17;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
   }
-  .title-mark { pointer-events: auto; }
-  .title-mark .eyebrow {
-    font-size: 9.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
-    color: rgba(247, 207, 118, 0.82);
-  }
+  .title-mark { pointer-events: auto; min-width: 0; }
   .title-mark h1 {
-    margin: 2px 0 0; font-family: Georgia, "Times New Roman", serif;
-    font-size: 20px; font-weight: 400; letter-spacing: 0.02em; color: #fffdf7;
-    text-shadow: 0 2px 18px rgba(0,0,0,0.85);
+    margin: 0; font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.1;
+    color: #fffdf7;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
   }
   .title-mark h1 em { font-style: italic; color: var(--mint); }
+  .title-sub {
+    margin-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0.04em;
+    color: rgba(235, 244, 242, 0.72);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
+  }
 
   .top-pills {
-    pointer-events: auto; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    pointer-events: auto; display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+  }
+  .top-icon-group {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px; border-radius: 999px;
+    background: rgba(3, 11, 17, 0.60);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
   }
   .pill {
-    cursor: pointer; border-radius: 999px; padding: 6px 13px; font-size: 11.5px; font-weight: 600;
-    background: rgba(3, 12, 18, 0.58); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.14); color: rgba(247,244,236,0.92);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600;
+    background: rgba(3, 12, 18, 0.64); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15); color: rgba(247, 244, 236, 0.94);
     white-space: nowrap; flex: 0 0 auto;
     transition: all 0.18s ease;
   }
-  .pill:hover { border-color: var(--gold); color: #fff; background: rgba(12, 26, 34, 0.78); }
+  .pill:hover { border-color: var(--gold); color: #fff; background: rgba(12, 26, 35, 0.82); }
   .pill.active { background: var(--gold); color: #051216; border-color: var(--gold); }
   .pill.mint.active { background: var(--mint); color: #031917; border-color: var(--mint); }
+  .pill.icon-pill {
+    padding: 0; width: 32px; height: 32px; font-size: 13px;
+    background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .pill.icon-pill:hover { background: rgba(255, 255, 255, 0.10); border-color: transparent; color: var(--gold); }
+  .pill.icon-pill.active { background: var(--gold); color: #051216; }
 
-  /* Translucent Borderless Serif Premiere Title Card (upper-center, never obscures chrome/pool/sub) */
+  .sound-pill { padding: 6px 11px 6px 12px; gap: 6px; }
+  .sound-pill.audio-live {
+    border-color: rgba(98, 255, 224, 0.50);
+    background: rgba(5, 24, 28, 0.78);
+  }
+  .sound-pill.audio-score {
+    border-color: rgba(247, 207, 118, 0.48);
+    background: rgba(18, 17, 12, 0.74);
+  }
+  .sound-pill.active .sound-status-tag {
+    background: rgba(5, 18, 22, 0.22); color: #051216;
+  }
+  .sound-status-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+    padding: 1.5px 6px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08); color: var(--muted);
+  }
+  .sound-pill.audio-live .sound-status-tag {
+    background: rgba(98, 255, 224, 0.18); color: var(--mint);
+  }
+  .sound-pill.audio-score .sound-status-tag {
+    background: rgba(247, 207, 118, 0.18); color: var(--gold);
+  }
+  .meter {
+    display: inline-flex; align-items: flex-end; gap: 2px; height: 15px; padding: 2px 4px;
+    background: rgba(0, 0, 0, 0.38); border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .meter span { display: block; width: 3px; height: 18%; border-radius: 2px; transition: height 0.06s linear; }
+  #barBass { background: #f7cf76; }
+  #barMid { background: #62ffe0; }
+  #barHigh { background: #d08cff; }
+
+  /* ========================================================================
+     GRAND OPENING TITLE CARD (Strictly 12s Opening / Replay Opening ONLY!)
+     ======================================================================== */
   .premiere-card {
     position: fixed; top: 86px; left: 50%;
     transform: translateX(-50%) translateY(8px);
     z-index: 11; pointer-events: none;
     width: min(640px, calc(100vw - 48px));
-    padding: 14px 34px 16px;
-    border-radius: 28px;
-    text-align: center;
+    padding: 14px 34px 16px; border-radius: 28px; text-align: center;
     background: radial-gradient(ellipse at 50% 48%, rgba(2, 8, 13, 0.74) 0%, rgba(2, 8, 13, 0.42) 55%, rgba(2, 8, 13, 0) 82%);
-    border: none;
     opacity: 0;
-    transition: opacity 0.75s cubic-bezier(.22,1,.36,1), transform 0.75s cubic-bezier(.22,1,.36,1);
+    transition: opacity 0.75s cubic-bezier(.22,1,.36,1), transform 0.75s cubic-bezier(.22,1,.36,1), left 0.26s cubic-bezier(.22,1,.36,1);
   }
-  .premiere-card.visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .premiere-card.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
   .pc-kicker {
     font-size: 10px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase;
-    color: var(--gold);
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    color: var(--gold); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
   }
   .pc-title {
     margin: 6px 0 0; font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(24px, 3vw, 38px); font-weight: 400; letter-spacing: 0.03em; line-height: 1.15;
+    font-size: clamp(26px, 3.2vw, 40px); font-weight: 400; letter-spacing: 0.03em; line-height: 1.15;
     color: #fffdf7;
     text-shadow: 0 0 28px rgba(247, 207, 118, 0.42), 0 2px 18px rgba(0, 0, 0, 0.88);
   }
@@ -104,341 +158,702 @@
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.90);
   }
 
-  /* Smoked-Glass Cinema Lower-Third (effortless legibility over any 3D motion) */
+  /* ========================================================================
+     ZONE 2 — PLAIN-ENGLISH STORY CARD (Collapsed Σ Math by Default + Dance Banner)
+     ======================================================================== */
   .cinema-sub {
-    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); z-index: 9;
-    width: min(760px, calc(100vw - 40px)); text-align: center; pointer-events: none;
-    background: rgba(2, 9, 14, 0.56); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 20px; padding: 12px 24px 13px;
-    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
-    transition: opacity 0.4s ease, transform 0.4s ease, bottom 0.35s ease, left 0.26s cubic-bezier(.22,1,.36,1), width 0.26s cubic-bezier(.22,1,.36,1);
+    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 12;
+    width: min(680px, calc(100vw - 32px)); text-align: left; pointer-events: none;
+    background: rgba(2, 10, 16, 0.64); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 18px; padding: 11px 18px 12px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.48);
+    transition: opacity 0.32s ease, transform 0.32s ease, bottom 0.32s ease, left 0.26s cubic-bezier(.22,1,.36,1), width 0.26s cubic-bezier(.22,1,.36,1);
   }
-  .sub-title {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
-    color: var(--mint);
+  .sub-header-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .sub-kicker {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.19em; text-transform: uppercase;
+    color: var(--gold); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .math-toggle-btn {
+    pointer-events: auto; cursor: pointer; flex: 0 0 auto;
+    border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600;
+    background: rgba(247, 207, 118, 0.10);
+    border: 1px solid rgba(247, 207, 118, 0.32);
+    color: var(--gold);
+    transition: all 0.16s ease;
+  }
+  .math-toggle-btn:hover { background: rgba(247, 207, 118, 0.22); color: #fff; border-color: var(--gold); }
+  .math-toggle-btn.active {
+    background: var(--gold); color: #051216; border-color: var(--gold);
+  }
+  .sub-plain {
+    margin: 5px 0 0; font-size: 13px; line-height: 1.46;
+    color: rgba(241, 247, 245, 0.93);
+  }
+
+  /* Smooth Collapsible Math Shelf (Collapsed by default!) */
+  .sub-math-shelf {
+    display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: 0;
+    transition: grid-template-rows 0.28s cubic-bezier(.22,1,.36,1), opacity 0.22s ease, margin-top 0.24s ease;
+  }
+  .sub-math-shelf.expanded {
+    grid-template-rows: 1fr; opacity: 1; margin-top: 9px;
+  }
+  .sub-math-inner {
+    overflow: hidden;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding-top: 8px;
+  }
+  .sub-math-shelf:not(.expanded) .sub-math-inner {
+    border-top-color: transparent; padding-top: 0;
   }
   .sub-formula {
-    margin: 4px 0 4px; font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(20px, 2.2vw, 27px); font-weight: 400; color: var(--gold);
-    letter-spacing: 0.02em; text-shadow: 0 0 22px rgba(247,207,118,0.22);
+    margin: 0 0 5px; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(17px, 1.9vw, 22px); font-weight: 400; color: var(--gold);
+    letter-spacing: 0.02em; text-shadow: 0 0 18px rgba(247, 207, 118, 0.22);
   }
   .sub-formula sub, .sub-formula sup {
-    font-size: 0.62em; line-height: 0; position: relative; vertical-align: baseline;
+    font-size: 0.64em; line-height: 0; position: relative; vertical-align: baseline;
   }
   .sub-formula sup { top: -0.45em; }
   .sub-formula sub { bottom: -0.22em; }
   .sub-live {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
-    color: #c8fff4; letter-spacing: 0.03em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.4;
+    color: #c8fff4; letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
   }
-  .sub-plain {
-    margin: 5px auto 0; max-width: 640px; font-size: 12.5px; line-height: 1.45;
-    color: rgba(235, 245, 243, 0.90);
+  .sub-source-row { margin-top: 6px; display: flex; align-items: center; }
+  .sub-source-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(98, 255, 224, 0.09);
+    border: 1px solid rgba(98, 255, 224, 0.24);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; font-weight: 500; color: rgba(196, 255, 243, 0.88);
+    text-transform: none; letter-spacing: 0.01em;
   }
 
-  /* Single Unified Bottom Stage Deck */
-  .stage-deck {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 12;
-    max-width: calc(100vw - 28px);
-    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;
-    background: rgba(3, 12, 18, 0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(247, 207, 118, 0.26); border-radius: 999px; padding: 5px 10px;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.65);
-    scrollbar-width: none; transition: opacity 0.35s ease, transform 0.35s ease;
+  /* Dance Focus Mode inside Story Card (hides story & math cleanly!) */
+  .sub-dance-view { display: none; }
+  .cinema-sub.dance-focus {
+    border-color: rgba(98, 255, 224, 0.34);
+    background: rgba(3, 14, 20, 0.76);
   }
-  .stage-deck::-webkit-scrollbar { display: none; }
-  .deck-div { width: 1px; height: 22px; background: rgba(255,255,255,0.14); flex: 0 0 auto; }
+  .cinema-sub.dance-focus .sub-story-view { display: none; }
+  .cinema-sub.dance-focus .sub-dance-view { display: block; }
+  .dance-banner-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .dance-banner-badge {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--mint);
+  }
+  .dance-exit-btn {
+    pointer-events: auto; cursor: pointer; flex: 0 0 auto;
+    border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.20);
+    color: #fff; transition: all 0.16s ease;
+  }
+  .dance-exit-btn:hover { background: var(--gold); color: #051216; border-color: var(--gold); }
+  .dance-banner-desc {
+    margin: 5px 0 0; font-size: 12.5px; line-height: 1.44; color: rgba(235, 246, 244, 0.90);
+  }
 
-  .act-pills { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
-  .act-pill {
-    position: relative; overflow: hidden;
-    cursor: pointer; border-radius: 999px; padding: 5px 6.5px; font-size: 10.8px; font-weight: 600;
-    background: transparent; border: 1px solid transparent; color: rgba(235,244,242,0.74);
-    transition: all 0.16s ease; white-space: nowrap;
+  /* ========================================================================
+     ZONE 1 — COMPACT BOTTOM STORY NAVIGATOR & 9-ACT CHAPTER GUIDE POPOVER
+     ======================================================================== */
+  .story-nav {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 16;
+    max-width: calc(100vw - 24px);
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(3, 11, 18, 0.80); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(247, 207, 118, 0.28); border-radius: 999px; padding: 4px 6px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+    transition: opacity 0.35s ease, transform 0.35s ease, left 0.26s cubic-bezier(.22,1,.36,1);
   }
-  .act-pill span { color: var(--gold); margin-right: 4px; font-family: Georgia, serif; }
-  .act-pill:hover { color: #fff; background: rgba(255,255,255,0.07); }
-  .act-pill.active {
-    background: rgba(98, 255, 224, 0.16); border-color: rgba(98, 255, 224, 0.65); color: #fff;
+  .deck-div { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.14); margin: 0 3px; flex: 0 0 auto; }
+
+  .nav-arrow {
+    cursor: pointer; width: 32px; height: 32px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid transparent; color: rgba(247, 244, 236, 0.86);
+    font-size: 18px; line-height: 1; padding: 0 0 2px; flex: 0 0 auto;
+    transition: all 0.15s ease;
   }
-  .act-pill.active span { color: var(--mint); }
-  .act-prog {
+  .nav-arrow:hover { background: rgba(255, 255, 255, 0.10); color: var(--gold); }
+
+  .nav-chapter-btn {
+    position: relative; overflow: hidden; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fffdf7; white-space: nowrap; min-width: 0;
+    transition: all 0.16s ease;
+  }
+  .nav-chapter-btn:hover, .nav-chapter-btn.open {
+    background: rgba(247, 207, 118, 0.14); border-color: rgba(247, 207, 118, 0.44);
+  }
+  .nav-act-num { font-family: Georgia, serif; color: var(--gold); font-weight: 600; }
+  .nav-dot { color: rgba(255, 255, 255, 0.32); }
+  .nav-act-title { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-chev { color: var(--muted); font-size: 11px; margin-left: 1px; }
+  .nav-prog {
     position: absolute; left: 0; bottom: 0; height: 2px; width: 0%;
     background: linear-gradient(90deg, var(--gold), var(--mint));
     transition: width 0.12s linear;
   }
 
-  .dd-inline { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
-  .play-dd {
-    cursor: pointer; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700;
-    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #041518; border: none;
-    white-space: nowrap; transition: transform 0.14s ease, filter 0.14s ease;
+  .nav-tour-btn {
+    cursor: pointer; border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(247, 244, 236, 0.92); white-space: nowrap; flex: 0 0 auto;
+    transition: all 0.18s ease;
   }
-  .play-dd:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  #btnAudioMic, #btnPremiereScore { padding: 5px 10px; font-size: 11px; }
-  #btnAutoShow { padding: 5px 11px; font-size: 11px; }
-  #btnPremiereScore.active.ducked { opacity: 0.62; }
-  .meter {
-    display: flex; align-items: flex-end; gap: 2.5px; height: 18px; padding: 2px 5px;
-    background: rgba(0,0,0,0.40); border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);
+  .nav-tour-btn:hover { border-color: var(--gold); color: #fff; }
+  .nav-tour-btn.active {
+    background: rgba(247, 207, 118, 0.18); border-color: rgba(247, 207, 118, 0.50); color: var(--gold);
   }
-  .meter span { display: block; width: 4px; height: 18%; border-radius: 2px; transition: height 0.06s linear; }
-  #barBass { background: #f7cf76; }
-  #barMid { background: #62ffe0; }
-  #barHigh { background: #d08cff; }
+  .nav-tour-btn.rejoin {
+    background: linear-gradient(135deg, rgba(98, 255, 224, 0.24), rgba(247, 207, 118, 0.22));
+    border-color: rgba(98, 255, 224, 0.72);
+    color: var(--mint);
+    box-shadow: 0 0 18px rgba(98, 255, 224, 0.26);
+  }
+  .nav-tour-btn.rejoin:hover {
+    background: var(--mint); border-color: var(--mint); color: #031917;
+  }
 
-  /* Compact Pop-Out Desert Dwellers Video Card (ONLY shown when toggled!) */
-  .dd-dock {
-    position: fixed; right: 24px; top: 68px; width: 326px; z-index: 15;
-    background: rgba(3, 12, 18, 0.90); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(247, 207, 118, 0.36); border-radius: 16px; padding: 12px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.72);
-    transform: translateY(-14px); opacity: 0; pointer-events: none;
-    transition: transform 0.24s cubic-bezier(.22,1,.36,1), opacity 0.2s ease;
+  /* 9-Act Chapter Guide Popover (opens above Story Navigator) */
+  .chapter-popover {
+    position: fixed; bottom: 72px; left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    z-index: 18;
+    width: min(540px, calc(100vw - 24px)); max-height: min(76dvh, 630px);
+    display: flex; flex-direction: column;
+    background: var(--glass-deep); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(247, 207, 118, 0.36); border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(.22,1,.36,1), left 0.26s cubic-bezier(.22,1,.36,1);
   }
-  .dd-dock.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
-  .dd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .dd-eyebrow { font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .chapter-popover.open {
+    opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
+  }
+  .pop-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 14px 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex: 0 0 auto;
+  }
+  .dd-eyebrow {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .ins-close {
+    cursor: pointer; background: rgba(255, 255, 255, 0.08); border: none; color: #fff;
+    width: 26px; height: 26px; border-radius: 50%; font-size: 15px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    transition: background 0.15s ease;
+  }
+  .ins-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+  .chapter-list {
+    overflow-y: auto; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px;
+    scrollbar-width: thin; scrollbar-color: rgba(247, 207, 118, 0.28) transparent;
+  }
+  .chapter-item {
+    cursor: pointer; width: 100%; text-align: left;
+    display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px;
+    padding: 6px 10px; border-radius: 11px;
+    background: rgba(255, 255, 255, 0.025); border: 1px solid transparent;
+    color: var(--text); transition: all 0.15s ease;
+  }
+  .chapter-item:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(247, 207, 118, 0.30); }
+  .chapter-item.active {
+    background: rgba(98, 255, 224, 0.12); border-color: rgba(98, 255, 224, 0.50);
+  }
+  .ch-roman {
+    font-family: Georgia, serif; font-size: 13px; font-weight: 700; text-align: center;
+    color: var(--gold);
+    background: rgba(247, 207, 118, 0.10); border: 1px solid rgba(247, 207, 118, 0.24);
+    border-radius: 8px; padding: 4px 0;
+  }
+  .chapter-item.active .ch-roman {
+    color: #031917; background: var(--mint); border-color: var(--mint);
+  }
+  .ch-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ch-title { font-size: 12.5px; font-weight: 600; color: #fffdf7; }
+  .ch-desc {
+    font-size: 11px; line-height: 1.32; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ch-key {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700;
+    color: var(--gold); background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px; padding: 2px 6px;
+  }
+
+  .chapter-footer {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 12px 11px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(2, 8, 13, 0.72); border-radius: 0 0 18px 18px;
+    flex: 0 0 auto;
+  }
+  .util-pill {
+    cursor: pointer; flex: 1 1 auto; border-radius: 999px; padding: 6px 10px;
+    font-size: 11px; font-weight: 600; text-align: center; white-space: nowrap;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(247, 244, 236, 0.92); transition: all 0.15s ease;
+  }
+  .util-pill:hover { border-color: var(--gold); color: #fff; background: rgba(247, 207, 118, 0.14); }
+  .util-pill.active { background: var(--gold); color: #051216; border-color: var(--gold); }
+
+  /* ========================================================================
+     UNIFIED SOUND POPOVER (All 4 Audio Sources: Score, YouTube, Mic, Tab)
+     ======================================================================== */
+  .sound-popover {
+    position: fixed; top: 64px; right: 20px; width: 356px; max-height: calc(100dvh - 144px);
+    overflow-y: auto; overscroll-behavior: contain; z-index: 19;
+    background: var(--glass-deep); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(247, 207, 118, 0.36); border-radius: 18px;
+    box-shadow: 0 24px 68px rgba(0, 0, 0, 0.78);
+    transform: translateY(-12px); opacity: 0; pointer-events: none;
+    transition: transform 0.24s cubic-bezier(.22,1,.36,1), opacity 0.20s ease;
+    scrollbar-width: thin; scrollbar-color: rgba(247, 207, 118, 0.28) transparent;
+  }
+  .sound-popover.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .sound-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+
+  .sound-card {
+    border-radius: 13px; padding: 10px 11px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .sound-card.active {
+    border-color: rgba(98, 255, 224, 0.44);
+    background: rgba(98, 255, 224, 0.06);
+  }
+  .sound-card.score-active {
+    border-color: rgba(247, 207, 118, 0.44);
+    background: rgba(247, 207, 118, 0.06);
+  }
+  .sound-card-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .sound-card-title { font-size: 12.5px; font-weight: 600; color: #fffdf7; }
+  .sound-card-desc { font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 2px; }
+  .sound-action-btn {
+    cursor: pointer; flex: 0 0 auto; border-radius: 999px; padding: 6px 12px;
+    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text); transition: all 0.15s ease;
+  }
+  .sound-action-btn:hover { border-color: var(--gold); color: #fff; }
+  .sound-action-btn.active { background: var(--mint); border-color: var(--mint); color: #031917; }
+  .sound-action-btn.gold-active { background: var(--gold); border-color: var(--gold); color: #051216; }
+  .sound-action-btn.play-dd {
+    background: linear-gradient(135deg, #f7cf76, #62ffe0); border-color: transparent; color: #041518; font-weight: 700;
+  }
+  .sound-action-btn.play-dd.active {
+    background: rgba(98, 255, 224, 0.22); border-color: var(--mint); color: var(--mint);
+  }
+
+  .sound-note {
+    display: none; margin-top: 7px; padding: 6px 9px; border-radius: 9px;
+    font-size: 11px; line-height: 1.38;
+    background: rgba(247, 207, 118, 0.10); border: 1px solid rgba(247, 207, 118, 0.28);
+    color: var(--gold);
+  }
+  .sound-note.visible { display: block; }
+  .sound-note.error {
+    background: rgba(255, 110, 140, 0.12); border-color: rgba(255, 126, 157, 0.36); color: #ffc2d1;
+  }
+
   .dd-sync { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
   .dd-sync.live { color: var(--mint); font-weight: 600; }
   .dd-player-wrap {
-    width: 300px; height: 168px; border-radius: 10px; overflow: hidden;
-    background: #02080c; border: 1px solid rgba(255,255,255,0.10);
+    width: 100%; height: 166px; margin-top: 8px; border-radius: 10px; overflow: hidden;
+    background: #02080c; border: 1px solid rgba(255, 255, 255, 0.10);
   }
-  .dd-tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+  .dd-player-wrap iframe { width: 100%; height: 100%; display: block; }
+  .dd-tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
   .dd-track {
-    cursor: pointer; text-align: left; border-radius: 9px; padding: 5px 6px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); color: var(--text);
-    transition: all 0.15s ease;
+    cursor: pointer; text-align: left; border-radius: 9px; padding: 6px 7px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.10); color: var(--text);
+    transition: all 0.15s ease; min-width: 0;
   }
   .dd-track:hover { border-color: var(--gold); }
-  .dd-track.active { background: rgba(247,207,118,0.18); border-color: var(--gold); color: #fff; }
+  .dd-track.active { background: rgba(247, 207, 118, 0.18); border-color: var(--gold); color: #fff; }
   .dd-track span { display: block; font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dd-track small { display: block; font-size: 8.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dd-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .ins-close {
-    cursor: pointer; background: rgba(255,255,255,0.08); border: none; color: #fff;
-    width: 24px; height: 24px; border-radius: 50%; font-size: 14px; line-height: 1;
-  }
 
-  /* Slide-Over Species & Specimen Drawer (closed by default!) */
-  .species-drawer {
-    position: fixed; right: 24px; top: 68px; width: 320px; max-height: calc(100dvh - 160px);
-    overflow-y: auto; z-index: 14;
-    background: rgba(3, 12, 18, 0.90); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(247, 207, 118, 0.34); border-radius: 16px; padding: 14px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.72);
-    transform: translateX(360px); opacity: 0; pointer-events: none;
+  /* ========================================================================
+     UNIFIED EXPLORE DRAWER (Camera · Species · Dance · Theme — 356px)
+     ======================================================================== */
+  .explore-drawer {
+    position: fixed; top: 64px; right: 20px; width: var(--drawer-w); max-height: calc(100dvh - 144px);
+    display: flex; flex-direction: column; z-index: 16;
+    background: var(--glass-deep); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(247, 207, 118, 0.34); border-radius: 18px;
+    box-shadow: 0 24px 68px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transform: translateX(404px); opacity: 0; pointer-events: none;
     transition: transform 0.26s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
   }
-  .species-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
-  .sp-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .sp-chip {
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 500;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: var(--text);
+  .explore-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+  .explore-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex: 0 0 auto;
   }
-  .sp-chip:hover, .sp-chip.active { border-color: var(--mint); background: rgba(98,255,224,0.16); color: #fff; }
-  .sp-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
-  .ins-card { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.10); }
-  .ins-card h2 { margin: 0; font-family: Georgia, serif; font-size: 19px; font-weight: 400; color: #fffdf7; }
-  .ins-sci { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: var(--mint); margin-top: 2px; }
-  .ins-imgs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;
-    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 6px;
+  .explore-tab {
+    cursor: pointer; border-radius: 10px; padding: 6.5px 4px; font-size: 11.5px; font-weight: 600;
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    transition: all 0.15s ease;
   }
-  .ins-imgs img { width: 100%; height: 96px; object-fit: contain; }
-  .ins-note { margin: 0 0 8px; font-size: 12px; line-height: 1.48; color: #d5e6e3; }
-  .summon-btn {
-    width: 100%; cursor: pointer; padding: 9px 12px; border-radius: 10px; border: none;
-    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #051618;
-    font-size: 12px; font-weight: 700;
+  .explore-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+  .explore-tab.active {
+    background: rgba(247, 207, 118, 0.16); border-color: rgba(247, 207, 118, 0.44); color: var(--gold);
   }
 
-  /* Slide-Over 9D Proofs & Links Observatory Drawer (canonical stylesheet; closed by default!) */
+  .explore-scroll {
+    overflow-y: auto; overscroll-behavior: contain; padding: 11px 12px 13px;
+    scrollbar-width: thin; scrollbar-color: rgba(247, 207, 118, 0.28) transparent;
+  }
+  .explore-panel { display: none; }
+  .explore-panel.active { display: block; }
+  .panel-intro { margin: 0 0 9px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+
+  /* Camera Viewpoint Cards */
+  .vp-grid { display: flex; flex-direction: column; gap: 6px; }
+  .vp-card {
+    cursor: pointer; width: 100%; text-align: left;
+    padding: 9px 11px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.10);
+    color: var(--text); transition: all 0.16s ease;
+  }
+  .vp-card:hover { border-color: rgba(247, 207, 118, 0.45); background: rgba(247, 207, 118, 0.08); }
+  .vp-card.active {
+    background: rgba(98, 255, 224, 0.12); border-color: rgba(98, 255, 224, 0.58);
+    box-shadow: 0 0 16px rgba(98, 255, 224, 0.14);
+  }
+  .vp-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .vp-card-title { font-size: 12.5px; font-weight: 600; color: #fffdf7; }
+  .vp-card-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); flex: 0 0 auto;
+  }
+  .vp-card.active .vp-card-dot { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+  .vp-card-desc { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+
+  .orbit-footer {
+    margin-top: 10px; padding: 10px; border-radius: 12px;
+    background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .orbit-hint { font-size: 10.5px; line-height: 1.38; color: var(--muted); }
+  .orbit-hint strong { color: var(--text); display: block; margin-bottom: 1px; }
+
+  /* Species Tab */
+  .sp-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sp-chip {
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text);
+    transition: all 0.15s ease;
+  }
+  .sp-chip:hover, .sp-chip.active { border-color: var(--mint); background: rgba(98, 255, 224, 0.16); color: #fff; }
+  .sp-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+  .ins-card { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+  .ins-card h2 { margin: 0; font-family: Georgia, serif; font-size: 18px; font-weight: 400; color: #fffdf7; }
+  .ins-sci { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: var(--mint); margin-top: 2px; }
+  .ins-imgs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 9px 0;
+    background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 6px;
+  }
+  .ins-imgs img { width: 100%; height: 90px; object-fit: contain; }
+  .ins-note { margin: 0 0 8px; font-size: 11.8px; line-height: 1.46; color: #d5e6e3; }
+  .ins-behavior { margin: 0 0 10px; font-size: 11.5px; line-height: 1.44; color: #a7f3d0; }
+  .summon-btn {
+    width: 100%; cursor: pointer; padding: 9px 12px; border-radius: 11px; border: none;
+    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #051618;
+    font-size: 12px; font-weight: 700; transition: filter 0.15s ease, transform 0.15s ease;
+  }
+  .summon-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+  /* Dance Style Cards */
+  .dance-grid { display: flex; flex-direction: column; gap: 6px; }
+  .dance-card {
+    cursor: pointer; width: 100%; text-align: left;
+    padding: 9px 11px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.10);
+    color: var(--text); transition: all 0.15s ease;
+  }
+  .dance-card:hover { border-color: rgba(247, 207, 118, 0.45); background: rgba(247, 207, 118, 0.08); }
+  .dance-card.active {
+    background: linear-gradient(135deg, rgba(247, 207, 118, 0.18), rgba(98, 255, 224, 0.14));
+    border-color: var(--mint);
+  }
+  .dance-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dance-card-title { font-size: 12.5px; font-weight: 600; color: #fffdf7; }
+  .dance-card-bpm {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 600;
+    color: var(--gold); background: rgba(247, 207, 118, 0.12); border-radius: 999px; padding: 2px 7px;
+  }
+  .dance-card-desc { margin-top: 3px; font-size: 11px; line-height: 1.36; color: var(--muted); }
+  .dance-return-btn {
+    margin-top: 9px; width: 100%; cursor: pointer; padding: 8px 12px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text); font-size: 11.5px; font-weight: 600; transition: all 0.15s ease;
+  }
+  .dance-return-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Theme 3-Swatch Visual Palette Cards */
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .theme-card {
+    cursor: pointer; text-align: left; padding: 11px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.035); border: 1.5px solid rgba(255, 255, 255, 0.10);
+    color: var(--text); transition: all 0.16s ease;
+  }
+  .theme-card:hover { border-color: rgba(247, 207, 118, 0.45); transform: translateY(-1px); }
+  .theme-card.active {
+    border-color: var(--gold);
+    background: rgba(247, 207, 118, 0.10);
+    box-shadow: 0 0 18px rgba(247, 207, 118, 0.18);
+  }
+  .theme-swatches { display: flex; gap: 5px; margin-bottom: 8px; }
+  .theme-swatch {
+    flex: 1; height: 22px; border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .theme-name { font-size: 12.5px; font-weight: 600; color: #fffdf7; }
+  .theme-mood { margin-top: 2px; font-size: 10.5px; line-height: 1.3; color: var(--muted); }
+
+  /* ========================================================================
+     SLIDE-OVER 9D PROOFS & LINKS OBSERVATORY DRAWER (356px)
+     ======================================================================== */
   .proofs-drawer {
-    position: fixed; top: 64px; right: 20px; width: 358px; max-height: calc(100dvh - 144px);
-    overflow-y: auto; overscroll-behavior: contain; z-index: 15;
-    background: rgba(3, 12, 18, 0.90); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(247, 207, 118, 0.34); border-radius: 16px; padding: 10px 12px 10px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.76), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: fixed; top: 64px; right: 20px; width: var(--drawer-w); max-height: calc(100dvh - 144px);
+    overflow-y: auto; overscroll-behavior: contain; z-index: 16;
+    background: var(--glass-deep); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(247, 207, 118, 0.34); border-radius: 18px; padding: 10px 12px 12px;
+    box-shadow: 0 24px 68px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     color: var(--text);
     transform: translateX(404px); opacity: 0; pointer-events: none;
     transition: transform 0.26s cubic-bezier(.22,1,.36,1), opacity 0.22s ease;
-    scrollbar-width: thin; scrollbar-color: rgba(247, 207, 118, 0.30) transparent;
+    scrollbar-width: thin; scrollbar-color: rgba(247, 207, 118, 0.28) transparent;
   }
   .proofs-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
-  .proofs-drawer::-webkit-scrollbar { width: 5px; }
-  .proofs-drawer::-webkit-scrollbar-track { background: transparent; }
-  .proofs-drawer::-webkit-scrollbar-thumb { background: rgba(247, 207, 118, 0.28); border-radius: 999px; }
   .proofs-drawer .dd-head {
     position: sticky; top: -10px; z-index: 3;
-    background: rgba(3, 12, 18, 0.96);
-    margin: -10px -12px 6px; padding: 9px 12px 7px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-  .pf-sec {
-    margin-top: 7px; padding-top: 7px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-  }
-  .proofs-drawer .pf-sec:first-of-type,
-  .proofs-drawer > .dd-head + .pf-sec {
-    margin-top: 2px; padding-top: 2px; border-top: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(2, 9, 15, 0.96);
+    margin: -10px -12px 6px; padding: 10px 12px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .pf-head {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
-    margin-bottom: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--gold);
-  }
-  .pf-cite {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9px; font-weight: 500; letter-spacing: 0.03em; text-transform: none;
-    color: rgba(98, 255, 224, 0.78); white-space: nowrap;
-  }
-  .pf-hint {
-    margin: 0 0 5px; font-size: 10.5px; line-height: 1.32; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--gold);
   }
   .pf-row { display: flex; gap: 5px; align-items: center; }
   .pf-btn {
-    flex: 1; cursor: pointer; border-radius: 999px; padding: 4.5px 8px;
-    font-size: 10.8px; font-weight: 600; white-space: nowrap;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.13);
+    flex: 1; cursor: pointer; border-radius: 999px; padding: 5.5px 8px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.13);
     color: var(--text); transition: all 0.15s ease;
   }
-  .pf-btn:hover { border-color: var(--gold); color: #fff; background: rgba(247,207,118,0.12); }
+  .pf-btn:hover { border-color: var(--gold); color: #fff; background: rgba(247, 207, 118, 0.12); }
   .pf-btn.active {
-    background: rgba(98,255,224,0.18); border-color: rgba(98,255,224,0.68);
-    color: #fff; box-shadow: 0 0 12px rgba(98,255,224,0.18);
+    background: rgba(98, 255, 224, 0.18); border-color: rgba(98, 255, 224, 0.68);
+    color: #fff; box-shadow: 0 0 12px rgba(98, 255, 224, 0.16);
   }
   .pf-btn.primary {
     background: linear-gradient(135deg, #f7cf76, #62ffe0); border-color: transparent;
     color: #041518; font-weight: 700;
   }
   .pf-btn.primary:hover { filter: brightness(1.08); transform: translateY(-1px); color: #041518; }
-  .pf-range-row,
-  .po-range-row {
-    display: flex; align-items: center; gap: 8px; margin: 0 0 5px;
-  }
-  .pf-range {
-    flex: 1; margin: 0; accent-color: #62ffe0; cursor: pointer; height: 4px;
-  }
-  .po-range-val {
-    min-width: 40px; text-align: right;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums;
-    color: var(--gold);
-  }
+  .pf-range { flex: 1; margin: 0; accent-color: #62ffe0; cursor: pointer; height: 4px; }
   .pf-readout {
-    margin-top: 5px; padding: 4px 8px; border-radius: 8px;
-    background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.08);
+    margin-top: 6px; padding: 4.5px 8px; border-radius: 8px;
+    background: rgba(0, 0, 0, 0.42); border: 1px solid rgba(255, 255, 255, 0.08);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10px; line-height: 1.35; font-variant-numeric: tabular-nums;
     color: #c8fff4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .po-kbd-footer {
-    margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08);
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    font-size: 9.5px; color: var(--muted);
+
+  /* ========================================================================
+     COMPACT CONTROLS & SHORTCUTS HELP POPOVER (?)
+     ======================================================================== */
+  .help-popover {
+    position: fixed; top: 64px; right: 20px; width: 344px; max-height: calc(100dvh - 144px);
+    overflow-y: auto; z-index: 20;
+    background: var(--glass-deep); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(247, 207, 118, 0.36); border-radius: 18px;
+    box-shadow: 0 24px 68px rgba(0, 0, 0, 0.80);
+    transform: translateY(-12px); opacity: 0; pointer-events: none;
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), opacity 0.18s ease;
   }
-  .po-kbd-item { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
-  .po-kbd-item kbd {
-    display: inline-block; padding: 1px 4px; border-radius: 4px;
-    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.15);
-    color: var(--gold); font-family: ui-monospace, Menlo, monospace; font-size: 9px;
-    font-weight: 700; line-height: 1.2; flex: 0 0 auto;
+  .help-popover.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .help-body { padding: 10px 14px 14px; }
+  .help-section-title {
+    margin: 8px 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--mint);
+  }
+  .help-section-title:first-child { margin-top: 2px; }
+  .help-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .help-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 11.5px; color: rgba(235, 244, 242, 0.90);
+    padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .help-row:last-child { border-bottom: none; }
+  .help-kbd-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 4px;
+  }
+  .help-kbd-cell {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11px; color: rgba(235, 244, 242, 0.88);
+    padding: 4px 7px; border-radius: 8px; background: rgba(255, 255, 255, 0.035);
+  }
+  .help-popover kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700;
+    color: var(--gold); background: rgba(247, 207, 118, 0.12);
+    border: 1px solid rgba(247, 207, 118, 0.28); border-radius: 5px; padding: 1.5px 5px;
+    white-space: nowrap;
   }
 
-  /* Pure Cinema / Idle Fullscreen Auto-Fade */
+  /* ========================================================================
+     GLOBAL MODES: CINEMA, IDLE FULLSCREEN, AWAKENING, CHAPTER-OPEN, SHIFT-LENS
+     ======================================================================== */
   body.cinema-mode .top-chrome,
-  body.cinema-mode .stage-deck,
-  body.cinema-mode .dd-dock,
-  body.cinema-mode .species-drawer,
+  body.cinema-mode .story-nav,
+  body.cinema-mode .sound-popover,
+  body.cinema-mode .chapter-popover,
+  body.cinema-mode .help-popover,
   body.fs-idle .top-chrome,
-  body.fs-idle .stage-deck,
-  body.fs-idle .dance-bar {
+  body.fs-idle .story-nav,
+  body.fs-idle .sound-popover,
+  body.fs-idle .chapter-popover,
+  body.fs-idle .help-popover {
     opacity: 0; pointer-events: none; transform: translateY(10px);
   }
+  body.cinema-mode .story-nav,
+  body.fs-idle .story-nav,
+  body.cinema-mode .chapter-popover,
+  body.fs-idle .chapter-popover {
+    transform: translateX(-50%) translateY(12px);
+  }
+  body.cinema-mode .explore-drawer,
   body.cinema-mode .proofs-drawer,
+  body.awakening .explore-drawer,
   body.awakening .proofs-drawer,
+  body.fs-idle .explore-drawer,
   body.fs-idle .proofs-drawer {
     opacity: 0; pointer-events: none; transform: translateX(404px);
   }
   body.cinema-mode .cinema-sub,
   body.fs-idle .cinema-sub { bottom: 24px; }
-  body.awakening .cinema-sub {
+  body.awakening .cinema-sub,
+  body.chapter-open .cinema-sub {
     opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(10px);
   }
-  body.awakening .act-pill.active {
-    background: transparent; border-color: transparent; color: rgba(235, 244, 242, 0.74);
-  }
-  body.awakening .act-pill.active span { color: var(--gold); }
-  body.awakening .act-pill.active .act-prog { opacity: 0; }
-  body.awakening .act-pill.active:hover { color: #fff; background: rgba(255,255,255,0.07); }
+
   .cinema-restore {
-    position: fixed; top: 18px; right: 24px; z-index: 20; display: none;
+    position: fixed; top: 16px; right: 20px; z-index: 20; display: none;
   }
-  body.cinema-mode .cinema-restore { display: block; }
+  body.cinema-mode .cinema-restore { display: inline-flex; }
 
-  /* Subtle Resume Premiere Pill (appears ONLY when user orbits freely; never overlaps cinema-sub) */
-  .resume-premiere {
-    position: fixed; bottom: 78px; right: 24px; z-index: 14;
-    opacity: 0; pointer-events: none; transform: translateY(8px);
-    background: rgba(3, 16, 20, 0.78);
-    border-color: rgba(98, 255, 224, 0.46);
-    color: var(--mint);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.54), 0 0 18px rgba(98, 255, 224, 0.16);
-    transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  /* Desktop Shift-Lens Alignment: center bottom HUD cleanly left of open right drawer */
+  @media (min-width: 1024px) {
+    body.drawer-open:not(.cinema-mode):not(.fs-idle) .cinema-sub,
+    body.drawer-open:not(.cinema-mode):not(.fs-idle) .story-nav,
+    body.drawer-open:not(.cinema-mode):not(.fs-idle) .chapter-popover,
+    body.drawer-open:not(.cinema-mode):not(.fs-idle) .premiere-card {
+      left: calc(50% - 188px);
+    }
+    body.drawer-open:not(.cinema-mode):not(.fs-idle) .cinema-sub {
+      width: min(640px, calc(100vw - 416px));
+    }
+    body.drawer-open:not(.cinema-mode):not(.fs-idle) .chapter-popover {
+      width: min(500px, calc(100vw - 416px));
+    }
   }
-  .resume-premiere:hover {
-    background: var(--mint); border-color: var(--mint); color: #031917;
-  }
-  .resume-premiere.visible {
-    opacity: 1; pointer-events: auto; transform: translateY(0);
-  }
-  body.cinema-mode .resume-premiere,
-  body.awakening .resume-premiere,
-  body.fs-idle .resume-premiere {
-    opacity: 0; pointer-events: none; transform: translateY(8px);
-  }
-  @media (max-width: 1240px) {
+
+  /* Tablet (641px–1023px): strictly 1 single top bar row, compact labels */
+  @media (max-width: 1023px) and (min-width: 641px) {
+    .top-chrome { top: 14px; left: 16px; right: 16px; gap: 8px; }
+    .title-sub { display: none; }
     .top-pills { gap: 5px; }
-    .top-pills .pill { padding: 5px 9px; font-size: 11px; }
+    .pill { padding: 6px 10px; font-size: 11.5px; }
+    .sound-pill { padding: 5px 9px; }
+    .nav-act-title { max-width: 190px; }
   }
-  @media (max-width: 1140px) {
-    .resume-premiere {
-      top: 68px; bottom: auto; right: 18px;
-    }
+  @media (max-width: 760px) and (min-width: 641px) {
+    .sound-status-tag { display: none; }
   }
-  @media (min-width: 1080px) {
-    body.proofs-open:not(.cinema-mode):not(.fs-idle):not(.awakening) .cinema-sub {
-      left: calc(50% - 190px);
-      width: min(700px, calc(100vw - 420px));
-    }
-  }
-  body.proofs-open .resume-premiere {
-    left: 24px; right: auto;
-  }
-  @media (max-width: 1400px) {
-    body.proofs-open .resume-premiere {
-      top: 68px; bottom: auto; left: 24px; right: auto;
-    }
-  }
-  @media (max-width: 768px) {
-    .resume-premiere {
-      right: 14px;
-      padding: 5px 11px; font-size: 11px;
-    }
-    body.proofs-open .resume-premiere {
-      left: 14px; right: auto;
-    }
-  }
+
+  /* Mobile (<= 640px): single-row 44px tap targets + sleek <= 55vh bottom sheets */
   @media (max-width: 640px) {
-    .proofs-drawer, .species-drawer, .dd-dock {
-      right: 12px; width: calc(100vw - 24px);
+    .top-chrome { top: 10px; left: 10px; right: 10px; gap: 6px; }
+    .title-mark { flex: 0 1 auto; min-width: 0; }
+    .title-mark h1 { font-size: 16px; white-space: nowrap; }
+    .title-sub { display: none; }
+    .top-pills { gap: 4px; flex: 0 0 auto; }
+    .top-icon-group { padding: 0; gap: 4px; background: transparent; border: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .pill {
+      min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 14px;
+    }
+    .pill .pill-label, .sound-status-tag, #btnFullscreen { display: none; }
+    .sound-pill .meter { display: none; }
+    .pill.icon-pill {
+      width: 44px; height: 44px; font-size: 15px;
+      background: rgba(3, 12, 18, 0.66); border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .sound-pill { padding: 0 8px; gap: 4px; }
+
+    .story-nav { bottom: 10px; padding: 3px 5px; gap: 2px; max-width: calc(100vw - 16px); }
+    .nav-arrow { width: 40px; height: 44px; font-size: 20px; }
+    .nav-chapter-btn { min-height: 44px; padding: 6px 10px; font-size: 12px; gap: 5px; }
+    .nav-act-title { max-width: 112px; }
+    .nav-tour-btn { min-height: 44px; padding: 6px 10px; font-size: 11.5px; }
+    .deck-div { margin: 0 1px; }
+
+    .cinema-sub {
+      bottom: 68px; width: calc(100vw - 16px); padding: 10px 13px; border-radius: 15px;
+    }
+    .sub-plain { font-size: 12px; line-height: 1.4; }
+    .math-toggle-btn { min-height: 32px; padding: 4px 10px; }
+
+    /* Bottom Sheets (max-height: 55vh) leaving top 45% live 3D cathedral clearly visible! */
+    .explore-drawer,
+    .proofs-drawer,
+    .sound-popover,
+    .help-popover {
+      top: auto; left: 8px; right: 8px; bottom: 8px; width: auto;
+      max-height: 55vh;
+      border-radius: 20px 20px 16px 16px;
+      transform: translateY(110%);
+    }
+    .explore-drawer.open,
+    .proofs-drawer.open,
+    .sound-popover.open,
+    .help-popover.open {
+      transform: translateY(0);
+    }
+    .chapter-popover {
+      bottom: 68px; width: calc(100vw - 16px); max-height: 55vh;
+    }
+    .explore-tab, .util-pill, .pf-btn, .sound-action-btn, .summon-btn { min-height: 40px; }
+    body.mobile-sheet-open .cinema-sub,
+    body.mobile-sheet-open .story-nav {
+      opacity: 0; pointer-events: none;
     }
   }
 
-  /* Open White Space Threshold Veil (Act 0 — Polyphemus Greeter) */
+  /* ========================================================================
+     ACT 0: OPEN WHITE SPACE THRESHOLD VEIL (Polyphemus Greeter — Preserved!)
+     ======================================================================== */
   .intro-veil {
     position: fixed; inset: 0; z-index: 40;
     background: #f8f7f2; color: #16241f;
@@ -497,36 +912,6 @@
     cursor: pointer; border-radius: 999px; border: 1px solid rgba(22, 56, 44, 0.2);
     background: rgba(20, 77, 60, 0.08); color: #144d3c; padding: 8px 14px; font-size: 12px; font-weight: 600;
   }
-
-  /* Whisper-Minimal Floating Dance Floor Pill Bar (toggled on demand to keep stage clean!) */
-  .dance-bar {
-    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 12;
-    display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto;
-    max-width: calc(100vw - 32px); padding: 6px 10px;
-    background: rgba(2, 10, 16, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(247, 207, 118, 0.28); border-radius: 999px;
-    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.24s ease, transform 0.24s ease;
-    scrollbar-width: none;
-  }
-  .dance-bar.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
-  .dance-bar::-webkit-scrollbar { display: none; }
-  body.cinema-mode .dance-bar { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-10px); }
-  .dance-tag {
-    font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--gold); padding: 0 6px 0 4px; white-space: nowrap;
-  }
-  .dance-pill {
-    cursor: pointer; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #e8f5f2;
-    white-space: nowrap; transition: all 0.16s ease;
-  }
-  .dance-pill:hover { border-color: var(--gold); color: #fff; }
-  .dance-pill.active {
-    background: linear-gradient(135deg, #f7cf76, #62ffe0); color: #041816; border-color: #f7cf76;
-    box-shadow: 0 0 16px rgba(98, 255, 224, 0.35);
-  }
 </style>
 </head>
 <body>
@@ -535,8 +920,8 @@
 <div class="intro-veil" id="introVeil">
   <canvas id="introCanvas"></canvas>
   <div class="intro-top">
-    <button class="intro-chip" id="introVoiceToggle">🔇 Read Silently</button>
-    <button class="intro-chip" id="introSkip">Enter The Point →</button>
+    <button type="button" class="intro-chip" id="introVoiceToggle">🔇 Read Silently</button>
+    <button type="button" class="intro-chip" id="introSkip">Enter The Point →</button>
   </div>
   <div class="intro-dialog">
     <div class="intro-eyebrow" id="introEyebrow">GRAND OPENING · A QUIET THRESHOLD</div>
@@ -553,24 +938,38 @@
 <canvas id="forestCanvas"></canvas>
 <div class="cinema-vignette"></div>
 
-<!-- Whisper-Minimal Top Chrome -->
+<!-- ZONE 3: UNIFIED TOP BAR -->
 <header class="top-chrome">
   <div class="title-mark">
-    <div class="eyebrow">GRAND OPENING · NINTH DIMENSION · LEAN 4 LIVING PROOF</div>
     <h1>The <em>Point</em></h1>
+    <div class="title-sub">A Living Geometric Sculpture · 9 Acts</div>
   </div>
   <div class="top-pills">
-    <button class="pill" id="btnReplayOpening" title="Replay 12-second Grand Opening Awakening (R)">✦ Opening</button>
-    <button class="pill" id="btnDdToggle" title="Show/Hide Desert Dwellers YouTube player">♫ Video</button>
-    <button class="pill" id="btnDanceToggle" title="Show/Hide Caterpillar Dance Floor styles">💃 Dance</button>
-    <button class="pill" id="btnSpeciesToggle" title="Inspect &amp; summon all 12 species">✦ 12 Species</button>
-    <button class="pill" id="btnProofsToggle" title="Open 9D Proofs &amp; Links Observatory (L)">◈ Proofs</button>
-    <button class="pill" id="btnRealmCycle" title="Switch color palette">◐ Emerald</button>
-    <button class="pill mint" id="btnFullscreen" title="Enter native browser Fullscreen (F)">⛶ Fullscreen</button>
+    <button type="button" class="pill sound-pill" id="btnSoundToggle" aria-expanded="false" aria-controls="soundPopover" title="Audio &amp; Music Sync (M for Ceremonial Score)">
+      <span class="pill-icon" aria-hidden="true">♫</span>
+      <span class="pill-label">Sound</span>
+      <span class="sound-status-tag" id="soundStatusTag">Off</span>
+      <span class="meter" aria-hidden="true"><span id="barBass"></span><span id="barMid"></span><span id="barHigh"></span></span>
+    </button>
+    <button type="button" class="pill" id="btnExploreToggle" aria-expanded="false" aria-controls="exploreDrawer" title="Camera Viewpoints, 12 Species, Dance Floor &amp; Themes">
+      <span class="pill-icon" aria-hidden="true">🧭</span>
+      <span class="pill-label">Explore</span>
+    </button>
+    <button type="button" class="pill" id="btnProofsToggle" aria-expanded="false" aria-controls="proofsDrawer" title="9D Proofs &amp; Links Observatory (L)">
+      <span class="pill-icon" aria-hidden="true">🔬</span>
+      <span class="pill-label">Proofs</span>
+    </button>
+    <div class="top-icon-group">
+      <button type="button" class="pill icon-pill" id="btnFullscreen" title="Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+      <button type="button" class="pill icon-pill" id="btnHideUi" title="Hide Controls / Cinema Mode (H)" aria-label="Hide Controls">👁</button>
+      <button type="button" class="pill icon-pill" id="btnHelpToggle" aria-expanded="false" aria-controls="helpPopover" title="Controls &amp; Keyboard Shortcuts (?)" aria-label="Controls and Shortcuts">?</button>
+    </div>
   </div>
 </header>
 
-<!-- Translucent Serif Premiere Title Card (Opening & Act Chapter Cards) -->
+<button type="button" class="pill mint cinema-restore" id="btnCinemaRestore">👁 Show Controls (H)</button>
+
+<!-- GRAND OPENING TITLE CARD (Strictly 12s Grand Opening / Replay Opening) -->
 <aside class="premiere-card" id="premiereCard" aria-live="polite">
   <div class="pc-kicker" id="pcKicker"></div>
   <h2 class="pc-title" id="pcTitle"></h2>
@@ -578,85 +977,205 @@
   <p class="pc-epigraph" id="pcEpigraph"></p>
 </aside>
 
-<!-- Dance Floor & Catwalk Posture Switcher -->
-<nav class="dance-bar" id="danceBar" aria-label="Caterpillar Dance Styles">
-  <span class="dance-tag">Dance Floor</span>
-  <button class="dance-pill active" data-dance="cypher">✦ Cypher (All)</button>
-  <button class="dance-pill" data-dance="breakdance">⚡ Breakdance</button>
-  <button class="dance-pill" data-dance="salsa">💃 Salsa</button>
-  <button class="dance-pill" data-dance="merengue">🥁 Merengue</button>
-  <button class="dance-pill" data-dance="zouk">🌊 Zouk</button>
-  <button class="dance-pill" data-dance="hiphop">🎤 Hip-Hop</button>
-  <button class="dance-pill" data-dance="catwalk">👑 Catwalk</button>
-</nav>
-
-<button class="pill cinema-restore" id="btnCinemaRestore">Show Controls (H)</button>
-
-<!-- Borderless Cinema Equation Lower-Third Subtitle -->
-<section class="cinema-sub" id="cinemaSub">
-  <div class="sub-title" id="subTitle">ACT II · THE HOLLOW CENTER &amp; ČECH CANCELLATION</div>
-  <div class="sub-formula" id="subFormula">⋂<sub>i=0</sub><sup>3</sup> U<sub>i</sub> = ∅ · J<sub>ij</sub> + J<sub>ji</sub> = 0</div>
-  <div class="sub-live" id="subLive"></div>
-  <p class="sub-plain" id="subPlain"></p>
+<!-- ZONE 2: PLAIN-ENGLISH STORY CARD (Σ Math Collapsed by Default + Dance Focus Banner) -->
+<section class="cinema-sub" id="cinemaSub" aria-live="polite">
+  <div class="sub-story-view">
+    <div class="sub-header-row">
+      <div class="sub-kicker" id="subTitle">ACT I OF IX · THE TRAP OF ONE FLAT MAP</div>
+      <button type="button" class="math-toggle-btn" id="btnMathToggle" aria-expanded="false" aria-controls="subMathShelf">Σ Math ▾</button>
+    </div>
+    <p class="sub-plain" id="subPlain"></p>
+    <div class="sub-math-shelf" id="subMathShelf" aria-hidden="true">
+      <div class="sub-math-inner">
+        <div class="sub-formula" id="subFormula"></div>
+        <div class="sub-live" id="subLive"></div>
+        <div class="sub-source-row">
+          <span class="sub-source-badge" id="subSource">Lean 4 · Links.lean</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sub-dance-view" id="danceBanner">
+    <div class="dance-banner-row">
+      <span class="dance-banner-badge" id="danceBannerBadge">💃 Dance Floor</span>
+      <button type="button" class="dance-exit-btn" id="btnDanceExit">✕ Return to Story</button>
+    </div>
+    <p class="dance-banner-desc" id="danceBannerDesc"></p>
+  </div>
 </section>
 
-<button class="pill mint resume-premiere" id="btnResumePremiere" title="Glide smoothly back into the guided Premiere camera">✦ Resume Premiere</button>
-
-<!-- Single Unified Bottom Stage Deck -->
-<nav class="stage-deck">
-  <div class="dd-inline">
-    <button class="play-dd" id="ddPlaySync">▶ Desert Dwellers</button>
-    <button class="pill mint" id="btnAudioMic" data-audio="mic" title="Sync to music playing out loud in your room">🎙 Room</button>
-    <button class="pill" id="btnPremiereScore" title="Toggle procedural 9D Ceremonial Score (M)">♪ Score</button>
-    <div class="meter" title="Live Bass · Mid · Treble">
-      <span id="barBass"></span><span id="barMid"></span><span id="barHigh"></span>
-    </div>
+<!-- 9-ACT CHAPTER GUIDE POPOVER (Opens cleanly above Story Navigator) -->
+<aside class="chapter-popover" id="chapterPopover" role="dialog" aria-label="9-Act Chapter Guide" aria-hidden="true">
+  <div class="pop-head">
+    <span class="dd-eyebrow">9-Act Chapter Guide</span>
+    <button type="button" class="ins-close" id="closeChapterPopover" aria-label="Close Chapter Guide">&times;</button>
   </div>
-  <div class="deck-div"></div>
-  <div class="act-pills" id="actPills"></div>
-  <div class="deck-div"></div>
-  <button class="pill mint active" id="btnAutoShow">Auto-Show</button>
+  <div class="chapter-list" id="chapterList"></div>
+  <div class="chapter-footer">
+    <button type="button" class="util-pill" id="btnReplayOpening" title="Replay 12-second Grand Opening Awakening (R)">✦ Replay 12s Opening</button>
+    <button type="button" class="util-pill" id="btnRevisitPolyphemus" title="Return to the white doorway &amp; Polyphemus greeter">🐛 Revisit Polyphemus</button>
+    <button type="button" class="util-pill" id="btnFreezeMotion" title="Pause or resume motion (Space)">⏯ Freeze Motion (Space)</button>
+  </div>
+</aside>
+
+<!-- ZONE 1: COMPACT BOTTOM STORY NAVIGATOR -->
+<nav class="story-nav" id="storyNav" aria-label="Story Navigator">
+  <button type="button" class="nav-arrow" id="btnActPrev" title="Previous Act (←)" aria-label="Previous Act">‹</button>
+  <button type="button" class="nav-chapter-btn" id="btnChapterGuide" aria-expanded="false" aria-controls="chapterPopover" title="Open 9-Act Chapter Guide">
+    <span class="nav-act-num" id="navActNum">I / IX</span>
+    <span class="nav-dot" aria-hidden="true">·</span>
+    <span class="nav-act-title" id="navActTitle">The Trap of One Flat Map</span>
+    <span class="nav-chev" id="navChevron" aria-hidden="true">▾</span>
+    <i class="nav-prog" id="storyNavProg"></i>
+  </button>
+  <button type="button" class="nav-arrow" id="btnActNext" title="Next Act (→)" aria-label="Next Act">›</button>
+  <div class="deck-div" aria-hidden="true"></div>
+  <button type="button" class="nav-tour-btn active" id="btnTourToggle" title="Pause or resume automatic 9-Act tour">⏸ Tour</button>
 </nav>
 
-<!-- Compact Pop-Out Desert Dwellers Video Player (toggled via top pill or Play) -->
-<aside class="dd-dock" id="ddDock">
-  <div class="dd-head">
-    <div>
-      <div class="dd-eyebrow">♫ Desert Dwellers · Live Sync</div>
-      <div class="dd-sync" id="ddSyncBadge">Ready · #1 Most Viewed (751K)</div>
-    </div>
-    <button class="ins-close" id="ddCollapse" title="Hide video (keeps playing)">&times;</button>
+<!-- UNIFIED SOUND POPOVER (Ceremonial Score · Desert Dwellers YouTube · Room Mic · Tab Audio) -->
+<aside class="sound-popover" id="soundPopover" role="dialog" aria-label="Sound and Music Sync" aria-hidden="true">
+  <div class="pop-head">
+    <span class="dd-eyebrow">🎵 Sound &amp; Music Sync</span>
+    <button type="button" class="ins-close" id="closeSoundPopover" aria-label="Close Sound Panel">&times;</button>
   </div>
-  <div class="dd-player-wrap"><div id="ddPlayerMount"></div></div>
-  <div class="dd-tracks" id="ddTracks"></div>
-  <div class="dd-actions">
-    <button class="pill mint" id="ddExactMic">🎙 Exact Room FFT</button>
-    <button class="pill" id="ddExactTab">🔊 Exact Tab FFT</button>
+  <div class="sound-body">
+    <section class="sound-card" id="soundCardScore">
+      <div class="sound-card-row">
+        <div>
+          <div class="sound-card-title">Ceremonial Score</div>
+          <div class="sound-card-desc">Built-in 9D spatial soundtrack (Shortcut: M)</div>
+        </div>
+        <button type="button" class="sound-action-btn" id="btnPremiereScore">Off</button>
+      </div>
+      <div class="sound-note" id="scoreDuckedBadge">Auto-paused while YouTube/Mic plays</div>
+    </section>
+
+    <section class="sound-card" id="soundCardDd">
+      <div class="sound-card-row">
+        <div>
+          <div class="sound-card-title">Desert Dwellers (YouTube)</div>
+          <div class="dd-sync" id="ddSyncBadge">Ready · #1 Most Viewed (751K)</div>
+        </div>
+        <button type="button" class="sound-action-btn play-dd" id="ddPlaySync">▶ Play &amp; Sync</button>
+      </div>
+      <div id="soundDdSlot">
+        <div class="dd-player-wrap"><div id="ddPlayerMount"></div></div>
+        <div class="dd-tracks" id="ddTracks"></div>
+      </div>
+    </section>
+
+    <section class="sound-card" id="soundCardMic">
+      <div class="sound-card-row">
+        <div>
+          <div class="sound-card-title">Room Mic</div>
+          <div class="sound-card-desc">Sync to music playing out loud in your room</div>
+        </div>
+        <button type="button" class="sound-action-btn" id="btnAudioMic" data-audio="mic">🎙 Listen</button>
+      </div>
+      <div class="sound-note" id="micStatusMsg" role="status"></div>
+    </section>
+
+    <section class="sound-card" id="soundCardTab">
+      <div class="sound-card-row">
+        <div>
+          <div class="sound-card-title">Tab Audio</div>
+          <div class="sound-card-desc">Exact digital FFT from another browser tab</div>
+        </div>
+        <button type="button" class="sound-action-btn" id="btnAudioTab" data-audio="tab">🔊 Capture Tab</button>
+      </div>
+      <div class="sound-note" id="tabStatusMsg" role="status"></div>
+    </section>
   </div>
 </aside>
 
-<!-- Slide-Over 12 Glass Species Drawer (closed by default) -->
-<aside class="species-drawer" id="speciesDrawer">
-  <div class="dd-head">
-    <span class="dd-eyebrow">12 Species · 36 Caterpillars · 12 Butterflies</span>
-    <button class="ins-close" id="closeSpecies" title="Close">&times;</button>
+<!-- UNIFIED EXPLORE DRAWER (Camera · Species · Dance · Theme) -->
+<aside class="explore-drawer" id="exploreDrawer" role="complementary" aria-label="Explore The Point" aria-hidden="true">
+  <div class="pop-head">
+    <span class="dd-eyebrow">🧭 Explore The Point</span>
+    <button type="button" class="ins-close" id="closeExplore" aria-label="Close Explore Drawer">&times;</button>
   </div>
-  <div class="sp-grid" id="speciesBar"></div>
-  <div class="ins-card" id="inspector">
-    <h2 id="insName">Polyphemus Moth</h2>
-    <div class="ins-sci" id="insSci">Antheraea polyphemus</div>
-    <div class="ins-imgs">
-      <img id="insImgBig" alt="6-armed caterpillar" />
-      <img id="insImgAdult" alt="Blown-glass adult" />
+  <div class="explore-tabs" role="tablist" aria-label="Explore Categories">
+    <button type="button" class="explore-tab active" role="tab" aria-selected="true" id="tabBtnCamera" data-explore-tab="camera">Camera</button>
+    <button type="button" class="explore-tab" role="tab" aria-selected="false" id="tabBtnSpecies" data-explore-tab="species">Species</button>
+    <button type="button" class="explore-tab" role="tab" aria-selected="false" id="tabBtnDance" data-explore-tab="dance">Dance</button>
+    <button type="button" class="explore-tab" role="tab" aria-selected="false" id="tabBtnTheme" data-explore-tab="theme">Theme</button>
+  </div>
+  <div class="explore-scroll">
+    <div class="explore-panel active" id="panelCamera" data-explore-panel="camera" role="tabpanel">
+      <p class="panel-intro">Choose a curated camera path or drag anywhere on the canvas to orbit freely.</p>
+      <div class="vp-grid" id="viewpointGrid"></div>
+      <div class="orbit-footer">
+        <div class="orbit-hint">
+          <strong>Free Orbit Anytime</strong>
+          Drag to orbit · Scroll to zoom · Right-drag to pan
+        </div>
+        <button type="button" class="sound-action-btn" id="btnResetView">↺ Reset View</button>
+      </div>
     </div>
-    <p class="ins-note" id="insNote"></p>
-    <p class="ins-note" id="insBehavior" style="color:#a7f3d0;"></p>
-    <button class="summon-btn" id="summonBtn">Summon to Witness Shrine (−v₀)</button>
+
+    <div class="explore-panel" id="panelSpecies" data-explore-panel="species" role="tabpanel">
+      <p class="panel-intro">Click any of the 12 Colorado &amp; Pillar Desk species to travel beside it.</p>
+      <div class="sp-grid" id="speciesBar"></div>
+      <div class="ins-card" id="inspector">
+        <h2 id="insName">Polyphemus Moth</h2>
+        <div class="ins-sci" id="insSci">Antheraea polyphemus</div>
+        <div class="ins-imgs">
+          <img id="insImgBig" alt="6-armed caterpillar" />
+          <img id="insImgAdult" alt="Blown-glass adult" />
+        </div>
+        <p class="ins-note" id="insNote"></p>
+        <p class="ins-behavior" id="insBehavior"></p>
+        <button type="button" class="summon-btn" id="summonBtn">✦ Bring to Center Rim</button>
+      </div>
+    </div>
+
+    <div class="explore-panel" id="panelDance" data-explore-panel="dance" role="tabpanel">
+      <p class="panel-intro">Pick a dance style for all 12 grounded Guardians &amp; 12 airborne Hopf caterpillars.</p>
+      <div class="dance-grid" id="danceStyleGrid"></div>
+      <button type="button" class="dance-return-btn" id="btnDanceReturnTour">✦ Return to Guided Story</button>
+    </div>
+
+    <div class="explore-panel" id="panelTheme" data-explore-panel="theme" role="tabpanel">
+      <p class="panel-intro">Switch the cathedral’s stained-glass palette, lighting, and atmosphere.</p>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
   </div>
 </aside>
 
-<!-- Slide-Over 9D Proofs & Links Observatory Drawer (closed by default) -->
+<!-- SLIDE-OVER 9D PROOFS & LINKS OBSERVATORY DRAWER -->
 <aside class="proofs-drawer" id="proofsDrawer" aria-label="9D Proofs &amp; Links Observatory"></aside>
+
+<!-- COMPACT CONTROLS & KEYBOARD SHORTCUTS POPOVER (?) -->
+<aside class="help-popover" id="helpPopover" role="dialog" aria-label="Controls and Keyboard Shortcuts" aria-hidden="true">
+  <div class="pop-head">
+    <span class="dd-eyebrow">Controls &amp; Shortcuts</span>
+    <button type="button" class="ins-close" id="closeHelpPopover" aria-label="Close Help">&times;</button>
+  </div>
+  <div class="help-body">
+    <div class="help-section-title">Mouse &amp; Touch</div>
+    <ul class="help-list">
+      <li class="help-row"><span>Orbit freely around cathedral</span><kbd>Left Drag</kbd></li>
+      <li class="help-row"><span>Zoom closer or pull wide</span><kbd>Scroll / Pinch</kbd></li>
+      <li class="help-row"><span>Pan gently across space</span><kbd>Right Drag</kbd></li>
+      <li class="help-row"><span>Follow &amp; inspect species</span><kbd>Click Creature</kbd></li>
+      <li class="help-row"><span>Send golden Witness Pulse</span><kbd>Click Center Rim</kbd></li>
+    </ul>
+    <div class="help-section-title">Keyboard Shortcuts</div>
+    <div class="help-kbd-grid">
+      <div class="help-kbd-cell"><span>Prev / Next Act</span><kbd>← / →</kbd></div>
+      <div class="help-kbd-cell"><span>Jump to Act</span><kbd>1–9</kbd></div>
+      <div class="help-kbd-cell"><span>Freeze Motion</span><kbd>Space</kbd></div>
+      <div class="help-kbd-cell"><span>Ceremonial Score</span><kbd>M</kbd></div>
+      <div class="help-kbd-cell"><span>Proofs Lab</span><kbd>L</kbd></div>
+      <div class="help-kbd-cell"><span>Witness Pulse</span><kbd>P</kbd></div>
+      <div class="help-kbd-cell"><span>Replay Opening</span><kbd>R</kbd></div>
+      <div class="help-kbd-cell"><span>Fullscreen</span><kbd>F</kbd></div>
+      <div class="help-kbd-cell"><span>Hide UI / Cinema</span><kbd>H</kbd></div>
+      <div class="help-kbd-cell"><span>Close Panels</span><kbd>Esc</kbd></div>
+    </div>
+  </div>
+</aside>
 
 <script src="assets-inline.js"></script>
 <script src="forest-bundle.js"></script>

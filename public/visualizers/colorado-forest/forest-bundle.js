@@ -5,7 +5,7 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
-  // Users/paul/Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/build/three.module.js
+  // ../../../../../Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/build/three.module.js
   var three_module_exports = {};
   __export(three_module_exports, {
     ACESFilmicToneMapping: () => ACESFilmicToneMapping,
@@ -454,7 +454,7 @@
     warnOnce: () => warnOnce
   });
 
-  // Users/paul/Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/build/three.core.js
+  // ../../../../../Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/build/three.core.js
   var REVISION = "186";
   var MOUSE = { LEFT: 0, MIDDLE: 1, RIGHT: 2, ROTATE: 0, DOLLY: 1, PAN: 2 };
   var TOUCH = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 };
@@ -32429,7 +32429,7 @@
     }
   }
 
-  // Users/paul/Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/build/three.module.js
+  // ../../../../../Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/build/three.module.js
   function WebGLAnimation() {
     let context = null;
     let isAnimating = false;
@@ -43927,7 +43927,7 @@ void main() {
     }
   };
 
-  // Users/paul/Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/examples/jsm/controls/OrbitControls.js
+  // ../../../../../Projects/Worktrees/Transformation-Agency/cloudworld-shared-workshop/skyport-local-integrated/apps/c3-world/node_modules/three/examples/jsm/controls/OrbitControls.js
   var _changeEvent = { type: "change" };
   var _startEvent = { type: "start" };
   var _endEvent = { type: "end" };
@@ -44843,7 +44843,7 @@ void main() {
     }
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/speciesData.mjs
+  // ../../../scratch/colorado-sacred-forest/src/speciesData.mjs
   var SPECIES = [
     {
       id: "polyphemus-moth",
@@ -45043,7 +45043,7 @@ void main() {
     }
   };
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/hopfAtlas.mjs
+  // ../../../scratch/colorado-sacred-forest/src/hopfAtlas.mjs
   var TET_VERTICES = [
     new Vector3(1, 1, 1).normalize(),
     new Vector3(1, -1, -1).normalize(),
@@ -45116,10 +45116,10 @@ void main() {
     return new Vector3(x, Math.max(0.9, y), z);
   }
   function abcBeltramiVelocityInto(out, x, y, z, t, n = 0.34, nu = 0.015) {
-    const nx = n * x + t * 0.22;
-    const ny = n * y - t * 0.18;
-    const nz = n * z + t * 0.25;
-    const decay = 0.72 + 0.28 * Math.exp(-nu * n * n * (t % 12));
+    const nx = n * x + t * 0.11;
+    const ny = n * y - t * 0.09;
+    const nz = n * z + t * 0.125;
+    const decay = 0.8 + 0.2 * Math.cos(t * 0.26);
     out[0] = (Math.sin(nz) + Math.cos(ny)) * decay;
     out[1] = (Math.sin(nx) + Math.cos(nz)) * decay;
     out[2] = (Math.sin(ny) + Math.cos(nx)) * decay;
@@ -45130,22 +45130,16 @@ void main() {
   }
   function pairedReturnPeristalsisInto(out, phase, amp = 1) {
     const u = (phase % 1 + 1) % 1;
-    const tau3 = u < 0.5 ? u : 1 - u;
-    const b = 1 + tau3 - 4 * tau3 * tau3 * tau3;
-    const db = (1 - 12 * tau3 * tau3) * (u < 0.5 ? 1 : -1);
-    const strain = db / Math.max(0.5, b);
+    const theta = u * Math.PI * 2;
     const safeAmp = Number.isFinite(amp) ? Math.max(0, Math.min(2, amp)) : 1;
-    const axial = 1 + 0.16 * safeAmp * Math.tanh(strain * 0.9);
-    const radial = 1 / Math.sqrt(Math.max(0.25, axial));
+    const strain = safeAmp * (0.14 * Math.sin(theta) + 0.035 * Math.sin(theta * 2));
+    const axial = Math.max(0.25, 1 + strain);
+    const radial = 1 / Math.sqrt(axial);
+    const archWave = 0.192 * (0.5 - 0.5 * Math.cos(theta));
     out.axial = axial;
     out.radial = radial;
-    out.arch = (b - 1) * 1.4 * safeAmp;
+    out.arch = archWave * 1.4 * safeAmp;
     return out;
-  }
-  function anisotropicWingAngle(t, hz, phase, amp = 0.82) {
-    const phi = t * hz * Math.PI * 2 + phase;
-    const warp = phi + 0.24 * Math.sin(phi) + 0.1 * Math.cos(2 * phi);
-    return Math.sin(warp) * amp;
   }
   var FIG8_STEPS = 480;
   var FIG8_T = 6.32591398;
@@ -45280,7 +45274,7 @@ void main() {
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/leanFluidityLaws.mjs
+  // ../../../scratch/colorado-sacred-forest/src/leanFluidityLaws.mjs
   var PHI = (1 + Math.sqrt(5)) * 0.5;
   var ICO_CEILING = (5 + Math.sqrt(5)) / 10;
   function cInfBump(x) {
@@ -45393,7 +45387,7 @@ void main() {
     return out;
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/darcyThompson.mjs
+  // ../../../scratch/colorado-sacred-forest/src/darcyThompson.mjs
   var GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
   var MARALDI_ANGLE = Math.acos(-1 / 3);
   var MAGNITUDE_REGIMES = {
@@ -45440,7 +45434,7 @@ void main() {
     return c * Math.cosh(y / (c * 1.45));
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/fractalTerrain.mjs
+  // ../../../scratch/colorado-sacred-forest/src/fractalTerrain.mjs
   function smoothstep2(e0, e1, x) {
     const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
     return t * t * (3 - 2 * t);
@@ -45477,7 +45471,7 @@ void main() {
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/sacredCathedral.mjs
+  // ../../../scratch/colorado-sacred-forest/src/sacredCathedral.mjs
   var _beltramiVel = new Float64Array(3);
   var _evPt = new Float64Array(3);
   var _periScratch = { axial: 1, radial: 1, arch: 0 };
@@ -45493,6 +45487,12 @@ void main() {
   var _cometRevBase = new Color(16240502);
   var _secretRimBase = new Color(16771252);
   var _crystalGlintWhite = new Color(16777215);
+  function smoothstepRange(edge0, edge1, x) {
+    const denom = edge1 - edge0;
+    if (Math.abs(denom) < 1e-6) return x >= edge1 ? 1 : 0;
+    const u = Math.max(0, Math.min(1, (x - edge0) / denom));
+    return u * u * (3 - 2 * u);
+  }
   function enforceHollowCenterClearance(pt, minRadius = 4.45, smoothEps = 1.15, fallbackAngle = 0) {
     const r = Math.hypot(pt.x, pt.z);
     const diff = r - minRadius;
@@ -46267,14 +46267,16 @@ void main() {
       return { mesh, uniforms, baseOp: spec.baseOp, factor: spec.factor, usesGold: spec.usesGold };
     });
     scene2.add(hollowGroup);
-    animated.push((t, trip) => {
-      hollowRingA.rotation.x = t * 0.16 * trip;
-      hollowRingA.rotation.y = t * 0.22 * trip;
-      hollowRingB.rotation.y = -t * 0.19 * trip;
-      hollowRingB.rotation.z = t * 0.14 * trip;
-      hollowRingC.rotation.x = -t * 0.13 * trip;
-      hollowRingC.rotation.z = -t * 0.21 * trip;
-      const thetaEv = t * 0.38 * trip;
+    let hollowTripPhase = 0;
+    animated.push((t, dt, trip) => {
+      hollowTripPhase += dt * trip;
+      hollowRingA.rotation.x = hollowTripPhase * 0.16;
+      hollowRingA.rotation.y = hollowTripPhase * 0.22;
+      hollowRingB.rotation.y = -hollowTripPhase * 0.19;
+      hollowRingB.rotation.z = hollowTripPhase * 0.14;
+      hollowRingC.rotation.x = -hollowTripPhase * 0.13;
+      hollowRingC.rotation.z = -hollowTripPhase * 0.21;
+      const thetaEv = hollowTripPhase * 0.38;
       for (let m = 0; m < eversionCurves.length; m++) {
         const ec = eversionCurves[m];
         for (let i = 0; i <= EV_SEG; i++) {
@@ -46381,7 +46383,9 @@ void main() {
         mat: sierpMat,
         baseColor: sierpPalette[i % sierpPalette.length].clone(),
         seed: i * 1.57,
-        dir: i % 2 === 0 ? 1 : -1
+        dir: i % 2 === 0 ? 1 : -1,
+        rotY: i * 1.57,
+        rotZ: 0
       });
     });
     const seamPulses = [];
@@ -46690,7 +46694,7 @@ void main() {
         new MeshBasicMaterial({ color: fs.color, transparent: true, opacity: 0.9, blending: AdditiveBlending })
       );
       hopfVaultGroup.add(bead);
-      hopfBeads.push({ curve, bead, offset: idx * 0.11, speed: 0.14 + idx % 3 * 0.03 });
+      hopfBeads.push({ curve, bead, offset: idx * 0.11, u: (idx * 0.11 % 1 + 1) % 1, speed: 0.14 + idx % 3 * 0.03 });
     });
     const equatorMat = new MeshBasicMaterial({
       color: 13667583,
@@ -46945,6 +46949,10 @@ void main() {
     let sMid = 0;
     let sHigh = 0;
     let sBeat = 0;
+    let equatorPhase = 0;
+    let beltramiWavePhase = 0;
+    let beltramiRotY = 0;
+    let seamFallbackPhase = 0;
     const focusW = { hollow: 1, hopf: 0, peristalsis: 0, beltrami: 0 };
     const focusTarget = { hollow: 1, hopf: 0, peristalsis: 0, beltrami: 0 };
     let premiereActId = "trap";
@@ -47192,7 +47200,7 @@ void main() {
         floorUniforms.uBeat.value = sBeat;
         floorUniforms.uShockR.value.set(shockRadii[0], shockRadii[1], shockRadii[2]);
         floorUniforms.uShockAmp.value.set(shockAmps[0], shockAmps[1], shockAmps[2]);
-        for (const fn of animated) fn(t, effTrip);
+        for (const fn of animated) fn(t, safeDt, effTrip);
         for (let i = 0; i < vaultFractals.length; i++) {
           const vf = vaultFractals[i];
           const gMat = vaultGlassMats[i];
@@ -47206,9 +47214,11 @@ void main() {
               vaultRimMats[i].emissiveIntensity = baseGoldEmissive;
               vaultRimMats[i].emissive.copy(vaultBaseRimEmissive);
             }
-            vf.mesh.rotation.y = t * 0.16 * vf.dir + vf.seed;
+            vf.rotY += safeDt * 0.16 * vf.dir;
+            vf.rotZ += safeDt * 0.09 * -vf.dir;
+            vf.mesh.rotation.y = vf.rotY;
             vf.mesh.rotation.x = Math.sin(t * 0.13 + vf.seed) * 0.28;
-            vf.mesh.rotation.z = t * 0.09 * -vf.dir;
+            vf.mesh.rotation.z = vf.rotZ;
             const pulseScale = 0.98 + 0.045 * breath + sHigh * 0.1 + sBeat * 0.05;
             vf.mesh.scale.setScalar(pulseScale);
             vf.mat.color.copy(vf.baseColor);
@@ -47230,9 +47240,11 @@ void main() {
             vaultRimMats[i].emissiveIntensity = baseGoldEmissive + stressEnv * (1.45 + 1.1 * turb);
             vaultRimMats[i].emissive.copy(vaultBaseRimEmissive).lerp(rCol, blend);
             const jitter = 0.16 * stressEnv * Math.sin(t * (freq * 1.3) + i * 3.1);
-            vf.mesh.rotation.y = t * (0.16 + 0.48 * stressEnv) * vf.dir + vf.seed + jitter;
+            vf.rotY += safeDt * (0.16 + 0.48 * stressEnv) * vf.dir;
+            vf.rotZ += safeDt * (0.09 + 0.35 * stressEnv) * -vf.dir;
+            vf.mesh.rotation.y = vf.rotY + jitter;
             vf.mesh.rotation.x = Math.sin(t * 0.13 + vf.seed) * 0.28 + jitter * 0.8;
-            vf.mesh.rotation.z = t * (0.09 + 0.35 * stressEnv) * -vf.dir;
+            vf.mesh.rotation.z = vf.rotZ;
             const pulseScale = 0.98 + 0.045 * breath + sHigh * 0.1 + sBeat * 0.05 + stressEnv * (0.1 + 0.12 * turb);
             vf.mesh.scale.setScalar(pulseScale);
             vf.mat.color.copy(vf.baseColor).lerp(sCol, blend * 0.85);
@@ -47267,16 +47279,18 @@ void main() {
           for (let p = 0; p < sp.fwdComet.length; p++) {
             const uF = Math.max(2e-3, Math.min(0.998, (raw - p * 0.022 + 1) % 1));
             const uR = Math.max(2e-3, Math.min(0.998, (1 - raw + p * 0.022 + 1) % 1));
+            const portalFadeF = smoothstepRange(0, 0.08, uF) * smoothstepRange(1, 0.92, uF);
+            const portalFadeR = smoothstepRange(0, 0.08, uR) * smoothstepRange(1, 0.92, uR);
             sp.archCurve.getPointAt(uF, sp.fwdComet[p].position);
             sp.archCurve.getPointAt(uR, sp.revComet[p].position);
             const glintWave = 0.5 + 0.5 * Math.sin(t * 6.5 + i * 1.73 + p * 1.15);
             const highGlint = sHigh * (0.2 + 0.3 * glintWave) * (1 - p * 0.18);
             const pearlScale = localCometScale * (1 + 0.14 * highGlint);
-            sp.fwdComet[p].scale.setScalar(pearlScale);
-            sp.revComet[p].scale.setScalar(pearlScale);
+            sp.fwdComet[p].scale.setScalar(Math.max(1e-4, pearlScale * portalFadeF));
+            sp.revComet[p].scale.setScalar(Math.max(1e-4, pearlScale * portalFadeR));
             const pearlOp = Math.min(1, (0.95 - p * 0.22) * cometTailLift + 0.18 * highGlint);
-            sp.fwdComet[p].material.opacity = pearlOp;
-            sp.revComet[p].material.opacity = pearlOp;
+            sp.fwdComet[p].material.opacity = pearlOp * portalFadeF;
+            sp.revComet[p].material.opacity = pearlOp * portalFadeR;
             const crystalMix = Math.min(0.55, highGlint * 0.72);
             sp.fwdComet[p].material.color.copy(_cometFwdBase).lerp(_crystalGlintWhite, crystalMix);
             sp.revComet[p].material.color.copy(_cometRevBase).lerp(_crystalGlintWhite, crystalMix);
@@ -47298,7 +47312,8 @@ void main() {
           sp.liveFlux *= fluxDecay;
           sp.flashBurst *= flashDecay;
         }
-        lastSeamFlux = hasLiveAtlasFlux && dominantMag > 1e-3 ? dominantFlux : Math.sin(t * 0.2 * effTrip * Math.PI * 2);
+        seamFallbackPhase += safeDt * 0.2 * effTrip * Math.PI * 2;
+        lastSeamFlux = hasLiveAtlasFlux && dominantMag > 1e-3 ? dominantFlux : Math.sin(seamFallbackPhase);
         const hopfBase = 0.28 + 0.54 * wHopf;
         for (let i = 0; i < hopfTubeMats.length; i++) {
           const wave = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 0.628);
@@ -47308,11 +47323,12 @@ void main() {
         equatorMat.opacity = Math.min(0.98, eqBase + sHigh * 0.22 + sBeat * 0.28);
         const eqScale = 1 + sHigh * 0.018 + sBeat * 0.032;
         equatorRing.scale.set(eqScale, eqScale, 1);
-        equatorRing.rotation.z = t * 0.28 * effTrip;
+        equatorPhase += safeDt * 0.28 * effTrip;
+        equatorRing.rotation.z = equatorPhase;
         const beadScale = 0.9 + 0.65 * wHopf + sHigh * (0.22 + 0.18 * wHopf) + sBeat * (0.15 + 0.1 * wHopf);
         for (const hb of hopfBeads) {
-          const u = ((t * hb.speed * effTrip + hb.offset) % 1 + 1) % 1;
-          hb.curve.getPointAt(Math.max(1e-3, Math.min(0.999, u)), hb.bead.position);
+          hb.u = ((hb.u + safeDt * hb.speed * effTrip) % 1 + 1) % 1;
+          hb.curve.getPointAt(Math.max(1e-3, Math.min(0.999, hb.u)), hb.bead.position);
           hb.bead.scale.setScalar(beadScale);
         }
         const periBaseOp = 0.16 + 0.72 * wPeri;
@@ -47337,10 +47353,11 @@ void main() {
         const dropBoost = Math.max(0, Math.min(1, midHigh + sBeat * 0.35 - 0.22));
         const beltBase = 0.1 + 0.48 * wBelt;
         const waveActivity = dropBoost + (1 - dropBoost) * wBelt;
+        beltramiWavePhase += safeDt * (1.8 + sMid * 2.4 + sHigh * 1.8);
         for (let i = 0; i < beltramiMats.length; i++) {
           const mat = beltramiMats[i];
           const base = beltramiBaseHSL[i];
-          const phase = i / 48 * Math.PI * 4 - t * (1.8 + sMid * 2.4 + sHigh * 1.8);
+          const phase = i / 48 * Math.PI * 4 - beltramiWavePhase;
           const wave = 0.5 + 0.5 * Math.sin(phase);
           const shimmerAmp = (0.38 * dropBoost + (0.36 - 0.38 * dropBoost) * wBelt) * wave * (0.45 + 0.55 * midHigh);
           const beatGain = 0.12 * dropBoost + (0.14 - 0.12 * dropBoost) * wBelt;
@@ -47352,7 +47369,8 @@ void main() {
           const light = Math.min(0.86, base.l + lightAmp * wave + sBeat * 0.06 * waveActivity);
           mat.color.setHSL(((base.h + hueShift) % 1 + 1) % 1, sat, light);
         }
-        beltramiGroup.rotation.y = t * 0.045 * (1 + sBass * 0.4 + sHigh * 0.2);
+        beltramiRotY += safeDt * 0.045 * (1 + sBass * 0.4 + sHigh * 0.2);
+        beltramiGroup.rotation.y = beltramiRotY;
         const pos = sporeGeo.attributes.position.array;
         const spd = safeDt * (0.34 + 0.6 * sHigh + 0.5 * sBeat) * trip;
         for (let i = 0; i < sporeCount; i++) {
@@ -47567,7 +47585,7 @@ void main() {
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/ninthDimensionKernel.mjs
+  // ../../../scratch/colorado-sacred-forest/src/ninthDimensionKernel.mjs
   var TAU = Math.PI * 2;
   var INV_FOUR_PI = 1 / (4 * Math.PI);
   var INV_SQRT2 = Math.SQRT1_2;
@@ -48359,7 +48377,7 @@ void main() {
   }
   var EMPTY_HISTORY_HASH = fnvMixInt32(FNV_OFFSET_32, 0);
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/perceiversTower.mjs
+  // ../../../scratch/colorado-sacred-forest/src/perceiversTower.mjs
   var TAU2 = Math.PI * 2;
   var DEG_TO_RAD2 = Math.PI / 180;
   var TIER1_Y = 7.4;
@@ -49243,6 +49261,7 @@ void main() {
       cloudNineGoldFrames.visible = v5;
       buttressRibs.visible = v1;
     }
+    let tier3SeamPhase = 0;
     function setRealm(nextRealm) {
       if (!nextRealm || typeof nextRealm !== "object") return;
       if (Array.isArray(nextRealm.gold) && nextRealm.gold.length >= 3) {
@@ -49499,9 +49518,10 @@ void main() {
         const counterRot = -safeT * 0.052;
         const r3 = TIER3_R * ringScale;
         const y3Base = TIER3_Y + wakeDriftY;
+        tier3SeamPhase += safeDt * (1.8 + seamActivity * 1.4);
         for (let i = 0; i < TIER3_DIAMOND_COUNT; i++) {
           const ang = i / TIER3_DIAMOND_COUNT * TAU2 + counterRot;
-          const seamWave = 0.5 + 0.5 * Math.sin(safeT * (1.8 + seamActivity * 1.4) + i * 0.5235988);
+          const seamWave = 0.5 + 0.5 * Math.sin(tier3SeamPhase + i * 0.5235988);
           const shimmer = seamWave * (0.32 + 0.55 * seamActivity + 0.42 * sHigh + 0.26 * bw3);
           const bobY = Math.sin(safeT * 0.82 + i * 0.785398) * (0.11 + 0.06 * seamActivity);
           _dummy.position.set(Math.cos(ang) * r3, y3Base + bobY, -Math.sin(ang) * r3);
@@ -49709,7 +49729,7 @@ void main() {
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/linkedTowerStage.mjs
+  // ../../../scratch/colorado-sacred-forest/src/linkedTowerStage.mjs
   var TAU3 = Math.PI * 2;
   var DEG_TO_RAD3 = Math.PI / 180;
   var RAD_TO_DEG = 180 / Math.PI;
@@ -50647,6 +50667,7 @@ void main() {
     let antipodeActive = false;
     let antipodePhase = 0;
     let antipodePassClock = 0;
+    let antiBeaconYaw = 0;
     let manualWitnessT = null;
     let curWitnessT = 0;
     let lastSurfEvalT = -1;
@@ -50733,7 +50754,7 @@ void main() {
         hopfCrossingMat.opacity = clamp2((0.28 + 0.72 * flare) * awakeScale, 0, 1);
       }
     }
-    function syncAntipodeState(phase, time, beat) {
+    function syncAntipodeState(phase, time, beat, dt = 0) {
       evalCarriedVsStaticAntipode(phase, _antiOut2);
       const d = _antiOut2.d;
       const ux = d[0];
@@ -50766,7 +50787,8 @@ void main() {
       antiCarriedFrame.scale.setScalar(1 + 0.04 * beat);
       const beaconPulse = 1 + 0.48 * singularity + 0.16 * beat + 0.08 * Math.sin(time * 3.1);
       antiSouthBeacon.scale.setScalar(beaconPulse);
-      antiSouthBeacon.rotation.y = time * (0.9 + 2.8 * singularity);
+      antiBeaconYaw += dt * (0.9 + 2.8 * singularity);
+      antiSouthBeacon.rotation.y = antiBeaconYaw;
       _state.antipodePhase = phase;
       _state.staticNorm = _antiOut2.staticClampedNorm;
       _state.carriedNormSq = _antiOut2.carriedNumeratorNormSq;
@@ -51071,7 +51093,7 @@ void main() {
         const orbitSpeed = 0.085;
         antipodePhase = (antipodePhase + safeDt * orbitSpeed) % 1;
       }
-      syncAntipodeState(antipodePhase, time, sBeat);
+      syncAntipodeState(antipodePhase, time, sBeat, safeDt);
       antiGlassMat.opacity = clamp2((0.22 + 0.05 * focus2) * awakeEase, 0, 0.36);
       antiCageMat.opacity = clamp2((0.46 + 0.18 * focus2 + 0.08 * sHigh) * awakeEase, 0, 0.88);
       antiSouthMat.opacity = clamp2(0.95 * awakeEase, 0, 1);
@@ -51170,7 +51192,7 @@ void main() {
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/monarch.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/monarch.mjs
   var monarchInk = "vec3(.007,.0075,.012)";
   function monarchSkin(common3) {
     return common3 + `
@@ -51383,7 +51405,7 @@ void main(){
     return hindPair(parts, black);
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/jade.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/jade.mjs
   var jadePigment = `
 uniform vec3 uColA,uColB,uDark,uBelly,uHead,uBand,uDot,uRim;
 uniform float uBanded,uSlashes;
@@ -51494,7 +51516,7 @@ void main(){
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/iris.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/iris.mjs
   var tau = Math.PI * 2;
   var clamp3 = MathUtils.clamp;
   var leaves = 14;
@@ -51709,7 +51731,7 @@ void main(){
     return pivot;
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/rig.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/rig.mjs
   var { sin, cos, exp, PI } = Math;
   var clamp4 = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   var smooth = (x) => clamp4(x) ** 2 * (3 - 2 * clamp4(x));
@@ -52222,7 +52244,7 @@ void main(){
     return { solve, inspect };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/portrait-pedestal.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/portrait-pedestal.mjs
   function pedestal(scene2, common3, vert2) {
     const points = (n) => ({ value: Array.from({ length: n }, () => new Vector3()) });
     const contact = points(13), soles = points(10);
@@ -52292,7 +52314,7 @@ void main(){
     return { contact, soles, brass };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/species.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/species.mjs
   var BIG_SPECIES = {
     "polyphemus-moth": {
       colA: [0.075, 0.285, 0.048],
@@ -52505,7 +52527,7 @@ void main(){
     }
   };
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-glass-proof/big-king/portrait-geometry.mjs
+  // ../../../scratch/colorado-glass-proof/big-king/portrait-geometry.mjs
   var { sin: sin2, cos: cos2, pow, sqrt, max, min, exp: exp2, PI: pi } = Math;
   var tau2 = 2 * pi;
   var V = (...a) => new Vector3(...a);
@@ -52883,7 +52905,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     return { pose, inspect: rig.inspect };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/danceEngine.mjs
+  // ../../../scratch/colorado-sacred-forest/src/danceEngine.mjs
   var DANCE_STYLES = [
     { id: "cypher", label: "Cypher (All Styles)", icon: "\u2726", bpm: 108, desc: "Every caterpillar rocks its own signature dance \u2014 breakdance, salsa, merengue, zouk, hip-hop & catwalk." },
     { id: "breakdance", label: "Breakdance", icon: "\u26A1", bpm: 112, desc: "Toprock bounce, windmill barrel-rolls, 6-step floor sweeps, and baby-freeze drops on the bass." },
@@ -52898,14 +52920,30 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     if (globalStyle && globalStyle !== "cypher") return globalStyle;
     return CYPHER_POOL[Math.abs(index) % CYPHER_POOL.length];
   }
-  function beatPulse(phase, sharpness = 5) {
-    const f = phase - Math.floor(phase);
-    return Math.exp(-f * sharpness);
+  function smoothstep4(edge0, edge1, x) {
+    const denom = edge1 - edge0;
+    if (Math.abs(denom) < 1e-6) return x >= edge1 ? 1 : 0;
+    const u = Math.max(0, Math.min(1, (x - edge0) / denom));
+    return u * u * (3 - 2 * u);
   }
-  function popLock(x, strength = 0.72) {
+  function beatPulse(phase, sharpness = 3.2) {
+    const f = (phase % 1 + 1) % 1;
+    const attack = smoothstep4(0, 0.24, f);
+    const decay = Math.exp(-Math.max(0, f - 0.12) * sharpness);
+    const tail = 1 - smoothstep4(0.82, 1, f);
+    return attack * decay * tail;
+  }
+  function popLock(x, strength = 0.68) {
     const base = Math.floor(x);
     const f = x - base;
-    const snapped = f < 0.25 ? f / 0.25 * 0.5 : f < 0.75 ? 0.5 : 0.5 + (f - 0.75) / 0.25 * 0.5;
+    let snapped;
+    if (f < 0.34) {
+      snapped = smoothstep4(0, 0.34, f) * 0.5;
+    } else if (f < 0.66) {
+      snapped = 0.5;
+    } else {
+      snapped = 0.5 + smoothstep4(0.66, 1, f) * 0.5;
+    }
     return base + (f * (1 - strength) + snapped * strength);
   }
   function evalCrawlerDance(tSec, somFrac, styleId, seed, audio, range = 1, idx = 0) {
@@ -52924,38 +52962,44 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     if (style === "breakdance") {
       const b = tSec * 112 / 60 + seed;
       const bar8 = (b % 8 + 8) % 8;
-      const hit = beatPulse(b, 5.5);
-      if (bar8 < 3.5) {
-        speedMod = 1.15 + 0.35 * hit;
-        upOffset = (0.28 * hit + 0.18 * bass) * midMask;
-        sideOffset = 0.24 * Math.sin(b * Math.PI - somFrac * 4) * midMask;
-      } else if (bar8 < 6.4) {
-        speedMod = 1.35;
-        rollAngle = (bar8 - 3.5) * Math.PI * 2.1;
-        upOffset = 0.22 * Math.sin(somFrac * Math.PI) * (1 + 0.4 * bass);
-        sideOffset = 0.2 * Math.cos(rollAngle + somFrac * 3) * midMask;
-      } else {
-        speedMod = 0.08;
-        const tailLift = Math.pow(Math.max(0, 1 - somFrac * 1.4), 1.6);
-        upOffset = 0.78 * tailLift * (1 + 0.3 * beat);
-        rollAngle = 0.65;
-      }
+      const hit = beatPulse(b, 3.2);
+      const wWind = smoothstep4(2.6, 3.5, bar8) * (1 - smoothstep4(5.4, 6.3, bar8));
+      const wFreeze = smoothstep4(5.4, 6.3, bar8) * (1 - smoothstep4(7, 8, bar8));
+      const wTop = Math.max(0, 1 - wWind - wFreeze);
+      const topSpeed = 1.15 + 0.3 * hit;
+      const topUp = (0.24 * hit + 0.16 * bass) * midMask;
+      const topSide = 0.24 * Math.sin(b * Math.PI - somFrac * 4) * midMask;
+      const topRoll = 0.18 * Math.sin(b * Math.PI) * midMask;
+      const uWind = Math.max(0, Math.min(1, (bar8 - 2.6) / 3.7));
+      const windRoll = 2.2 * (0.5 - 0.5 * Math.cos(uWind * Math.PI * 2));
+      const windSpeed = 1.35;
+      const windUp = 0.22 * midMask * (1 + 0.35 * bass);
+      const windSide = 0.2 * Math.cos(windRoll + somFrac * 3) * midMask;
+      const freezeSpeed = 0.08;
+      const tailLift = Math.pow(Math.max(0, 1 - somFrac * 1.4), 1.6);
+      const freezeUp = 0.7 * tailLift * (1 + 0.25 * beat);
+      const freezeSide = 0;
+      const freezeRoll = 0.52;
+      speedMod = wTop * topSpeed + wWind * windSpeed + wFreeze * freezeSpeed;
+      upOffset = wTop * topUp + wWind * windUp + wFreeze * freezeUp;
+      sideOffset = wTop * topSide + wWind * windSide + wFreeze * freezeSide;
+      rollAngle = wTop * topRoll + wWind * windRoll + wFreeze * freezeRoll;
     } else if (style === "salsa") {
-      const b = (tSec * 176 / 60 + seed) % 8;
-      const pause = b >= 3 && b < 4 || b >= 7 && b < 8;
-      speedMod = pause ? 0.12 : 1.25;
-      const cuban = Math.sin(b * Math.PI);
+      const b = ((tSec * 176 / 60 + seed) % 8 + 8) % 8;
+      const pauseEnv = smoothstep4(2.7, 3.15, b) * (1 - smoothstep4(3.8, 4.15, b)) + smoothstep4(6.7, 7.15, b) * (1 - smoothstep4(7.7, 8, b));
+      speedMod = 1.25 * (1 - pauseEnv) + 0.12 * pauseEnv;
+      const cuban = Math.sin(b * Math.PI * 0.5) * 0.75 + Math.sin(b * Math.PI) * 0.25;
       sideOffset = 0.34 * cuban * hipMask;
       upOffset = 0.42 * frontMask * frontMask + 0.12 * Math.abs(cuban) * hipMask;
       rollAngle = 0.28 * cuban * hipMask;
     } else if (style === "merengue") {
       const b = tSec * 128 / 60 + seed;
       const march = Math.sin(b * Math.PI);
-      const snap = Math.sign(march) * Math.pow(Math.abs(march), 0.65);
+      const snap = Math.tanh(march * 1.25) * 1.08;
       speedMod = 1.05 + 0.25 * Math.abs(march);
       sideOffset = 0.3 * snap * hipMask;
-      upOffset = 0.38 * frontMask * frontMask + 0.18 * Math.abs(march) * midMask;
-      rollAngle = 0.32 * snap * hipMask;
+      upOffset = 0.38 * frontMask * frontMask + 0.16 * Math.abs(march) * midMask;
+      rollAngle = 0.3 * snap * hipMask;
     } else if (style === "zouk") {
       const b = tSec * 92 / 60 + seed;
       const wave = b * Math.PI * 0.667 - somFrac * 4.4;
@@ -52965,21 +53009,22 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       rollAngle = 0.35 * Math.sin(wave);
     } else if (style === "hiphop") {
       const b = tSec * 96 / 60 + seed;
-      const bounce = beatPulse(b, 5.5);
-      const iso = Math.sin(popLock(b * 0.5, 0.8) * Math.PI);
-      speedMod = 0.65 + 0.75 * bounce;
-      upOffset = 0.36 * frontMask * (1 - 0.55 * bounce) + 0.16 * bounce * midMask;
-      sideOffset = 0.36 * iso * Math.sin(somFrac * Math.PI);
+      const bounce = beatPulse(b, 3);
+      const iso = Math.sin(popLock(b * 0.5, 0.65) * Math.PI);
+      speedMod = 0.65 + 0.7 * bounce;
+      upOffset = 0.36 * frontMask * (1 - 0.48 * bounce) + 0.15 * bounce * midMask;
+      sideOffset = 0.34 * iso * midMask;
       rollAngle = 0.22 * iso * midMask;
     } else {
-      const b = (tSec * 118 / 60 + seed * 0.7) % 10;
-      const isPose = b >= 6.5 && b < 9;
+      const b = ((tSec * 118 / 60 + seed * 0.7) % 10 + 10) % 10;
+      const poseW = smoothstep4(5.9, 6.8, b) * (1 - smoothstep4(8.6, 9.5, b));
+      const walkW = 1 - poseW;
       const stride = Math.sin(b * Math.PI);
-      const hipSway = Math.sign(stride) * Math.pow(Math.abs(stride), 0.72);
-      speedMod = isPose ? 0.04 : 1.15;
-      upOffset = 0.62 * frontMask * frontMask + (isPose ? 0.16 * frontMask : 0.08 * Math.abs(stride) * hipMask);
-      sideOffset = isPose ? 0.22 * hipMask - 0.16 * frontMask : 0.28 * hipSway * hipMask;
-      rollAngle = isPose ? 0.28 * hipMask : 0.22 * hipSway * hipMask;
+      const hipSway = Math.tanh(stride * 1.2) * 1.08;
+      speedMod = 1.15 * walkW + 0.04 * poseW;
+      upOffset = 0.62 * frontMask * frontMask + walkW * (0.08 * Math.abs(stride) * hipMask) + poseW * (0.16 * frontMask);
+      sideOffset = walkW * (0.28 * hipSway * hipMask) + poseW * (0.22 * hipMask - 0.16 * frontMask);
+      rollAngle = walkW * (0.22 * hipSway * hipMask) + poseW * (0.28 * hipMask);
     }
     return {
       speedMod: speedMod * (1 + 0.35 * mid + 0.2 * high),
@@ -52989,7 +53034,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/volumetricCaterpillar.mjs
+  // ../../../scratch/colorado-sacred-forest/src/volumetricCaterpillar.mjs
   var SOMITES = 13;
   var TAU4 = Math.PI * 2;
   var MERIDIAN_TEAL = new Color(2812120);
@@ -53054,20 +53099,30 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     if (!Number.isFinite(v)) return lo;
     return v < lo ? lo : v > hi ? hi : v;
   }
-  function smoothstep4(edge0, edge1, x) {
+  function smoothstep5(edge0, edge1, x) {
     const denom = edge1 - edge0;
     if (Math.abs(denom) < 1e-6) return x >= edge1 ? 1 : 0;
     const t = clamp6((x - edge0) / denom, 0, 1);
     return t * t * (3 - 2 * t);
   }
-  function beatPulse2(phase, sharpness = 5.5) {
+  function beatPulse2(phase, sharpness = 3.2) {
     const f = (phase % 1 + 1) % 1;
-    return Math.exp(-f * sharpness);
+    const attack = smoothstep5(0, 0.22, f);
+    const decay = Math.exp(-Math.max(0, f - 0.1) * sharpness);
+    const tail = 1 - smoothstep5(0.84, 1, f);
+    return attack * decay * tail;
   }
-  function popLock2(x, strength = 0.8) {
+  function popLock2(x, strength = 0.65) {
     const base = Math.floor(x);
     const f = x - base;
-    const snapped = f < 0.22 ? f / 0.22 * 0.5 : f < 0.78 ? 0.5 : 0.5 + (f - 0.78) / 0.22 * 0.5;
+    let snapped;
+    if (f < 0.32) {
+      snapped = smoothstep5(0, 0.32, f) * 0.5;
+    } else if (f < 0.68) {
+      snapped = 0.5;
+    } else {
+      snapped = 0.5 + smoothstep5(0.68, 1, f) * 0.5;
+    }
     return base + (f * (1 - strength) + snapped * strength);
   }
   function linearColor([r, g, b], boost = 1) {
@@ -53342,8 +53397,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     let smToprockW = 0;
     let smDanceSpeedMod = 1;
     let smCrawlRateMod = 1;
-    let lastSpinAngle = 0;
-    let lastWindAngle = 0;
+    let antennaePhase = Math.random() * TAU4;
+    let floorBobPhase = Math.random() * TAU4;
     const smDanceUp = new Float64Array(SOMITES);
     const smDanceSide = new Float64Array(SOMITES);
     const smRoll = new Float64Array(SOMITES);
@@ -53408,8 +53463,9 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         let headLook = 0;
         if (pers.style === "dart_freeze") {
           const burst = Math.sin(cycle * Math.PI * 2);
-          speedMod *= burst > -0.15 ? 1.6 + 0.8 * high : 0.06;
-          headLook = burst <= -0.15 ? Math.sin(tSec * 7.5) * 0.45 : 0;
+          const bMix = smoothstep5(-0.28, -0.02, burst);
+          speedMod *= 0.06 + (1.54 + 0.8 * high) * bMix;
+          headLook = (1 - bMix) * Math.sin(tSec * 5.2) * 0.45;
         } else if (pers.style === "meditate") {
           const pause = 0.5 + 0.5 * Math.sin(cycle * Math.PI * 2);
           speedMod *= 0.25 + 0.95 * pause;
@@ -53445,57 +53501,60 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         let bdWindAngle = 0;
         let bdBeat = 0;
         let bdHit = 0;
-        let wantFreeze = false;
+        let freezeTarget = 0;
         if (activeStyle === "breakdance") {
           bdBeat = tSec * 112 * tempoMult / 60 + seed;
           const bar16 = (bdBeat % 16 + 16) % 16;
-          bdHit = beatPulse2(bdBeat, 6);
+          bdHit = beatPulse2(bdBeat, 3.2);
           const dir = pers.spinDir || 1;
-          if (bar16 < 4) {
-            bdHeadspinW = smoothstep4(0, 0.48, bar16) * (1 - smoothstep4(3.52, 4, bar16));
-            bdSpinAngle = bar16 * Math.PI * 2 * 1.65 * dir;
-            danceSpeedMod = 0.06 + 0.94 * (1 - bdHeadspinW);
-          } else if (bar16 < 8) {
-            bdWindmillW = smoothstep4(4, 4.45, bar16) * (1 - smoothstep4(7.55, 8, bar16));
-            bdWindAngle = (bar16 - 4) * Math.PI * 2.75 * dir + (pers.hornWindmill ? Math.PI : 0);
-            danceSpeedMod = 1.32;
-          } else if (bar16 < 12) {
-            bdToprockW = smoothstep4(8, 8.35, bar16) * (1 - smoothstep4(11.65, 12, bar16));
-            danceSpeedMod = 1.15 + 0.45 * bdHit;
-          } else {
-            wantFreeze = bar16 < 15.65;
-            danceSpeedMod = wantFreeze ? 0.04 : 0.75;
-          }
-          if (beat > 0.45) {
-            wantFreeze = true;
-            danceSpeedMod = Math.min(danceSpeedMod, 0.08);
-            if (freezeBlend < 0.15) {
+          bdHeadspinW = smoothstep5(0, 0.75, bar16) * (1 - smoothstep5(3.25, 4, bar16));
+          bdWindmillW = smoothstep5(4, 4.75, bar16) * (1 - smoothstep5(7.25, 8, bar16));
+          bdToprockW = smoothstep5(8, 8.65, bar16) * (1 - smoothstep5(11.35, 12, bar16));
+          freezeTarget = smoothstep5(12, 13, bar16) * (1 - smoothstep5(14.9, 15.95, bar16));
+          const uSpin = clamp6(bar16 / 4, 0, 1);
+          bdSpinAngle = bar16 < 4 ? 1 * TAU4 * smoothstep5(0, 1, uSpin) * dir : 0;
+          const uWind = clamp6((bar16 - 4) / 4, 0, 1);
+          bdWindAngle = bar16 >= 4 && bar16 < 8 ? 1 * TAU4 * smoothstep5(0, 1, uWind) * dir : 0;
+          const beatFreeze = smoothstep5(0.42, 0.72, beat);
+          if (beatFreeze > 0.01) {
+            freezeTarget = Math.max(freezeTarget, beatFreeze);
+            if (freezeBlend < 0.05) {
               freezeSide = Math.sin(tSec * 3.7 + seed) >= 0 ? 1 : -1;
             }
+          } else if (freezeBlend < 0.02 && bar16 < 11.8) {
+            freezeSide = Math.sin(seed * 3.1 + Math.floor(bdBeat / 16)) >= 0 ? 1 : -1;
           }
+          const topSpd = 1.1 + 0.35 * bdHit;
+          const holdMask = Math.max(freezeTarget, freezeBlend);
+          const baseSpd = 0.9 * Math.max(0, 1 - bdHeadspinW - bdWindmillW - bdToprockW - holdMask);
+          danceSpeedMod = clamp6(
+            baseSpd + bdHeadspinW * 0.08 + bdWindmillW * 1.15 + bdToprockW * topSpd + holdMask * 0.05,
+            0.05,
+            1.35
+          );
         } else if (activeStyle === "salsa") {
           const b8 = ((tSec * 176 * tempoMult / 60 + seed) % 8 + 8) % 8;
-          const isPause = b8 >= 3 && b8 < 4 || b8 >= 7 && b8 < 8;
-          danceSpeedMod = isPause ? 0.08 : 1.35 + 0.3 * beatPulse2(b8, 6);
+          const pauseEnv = smoothstep5(2.65, 3.15, b8) * (1 - smoothstep5(3.75, 4.15, b8)) + smoothstep5(6.65, 7.15, b8) * (1 - smoothstep5(7.55, 7.98, b8));
+          danceSpeedMod = 0.08 * pauseEnv + (1.22 + 0.22 * beatPulse2(b8, 3.2)) * (1 - pauseEnv);
           crawlRateMod = 1.35;
         } else if (activeStyle === "merengue") {
           const bm = tSec * 128 * tempoMult / 60 + seed;
-          danceSpeedMod = 1.12 + 0.3 * Math.abs(Math.sin(bm * Math.PI));
-          crawlRateMod = 1.95;
+          danceSpeedMod = 1.08 + 0.24 * Math.abs(Math.sin(bm * Math.PI));
+          crawlRateMod = 1.75;
         } else if (activeStyle === "zouk") {
           const bz = tSec * 92 * tempoMult / 60 + seed;
-          danceSpeedMod = 0.72 + 0.36 * (0.5 + 0.5 * Math.sin(bz * Math.PI * 0.667));
+          danceSpeedMod = 0.72 + 0.34 * (0.5 + 0.5 * Math.sin(bz * Math.PI * 0.667));
           crawlRateMod = 0.72;
         } else if (activeStyle === "hiphop") {
           const bh = tSec * 96 * tempoMult / 60 + seed;
-          const hBounce = beatPulse2(bh, 5.5);
-          danceSpeedMod = 0.55 + 0.85 * hBounce;
+          const hBounce = beatPulse2(bh, 3);
+          danceSpeedMod = 0.55 + 0.72 * hBounce;
           crawlRateMod = 1.15;
         } else if (activeStyle === "catwalk") {
           const bc = ((tSec * 118 * tempoMult / 60 + seed * 0.7) % 10 + 10) % 10;
-          const isHalt = bc >= 6 && bc < 9.2;
-          danceSpeedMod = isHalt ? 0.03 : 1.24;
-          crawlRateMod = isHalt ? 0.35 : 1.1;
+          const haltEnv = smoothstep5(5.6, 6.4, bc) * (1 - smoothstep5(8.7, 9.5, bc));
+          danceSpeedMod = 1.18 * (1 - haltEnv) + 0.04 * haltEnv;
+          crawlRateMod = 1.1 * (1 - haltEnv) + 0.35 * haltEnv;
         }
         const smoothAlpha = 1 - Math.exp(-8 * safeDt);
         smHeadspinW += (bdHeadspinW - smHeadspinW) * smoothAlpha;
@@ -53504,25 +53563,23 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         if (smHeadspinW < 1e-4) smHeadspinW = 0;
         if (smWindmillW < 1e-4) smWindmillW = 0;
         if (smToprockW < 1e-4) smToprockW = 0;
-        if (bdHeadspinW > 1e-4) lastSpinAngle = bdSpinAngle;
-        if (bdWindmillW > 1e-4) lastWindAngle = bdWindAngle;
-        const effSpinAngle = bdHeadspinW > 1e-4 ? bdSpinAngle : lastSpinAngle;
-        const effWindAngle = bdWindmillW > 1e-4 ? bdWindAngle : lastWindAngle;
-        const freezeTarget = wantFreeze ? 1 : 0;
-        const freezeRate = wantFreeze ? 9.5 : 6.5;
+        const freezeRate = freezeTarget > freezeBlend ? 2.8 : 2.5;
         freezeBlend += (freezeTarget - freezeBlend) * (1 - Math.exp(-safeDt * freezeRate));
         if (freezeBlend < 1e-4) freezeBlend = 0;
         smDanceSpeedMod += (danceSpeedMod - smDanceSpeedMod) * smoothAlpha;
         smCrawlRateMod += (crawlRateMod - smCrawlRateMod) * smoothAlpha;
+        antennaePhase += safeDt * (5.5 + 3 * high);
         const crawlRate = (0.52 * pers.pace + 0.24 * mid) * smCrawlRateMod * equanimityScale;
         crawlClock += safeDt * crawlRate;
         const waveNow = (crawlClock % 1 + 1) % 1;
         const bodyStrideCos = Math.cos(waveNow * TAU4);
         const extPulse = Math.max(0, 0.5 - 0.5 * Math.sin(waveNow * TAU4));
-        const peristalticSurge = 0.28 + 1.44 * Math.pow(extPulse, 1.4);
-        const accentSpeed = Number.isFinite(headDanceAccent.speedMod) ? clamp6(headDanceAccent.speedMod, 0.2, 2.5) : 1;
+        const peristalticSurge = 0.58 + 0.68 * Math.pow(extPulse, 1.35);
+        const accentSpeed = Number.isFinite(headDanceAccent.speedMod) ? clamp6(headDanceAccent.speedMod, 0.2, 2.2) : 1;
         const blendedDanceSpeed = smDanceSpeedMod * 0.85 + accentSpeed * 0.15;
-        const stepDelta = safeBaseSpeed * equanimityScale * speedMod * blendedDanceSpeed * peristalticSurge * (1 + 0.45 * mid + 0.35 * bass) * safeDt;
+        const rawStepRate = safeBaseSpeed * equanimityScale * speedMod * blendedDanceSpeed * peristalticSurge * (1 + 0.26 * mid + 0.2 * bass);
+        const maxStepRate = Math.max(1e-4, safeBaseSpeed * 1.15);
+        const stepDelta = maxStepRate * Math.tanh(rawStepRate / maxStepRate) * safeDt;
         uCursor = ((uCursor + stepDelta) % 1 + 1) % 1;
         const headU = clamp6(uCursor, 1e-4, 0.9999);
         const baseSpacing = 0.0158 * safeScale;
@@ -53610,62 +53667,64 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             yawAngle += Math.sin(tSec * (1.8 * pers.pace) + seed) * 0.24 * safeRange;
             pitchAngle += Math.sin(tSec * (1.3 * pers.pace) + seed * 0.7) * 0.14 * safeRange;
           }
-          if (smWindmillW > 1e-4) {
+          if (smWindmillW > 1e-4 || Math.abs(bdWindAngle) > 1e-4) {
             const helixR = (0.38 + 0.26 * bass) * safeScale * safeRange * midMask * smWindmillW;
-            const helixPhase = effWindAngle + frac * 5.2;
+            const helixPhase = bdWindAngle + (pers.hornWindmill ? Math.PI : 0) + frac * 5.2;
             danceUp += Math.sin(helixPhase) * helixR + 0.24 * safeScale * safeRange * midMask * smWindmillW;
             danceSide += Math.cos(helixPhase) * helixR;
-            extraSpinRoll += effWindAngle * smWindmillW;
+            extraSpinRoll += bdWindAngle;
             armFlareBoost += 1.2 * smWindmillW;
           }
           if (smToprockW > 1e-4) {
-            const bouncePop = (0.44 * bdHit + 0.28 * bass) * safeScale * safeRange * midMask;
+            const bouncePop = (0.4 * bdHit + 0.26 * bass) * safeScale * safeRange * midMask;
             danceUp += bouncePop * smToprockW + 0.22 * frontMask * frontMask * safeScale * safeRange * smToprockW;
-            danceSide += 0.36 * Math.sin(bdBeat * Math.PI - frac * 3.8) * safeScale * safeRange * midMask * smToprockW;
-            rollAngle += 0.45 * Math.sin(bdBeat * Math.PI) * midMask * smToprockW;
-            pitchAngle += 0.32 * bdHit * frontMask * smToprockW;
+            danceSide += 0.34 * Math.sin(bdBeat * Math.PI - frac * 3.8) * safeScale * safeRange * midMask * smToprockW;
+            rollAngle += 0.42 * Math.sin(bdBeat * Math.PI) * midMask * smToprockW;
+            pitchAngle += 0.3 * bdHit * frontMask * smToprockW;
             legSwingBoost += 1.1 * smToprockW;
             armFlareBoost += 0.9 * smToprockW;
           }
           if (activeStyle === "hiphop") {
             const bh = tSec * 96 * tempoMult / 60 + seed;
             const b4 = (bh % 4 + 4) % 4;
-            const dropActive = bass > 0.42 || b4 > 3;
-            const hit808 = beatPulse2(bh, 5.5);
-            const doubleDrop = dropActive ? beatPulse2(bh * 2, 6.5) : 0;
-            const iso = Math.sin(popLock2(bh * 0.5, 0.84) * Math.PI);
-            const shoulderPop = Math.sin(popLock2(bh, 0.86) * Math.PI);
-            danceUp += ((0.3 * hit808 + 0.26 * doubleDrop) * midMask + 0.4 * frontMask * (1 - 0.72 * hit808)) * safeScale * safeRange;
-            danceSide += (0.34 * Math.sin(bh * Math.PI - frac * 4.2) * midMask + 0.38 * iso * thoraxMask) * safeScale * safeRange;
-            rollAngle += (0.38 * shoulderPop * thoraxMask + 0.2 * iso * midMask) * Math.min(1.4, safeRange);
-            pitchAngle += (0.48 * hit808 + 0.28 * doubleDrop) * frontMask * Math.min(1.4, safeRange);
+            const dropW = Math.max(
+              smoothstep5(0.36, 0.5, bass),
+              smoothstep5(2.65, 3.15, b4) * (1 - smoothstep5(3.75, 4, b4))
+            );
+            const hit808 = beatPulse2(bh, 3);
+            const doubleDrop = dropW * beatPulse2(bh * 2, 3.4);
+            const iso = Math.sin(popLock2(bh * 0.5, 0.64) * Math.PI);
+            const shoulderPop = Math.sin(popLock2(bh, 0.64) * Math.PI);
+            danceUp += ((0.28 * hit808 + 0.24 * doubleDrop) * midMask + 0.38 * frontMask * (1 - 0.65 * hit808)) * safeScale * safeRange;
+            danceSide += (0.32 * Math.sin(bh * Math.PI - frac * 4.2) * midMask + 0.36 * iso * thoraxMask) * safeScale * safeRange;
+            rollAngle += (0.36 * shoulderPop * thoraxMask + 0.2 * iso * midMask) * Math.min(1.4, safeRange);
+            pitchAngle += (0.42 * hit808 + 0.24 * doubleDrop) * frontMask * Math.min(1.4, safeRange);
             armFlareBoost += 0.85 * Math.abs(shoulderPop) + 0.5 * doubleDrop;
           } else if (activeStyle === "salsa") {
             const bTotal = tSec * 176 * tempoMult / 60 + seed;
             const b8 = (bTotal % 8 + 8) % 8;
             const phrase8 = Math.floor(bTotal / 8);
-            const isPause = b8 >= 3 && b8 < 4 || b8 >= 7 && b8 < 8;
-            const cuban = Math.sin(b8 * Math.PI) * (isPause ? 0.25 : 1);
-            const doSpotTurn = phrase8 % 2 === 1 && b8 >= 4 && b8 < 7;
-            const turnFrac = doSpotTurn ? smoothstep4(4, 7, b8) : 0;
-            danceSide += (0.42 * cuban * hipMask - 0.26 * cuban * thoraxMask) * safeScale * safeRange;
-            danceUp += (0.5 * frontMask * frontMask + 0.14 * Math.abs(cuban) * hipMask) * safeScale * safeRange;
-            if (doSpotTurn) {
-              extraSpinRoll += turnFrac * Math.PI * 2 * Math.min(1.4, safeRange);
-            } else {
-              rollAngle += 0.36 * cuban * hipMask * Math.min(1.4, safeRange);
-            }
+            const pauseEnv = smoothstep5(2.65, 3.15, b8) * (1 - smoothstep5(3.75, 4.15, b8)) + smoothstep5(6.65, 7.15, b8) * (1 - smoothstep5(7.55, 7.98, b8));
+            const cuban = Math.sin(b8 * Math.PI * 0.5) * (1 - 0.72 * pauseEnv);
+            const isTurnBar = (phrase8 % 2 + 2) % 2 === 1;
+            const turnEnv = isTurnBar ? smoothstep5(3.4, 4.15, b8) * (1 - smoothstep5(7.05, 7.8, b8)) : 0;
+            const doSpotTurn = isTurnBar && b8 >= 3.5 && b8 < 7.7;
+            const turnFrac = doSpotTurn ? smoothstep5(3.5, 7.7, b8) : 0;
+            danceSide += (0.4 * cuban * hipMask - 0.24 * cuban * thoraxMask) * safeScale * safeRange;
+            danceUp += (0.48 * frontMask * frontMask + 0.14 * Math.abs(cuban) * hipMask) * safeScale * safeRange;
+            extraSpinRoll += turnFrac * TAU4;
+            rollAngle += 0.34 * cuban * hipMask * (1 - turnEnv) * Math.min(1.4, safeRange);
             yawAngle += -0.22 * cuban * frontMask;
-            legSwingBoost += isPause ? 0 : 1;
-            armFlareBoost += doSpotTurn ? 1 : 0.55;
+            legSwingBoost += 1 - pauseEnv;
+            armFlareBoost += 0.55 + 0.45 * turnEnv;
           } else if (activeStyle === "merengue") {
             const bm = tSec * 128 * tempoMult / 60 + seed;
             const march = Math.sin(bm * Math.PI);
-            const snap = Math.sign(march) * Math.pow(Math.abs(march), 0.6);
-            const shimmy = Math.sin(bm * Math.PI * 4);
-            danceSide += (0.4 * snap * hipMask + 0.12 * shimmy * thoraxMask) * safeScale * safeRange;
-            danceUp += (0.38 * frontMask * frontMask + 0.3 * Math.abs(march) * midMask) * safeScale * safeRange;
-            rollAngle += (0.42 * snap * hipMask + 0.22 * shimmy * thoraxMask) * Math.min(1.4, safeRange);
+            const snap = Math.tanh(march * 1.25) * 1.08;
+            const shimmy = Math.sin(bm * Math.PI * 2);
+            danceSide += (0.38 * snap * hipMask + 0.12 * shimmy * thoraxMask) * safeScale * safeRange;
+            danceUp += (0.38 * frontMask * frontMask + 0.28 * Math.abs(march) * midMask) * safeScale * safeRange;
+            rollAngle += (0.4 * snap * hipMask + 0.18 * shimmy * thoraxMask) * Math.min(1.4, safeRange);
             legSwingBoost += 1.45;
             armFlareBoost += 0.85;
           } else if (activeStyle === "zouk") {
@@ -53682,27 +53741,24 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             const bcTotal = tSec * 118 * tempoMult / 60 + seed * 0.7;
             const bc = (bcTotal % 10 + 10) % 10;
             const poseSide = Math.sin(seed * 2.3 + Math.floor(bcTotal / 10)) >= 0 ? 1 : -1;
-            const isSpin = bc >= 6 && bc < 7;
-            const isPose = bc >= 7 && bc < 9.2;
+            const wSpin = smoothstep5(4.4, 5, bc) * (1 - smoothstep5(6.8, 7.4, bc));
+            const wPose = smoothstep5(6.8, 7.4, bc) * (1 - smoothstep5(8.9, 9.5, bc));
+            const wStrut = clamp6(1 - wSpin - wPose, 0, 1);
             const stride = Math.sin(bc * Math.PI);
-            const hipSway = Math.sign(stride) * Math.pow(Math.abs(stride), 0.7);
-            danceUp += (0.68 * frontMask * frontMask + (isPose ? 0.16 * frontMask : 0.1 * Math.abs(stride) * hipMask)) * safeScale * safeRange;
-            if (isSpin) {
-              const sp = smoothstep4(6, 7, bc);
-              extraSpinRoll += sp * Math.PI * 2 * poseSide;
-              danceSide += 0.18 * Math.sin(sp * Math.PI) * midMask * safeScale * safeRange;
-            } else if (isPose) {
-              const hold2 = smoothstep4(7, 7.35, bc) * (1 - smoothstep4(8.85, 9.2, bc));
-              danceSide += (0.34 * poseSide * hipMask - 0.18 * poseSide * frontMask) * hold2 * safeScale * safeRange;
-              rollAngle += 0.36 * poseSide * hipMask * hold2;
-              yawAngle += -0.45 * poseSide * frontMask * hold2;
-              pitchAngle += -0.18 * frontMask * hold2;
-            } else {
-              danceSide += 0.38 * hipSway * hipMask * safeScale * safeRange;
-              rollAngle += 0.28 * hipSway * hipMask;
-              pitchAngle += -0.14 * frontMask;
-              legSwingBoost += 0.7;
+            const hipSway = Math.tanh(stride * 1.2) * 1.08;
+            danceUp += (0.64 * frontMask * frontMask + wPose * (0.16 * frontMask) + (1 - wPose) * (0.1 * Math.abs(stride) * hipMask)) * safeScale * safeRange;
+            if (bc >= 4.5 && bc < 7.3) {
+              const sp = smoothstep5(4.5, 7.3, bc);
+              extraSpinRoll += sp * TAU4 * poseSide;
             }
+            const spinSide = 0.18 * Math.sin(smoothstep5(4.5, 7.3, bc) * Math.PI) * midMask * safeScale * safeRange;
+            const poseSideOff = (0.34 * poseSide * hipMask - 0.18 * poseSide * frontMask) * safeScale * safeRange;
+            const strutSideOff = 0.36 * hipSway * hipMask * safeScale * safeRange;
+            danceSide += wSpin * spinSide + wPose * poseSideOff + wStrut * strutSideOff;
+            rollAngle += wPose * (0.34 * poseSide * hipMask) + wStrut * (0.26 * hipSway * hipMask);
+            yawAngle += wPose * (-0.42 * poseSide * frontMask);
+            pitchAngle += wPose * (-0.18 * frontMask) + wStrut * (-0.14 * frontMask);
+            legSwingBoost += 0.7 * wStrut;
           }
           smDanceUp[i] += (danceUp - smDanceUp[i]) * smoothAlpha;
           smDanceSide[i] += (danceSide - smDanceSide[i]) * smoothAlpha;
@@ -53714,16 +53770,18 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           let finalRoll = smRoll[i] + extraSpinRoll;
           let finalPitch = smPitch[i];
           let finalYaw = smYaw[i];
-          if (smHeadspinW > 1e-4) {
+          if (smHeadspinW > 1e-4 || Math.abs(bdSpinAngle) > 1e-4) {
             const distFromHead = (SOMITES - 1 - i) * segWorldLen;
             const h = distFromHead * (0.82 - 0.12 * (1 - frac)) + 0.1 * safeScale;
             const flareRad = distFromHead * (0.14 + 0.54 * Math.pow(1 - frac, 1.35)) * (0.85 + 0.35 * bass);
-            const ang = effSpinAngle + (1 - frac) * 1.95;
+            const ang = bdSpinAngle + (1 - frac) * 1.95;
             targetPosePos.copy(headPos).addScaledVector(headUp, h).addScaledVector(headSide, Math.cos(ang) * flareRad).addScaledVector(headTan, Math.sin(ang) * flareRad);
             const wSpin = clamp6(smHeadspinW * Math.min(1.15, safeRange), 0, 1);
             som.grp.position.lerp(targetPosePos, wSpin);
-            spinQuat.setFromAxisAngle(headUp, effSpinAngle * wSpin);
-            som.grp.quaternion.premultiply(spinQuat);
+            if (Math.abs(bdSpinAngle) > 1e-4) {
+              spinQuat.setFromAxisAngle(headUp, bdSpinAngle);
+              som.grp.quaternion.premultiply(spinQuat);
+            }
             armFlareBoost += 1.4 * wSpin;
           }
           if (freezeBlend > 1e-4) {
@@ -53733,7 +53791,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
               targetPosePos.copy(pivotPos).addScaledVector(headUp, dist * 0.9 + 0.14 * safeScale * (1 + 0.25 * beat)).addScaledVector(headSide, freezeSide * dist * 0.34).addScaledVector(headTan, -dist * 0.18);
             } else {
               const distFront = (i - freezePivotIdx) * segWorldLen;
-              targetPosePos.copy(pivotPos).addScaledVector(headTan, distFront * 0.88).addScaledVector(headUp, 0.08 * safeScale).addScaledVector(headSide, -freezeSide * distFront * 0.35);
+              targetPosePos.copy(pivotPos).addScaledVector(headTan, distFront * 0.95).addScaledVector(headUp, 0.14 * safeScale).addScaledVector(headSide, -freezeSide * distFront * 0.28);
             }
             som.grp.position.lerp(targetPosePos, wFreeze);
             finalRoll += freezeSide * 0.75 * wFreeze;
@@ -53795,7 +53853,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             }
           }
           if (som.antennae.length > 0) {
-            const twitch = Math.sin(tSec * (5.5 + 3 * high) + seed) * (0.22 + 0.28 * high + 0.2 * beat);
+            const twitch = Math.sin(antennaePhase + seed) * (0.22 + 0.28 * high + 0.2 * beat);
             for (let k = 0; k < som.antennae.length; k++) {
               const ant = som.antennae[k];
               ant.mesh.rotation.z = ant.baseRotZ + ant.side * twitch;
@@ -53884,57 +53942,39 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         } else {
           const headPt = chainPts[SOMITES - 1];
           const tailPt = chainPts[0];
-          if (phi < 0.5) {
-            const contractBell = Math.sin(phi * TAU4);
-            const tetherBoost = headDist > totalTargetLen * 0.85 ? clamp6((headDist - totalTargetLen * 0.85) / (totalTargetLen * 0.45), 0, 1) : 0;
-            const headAnchorPull = Math.min(1, headAlpha * (0.18 * Math.max(0, 1 - contractBell * 1.6) + 0.72 * tetherBoost));
-            headPt.x += (bx - headPt.x) * headAnchorPull;
-            headPt.z += (bz - headPt.z) * headAnchorPull;
-            headPt.y = getGroundHeight(headPt.x, headPt.z) + getSomiteFloorOffset(SOMITES - 1);
-            for (let i = SOMITES - 2; i >= 0; i--) {
-              const lead = chainPts[i + 1];
-              const cur = chainPts[i];
-              const segL = linkLens[i];
-              const dx = cur.x - lead.x;
-              const dz = cur.z - lead.z;
-              const dist = Math.hypot(dx, dz);
-              if (dist > 1e-6) {
-                const targetX = lead.x + dx / dist * segL;
-                const targetZ = lead.z + dz / dist * segL;
-                const pull = dist > segL * 1.06 ? 1 : 0.76 + 0.24 * contractBell;
-                cur.x += (targetX - cur.x) * pull;
-                cur.z += (targetZ - cur.z) * pull;
-              } else {
-                cur.x = lead.x - Math.sin(heading) * segL;
-                cur.z = lead.z - Math.cos(heading) * segL;
-              }
-              cur.y = getGroundHeight(cur.x, cur.z) + getSomiteFloorOffset(i);
+          const sinPhi = Math.sin(phi * TAU4);
+          const contractW = sinPhi > 0 ? Math.pow(sinPhi, 1.4) : 0;
+          const extendW = sinPhi < 0 ? Math.pow(-sinPhi, 1.4) : 0;
+          rearAnchor.copy(tailPt);
+          const tetherBoost = headDist > totalTargetLen * 0.85 ? clamp6((headDist - totalTargetLen * 0.85) / (totalTargetLen * 0.45), 0, 1) : 0;
+          const headPullGain = 0.22 * (1 - 0.55 * contractW) + 0.85 * extendW + 0.55 * tetherBoost;
+          const headPull = Math.min(1, headAlpha * headPullGain);
+          headPt.x += (bx - headPt.x) * headPull;
+          headPt.z += (bz - headPt.z) * headPull;
+          headPt.y = getGroundHeight(headPt.x, headPt.z) + getSomiteFloorOffset(SOMITES - 1);
+          const passAPull = 0.88 + 0.12 * extendW;
+          for (let i = SOMITES - 2; i >= 0; i--) {
+            const lead = chainPts[i + 1];
+            const cur = chainPts[i];
+            const segL = linkLens[i];
+            const dx = cur.x - lead.x;
+            const dz = cur.z - lead.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist > 1e-6) {
+              const targetX = lead.x + dx / dist * segL;
+              const targetZ = lead.z + dz / dist * segL;
+              cur.x += (targetX - cur.x) * passAPull;
+              cur.z += (targetZ - cur.z) * passAPull;
+            } else {
+              cur.x = lead.x - Math.sin(heading) * segL;
+              cur.z = lead.z - Math.cos(heading) * segL;
             }
-          } else {
-            const extendBell = Math.sin((phi - 0.5) * TAU4);
-            rearAnchor.copy(tailPt);
-            const headReachPull = Math.min(1, headAlpha * (0.28 + 1.72 * extendBell));
-            headPt.x += (bx - headPt.x) * headReachPull;
-            headPt.z += (bz - headPt.z) * headReachPull;
-            headPt.y = getGroundHeight(headPt.x, headPt.z) + getSomiteFloorOffset(SOMITES - 1);
-            for (let i = SOMITES - 2; i >= 0; i--) {
-              const lead = chainPts[i + 1];
-              const cur = chainPts[i];
-              const segL = linkLens[i];
-              const dx = cur.x - lead.x;
-              const dz = cur.z - lead.z;
-              const dist = Math.hypot(dx, dz);
-              if (dist > 1e-6) {
-                cur.x = lead.x + dx / dist * segL;
-                cur.z = lead.z + dz / dist * segL;
-              } else {
-                cur.x = lead.x - Math.sin(heading) * segL;
-                cur.z = lead.z - Math.cos(heading) * segL;
-              }
-            }
+            cur.y = getGroundHeight(cur.x, cur.z) + getSomiteFloorOffset(i);
+          }
+          if (extendW > 1e-5) {
             const anchorToHead = Math.hypot(headPt.x - rearAnchor.x, headPt.z - rearAnchor.z);
-            const reachSlack = clamp6(1 - Math.max(0, anchorToHead - totalTargetLen * 1.08) / (totalTargetLen * 0.4), 0.25, 1);
-            const rearGrip = clamp6(Math.pow(Math.max(0, extendBell), 0.35) * reachSlack, 0, 1);
+            const reachSlack = clamp6(1 - Math.max(0, anchorToHead - totalTargetLen * 1.06) / (totalTargetLen * 0.42), 0.15, 1);
+            const rearGrip = clamp6(extendW * reachSlack, 0, 1);
             tailPt.x += (rearAnchor.x - tailPt.x) * rearGrip;
             tailPt.z += (rearAnchor.z - tailPt.z) * rearGrip;
             tailPt.y = getGroundHeight(tailPt.x, tailPt.z) + getSomiteFloorOffset(0);
@@ -53946,25 +53986,27 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
               const dz = cur.z - prev.z;
               const dist = Math.hypot(dx, dz);
               if (dist > 1e-6) {
-                cur.x = prev.x + dx / dist * segL;
-                cur.z = prev.z + dz / dist * segL;
-              } else {
-                cur.x = prev.x + Math.sin(heading) * segL;
-                cur.z = prev.z + Math.cos(heading) * segL;
+                const targetX = prev.x + dx / dist * segL;
+                const targetZ = prev.z + dz / dist * segL;
+                cur.x += (targetX - cur.x) * rearGrip;
+                cur.z += (targetZ - cur.z) * rearGrip;
               }
               cur.y = getGroundHeight(cur.x, cur.z) + getSomiteFloorOffset(i);
             }
           }
         }
+        antennaePhase += safeDt * (5.8 + 3 * high + 2 * excited);
+        floorBobPhase += safeDt * (3.8 + 1.8 * excited);
         let targetCrawlRate = 1;
         let wantFloorSpin = 0;
         const spinDir = pers.spinDir || 1;
         if (activeStyle === "breakdance") {
           const bdBeat = tSec * 112 * tempoMult / 60 + seed;
           const bar8 = (bdBeat % 8 + 8) % 8;
-          const phraseSpin = bar8 < 2.2 ? smoothstep4(0, 0.45, bar8) * (1 - smoothstep4(1.75, 2.2, bar8)) : 0;
-          wantFloorSpin = Math.max(phraseSpin, bass > 0.38 ? clamp6((bass - 0.35) * 1.8, 0, 1) : 0);
-          if (beat > 0.45) wantFloorSpin = Math.max(wantFloorSpin, 0.85);
+          const phraseSpin = smoothstep5(0, 0.55, bar8) * (1 - smoothstep5(1.65, 2.2, bar8));
+          const bassSpin = smoothstep5(0.35, 0.75, bass) * 0.65;
+          const beatSpin = smoothstep5(0.42, 0.72, beat) * 0.85;
+          wantFloorSpin = Math.max(phraseSpin, bassSpin, beatSpin);
           targetCrawlRate = 1.1;
         } else if (activeStyle === "salsa") {
           targetCrawlRate = 1.32;
@@ -53981,9 +54023,10 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         smFloorSpinW += (wantFloorSpin - smFloorSpinW) * smoothAlpha;
         if (smFloorSpinW < 1e-4) smFloorSpinW = 0;
         if (smFloorSpinW > 1e-4) {
-          floorSpinAngle += safeDt * (4.6 + 3.2 * bass + 1.8 * excited) * spinDir * smFloorSpinW;
+          floorSpinAngle += safeDt * (2.2 + 0.9 * bass + 0.6 * excited) * spinDir;
         }
-        const contractArchBoost = phi < 0.5 ? Math.sin(phi * TAU4) : 0;
+        const sinPhiPass = Math.sin(phi * TAU4);
+        const contractArchBoost = sinPhiPass > 0 ? Math.pow(sinPhiPass, 1.4) : 0;
         for (let i = SOMITES - 1; i >= 0; i--) {
           const som = somites[i];
           const frac = som.frac;
@@ -53993,7 +54036,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           const hipMask = Math.sin(clamp6(frac / 0.72, 0, 1) * Math.PI);
           const thoraxMask = Math.exp(-Math.pow((frac - 0.74) / 0.16, 2));
           const humpY = (somArch[i] * pers.archAmp * 0.36 + 0.14 * somHump[i] * somHump[i] + 0.14 * contractArchBoost * safeScale) * safeRange * (0.85 + 0.35 * bass + 0.28 * excited) * gripMask;
-          const headBobY = frontMask * frontMask * (0.04 + 0.08 * excited + 0.055 * Math.sin(tSec * (3.8 + 1.8 * excited) + seed + phase) + 0.06 * bass) * safeRange;
+          const headBobY = frontMask * frontMask * (0.04 + 0.08 * excited + 0.055 * Math.sin(floorBobPhase + seed + phase) + 0.06 * bass) * safeRange;
           let targetDanceUp = 0;
           let targetDanceSide = 0;
           let targetRoll = 0;
@@ -54021,8 +54064,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           } else if (activeStyle === "salsa") {
             const bTotal = tSec * 176 * tempoMult / 60 + seed;
             const b8 = (bTotal % 8 + 8) % 8;
-            const isPause = b8 >= 3 && b8 < 4 || b8 >= 7 && b8 < 8;
-            const cuban = Math.sin(b8 * Math.PI) * (isPause ? 0.25 : 1);
+            const pauseEnv = smoothstep5(2.65, 3.15, b8) * (1 - smoothstep5(3.75, 4.15, b8)) + smoothstep5(6.65, 7.15, b8) * (1 - smoothstep5(7.55, 7.98, b8));
+            const cuban = Math.sin(b8 * Math.PI * 0.5) * (1 - 0.72 * pauseEnv);
             targetDanceSide += (0.09 * cuban * hipMask - 0.05 * cuban * thoraxMask) * safeScale * safeRange;
             targetDanceUp += (0.09 * frontMask * frontMask + 0.05 * Math.abs(cuban) * hipMask) * safeRange;
             targetRoll += 0.32 * cuban * hipMask * Math.min(1.3, safeRange);
@@ -54030,7 +54073,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           } else if (activeStyle === "merengue") {
             const bm = tSec * 128 * tempoMult / 60 + seed;
             const march = Math.sin(bm * Math.PI);
-            const snap = Math.sign(march) * Math.pow(Math.abs(march), 0.65);
+            const snap = Math.tanh(march * 1.25) * 1.08;
             targetDanceSide += 0.08 * snap * hipMask * safeScale * safeRange;
             targetDanceUp += (0.08 * frontMask * frontMask + 0.09 * Math.abs(march) * midMask) * safeRange;
             targetRoll += 0.34 * snap * hipMask * Math.min(1.3, safeRange);
@@ -54109,7 +54152,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           som.grp.quaternion.setFromRotationMatrix(floorBasis);
           som.grp.position.copy(somPos[i]);
           if (smFloorSpinW > 1e-4) {
-            const spinA = floorSpinAngle;
+            const spinA = Math.sin(floorSpinAngle) * 0.26 * smFloorSpinW;
             const cosA = Math.cos(spinA);
             const sinA = Math.sin(spinA);
             floorRelPos.subVectors(somPos[i], pivotPos);
@@ -54120,11 +54163,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             const spinFloorY = getGroundHeight(spinX, spinZ) + getSomiteFloorOffset(i);
             targetPosePos.set(
               spinX,
-              Math.max(spinFloorY, somPos[i].y) + 0.08 * (1 - frac) * smFloorSpinW,
+              Math.max(spinFloorY, somPos[i].y) + 0.06 * (1 - frac) * smFloorSpinW,
               spinZ
             );
             som.grp.position.lerp(targetPosePos, smFloorSpinW);
-            spinQuat.setFromAxisAngle(yAxis, spinA * smFloorSpinW);
+            spinQuat.setFromAxisAngle(yAxis, spinA);
             som.grp.quaternion.premultiply(spinQuat);
           }
           if (Math.abs(smFloorRoll[i]) > 1e-4) {
@@ -54230,7 +54273,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             }
           }
           if (som.antennae.length > 0) {
-            const twitch = Math.sin(tSec * (5.8 + 3 * high + 2 * excited) + seed) * (0.24 + 0.26 * high + 0.22 * beat + 0.16 * excited);
+            const twitch = Math.sin(antennaePhase + seed) * (0.24 + 0.26 * high + 0.22 * beat + 0.16 * excited);
             for (let k = 0; k < som.antennae.length; k++) {
               const ant = som.antennae[k];
               ant.mesh.rotation.z = ant.baseRotZ + ant.side * twitch;
@@ -54242,7 +54285,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/butterflyFlight.mjs
+  // ../../../scratch/colorado-sacred-forest/src/butterflyFlight.mjs
   var TWO_PI = Math.PI * 2;
   var HOLLOW_MIN_R = 4.6;
   var MIN_ALTITUDE = 1.45;
@@ -54252,25 +54295,27 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const x = finite(v, 0);
     return lim > 0 ? lim * Math.tanh(x / lim) : 0;
   };
-  function smoothstep5(edge0, edge1, x) {
+  function smoothstep6(edge0, edge1, x) {
     const u = clamp7((x - edge0) / Math.max(1e-6, edge1 - edge0), 0, 1);
     return u * u * (3 - 2 * u);
   }
-  function beatPulse3(phase, sharpness = 5.5) {
-    const frac = phase - Math.floor(phase);
-    const attack = smoothstep5(0, 0.065, frac);
-    return attack * Math.exp(-Math.max(0, frac - 0.03) * sharpness);
+  function beatPulse3(phase, sharpness = 3) {
+    const frac = (phase % 1 + 1) % 1;
+    const attack = smoothstep6(0, 0.22, frac);
+    const decay = Math.exp(-Math.max(0, frac - 0.1) * sharpness);
+    const tail = 1 - smoothstep6(0.84, 1, frac);
+    return attack * decay * tail;
   }
-  function popLock3(x, strength = 0.78) {
+  function popLock3(x, strength = 0.62) {
     const base = Math.floor(x);
     const f = x - base;
     let snapped;
-    if (f < 0.24) {
-      snapped = smoothstep5(0, 0.24, f) * 0.5;
-    } else if (f < 0.76) {
+    if (f < 0.34) {
+      snapped = smoothstep6(0, 0.34, f) * 0.5;
+    } else if (f < 0.66) {
       snapped = 0.5;
     } else {
-      snapped = 0.5 + smoothstep5(0.76, 1, f) * 0.5;
+      snapped = 0.5 + smoothstep6(0.66, 1, f) * 0.5;
     }
     return base + f * (1 - strength) + snapped * strength;
   }
@@ -54398,6 +54443,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
   var _desiredVel = new Vector3();
   var _vel = new Vector3();
   var _targetPos = new Vector3();
+  var _beltramiVel2 = [0, 0, 0];
   function evalButterflyFlight(f, t, dt, trip = 0, audio = null, nectarNodes = [], danceStyle2 = "cypher", floorHotspots = null) {
     const safeDt = clamp7(finite(dt, 1 / 60), 1e-4, 0.1);
     const safeT = finite(t, 0);
@@ -54412,6 +54458,10 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const wingSpan = finite(sp.wingSpan, 1.6);
     if (f._wingPhase === void 0) {
       f._wingPhase = (phase / TWO_PI % 1 + 1) % 1;
+      f._anisoPhase = f._wingPhase;
+      f._orbitPhase = safeT * 0.62;
+      f._berryPhase = safeT * 0.42;
+      f._hotspotOrbitPhase = phase * 1.7;
       f._bankSmooth = 0;
       f._liftSmooth = 0;
       f._pitchSmooth = 0;
@@ -54434,11 +54484,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     let effectiveHz = profile.flapHz * (1 + 0.22 * high + 0.1 * beat);
     if (profile.kind === "polyphemus") {
       const thermalWave = Math.sin(safeT * 0.72 + phase * 1.3);
-      glideFactor = smoothstep5(0.28, 0.76, thermalWave) * (1 - 0.5 * beat);
+      glideFactor = smoothstep6(0.28, 0.76, thermalWave) * (1 - 0.5 * beat);
       effectiveHz = profile.flapHz * (0.92 + 0.18 * high);
     } else if (profile.kind === "swallowtail") {
       const sailWave = Math.sin(safeT * 1.15 + phase * 0.9);
-      glideFactor = smoothstep5(0.35, 0.82, sailWave) * (1 - 0.42 * beat);
+      glideFactor = smoothstep6(0.35, 0.82, sailWave) * (1 - 0.42 * beat);
       effectiveHz = profile.flapHz * (0.96 + 0.22 * high);
     } else if (profile.kind === "sphinx-hover") {
       effectiveHz = clamp7(profile.flapHz * (0.94 + 0.16 * high + 0.08 * beat), 16, 22);
@@ -54446,7 +54496,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     } else if (profile.kind === "flutterer") {
       const syncopate = 0.84 + 0.28 * Math.sin(safeT * 2.2 + phase * 1.7);
       effectiveHz = profile.flapHz * syncopate * (1 + 0.28 * high + 0.16 * beat);
-      glideFactor = smoothstep5(0.75, 0.96, Math.sin(safeT * 1.6 + phase)) * 0.45;
+      glideFactor = smoothstep6(0.75, 0.96, Math.sin(safeT * 1.6 + phase)) * 0.45;
     }
     if (f._hotspotWeight > 0.05 && f._hotspotTimer > 1.5 && profile.kind !== "sphinx-hover") {
       glideFactor = clamp7(glideFactor * 0.78, 0, 1);
@@ -54454,8 +54504,10 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const prevWingPhase = f._wingPhase;
     const activeHz = effectiveHz * (1 - 0.65 * glideFactor);
     f._wingPhase = (prevWingPhase + safeDt * activeHz) % 1;
+    f._anisoPhase = (f._anisoPhase + safeDt * activeHz) % 1;
     const wf = evalWeisFoghWing(f._wingPhase, profile.clapSharpness);
-    const anisoAccent = anisotropicWingAngle(safeT, activeHz, phase, 0.14);
+    const anisoPhi = f._anisoPhase * TWO_PI + phase;
+    const anisoAccent = Math.sin(anisoPhi + 0.24 * Math.sin(anisoPhi) + 0.1 * Math.cos(2 * anisoPhi)) * 0.14;
     const flapAmp = profile.amp * (1 + 0.2 * high + 0.14 * beat) * styleBoost;
     const activeWingAngle = wf.angle * flapAmp + anisoAccent * 0.32;
     const wingAngle = finite(
@@ -54503,27 +54555,29 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       velDamp = f._dartBurst > 0.05 ? 8 : 6.4;
       maxSpeed = 11.5;
     } else if (profile.kind === "polyphemus") {
-      const s = safeT * (0.52 + 0.2 * safeTrip);
+      f._orbitPhase += safeDt * (0.52 + 0.2 * safeTrip);
+      const s = f._orbitPhase;
       const orbitAngle = s * fx + phase;
       const bx = Math.cos(orbitAngle) * rx + 0.9 * Math.sin(s * 0.41 + phase * 1.7);
       const bz = Math.sin(orbitAngle * 0.88 + 0.4) * rz + 0.9 * Math.cos(s * 0.37 + phase);
       const thermalLift = 0.65 * Math.sin(s * 0.55 + phase * 1.2) + 0.35 * glideFactor;
       const by = baseY + 0.45 + thermalLift + liftHeave + 0.28 * bass;
-      const [vx, vy, vz] = abcBeltramiVelocity(bx, by, bz, safeT, 0.18);
-      _goal.set(bx + vx * 0.38, by + vy * 0.22, bz + vz * 0.38);
+      abcBeltramiVelocityInto(_beltramiVel2, bx, by, bz, safeT, 0.18);
+      _goal.set(bx + _beltramiVel2[0] * 0.38, by + _beltramiVel2[1] * 0.22, bz + _beltramiVel2[2] * 0.38);
       enforceHollowCenter(_goal, orbitAngle);
       followGain = 2.6;
       velDamp = 4.2;
       maxSpeed = 6.8;
     } else if (profile.kind === "swallowtail") {
-      const s = safeT * (0.64 + 0.24 * safeTrip);
+      f._orbitPhase += safeDt * (0.64 + 0.24 * safeTrip);
+      const s = f._orbitPhase;
       const theta = s * fx + phase;
       const bx = Math.sin(theta) * rx + 1.15 * Math.sin(theta * 2 + 0.5) * 0.42;
       const bz = Math.cos(s * fz + phase * 0.85) * rz;
       const swoop = Math.sin(theta * 1.5 + phase) * (1.35 + 0.38 * mid) - 0.25 * glideFactor;
       const by = baseY + 0.75 + swoop + liftHeave + 0.26 * beat;
-      const [vx, vy, vz] = abcBeltramiVelocity(bx, by, bz, safeT, 0.2);
-      _goal.set(bx + vx * 0.32, by + vy * 0.24, bz + vz * 0.32);
+      abcBeltramiVelocityInto(_beltramiVel2, bx, by, bz, safeT, 0.2);
+      _goal.set(bx + _beltramiVel2[0] * 0.32, by + _beltramiVel2[1] * 0.24, bz + _beltramiVel2[2] * 0.32);
       enforceHollowCenter(_goal, theta);
       followGain = 3.1;
       velDamp = 4.8;
@@ -54531,26 +54585,28 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     } else if (profile.kind === "flutterer") {
       const targetSpiral = clamp7(0.85 * high + 0.9 * beat, 0, 2.2);
       f._spiralHeight += (targetSpiral - f._spiralHeight) * Math.min(1, safeDt * (targetSpiral > f._spiralHeight ? 5 : 1.5));
-      const s = safeT * (0.74 + 0.28 * safeTrip);
+      f._orbitPhase += safeDt * (0.74 + 0.28 * safeTrip);
+      const s = f._orbitPhase;
       const zig = Math.sin(safeT * 2.4 + phase * 2.1) * 0.52;
       const zag = Math.cos(safeT * 2 + phase * 1.6) * 0.52;
       const bx = Math.sin(s * fx + phase) * rx + zig;
       const bz = Math.cos(s * fz + phase * 0.82) * rz + zag;
       const flutterBob = Math.sin(safeT * 2.8 + phase) * 0.28;
       const by = baseY + Math.sin(s * 0.82 + phase * 1.3) * 1.05 + f._spiralHeight + flutterBob + liftHeave;
-      const [vx, vy, vz] = abcBeltramiVelocity(bx, by, bz, safeT, 0.24);
-      _goal.set(bx + vx * 0.3, by + vy * 0.25, bz + vz * 0.3);
+      abcBeltramiVelocityInto(_beltramiVel2, bx, by, bz, safeT, 0.24);
+      _goal.set(bx + _beltramiVel2[0] * 0.3, by + _beltramiVel2[1] * 0.25, bz + _beltramiVel2[2] * 0.3);
       enforceHollowCenter(_goal, s * fx + phase);
       followGain = 3.6;
       velDamp = 5.8;
       maxSpeed = 9;
     } else {
-      const s = safeT * (0.7 + 0.26 * safeTrip);
+      f._orbitPhase += safeDt * (0.7 + 0.26 * safeTrip);
+      const s = f._orbitPhase;
       const bx = Math.sin(s * fx + phase) * rx;
       const bz = Math.cos(s * fz + phase * 0.85) * rz;
       const by = baseY + Math.sin(s * 0.72 + phase * 1.4) * (1.15 + 0.38 * bass) + 0.28 * beat + liftHeave;
-      const [vx, vy, vz] = abcBeltramiVelocity(bx, by, bz, safeT, 0.22);
-      _goal.set(bx + vx * 0.34, by + vy * 0.24, bz + vz * 0.34);
+      abcBeltramiVelocityInto(_beltramiVel2, bx, by, bz, safeT, 0.22);
+      _goal.set(bx + _beltramiVel2[0] * 0.34, by + _beltramiVel2[1] * 0.24, bz + _beltramiVel2[2] * 0.34);
       enforceHollowCenter(_goal, s * fx + phase);
       followGain = 3.3;
       velDamp = 5.2;
@@ -54565,7 +54621,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       } else {
         f._hotspotWeight += (0 - f._hotspotWeight) * Math.min(1, safeDt * 1.8);
         f._hotspotCooldown -= safeDt * (1 + 0.35 * mid + 0.25 * beat);
-        if (f._hotspotCooldown <= 0) {
+        if (f._hotspotCooldown <= 0 && f._hotspotWeight < 0.01) {
           f._hotspotIdx = Math.floor(Math.abs(Math.sin(safeT * 1.37 + phase * 2.71)) * floorHotspots.length) % floorHotspots.length;
           f._hotspotTimer = 4.6 + 3.4 * Math.abs(Math.sin(safeT * 0.91 + phase * 1.43));
           f._hotspotCooldown = 8.5 + 11.5 * Math.abs(Math.cos(safeT * 0.63 + phase * 1.97));
@@ -54579,7 +54635,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         const hx = finite(spot?.x, NaN);
         const hz = finite(spot?.z, NaN);
         if (Number.isFinite(hx) && Number.isFinite(hz)) {
-          const orbitTheta = safeT * (0.92 + 0.24 * mid) * f._hotspotOrbitDir + phase * 1.7;
+          f._hotspotOrbitPhase += safeDt * (0.92 + 0.24 * mid) * f._hotspotOrbitDir;
+          const orbitTheta = f._hotspotOrbitPhase;
           const ox = hx + Math.cos(orbitTheta) * f._hotspotRadius;
           const oz = hz + Math.sin(orbitTheta) * f._hotspotRadius;
           const oy = clamp7(
@@ -54589,7 +54646,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           );
           _hotspotGoal.set(ox, oy, oz);
           enforceHollowCenter(_hotspotGoal, Math.atan2(oz, ox));
-          const blend = smoothstep5(0, 1, f._hotspotWeight);
+          const blend = smoothstep6(0, 1, f._hotspotWeight);
           _goal.lerp(_hotspotGoal, blend);
           enforceHollowCenter(_goal, phase);
         } else {
@@ -54634,7 +54691,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     if (shouldShedRing) {
       f._shedCooldown = profile.kind === "sphinx-hover" ? 0.85 : 0.95;
     }
-    const spinorBerry = evalSpinorBerryShift(safeT, Math.max(2.5, f.radiusX || 6), 0.42 + 0.18 * high, phase);
+    f._berryPhase += safeDt * (0.42 + 0.18 * high);
+    const spinorBerry = evalSpinorBerryShift(f._berryPhase, Math.max(2.5, f.radiusX || 6), 1, phase);
     const smoothBankRoll = clamp7(bankRoll + spinorBerry.berryTwist * 0.45, -0.78, 0.78);
     return {
       pos,
@@ -54682,15 +54740,14 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const amp = safeRange * (1 + 0.34 * bass + 0.24 * beat);
     const armEnergy = 1 + 0.48 * mid + 0.34 * high + 0.22 * beat;
     const walkSpeed = floorState ? Math.max(0, finite(floorState.speed, 0)) : 0;
-    const walkMix = walkSpeed > 0.12 ? smoothstep5(0.12, 0.56, walkSpeed) : 0;
+    const walkMix = walkSpeed > 0.12 ? smoothstep6(0.12, 0.56, walkSpeed) : 0;
     const rawPartner = floorState ? clamp7(finite(floorState.partnerFactor, 0), 0, 1) : 0;
-    const partnerMix = rawPartner > 0.3 ? smoothstep5(0.3, 0.72, rawPartner) * (1 - walkMix * 0.72) : 0;
+    const partnerMix = rawPartner > 0.3 ? smoothstep6(0.3, 0.72, rawPartner) * (1 - walkMix * 0.72) : 0;
     const sharedPhase = floorState ? finite(floorState.sharedPhase, safeT * Math.PI) : safeT * Math.PI;
     const roleSign = resolvePartnerRoleSign(floorState?.role, safeSeed);
     let dLean = 0, dLook = 0, dNod = 0, dBank = 0, dArch = 0, dTwist = 0, dTail = 0, dRipple = 0;
     let dLeft = 0, dRight = 0, dLeftPaw = 0, dRightPaw = 0, dLeftReach = 0, dRightReach = 0;
     let dX = 0, dZ = 0, dYaw = 0;
-    let yawOverride = null;
     let baseBlend = 0.38;
     let freezeLock = 0;
     let padFn = null;
@@ -54698,72 +54755,89 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const bpm = 112;
       const b = safeT * bpm / 60 + safeSeed * 0.42;
       const bar = (b % 14 + 14) % 14;
-      const hit = beatPulse3(b, 6.2);
-      const halfHit = beatPulse3(b * 2, 7);
-      if (bar < 6) {
-        const step = Math.sin(b * Math.PI);
-        const tutL = Math.sin(popLock3(b * 1, 0.84) * Math.PI);
-        const tutR = Math.cos(popLock3(b * 1 + 0.25, 0.84) * Math.PI);
-        const waveRipple = Math.sin(b * Math.PI * 2 + safeSeed);
-        dX = 0.24 * step * amp;
-        dZ = 0.12 * Math.cos(b * Math.PI * 2) * amp;
-        dYaw = 0.42 * step * amp;
-        dLean = (0.18 * hit + 0.14 * step) * amp;
-        dArch = (-0.12 + 0.34 * hit + 0.22 * bass) * amp;
-        dNod = (0.38 * hit + 0.24 * beat) * amp;
-        dLook = -0.38 * step * amp;
-        dBank = 0.26 * step * amp;
-        dTwist = (0.52 * step + 0.18 * tutL) * amp;
-        dTail = 0.48 * Math.sin(b * Math.PI - 0.7) * amp;
-        dRipple = (0.48 * waveRipple + 0.25 * halfHit) * amp;
-        dLeft = (0.72 * tutL + 0.24 * halfHit) * amp;
-        dRight = (0.72 * tutR + 0.24 * halfHit) * amp;
-        dLeftPaw = (0.86 * tutL + 0.22 * waveRipple) * amp * armEnergy;
-        dRightPaw = (0.86 * tutR - 0.22 * waveRipple) * amp * armEnergy;
-        dLeftReach = 0.35 + 0.48 * Math.max(0, tutL) + 0.15 * high;
-        dRightReach = 0.35 + 0.48 * Math.max(0, -tutL) + 0.15 * high;
-      } else if (bar < 11.5) {
-        const spinPhase = (bar - 6) * Math.PI * 1.45;
-        baseBlend = 0.22;
-        yawOverride = base.yaw * 0.25 + spinPhase;
-        dX = 0.26 * Math.cos(spinPhase) * amp;
-        dZ = 0.26 * Math.sin(spinPhase) * amp;
-        dBank = 0.46 * Math.sin(spinPhase * 0.5) * amp;
-        dLean = 0.34 * amp;
-        dArch = (0.36 + 0.22 * Math.sin(spinPhase)) * amp;
-        dTwist = 0.7 * Math.cos(spinPhase) * amp;
-        dTail = 0.78 * Math.sin(spinPhase * 1.5) * amp;
-        dRipple = 0.62 * Math.sin(spinPhase * 2) * amp;
-        dNod = -0.16 * amp;
-        dLook = 0.42 * Math.sin(spinPhase) * amp;
-        dLeft = 0.85 * Math.sin(spinPhase + 0.4) * amp;
-        dRight = 0.85 * Math.cos(spinPhase) * amp;
-        dLeftPaw = 0.92 * Math.sin(spinPhase) * amp;
-        dRightPaw = 0.92 * Math.cos(spinPhase) * amp;
-        dLeftReach = 0.68;
-        dRightReach = 0.68;
-      } else {
-        const lockSide = Math.sin(safeSeed * 3.1 + Math.floor(b / 14)) >= 0 ? 1 : -1;
-        const snapIn = smoothstep5(11.5, 11.78, bar);
-        const release = 1 - smoothstep5(13.65, 14, bar);
-        freezeLock = snapIn * release;
-        baseBlend = 0.12 + 0.26 * (1 - freezeLock);
-        const tremor = 0.018 * beat * Math.sin(safeT * 6.5);
-        dYaw = (lockSide * 0.64 + tremor) * freezeLock;
-        dBank = (lockSide * 0.46 + tremor) * freezeLock * amp;
-        dLean = 0.24 * freezeLock * amp;
-        dArch = 0.4 * freezeLock * amp;
-        dTwist = -lockSide * 0.66 * freezeLock * amp;
-        dTail = lockSide * 0.78 * freezeLock * amp;
-        dLook = -lockSide * 0.56 * freezeLock;
-        dNod = -0.14 * freezeLock;
-        dLeft = lockSide * 0.9 * freezeLock;
-        dRight = -lockSide * 0.88 * freezeLock;
-        dLeftPaw = (lockSide * 0.92 + tremor) * freezeLock;
-        dRightPaw = (-lockSide * 0.84 - tremor) * freezeLock;
-        dLeftReach = 0.7 * freezeLock;
-        dRightReach = 0.12 * freezeLock;
-      }
+      const hit = beatPulse3(b, 3);
+      const halfHit = beatPulse3(b * 2, 3.6);
+      const wWind = smoothstep6(4.9, 6.1, bar) * (1 - smoothstep6(10.55, 11.75, bar));
+      const wFreeze = smoothstep6(10.55, 11.75, bar) * (1 - smoothstep6(12.8, 14, bar));
+      const wTop = clamp7(1 - wWind - wFreeze, 0, 1);
+      const step = Math.sin(b * Math.PI);
+      const tutL = Math.sin(popLock3(b * 0.5, 0.56) * Math.PI);
+      const tutR = Math.cos(popLock3(b * 0.5 + 0.25, 0.56) * Math.PI);
+      const waveRipple = Math.sin(b * Math.PI * 1.5 + safeSeed);
+      const topX = 0.2 * step * amp;
+      const topZ = 0.1 * Math.cos(b * Math.PI) * amp;
+      const topYaw = 0.3 * step * amp;
+      const topLean = (0.16 * hit + 0.12 * step) * amp;
+      const topArch = (-0.1 + 0.26 * hit + 0.18 * bass) * amp;
+      const topNod = (0.3 * hit + 0.2 * beat) * amp;
+      const topLook = -0.34 * step * amp;
+      const topBank = 0.24 * step * amp;
+      const topTwist = (0.36 * step + 0.14 * tutL) * amp;
+      const topTail = 0.44 * Math.sin(b * Math.PI - 0.7) * amp;
+      const topRipple = (0.42 * waveRipple + 0.2 * halfHit) * amp;
+      const topLeft = (0.68 * tutL + 0.2 * halfHit) * amp;
+      const topRight = (0.68 * tutR + 0.2 * halfHit) * amp;
+      const topLeftPaw = (0.8 * tutL + 0.2 * waveRipple) * amp * armEnergy;
+      const topRightPaw = (0.8 * tutR - 0.2 * waveRipple) * amp * armEnergy;
+      const topLeftReach = 0.35 + 0.42 * Math.max(0, tutL) + 0.14 * high;
+      const topRightReach = 0.35 + 0.42 * Math.max(0, -tutL) + 0.14 * high;
+      const uSpin = clamp7((bar - 4.9) / (11.75 - 4.9), 0, 1);
+      const spinPhase = 2 * TWO_PI * smoothstep6(0, 1, uSpin);
+      const windX = 0.2 * Math.cos(spinPhase) * amp;
+      const windZ = 0.2 * Math.sin(spinPhase) * amp;
+      const windYaw = 0.32 * Math.sin(spinPhase) * amp;
+      const windBank = 0.4 * Math.sin(spinPhase * 0.5) * amp;
+      const windLean = 0.3 * amp;
+      const windArch = (0.3 + 0.14 * Math.sin(spinPhase)) * amp;
+      const windTwist = 0.4 * Math.cos(spinPhase) * amp;
+      const windTail = 0.68 * Math.sin(spinPhase) * amp;
+      const windRipple = 0.54 * Math.sin(spinPhase) * amp;
+      const windNod = -0.14 * amp;
+      const windLook = 0.38 * Math.sin(spinPhase) * amp;
+      const windLeft = 0.8 * Math.sin(spinPhase + 0.4) * amp;
+      const windRight = 0.8 * Math.cos(spinPhase) * amp;
+      const windLeftPaw = 0.88 * Math.sin(spinPhase) * amp;
+      const windRightPaw = 0.88 * Math.cos(spinPhase) * amp;
+      const windLeftReach = 0.66;
+      const windRightReach = 0.66;
+      const lockSide = Math.sin(safeSeed * 3.1 + Math.floor(b / 14)) >= 0 ? 1 : -1;
+      freezeLock = wFreeze;
+      const tremor = 0.014 * beat * Math.sin(safeT * 5);
+      const frzX = 0;
+      const frzZ = 0;
+      const frzYaw = lockSide * 0.56 + tremor;
+      const frzBank = (lockSide * 0.42 + tremor) * amp;
+      const frzLean = 0.22 * amp;
+      const frzArch = 0.36 * amp;
+      const frzTwist = -lockSide * 0.58 * amp;
+      const frzTail = lockSide * 0.72 * amp;
+      const frzRipple = 0.08 * tremor;
+      const frzLook = -lockSide * 0.52;
+      const frzNod = -0.14;
+      const frzLeft = lockSide * 0.86;
+      const frzRight = -lockSide * 0.84;
+      const frzLeftPaw = lockSide * 0.88 + tremor;
+      const frzRightPaw = -lockSide * 0.8 - tremor;
+      const frzLeftReach = 0.68;
+      const frzRightReach = 0.24;
+      baseBlend = 0.38 * wTop + 0.24 * wWind + 0.14 * wFreeze;
+      dX = wTop * topX + wWind * windX + wFreeze * frzX;
+      dZ = wTop * topZ + wWind * windZ + wFreeze * frzZ;
+      dYaw = wTop * topYaw + wWind * windYaw + wFreeze * frzYaw;
+      dLean = wTop * topLean + wWind * windLean + wFreeze * frzLean;
+      dArch = wTop * topArch + wWind * windArch + wFreeze * frzArch;
+      dNod = wTop * topNod + wWind * windNod + wFreeze * frzNod;
+      dLook = wTop * topLook + wWind * windLook + wFreeze * frzLook;
+      dBank = wTop * topBank + wWind * windBank + wFreeze * frzBank;
+      dTwist = wTop * topTwist + wWind * windTwist + wFreeze * frzTwist;
+      dTail = wTop * topTail + wWind * windTail + wFreeze * frzTail;
+      dRipple = wTop * topRipple + wWind * windRipple + wFreeze * frzRipple;
+      dLeft = wTop * topLeft + wWind * windLeft + wFreeze * frzLeft;
+      dRight = wTop * topRight + wWind * windRight + wFreeze * frzRight;
+      dLeftPaw = wTop * topLeftPaw + wWind * windLeftPaw + wFreeze * frzLeftPaw;
+      dRightPaw = wTop * topRightPaw + wWind * windRightPaw + wFreeze * frzRightPaw;
+      dLeftReach = wTop * topLeftReach + wWind * windLeftReach + wFreeze * frzLeftReach;
+      dRightReach = wTop * topRightReach + wWind * windRightReach + wFreeze * frzRightReach;
       padFn = (i, bp) => {
         const p = b * Math.PI * 1.5 - i * 0.85;
         const s = Math.max(0, Math.sin(p));
@@ -54778,28 +54852,28 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     } else if (style === "hiphop") {
       const bpm = 96;
       const b = safeT * bpm / 60 + safeSeed * 0.31;
-      const downHit = beatPulse3(b, 5.2);
-      const offHit = beatPulse3(b + 0.5, 6.8);
+      const downHit = beatPulse3(b, 2.8);
+      const offHit = beatPulse3(b + 0.5, 3.2);
       const groove = Math.sin(b * Math.PI);
-      const popL = Math.sin(popLock3(b * 0.5, 0.76) * Math.PI);
-      const popR = Math.sin(popLock3(b * 0.5 + 0.35, 0.76) * Math.PI);
-      dX = 0.2 * groove * amp;
-      dZ = 0.12 * downHit * amp;
-      dYaw = (0.34 * groove + 0.12 * offHit) * amp;
-      dLean = (0.22 * downHit + 0.1 * groove) * amp;
-      dArch = (0.26 * downHit - 0.14 * offHit + 0.2 * bass) * amp;
-      dNod = (0.48 * downHit + 0.26 * beat) * amp;
-      dLook = (-0.3 * groove + 0.16 * popL) * amp;
-      dBank = (0.32 * groove + 0.2 * offHit * Math.tanh(groove * 2.5)) * amp;
-      dTwist = (0.56 * popL + 0.24 * offHit) * amp;
-      dTail = -0.48 * groove * amp;
-      dRipple = (0.42 * offHit + 0.24 * high) * amp;
-      dLeft = (0.78 * popL + 0.3 * offHit) * amp;
-      dRight = (-0.64 * popR + 0.38 * downHit) * amp;
-      dLeftPaw = (0.88 * popL + 0.34 * offHit) * amp * armEnergy;
-      dRightPaw = (-0.72 * popR + 0.42 * downHit) * amp * armEnergy;
-      dLeftReach = 0.28 + 0.52 * offHit + 0.18 * mid;
-      dRightReach = 0.22 + 0.5 * downHit + 0.18 * high;
+      const popL = Math.sin(popLock3(b * 0.5, 0.56) * Math.PI);
+      const popR = Math.sin(popLock3(b * 0.5 + 0.35, 0.56) * Math.PI);
+      dX = 0.18 * groove * amp;
+      dZ = 0.1 * downHit * amp;
+      dYaw = (0.28 * groove + 0.1 * offHit) * amp;
+      dLean = (0.2 * downHit + 0.1 * groove) * amp;
+      dArch = (0.22 * downHit - 0.12 * offHit + 0.18 * bass) * amp;
+      dNod = (0.36 * downHit + 0.22 * beat) * amp;
+      dLook = (-0.28 * groove + 0.16 * popL) * amp;
+      dBank = (0.28 * groove + 0.16 * offHit * Math.tanh(groove * 2)) * amp;
+      dTwist = (0.46 * popL + 0.18 * offHit) * amp;
+      dTail = -0.44 * groove * amp;
+      dRipple = (0.38 * offHit + 0.22 * high) * amp;
+      dLeft = (0.74 * popL + 0.26 * offHit) * amp;
+      dRight = (-0.6 * popR + 0.32 * downHit) * amp;
+      dLeftPaw = (0.82 * popL + 0.3 * offHit) * amp * armEnergy;
+      dRightPaw = (-0.68 * popR + 0.36 * downHit) * amp * armEnergy;
+      dLeftReach = 0.28 + 0.38 * offHit + 0.18 * mid;
+      dRightReach = 0.22 + 0.38 * downHit + 0.18 * high;
       padFn = (i, bp) => {
         const p = b * Math.PI - i * 0.55;
         const bounce = downHit * (i % 2 === 0 ? 1 : 0.45);
@@ -54815,34 +54889,35 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const rawB = safeT * bpm / 60 + safeSeed * 0.5;
       const b8 = (rawB % 8 + 8) % 8;
       const phrase = Math.floor(rawB / 8);
-      const pauseEnv = smoothstep5(2.85, 3.12, b8) * (1 - smoothstep5(3.82, 4.08, b8)) + smoothstep5(6.85, 7.12, b8) * (1 - smoothstep5(7.82, 8, b8));
-      const stepPulse = beatPulse3(b8, 5.2) * (1 - 0.84 * pauseEnv) + 0.12 * pauseEnv;
-      const cuban = Math.sin(b8 * Math.PI);
-      const doTurn = phrase % 2 === 1 && b8 >= 4 && b8 < 7;
-      const turnFrac = doTurn ? smoothstep5(4, 7, b8) : 0;
-      if (doTurn) {
-        baseBlend = 0.25;
-        yawOverride = base.yaw * 0.3 + turnFrac * TWO_PI;
-      } else {
-        dYaw = 0.26 * cuban * amp;
-      }
-      dZ = (b8 < 4 ? Math.sin(b8 / 4 * Math.PI) : -Math.sin((b8 - 4) / 4 * Math.PI)) * 0.24 * amp;
-      dX = 0.14 * cuban * amp;
+      const pauseEnv = smoothstep6(2.65, 3.15, b8) * (1 - smoothstep6(3.75, 4.15, b8)) + smoothstep6(6.65, 7.15, b8) * (1 - smoothstep6(7.55, 7.98, b8));
+      const stepPulse = beatPulse3(b8, 3) * (1 - 0.8 * pauseEnv) + 0.14 * pauseEnv;
+      const cubanMain = Math.sin(b8 * Math.PI * 0.5);
+      const cubanHip = Math.sin(b8 * Math.PI);
+      const cuban = 0.72 * cubanMain + 0.28 * cubanHip;
+      const isTurnBar = (phrase % 2 + 2) % 2 === 1;
+      const turnEnv = isTurnBar ? smoothstep6(3.4, 4.25, b8) * (1 - smoothstep6(6.55, 7.4, b8)) : 0;
+      const turnArc = Math.sin(smoothstep6(3.4, 7.4, b8) * Math.PI);
+      baseBlend = 0.38 * (1 - turnEnv) + 0.26 * turnEnv;
+      dYaw = (0.24 * cubanMain * (1 - 0.5 * turnEnv) + 0.56 * turnEnv * turnArc) * amp;
+      dZ = Math.sin(b8 / 4 * Math.PI) * 0.22 * amp;
+      dX = 0.14 * cubanMain * amp;
       dLean = 0.06 * Math.sin(b8 * Math.PI * 0.5);
       dArch = -0.1 + 0.1 * stepPulse;
       dNod = -0.06 + 0.08 * stepPulse;
-      dLook = -0.24 * cuban;
-      dBank = 0.2 * cuban * amp;
-      dTwist = 0.68 * cuban * amp;
-      dTail = -0.72 * cuban * amp;
-      dRipple = 0.38 * Math.sin(b8 * Math.PI * 2) * amp;
-      const flair = doTurn ? 0.55 : 0;
-      dLeft = (0.62 * Math.sin(b8 * Math.PI) + flair) * amp;
-      dRight = (-0.62 * Math.sin(b8 * Math.PI) + flair) * amp;
-      dLeftPaw = (0.72 * Math.cos(b8 * Math.PI) + flair * 0.8) * amp * armEnergy;
-      dRightPaw = (-0.72 * Math.cos(b8 * Math.PI) + flair * 0.8) * amp * armEnergy;
-      dLeftReach = (doTurn ? 0.62 : 0.28 + 0.34 * Math.max(0, cuban)) + 0.12 * high;
-      dRightReach = (doTurn ? 0.62 : 0.28 + 0.34 * Math.max(0, -cuban)) + 0.12 * high;
+      dLook = -0.22 * cubanMain - 0.26 * turnEnv * turnArc;
+      dBank = (0.2 * cuban + 0.14 * turnEnv * turnArc) * amp;
+      dTwist = (0.44 * cubanMain + 0.06 * cubanHip + 0.16 * turnEnv * turnArc) * amp;
+      dTail = -0.58 * cuban * amp;
+      dRipple = 0.34 * Math.sin(b8 * Math.PI) * amp;
+      const flair = 0.48 * turnEnv;
+      dLeft = (0.56 * cubanMain + flair) * amp;
+      dRight = (-0.56 * cubanMain + flair) * amp;
+      dLeftPaw = (0.64 * Math.cos(b8 * Math.PI * 0.5) + flair * 0.8) * amp * armEnergy;
+      dRightPaw = (-0.64 * Math.cos(b8 * Math.PI * 0.5) + flair * 0.8) * amp * armEnergy;
+      const baseReachL = 0.28 + 0.3 * Math.max(0, cubanMain);
+      const baseReachR = 0.28 + 0.3 * Math.max(0, -cubanMain);
+      dLeftReach = baseReachL * (1 - turnEnv) + 0.62 * turnEnv + 0.12 * high;
+      dRightReach = baseReachR * (1 - turnEnv) + 0.62 * turnEnv + 0.12 * high;
       padFn = (i, bp) => {
         const alt = 0.5 + 0.5 * Math.sin(b8 * Math.PI - i * Math.PI);
         const active = (1 - pauseEnv) * alt;
@@ -54858,25 +54933,25 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const bpm = 128;
       const b = safeT * bpm / 60 + safeSeed * 0.5;
       const march = Math.sin(b * Math.PI);
-      const snap = Math.tanh(march * 1.65) * 1.06;
+      const snap = Math.tanh(march * 1.15) * 1.06;
       const shimmy = Math.sin(b * Math.PI * 2);
-      dX = 0.22 * snap * amp;
-      dZ = 0.08 * Math.cos(b * Math.PI * 2) * amp;
-      dYaw = 0.3 * snap * amp;
+      dX = 0.18 * march * amp;
+      dZ = 0.06 * Math.cos(b * Math.PI * 2) * amp;
+      dYaw = 0.24 * march * amp;
       dLean = 0.06 * Math.abs(march);
-      dArch = -0.1 + 0.12 * Math.abs(march);
-      dNod = -0.05 + 0.1 * beatPulse3(b, 6);
-      dLook = -0.24 * snap;
-      dBank = 0.32 * snap * amp;
-      dTwist = (0.58 * snap + 0.26 * shimmy) * amp;
-      dTail = -0.66 * snap * amp;
-      dRipple = 0.44 * shimmy * amp;
-      dLeft = (0.64 * snap + 0.22 * shimmy) * amp;
-      dRight = (-0.64 * snap - 0.22 * shimmy) * amp;
-      dLeftPaw = (0.74 * snap + 0.28 * shimmy) * amp * armEnergy;
-      dRightPaw = (-0.74 * snap + 0.28 * shimmy) * amp * armEnergy;
-      dLeftReach = 0.32 + 0.34 * Math.max(0, snap) + 0.14 * high;
-      dRightReach = 0.32 + 0.34 * Math.max(0, -snap) + 0.14 * high;
+      dArch = -0.1 + 0.1 * Math.abs(march);
+      dNod = -0.05 + 0.1 * beatPulse3(b, 3);
+      dLook = -0.22 * snap;
+      dBank = 0.28 * snap * amp;
+      dTwist = (0.32 * march + 0.08 * shimmy) * amp;
+      dTail = -0.56 * snap * amp;
+      dRipple = 0.32 * shimmy * amp;
+      dLeft = (0.58 * snap + 0.16 * shimmy) * amp;
+      dRight = (-0.58 * snap - 0.16 * shimmy) * amp;
+      dLeftPaw = (0.68 * snap + 0.2 * shimmy) * amp * armEnergy;
+      dRightPaw = (-0.68 * snap + 0.2 * shimmy) * amp * armEnergy;
+      dLeftReach = 0.32 + 0.3 * Math.max(0, march) + 0.14 * high;
+      dRightReach = 0.32 + 0.3 * Math.max(0, -march) + 0.14 * high;
       padFn = (i, bp) => {
         const sideLift = i % 2 === 0 ? Math.max(0, march) : Math.max(0, -march);
         return {
@@ -54926,25 +55001,25 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const rawB = safeT * bpm / 60 + safeSeed * 0.35;
       const b8 = (rawB % 8 + 8) % 8;
       const stride = Math.sin(b8 * Math.PI);
-      const poseMix = smoothstep5(5.5, 6, b8) * (1 - smoothstep5(7.6, 8, b8));
-      const turnMix = smoothstep5(6.2, 7.6, b8);
-      dX = 0.18 * stride * (1 - 0.7 * poseMix) * amp;
+      const poseMix = smoothstep6(5.1, 6.2, b8) * (1 - smoothstep6(6.9, 7.95, b8));
+      const turnMix = smoothstep6(5.2, 6.4, b8) * (1 - smoothstep6(6.8, 7.95, b8));
+      dX = 0.16 * stride * (1 - 0.7 * poseMix) * amp;
       dZ = 0.14 * Math.cos(b8 * Math.PI * 0.5) * amp;
-      dYaw = (0.24 * stride * (1 - poseMix) + (turnMix * 1.15 - 0.45 * poseMix)) * amp;
+      dYaw = (0.2 * stride * (1 - poseMix) + (turnMix * 0.85 - 0.25 * poseMix)) * amp;
       dLean = (-0.08 + 0.14 * poseMix) * amp;
-      dArch = (-0.18 + 0.24 * poseMix) * amp;
+      dArch = (-0.18 + 0.22 * poseMix) * amp;
       dNod = -0.14 * amp;
-      dLook = (-0.34 * stride * (1 - poseMix) - 0.48 * poseMix) * amp;
-      dBank = (0.26 * stride * (1 - poseMix) + 0.34 * poseMix) * amp;
-      dTwist = (0.44 * stride + 0.48 * poseMix) * amp;
-      dTail = (-0.54 * stride + 0.62 * poseMix) * amp;
+      dLook = (-0.3 * stride * (1 - poseMix) - 0.44 * poseMix) * amp;
+      dBank = (0.24 * stride * (1 - poseMix) + 0.32 * poseMix) * amp;
+      dTwist = (0.34 * stride * (1 - 0.4 * poseMix) + 0.42 * poseMix) * amp;
+      dTail = (-0.48 * stride + 0.56 * poseMix) * amp;
       dRipple = 0.18 * Math.sin(b8 * Math.PI) * amp;
-      dLeft = (0.38 * stride + 0.78 * poseMix) * amp;
-      dRight = (-0.38 * stride - 0.64 * poseMix) * amp;
-      dLeftPaw = (0.45 * stride + 0.88 * poseMix) * amp * armEnergy;
-      dRightPaw = (-0.45 * stride - 0.72 * poseMix) * amp * armEnergy;
-      dLeftReach = 0.24 + 0.64 * poseMix + 0.12 * high;
-      dRightReach = 0.24 + 0.38 * poseMix + 0.12 * mid;
+      dLeft = (0.38 * stride + 0.74 * poseMix) * amp;
+      dRight = (-0.38 * stride - 0.6 * poseMix) * amp;
+      dLeftPaw = (0.45 * stride + 0.84 * poseMix) * amp * armEnergy;
+      dRightPaw = (-0.45 * stride - 0.68 * poseMix) * amp * armEnergy;
+      dLeftReach = 0.24 + 0.58 * poseMix + 0.12 * high;
+      dRightReach = 0.24 + 0.36 * poseMix + 0.12 * mid;
       padFn = (i, bp) => {
         const step = Math.max(0, Math.sin(b8 * Math.PI - i * 0.7)) * (1 - 0.85 * poseMix);
         return {
@@ -54963,13 +55038,13 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const s2 = Math.sin(kp * 2);
       const c2 = Math.cos(kp * 2);
       const beatEnv = 0.5 + 0.5 * c2;
-      const callEnv = smoothstep5(-0.18, 0.65, roleSign * s1);
+      const callEnv = smoothstep6(-0.18, 0.65, roleSign * s1);
       const respEnv = 1 - callEnv;
       let pLean = 0, pLook = 0, pNod = 0, pBank = 0, pArch = 0, pTwist = 0, pTail = 0, pRipple = 0;
       let pLeft = 0, pRight = 0, pLeftPaw = 0, pRightPaw = 0, pLeftReach = 0.32, pRightReach = 0.32;
       let pX = 0, pZ = 0, pYaw = 0;
       if (style === "breakdance" || style === "hiphop") {
-        const battleFreeze = smoothstep5(0.55, 0.85, roleSign * s1);
+        const battleFreeze = smoothstep6(0.55, 0.85, roleSign * s1);
         const hypeBounce = respEnv * beatEnv;
         pX = 0.16 * roleSign * s1 * amp;
         pZ = (0.1 * callEnv - 0.06 * respEnv) * amp;
@@ -55081,7 +55156,6 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       dZ = dZ * invP + pZ * pm;
       dYaw = dYaw * invP + pYaw * pm;
       baseBlend = baseBlend * invP + 0.24 * pm;
-      if (pm > 0.35) yawOverride = null;
     }
     let walkPadFn = null;
     if (walkMix > 1e-3) {
@@ -55128,7 +55202,6 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       dZ = dZ * invW + wZ * wm;
       dYaw = dYaw * invW + wYaw * wm;
       baseBlend = baseBlend * invW + 0.2 * wm;
-      if (wm > 0.25) yawOverride = null;
       walkPadFn = (i) => {
         const padPhase = stridePhase - i * (TWO_PI * 0.4);
         const swing = Math.sin(padPhase);
@@ -55158,7 +55231,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const rightReach = clamp7(finite(base.rightReach, 0.3) * baseBlend + finite(dRightReach, 0), 0, 1);
     const x = soft(finite(base.x, 0) * baseBlend + finite(dX, 0), 0.36 * safeRange);
     const z = soft(finite(base.z, 0) * baseBlend + finite(dZ, 0), 0.36 * safeRange);
-    const yaw = yawOverride !== null ? finite(yawOverride, 0) : soft(finite(base.yaw, 0) * baseBlend + finite(dYaw, 0), 0.88);
+    const yaw = soft(finite(base.yaw, 0) * baseBlend + finite(dYaw, 0), 0.88);
     const mouth = clamp7(finite(base.mouth, 0.2) + 0.16 * beat + 0.12 * mid, 0, 1);
     const blink = clamp7(finite(base.blink, 0), 0, 1);
     const basePads = Array.isArray(base.pads) && base.pads.length === 5 ? base.pads : Array.from({ length: 5 }, () => ({ x: 0, z: 0, lift: 0, yaw: 0 }));
@@ -55227,7 +55300,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/socialFloorEngine.mjs
+  // ../../../scratch/colorado-sacred-forest/src/socialFloorEngine.mjs
   var TAU5 = Math.PI * 2;
   var EPS = 1e-6;
   var _normScratch = new Float64Array(4);
@@ -55305,7 +55378,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     catwalk: 118
   };
   var CYPHER_MODES = ["pairs", "roam", "cypher_ring"];
-  var MODE_CYCLE_SEC = 16;
+  var MODE_CYCLE_SEC = 28;
+  function smoothstep012(x) {
+    const u = clamp012(x);
+    return u * u * (3 - 2 * u);
+  }
   function safeFinite(v, fallback = 0) {
     return Number.isFinite(v) ? v : fallback;
   }
@@ -55421,8 +55498,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const nz = z / rMinHard;
       const vRad = entity.vx * nx + entity.vz * nz;
       if (vRad < 0) {
-        entity.vx -= vRad * nx;
-        entity.vz -= vRad * nz;
+        entity.vx -= vRad * nx * 0.28;
+        entity.vz -= vRad * nz * 0.28;
       }
     } else if (r > rMaxHard) {
       const s = rMaxHard / r;
@@ -55432,8 +55509,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const nz = z / rMaxHard;
       const vRad = entity.vx * nx + entity.vz * nz;
       if (vRad > 0) {
-        entity.vx -= vRad * nx;
-        entity.vz -= vRad * nz;
+        entity.vx -= vRad * nx * 0.28;
+        entity.vz -= vRad * nz * 0.28;
       }
     }
     entity.x = x;
@@ -55560,8 +55637,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         entity.z = bloom.z + nz * clearance;
         const vIn = entity.vx * nx + entity.vz * nz;
         if (vIn < 0) {
-          entity.vx -= vIn * nx;
-          entity.vz -= vIn * nz;
+          entity.vx -= vIn * nx * 0.28;
+          entity.vz -= vIn * nz * 0.28;
         }
       }
     }
@@ -55572,6 +55649,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     let simTime2 = 0;
     let activePremiereAct2 = "trap";
     let actSpeedMul = getPremiereActSpeedMul(activePremiereAct2);
+    let orbitBasePhase = 0;
+    let battleBasePhase = 0;
+    let prevMode = null;
+    let prevRotationIdx = -1;
+    let modeTransitionTimer = 1.8;
     const guardians = new Array(gCount);
     const gForceX = new Float64Array(gCount);
     const gForceZ = new Float64Array(gCount);
@@ -55614,6 +55696,9 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         uncoil: 0.68,
         rearHeight: 0.86,
         crawlTurn: 0,
+        smSpotlight: 0,
+        smRing: 0,
+        smRoam: 0,
         // Cached return object to avoid allocations on getGuardianState
         out: {
           x,
@@ -55690,20 +55775,20 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const style = typeof danceStyle2 === "string" ? danceStyle2 : "cypher";
       if (style === "salsa" || style === "zouk" || style === "merengue") {
         out.mode = "pairs";
-        out.rotationIdx = Math.floor(time / 24);
-        out.modeLocalTime = time % 24;
+        out.rotationIdx = Math.floor(time / 28);
+        out.modeLocalTime = time % 28;
         return out;
       }
       if (style === "breakdance" || style === "hiphop") {
         out.mode = "cypher_ring";
-        out.rotationIdx = Math.floor(time / 14);
-        out.modeLocalTime = time % 14;
+        out.rotationIdx = Math.floor(time / 28);
+        out.modeLocalTime = time % 28;
         return out;
       }
       if (style === "catwalk") {
         out.mode = "roam";
-        out.rotationIdx = Math.floor(time / 16);
-        out.modeLocalTime = time % 16;
+        out.rotationIdx = Math.floor(time / 28);
+        out.modeLocalTime = time % 28;
         return out;
       }
       if (activePremiereAct2 === "awakening" || activePremiereAct2 === "thepoint") {
@@ -55719,10 +55804,10 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         return out;
       }
       if (activePremiereAct2 === "living") {
-        const livingCycle = Math.floor(time / 14);
+        const livingCycle = Math.floor(time / MODE_CYCLE_SEC);
         out.mode = (livingCycle & 1) === 0 ? "pairs" : "cypher_ring";
         out.rotationIdx = Math.floor(livingCycle / 2);
-        out.modeLocalTime = time - livingCycle * 14;
+        out.modeLocalTime = time - livingCycle * MODE_CYCLE_SEC;
         return out;
       }
       const cycleIdx = Math.floor(time / MODE_CYCLE_SEC);
@@ -55752,6 +55837,16 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       resolveChoreographyModeInto(modeInfo, simTime2, style);
       const mode = modeInfo.mode;
       const rotationIdx = modeInfo.rotationIdx;
+      orbitBasePhase += safeDt * 0.055;
+      battleBasePhase += safeDt * 0.24;
+      if (prevMode !== null && (mode !== prevMode || rotationIdx !== prevRotationIdx)) {
+        modeTransitionTimer = 0;
+      } else {
+        modeTransitionTimer = Math.min(1.8, modeTransitionTimer + safeDt);
+      }
+      prevMode = mode;
+      prevRotationIdx = rotationIdx;
+      const modeTransitionFade = 0.3 + 0.7 * smoothstep012(modeTransitionTimer / 1.8);
       gForceX.fill(0);
       gForceZ.fill(0);
       gTargetPartner.fill(-1);
@@ -55851,7 +55946,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           const isLead = i < pIdx;
           role = isLead ? "partner_lead" : "partner_follow";
           const totalSlots = Math.max(1, pairCount);
-          const baseAngle = slot / totalSlots * TAU5 + simTime2 * 0.045 + rotationIdx * 0.55;
+          const baseAngle = slot / totalSlots * TAU5 + orbitBasePhase;
           const pocketR = (slot & 1) === 0 ? 8.2 + 0.7 * Math.sin(simTime2 * 0.35 + slot) : 13.6 + 0.9 * Math.cos(simTime2 * 0.31 + slot * 1.3);
           const rawCx = Math.cos(baseAngle) * pocketR;
           const rawCz = Math.sin(baseAngle) * pocketR;
@@ -55884,7 +55979,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             role = "spotlight";
             gTargetPartner[i] = i === spotA ? spotB : spotA;
             const isFirst = i === spotA;
-            const battleAngle = simTime2 * 0.24 + rotationIdx * 1.1 + (isFirst ? 0 : Math.PI);
+            const battleAngle = battleBasePhase + (isFirst ? 0 : Math.PI);
             const toprockWeave = 0.16 * Math.sin(g.theta * 2) * (1 + 0.25 * beat);
             const rSpot = 4.65 + 0.1 * Math.sin(simTime2 * 1.4 + (isFirst ? 0 : Math.PI));
             const a = battleAngle + toprockWeave;
@@ -55935,7 +56030,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           desiredVz = cvz + radZ;
         }
         gTargetRole[i] = role;
-        const steerGain = useVelocityField ? 2.4 : 3.2;
+        const steerGain = (useVelocityField ? 2.4 : 3.2) * modeTransitionFade;
         gForceX[i] += (desiredVx - g.vx) * steerGain;
         gForceZ[i] += (desiredVz - g.vz) * steerGain;
       }
@@ -56146,19 +56241,24 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         } else if (pIdx >= 0) {
           desiredYaw = lerpAngle(moveYaw, faceYaw, clamp012(g.partnerFactor * 1.25));
         }
-        const isCruising = g.role === "roam" && speed > 0.4 && g.partnerFactor < 0.35;
-        const isSpotlightOrRing = g.role === "spotlight" || g.role === "ring";
+        const roleAlpha = 1 - Math.exp(-safeDt * 2.2);
+        const wantSpot = g.role === "spotlight" ? 1 : 0;
+        const wantRing = g.role === "ring" ? 1 : 0;
+        const wantRoam = g.role === "roam" ? 1 : 0;
+        g.smSpotlight += (wantSpot - g.smSpotlight) * roleAlpha;
+        g.smRing += (wantRing - g.smRing) * roleAlpha;
+        g.smRoam += (wantRoam - g.smRoam) * roleAlpha;
         const targetUncoil = 1;
-        let targetRearHeight = 0.86;
-        if (isCruising) {
-          targetRearHeight = 0.2;
-        } else if (g.role === "spotlight") {
-          targetRearHeight = 0.94;
-        } else if (g.partnerFactor >= 0.35 || isSpotlightOrRing || g.role === "mingle") {
-          targetRearHeight = clamp8(0.76 + 0.16 * g.partnerFactor - 0.14 * clamp8((speed - 1.2) / 2.2, 0, 1), 0.64, 0.94);
-        } else if (speed > 0.25) {
-          targetRearHeight = clamp8(0.76 - 0.48 * clamp8((speed - 0.25) / 1.4, 0, 1), 0.22, 0.78);
-        }
+        const speedDrop = smoothstep012((speed - 0.25) / 1.35);
+        const pfBlend = smoothstep012((g.partnerFactor - 0.15) / 0.35);
+        const cruiseBlend = g.smRoam * smoothstep012((speed - 0.22) / 0.45) * (1 - pfBlend);
+        const baseRear = 0.78 - 0.48 * speedDrop;
+        const partnerRear = 0.76 + 0.16 * g.partnerFactor - 0.14 * smoothstep012((speed - 1.2) / 2.2);
+        let targetRearHeight = baseRear * (1 - pfBlend) + partnerRear * pfBlend;
+        targetRearHeight = targetRearHeight * (1 - g.smRing * 0.65) + 0.84 * (g.smRing * 0.65);
+        targetRearHeight = targetRearHeight * (1 - g.smSpotlight) + 0.94 * g.smSpotlight;
+        targetRearHeight = targetRearHeight * (1 - cruiseBlend) + 0.2 * cruiseBlend;
+        targetRearHeight = clamp8(targetRearHeight, 0.2, 0.94);
         g.uncoil = clamp8(g.uncoil + (targetUncoil - g.uncoil) * postureAlpha, 0, 1);
         g.rearHeight = clamp8(g.rearHeight + (targetRearHeight - g.rearHeight) * postureAlpha, 0, 1);
         const targetCrawlTurn = clamp8(wrapAngle(desiredYaw - g.yaw), -0.85, 0.85);
@@ -56400,7 +56500,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/footLockIK.mjs
+  // ../../../scratch/colorado-sacred-forest/src/footLockIK.mjs
   var NUM_SOLES = 10;
   function clamp9(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -56642,7 +56742,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/localSectionAtlas.mjs
+  // ../../../scratch/colorado-sacred-forest/src/localSectionAtlas.mjs
   var TAU6 = Math.PI * 2;
   var INV_SQRT3 = 1 / Math.sqrt(3);
   var CHART_THRESHOLD = -1 / 3;
@@ -57227,7 +57327,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/creatures.mjs
+  // ../../../scratch/colorado-sacred-forest/src/creatures.mjs
   function makeCamberedWingHalfGeo(width, height, isRight) {
     const geo = new PlaneGeometry(width * 0.5, height, 10, 8);
     geo.translate(isRight ? width * 0.25 : -width * 0.25, 0, 0);
@@ -57434,7 +57534,49 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         seed: shrineIdx * 2.3,
         speciesId,
         hit,
-        shrineIdx
+        shrineIdx,
+        // Zero-GC dance-style crossfade state (smooth ~0.42s transition on UI style switch; zero lag in steady state)
+        prevDanceStyle: null,
+        styleBlend: 1,
+        lastPoseValid: false,
+        snapPose: {
+          lean: 0,
+          look: 0,
+          nod: 0,
+          bank: 0,
+          arch: 0,
+          twist: 0,
+          tail: 0,
+          ripple: 0,
+          left: 0,
+          right: 0,
+          leftPaw: 0,
+          rightPaw: 0,
+          leftReach: 0.3,
+          rightReach: 0.3,
+          x: 0,
+          z: 0,
+          yaw: 0
+        },
+        lastPose: {
+          lean: 0,
+          look: 0,
+          nod: 0,
+          bank: 0,
+          arch: 0,
+          twist: 0,
+          tail: 0,
+          ripple: 0,
+          left: 0,
+          right: 0,
+          leftPaw: 0,
+          rightPaw: 0,
+          leftReach: 0.3,
+          rightReach: 0.3,
+          x: 0,
+          z: 0,
+          yaw: 0
+        }
       };
       guardians[shrineIdx] = entry;
       return entry;
@@ -57706,6 +57848,77 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           sr.cosY = Math.cos(fs.yaw);
           sr.sinY = Math.sin(fs.yaw);
           const pose = evalGuardianDancePose(t, g.seed, motionRange * triad.guardianGain, audio, danceStyle2, fs);
+          const safeStepDt = Math.min(0.05, Math.max(1e-3, dt || 1 / 60));
+          if (g.prevDanceStyle !== danceStyle2) {
+            if (g.prevDanceStyle !== null && g.lastPoseValid) {
+              const sp = g.snapPose;
+              const lp = g.lastPose;
+              sp.lean = lp.lean;
+              sp.look = lp.look;
+              sp.nod = lp.nod;
+              sp.bank = lp.bank;
+              sp.arch = lp.arch;
+              sp.twist = lp.twist;
+              sp.tail = lp.tail;
+              sp.ripple = lp.ripple;
+              sp.left = lp.left;
+              sp.right = lp.right;
+              sp.leftPaw = lp.leftPaw;
+              sp.rightPaw = lp.rightPaw;
+              sp.leftReach = lp.leftReach;
+              sp.rightReach = lp.rightReach;
+              sp.x = lp.x;
+              sp.z = lp.z;
+              sp.yaw = lp.yaw;
+              g.styleBlend = 0;
+            }
+            g.prevDanceStyle = danceStyle2;
+          }
+          if (g.styleBlend < 0.999) {
+            g.styleBlend = Math.min(1, g.styleBlend + safeStepDt / 0.42);
+            const u = g.styleBlend;
+            const w = u * u * (3 - 2 * u);
+            const invW = 1 - w;
+            const sp = g.snapPose;
+            pose.lean = sp.lean * invW + pose.lean * w;
+            pose.look = sp.look * invW + pose.look * w;
+            pose.nod = sp.nod * invW + pose.nod * w;
+            pose.bank = sp.bank * invW + pose.bank * w;
+            pose.arch = sp.arch * invW + pose.arch * w;
+            pose.twist = sp.twist * invW + pose.twist * w;
+            pose.tail = sp.tail * invW + pose.tail * w;
+            pose.ripple = sp.ripple * invW + pose.ripple * w;
+            pose.left = sp.left * invW + pose.left * w;
+            pose.right = sp.right * invW + pose.right * w;
+            pose.leftPaw = sp.leftPaw * invW + pose.leftPaw * w;
+            pose.rightPaw = sp.rightPaw * invW + pose.rightPaw * w;
+            pose.leftReach = sp.leftReach * invW + pose.leftReach * w;
+            pose.rightReach = sp.rightReach * invW + pose.rightReach * w;
+            pose.x = sp.x * invW + pose.x * w;
+            pose.z = sp.z * invW + pose.z * w;
+            pose.yaw = sp.yaw * invW + pose.yaw * w;
+          }
+          {
+            const lp = g.lastPose;
+            lp.lean = pose.lean;
+            lp.look = pose.look;
+            lp.nod = pose.nod;
+            lp.bank = pose.bank;
+            lp.arch = pose.arch;
+            lp.twist = pose.twist;
+            lp.tail = pose.tail;
+            lp.ripple = pose.ripple;
+            lp.left = pose.left;
+            lp.right = pose.right;
+            lp.leftPaw = pose.leftPaw;
+            lp.rightPaw = pose.rightPaw;
+            lp.leftReach = pose.leftReach;
+            lp.rightReach = pose.rightReach;
+            lp.x = pose.x;
+            lp.z = pose.z;
+            lp.yaw = pose.yaw;
+            g.lastPoseValid = true;
+          }
           pose.uncoil = fs.uncoil;
           pose.crawlPhase = fs.crawlPhase;
           pose.crawlTurn = fs.crawlTurn;
@@ -57923,7 +58136,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/audioReactor.mjs
+  // ../../../scratch/colorado-sacred-forest/src/audioReactor.mjs
   function createAudioReactor() {
     let ctx = null;
     let analyser = null;
@@ -58261,7 +58474,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/premiereAudio.mjs
+  // ../../../scratch/colorado-sacred-forest/src/premiereAudio.mjs
   var TAU7 = Math.PI * 2;
   var VIPASSANA_BREATH_PERIOD_SEC = 9;
   var MASTER_NOMINAL_GAIN = 0.2;
@@ -59173,7 +59386,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/greeterIntro.mjs
+  // ../../../scratch/colorado-sacred-forest/src/greeterIntro.mjs
   var BEATS = [
     {
       eyebrow: "GRAND OPENING \xB7 A QUIET THRESHOLD",
@@ -59626,7 +59839,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     return { reopen, enterCathedral, isRendererActive, showGreeting };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/equationHud.mjs
+  // ../../../scratch/colorado-sacred-forest/src/equationHud.mjs
   var TAU8 = Math.PI * 2;
   var HOPF_UNFLATTENED_DMIN = 0.2361;
   var SUPERSCRIPT_DIGITS = "\u2070\xB9\xB2\xB3\u2074\u2075\u2076\u2077\u2078\u2079";
@@ -59657,16 +59870,51 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     return neg ? `\u207B${out}` : out;
   }
+  function renderFormulaTokens(el, tokens, fallbackText) {
+    if (!el) return;
+    el.textContent = "";
+    if (!Array.isArray(tokens) || !tokens.length) {
+      el.textContent = fallbackText || "";
+      return;
+    }
+    const doc = el.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc) {
+      el.textContent = fallbackText || "";
+      return;
+    }
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (typeof tok === "string") {
+        el.appendChild(doc.createTextNode(tok));
+      } else if (Array.isArray(tok) && (tok[0] === "sub" || tok[0] === "sup")) {
+        const node = doc.createElement(tok[0]);
+        node.textContent = tok[1];
+        el.appendChild(node);
+      }
+    }
+  }
   var EQUATIONS = Object.freeze([
     Object.freeze({
       id: "trap",
       act: "I",
       short: "Flat Map",
+      shortTitle: "The Trap of One Flat Map",
+      whatYouSee: "Two floating glass rings linked in 3D that conjure 4 false crossings when flattened.",
       chapter: "The Trap of One Flat Map",
       epigraph: "Flatten a linked 3D world onto one sheet and four false crossings appear where nothing actually touched.",
       title: "Act I \xB7 The Trap of One Flat Map",
       file: "Links.lean \xB7 fig-09-1",
+      sourceBadge: "Lean 4 \xB7 Links.lean",
       formulaHtml: "Lk(\u03B3<sub>1</sub>, \u03B3<sub>2</sub>) = +1 &nbsp;\xB7&nbsp; \u03C0<sub>2D</sub> \u21D2 4 fake crossings",
+      formulaTokens: Object.freeze([
+        "Lk(\u03B3",
+        ["sub", "1"],
+        ", \u03B3",
+        ["sub", "2"],
+        ") = +1  \xB7  \u03C0",
+        ["sub", "2D"],
+        " \u21D2 4 fake crossings"
+      ]),
       formula: "Lk(\u03B31, \u03B32) = +1 \xB7 \u03C02D \u21D2 4 fake crossings",
       plain: "Two floating glass rings interlock without touching in 3D, then flatten onto one sheet and conjure four ruby crossings where nothing actually met.",
       duration: 14,
@@ -59678,11 +59926,26 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "hollow",
       act: "II",
       short: "Hollow Center",
+      shortTitle: "Four Spheres, Empty Center",
+      whatYouSee: "Four overlapping glass vaults holding an open obsidian pool while seam comets cancel.",
       chapter: "Four Spheres, Empty Center",
       epigraph: "Four overlapping glass vaults lean together so the center stays genuinely unoccupied \u2014 no single view owns the middle.",
       title: "Act II \xB7 Four Spheres, Empty Center",
       file: "GeometricHollowCoverAndCechDeRham.lean",
+      sourceBadge: "Lean 4 \xB7 GeometricHollowCoverAndCechDeRham.lean",
       formulaHtml: "\u22C2<sub>i=0</sub><sup>3</sup> U<sub>i</sub> = \u2205 &nbsp;\xB7&nbsp; J<sub>ij</sub> + J<sub>ji</sub> = 0",
+      formulaTokens: Object.freeze([
+        "\u22C2",
+        ["sub", "i=0"],
+        ["sup", "3"],
+        " U",
+        ["sub", "i"],
+        " = \u2205  \xB7  J",
+        ["sub", "ij"],
+        " + J",
+        ["sub", "ji"],
+        " = 0"
+      ]),
       formula: "\u22C2(i=0..3) U_i = \u2205 \xB7 J_ij + J_ji = 0",
       plain: "Four tetrahedral glass vaults lean together around a calm, unoccupied center pool; counter-flowing cyan and gold comets cancel identically at every seam.",
       duration: 15,
@@ -59694,13 +59957,25 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "quiet",
       act: "III",
       short: "Quiet Sky",
+      shortTitle: "The Quiet Sky",
+      whatYouSee: "Outer vaults weather a 10\xB9\xB2\u2070 vacuum storm while concentric floor rings screen ripples 16\xD7.",
       chapter: "The Quiet Sky",
       epigraph: "Shake the distant vacuum by 10\xB9\xB2\u2070 and local chart U\u2080 stays serene while multipole rings screen 4\xD7 at each halving \u2014 16\xD7 across two halvings.",
       title: "Act III \xB7 The Quiet Sky & Multipole Screening",
       file: "hollow-center-cosmology (36 Lean theorems)",
+      sourceBadge: "Lean 4 \xB7 hollow-center-cosmology (36 theorems)",
       formulaHtml: "\u0394\u03C1<sub>PT</sub> = 10<sup>120</sup> \u21D2 \u03B4U<sub>0</sub> = 0 &nbsp;\xB7&nbsp; 4\xD7 per r/2 (16\xD7 at r/4)",
+      formulaTokens: Object.freeze([
+        "\u0394\u03C1",
+        ["sub", "PT"],
+        " = 10",
+        ["sup", "120"],
+        " \u21D2 \u03B4U",
+        ["sub", "0"],
+        " = 0  \xB7  4\xD7 per r/2 (16\xD7 at r/4)"
+      ]),
       formula: "\u0394\u03C1_PT = 10^120 \u21D2 \u03B4U_0 = 0 \xB7 4\xD7 per r/2 (16\xD7 at r/4)",
-      plain: "Even when neighboring vacua erupt across AdS, flat, and dS charts, local chart U\u2080 stays unmoved as concentric floor rings screen ripples 4\xD7 per halving \u2014 16\xD7 at r/4 (1 \u2192 \xBC \u2192 \xB9\u2044\u2081\u2086).",
+      plain: "Even when neighboring vacua erupt across outer charts, local chart U\u2080 stays unmoved as concentric floor rings screen ripples 4\xD7 per halving \u2014 16\xD7 at r/4.",
       duration: 15,
       cam: "quiet",
       cathedralFocus: "hollow",
@@ -59710,11 +59985,25 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "linked",
       act: "IV",
       short: "Linked Tower",
+      shortTitle: "The Linked Tower",
+      whatYouSee: "A carried emerald compass glides across the South Pole where a fixed map breaks.",
       chapter: "The Linked Tower",
       epigraph: "A carried local compass glides across the South Pole without collapsing \u2014 remembering a full 4\u03C0 turn before returning.",
       title: "Act IV \xB7 The Linked Tower & Carried Frame",
       file: "LinkedTower/Tower.lean (953 Lean theorems)",
+      sourceBadge: "Lean 4 \xB7 LinkedTower/Tower.lean (953 theorems)",
       formulaHtml: "|L<sub>carried</sub>|<sup>2</sup> = 2 &nbsp;\xB7&nbsp; |L<sub>static</sub>|<sup>2</sup> = 0 &nbsp;\xB7&nbsp; 4\u03C0 return",
+      formulaTokens: Object.freeze([
+        "|L",
+        ["sub", "carried"],
+        "|",
+        ["sup", "2"],
+        " = 2  \xB7  |L",
+        ["sub", "static"],
+        "|",
+        ["sup", "2"],
+        " = 0  \xB7  4\u03C0 return"
+      ]),
       formula: "|L_carried|^2 = 2 \xB7 |L_static|^2 = 0 \xB7 4\u03C0 return",
       plain: "At the South Pole a static map collapses to zero and flips, while the carried emerald frame glides straight through at full strength 2 and remembers its 4\u03C0 turn.",
       duration: 15,
@@ -59726,11 +60015,25 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "tower",
       act: "V",
       short: "Perceiver",
+      shortTitle: "The Perceiver\u2019s Tower",
+      whatYouSee: "Four staggered glass crowns rising from the vaults up to the S\u2078 horizon.",
       chapter: "The Perceiver\u2019s Tower",
       epigraph: "Four ascending tiers \u2014 S\u2074 base, four staggered \u2102P\xB3 charts with no global ring, S\u2077 fibers, and the S\u2078 horizon.",
       title: "Act V \xB7 The Perceiver\u2019s Tower",
       file: "Perceivers_Tower_Proof_Note \xB7 S13S8HopfTower.lean",
+      sourceBadge: "Lean 4 \xB7 S13S8HopfTower.lean",
       formulaHtml: "S<sup>4</sup> \u2190 \u2102P<sup>3</sup> \u2190 S<sup>7</sup> &nbsp;\xB7&nbsp; S<sup>8</sup> horizon &nbsp;\xB7&nbsp; no global section",
+      formulaTokens: Object.freeze([
+        "S",
+        ["sup", "4"],
+        " \u2190 \u2102P",
+        ["sup", "3"],
+        " \u2190 S",
+        ["sup", "7"],
+        "  \xB7  S",
+        ["sup", "8"],
+        " horizon  \xB7  no global section"
+      ]),
       formula: "S^4 \u2190 \u2102P^3 \u2190 S^7 \xB7 S^8 horizon \xB7 no global section",
       plain: "Climb four open glass crowns rising above the vaults: four staggered 115\xB0 local charts hand off seamlessly without ever merging into one global ring.",
       duration: 15,
@@ -59742,11 +60045,23 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "surfaces",
       act: "VI",
       short: "3 Surfaces",
+      shortTitle: "Three Material Surfaces",
+      whatYouSee: "Three golden equatorial rings stretching at constant volume past witness return t*.",
       chapter: "Three Material Surfaces",
       epigraph: "Three nested shells stretch at constant volume through witness return t* = 0.1660 (within deadline 0.2489), preserving link conservation without tear.",
       title: "Act VI \xB7 Three Material Surfaces",
       file: "three-material-surfaces \xB7 fine.json",
+      sourceBadge: "Dataset \xB7 three-material-surfaces (fine.json)",
       formulaHtml: "V/V<sub>0</sub> = 1.000 &nbsp;\xB7&nbsp; A/A<sub>0</sub> = 1.0085 &nbsp;\xB7&nbsp; W(t<sup>*</sup>) = 1",
+      formulaTokens: Object.freeze([
+        "V/V",
+        ["sub", "0"],
+        " = 1.000  \xB7  A/A",
+        ["sub", "0"],
+        " = 1.0085  \xB7  W(t",
+        ["sup", "*"],
+        ") = 1"
+      ]),
       formula: "V/V_0 = 1.000 \xB7 A/A_0 = 1.0085 \xB7 W(t*) = 1",
       plain: "Three nested blown-glass shells narrow around the equator and lengthen toward the poles at exact constant volume, returning cleanly through the witness crossing without tear.",
       duration: 15,
@@ -59758,13 +60073,19 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "living",
       act: "VII",
       short: "Living Floor",
+      shortTitle: "Living Geometry",
+      whatYouSee: "Twelve glass species walking with zero-slip soles and curl-aligned canopy flight.",
       chapter: "Living Geometry",
       epigraph: "Forty-eight living glass witnesses walk with zero-slip terrain-planted soles, volume-preserving peristalsis, and Beltrami flight.",
       title: "Act VII \xB7 Living Geometry \xB7 48 Witnesses",
       file: "ABCCeiling.lean \xB7 PairedReturn \xB7 10-Sole IK",
+      sourceBadge: "Lean 4 \xB7 ABCCeiling.lean & 10-Sole IK",
       formulaHtml: "tr(S) = 0 &nbsp;\xB7&nbsp; \u2207\xD7u = n\xB7u &nbsp;\xB7&nbsp; slip = 0.000",
+      formulaTokens: Object.freeze([
+        "tr(S) = 0  \xB7  \u2207\xD7u = n\xB7u  \xB7  slip = 0.000"
+      ]),
       formula: "tr(S) = 0 \xB7 \u2207\xD7u = n\xB7u \xB7 slip = 0.000",
-      plain: "Twelve glass species (ten Colorado species and two Pillar Desk originals) bring the geometry to life across floor, arches, and canopy \u2014 ten-sole terrain-planted steps with zero slip and curl-aligned Beltrami flight.",
+      plain: "Twelve glass species bring the geometry to life across floor, arches, and canopy \u2014 ten-sole terrain-planted steps with zero slip and curl-aligned Beltrami flight.",
       duration: 16,
       cam: "living",
       cathedralFocus: "beltrami",
@@ -59774,11 +60095,25 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "leaf9d",
       act: "VIII",
       short: "9D Leaf",
+      shortTitle: "The 9D Leaf Vantage",
+      whatYouSee: "Nine silent crystalline leaves hovering untouched above the floor\u2019s motion.",
       chapter: "The 9D Leaf Vantage",
       epigraph: "Inside S\xB9\xB3 \u2216 S\u2078 \u2245 S\u2074 \xD7 B\u2079, nine silent crystalline leaves open orthogonal to the base \u2014 motion in the base leaves every leaf untouched.",
       title: "Act VIII \xB7 The 9D Leaf Vantage (S\u2074 \xD7 B\u2079)",
       file: "LinkedTower/NativeS13.lean",
+      sourceBadge: "Lean 4 \xB7 LinkedTower/NativeS13.lean",
       formulaHtml: "S<sup>13</sup> \u2216 S<sup>8</sup> \u2245 S<sup>4</sup> \xD7 B<sup>9</sup> &nbsp;\xB7&nbsp; base_kills_leaf = 0",
+      formulaTokens: Object.freeze([
+        "S",
+        ["sup", "13"],
+        " \u2216 S",
+        ["sup", "8"],
+        " \u2245 S",
+        ["sup", "4"],
+        " \xD7 B",
+        ["sup", "9"],
+        "  \xB7  base_kills_leaf = 0"
+      ]),
       formula: "S^13 \\ S^8 \u2245 S^4 \xD7 B^9 \xB7 base_kills_leaf = 0",
       plain: "Nine silent crystalline leaves fan out perpendicular to the base flow \u2014 strictly untouched by floor motion as the leaf metric stretches smoothly toward the S\u2078 horizon.",
       duration: 16,
@@ -59790,11 +60125,28 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       id: "thepoint",
       act: "IX",
       short: "The Point",
+      shortTitle: "The Point & Empty Chair",
+      whatYouSee: "Overhead view through the open aperture into the empty pool and Cloud Nine.",
       chapter: "The Point & The Empty Chair",
       epigraph: "An open ninth-dimensional aperture above an unoccupied center, with ivory-and-gold Cloud Nine overhead \u2014 a perspective, never a throne.",
       title: "Act IX \xB7 The Point & The Empty Chair",
       file: "A perspective, not a claim",
+      sourceBadge: "Geometry \xB7 A perspective, not a claim",
       formulaHtml: "g<sub>B\u2079</sub> = (1 \u2212 r<sup>2</sup>)<sup>\u22121</sup> &nbsp;\xB7&nbsp; \u22C2<sub>i=0</sub><sup>3</sup> U<sub>i</sub> = \u2205 &nbsp;\xB7&nbsp; Cloud Nine",
+      formulaTokens: Object.freeze([
+        "g",
+        ["sub", "B\u2079"],
+        " = (1 \u2212 r",
+        ["sup", "2"],
+        ")",
+        ["sup", "\u22121"],
+        "  \xB7  \u22C2",
+        ["sub", "i=0"],
+        ["sup", "3"],
+        " U",
+        ["sub", "i"],
+        " = \u2205  \xB7  Cloud Nine"
+      ]),
       formula: "g_B9 = (1 \u2212 r^2)^-1 \xB7 \u22C2(i=0..3) U_i = \u2205 \xB7 Cloud Nine",
       plain: "Gaze straight through the open optical vernier down into the unoccupied center and upward into sixty-four ivory-and-gold Cloud Nine cubes \u2014 a vantage shared, never owned.",
       duration: 18,
@@ -59858,27 +60210,27 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
   var _vacOut = {};
   var _antiOut = {};
   var _surfOut = {};
-  function smoothstep012(x) {
+  function smoothstep013(x) {
     const t = x <= 0 ? 0 : x >= 1 ? 1 : x;
     return t * t * (3 - 2 * t);
   }
   function evalFallbackFlattenBlend(simTime2) {
     const cycle = (simTime2 % 18 + 18) % 18;
     if (cycle < 7.5) return 0;
-    if (cycle < 9.5) return smoothstep012((cycle - 7.5) / 2);
+    if (cycle < 9.5) return smoothstep013((cycle - 7.5) / 2);
     if (cycle < 13.5) return 1;
-    if (cycle < 15.5) return 1 - smoothstep012((cycle - 13.5) / 2);
+    if (cycle < 15.5) return 1 - smoothstep013((cycle - 13.5) / 2);
     return 0;
   }
   function evalFallbackWitnessT(simTime2) {
     const C = THREE_SURFACES_CONSTANTS;
     const phase = (simTime2 % 14 + 14) % 14;
     if (phase < 1) return 0;
-    if (phase < 6.2) return C.RETURN_TIME * smoothstep012((phase - 1) / 5.2);
+    if (phase < 6.2) return C.RETURN_TIME * smoothstep013((phase - 1) / 5.2);
     if (phase < 8.8) return C.RETURN_TIME;
-    if (phase < 11.4) return C.RETURN_TIME + (C.ARB_DEADLINE - C.RETURN_TIME) * smoothstep012((phase - 8.8) / 2.6);
+    if (phase < 11.4) return C.RETURN_TIME + (C.ARB_DEADLINE - C.RETURN_TIME) * smoothstep013((phase - 8.8) / 2.6);
     if (phase < 12.2) return C.ARB_DEADLINE;
-    return C.ARB_DEADLINE * (1 - smoothstep012((phase - 12.2) / 1.8));
+    return C.ARB_DEADLINE * (1 - smoothstep013((phase - 12.2) / 1.8));
   }
   function fillChartCounts(atlas, out4) {
     const src = atlas.chartCounts ?? atlas.chartOccupancy ?? atlas.occupancy ?? atlas.counts ?? atlas.charts;
@@ -59960,50 +60312,181 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     return 1;
   }
-  function mountEquationObservatory({ onFocusEquation, initialAct = "trap", onAutoShowChange } = {}) {
+  function mountEquationObservatory({
+    onFocusEquation,
+    initialAct = "trap",
+    onAutoShowChange,
+    onRejoinTour,
+    onChapterOpenChange,
+    onMathExpandChange,
+    onExitDanceFocus
+  } = {}) {
     const hasDoc = typeof document !== "undefined";
-    const pillsWrap = hasDoc ? document.getElementById("actPills") : null;
-    const autoBtn = hasDoc ? document.getElementById("btnAutoShow") : null;
+    const cinemaSub = hasDoc ? document.getElementById("cinemaSub") : null;
     const subTitle = hasDoc ? document.getElementById("subTitle") : null;
     const subFormula = hasDoc ? document.getElementById("subFormula") : null;
     const subLive = hasDoc ? document.getElementById("subLive") : null;
     const subPlain = hasDoc ? document.getElementById("subPlain") : null;
+    const subSource = hasDoc ? document.getElementById("subSource") : null;
+    const subMathShelf = hasDoc ? document.getElementById("subMathShelf") : null;
+    const btnMathToggle = hasDoc ? document.getElementById("btnMathToggle") : null;
+    const danceBannerBadge = hasDoc ? document.getElementById("danceBannerBadge") : null;
+    const danceBannerDesc = hasDoc ? document.getElementById("danceBannerDesc") : null;
+    const btnDanceExit = hasDoc ? document.getElementById("btnDanceExit") : null;
+    const btnActPrev = hasDoc ? document.getElementById("btnActPrev") : null;
+    const btnActNext = hasDoc ? document.getElementById("btnActNext") : null;
+    const btnChapterGuide = hasDoc ? document.getElementById("btnChapterGuide") : null;
+    const navActNum = hasDoc ? document.getElementById("navActNum") : null;
+    const navActTitle = hasDoc ? document.getElementById("navActTitle") : null;
+    const navChevron = hasDoc ? document.getElementById("navChevron") : null;
+    const storyNavProg = hasDoc ? document.getElementById("storyNavProg") : null;
+    const btnTourToggle = hasDoc ? document.getElementById("btnTourToggle") : null;
+    const chapterPopover = hasDoc ? document.getElementById("chapterPopover") : null;
+    const chapterList = hasDoc ? document.getElementById("chapterList") : null;
+    const closeChapterBtn = hasDoc ? document.getElementById("closeChapterPopover") : null;
+    const btnFreezeMotion = hasDoc ? document.getElementById("btnFreezeMotion") : null;
+    const legacyAutoBtn = hasDoc ? document.getElementById("btnAutoShow") : null;
     let activeIndex = resolveActIndex(initialAct);
     let activeEq = EQUATIONS[activeIndex];
     let activeEqId = activeEq.id;
     let autoShow = true;
+    let tourDetached = false;
+    let motionPaused = false;
+    let mathExpanded = false;
+    let chapterOpen = false;
+    let danceFocusInfo = null;
     let cycleTimer = 0;
     let lastDomUpdate = -Infinity;
-    const pillArr = new Array(EQUATIONS.length);
-    const progArr = new Array(EQUATIONS.length);
-    if (pillsWrap) {
-      pillsWrap.innerHTML = "";
+    const chapterItems = new Array(EQUATIONS.length);
+    if (chapterList && hasDoc) {
+      chapterList.textContent = "";
       for (let i = 0; i < EQUATIONS.length; i++) {
         const eq = EQUATIONS[i];
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "act-pill" + (i === activeIndex ? " active" : "");
-        btn.dataset.eq = eq.id;
-        btn.dataset.act = eq.act;
-        btn.dataset.index = String(i);
-        btn.title = `${eq.title} \u2014 ${eq.chapter} (Press ${i + 1})`;
-        btn.innerHTML = `<span>${eq.act}</span> ${eq.short}<i class="act-prog"></i>`;
-        btn.addEventListener("click", () => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "chapter-item" + (i === activeIndex ? " active" : "");
+        item.dataset.eq = eq.id;
+        item.dataset.act = eq.act;
+        item.dataset.index = String(i);
+        const roman = document.createElement("span");
+        roman.className = "ch-roman";
+        roman.textContent = eq.act;
+        const body = document.createElement("span");
+        body.className = "ch-body";
+        const tEl = document.createElement("span");
+        tEl.className = "ch-title";
+        tEl.textContent = eq.shortTitle || eq.chapter;
+        const dEl = document.createElement("span");
+        dEl.className = "ch-desc";
+        dEl.textContent = eq.whatYouSee || eq.plain;
+        body.appendChild(tEl);
+        body.appendChild(dEl);
+        const kbd = document.createElement("kbd");
+        kbd.className = "ch-key";
+        kbd.textContent = String(i + 1);
+        item.appendChild(roman);
+        item.appendChild(body);
+        item.appendChild(kbd);
+        item.addEventListener("click", () => {
           setAutoShow(false);
-          setFocus(eq.id, { source: "pill" });
+          setChapterOpen(false);
+          setFocus(eq.id, { source: "chapter" });
         });
-        pillsWrap.appendChild(btn);
-        pillArr[i] = btn;
-        progArr[i] = btn.querySelector(".act-prog");
+        chapterList.appendChild(item);
+        chapterItems[i] = item;
+      }
+    }
+    function syncTourButtonUI() {
+      if (btnTourToggle) {
+        btnTourToggle.classList.toggle("rejoin", tourDetached);
+        btnTourToggle.classList.toggle("active", !tourDetached && autoShow);
+        if (tourDetached) {
+          btnTourToggle.textContent = "\u2726 Rejoin Tour";
+          btnTourToggle.title = "Glide back to the guided 9-Act tour";
+        } else if (autoShow) {
+          btnTourToggle.textContent = "\u23F8 Tour";
+          btnTourToggle.title = "Pause automatic chapter advance";
+        } else {
+          btnTourToggle.textContent = "\u25B6 Tour";
+          btnTourToggle.title = "Resume automatic 9-Act guided tour";
+        }
+      }
+      if (legacyAutoBtn) {
+        legacyAutoBtn.classList.toggle("active", autoShow);
+      }
+    }
+    function setTourDetached(detached) {
+      const next = Boolean(detached);
+      if (next === tourDetached) return;
+      tourDetached = next;
+      syncTourButtonUI();
+    }
+    function setMathExpanded(flag) {
+      const next = Boolean(flag);
+      mathExpanded = next;
+      if (subMathShelf) {
+        subMathShelf.classList.toggle("expanded", next);
+        subMathShelf.setAttribute("aria-hidden", next ? "false" : "true");
+      }
+      if (btnMathToggle) {
+        btnMathToggle.classList.toggle("active", next);
+        btnMathToggle.setAttribute("aria-expanded", next ? "true" : "false");
+        btnMathToggle.textContent = next ? "\u03A3 Math \u25B4" : "\u03A3 Math \u25BE";
+      }
+      onMathExpandChange?.(next);
+    }
+    function setChapterOpen(flag) {
+      const next = Boolean(flag);
+      const changed = next !== chapterOpen;
+      chapterOpen = next;
+      if (chapterPopover) {
+        chapterPopover.classList.toggle("open", next);
+        chapterPopover.setAttribute("aria-hidden", next ? "false" : "true");
+      }
+      if (btnChapterGuide) {
+        btnChapterGuide.classList.toggle("open", next);
+        btnChapterGuide.setAttribute("aria-expanded", next ? "true" : "false");
+      }
+      if (navChevron) {
+        navChevron.textContent = next ? "\u25B4" : "\u25BE";
+      }
+      if (hasDoc) {
+        document.body.classList.toggle("chapter-open", next);
+      }
+      if (changed) {
+        onChapterOpenChange?.(next);
+      }
+    }
+    function setDanceFocus(infoOrNull) {
+      danceFocusInfo = infoOrNull || null;
+      const isDance = Boolean(danceFocusInfo);
+      if (cinemaSub) {
+        cinemaSub.classList.toggle("dance-focus", isDance);
+      }
+      if (isDance) {
+        if (danceBannerBadge) {
+          const icon = danceFocusInfo.icon ? `${danceFocusInfo.icon} ` : "\u{1F483} ";
+          const bpm = danceFocusInfo.bpm ? ` \xB7 ${danceFocusInfo.bpm} BPM` : "";
+          danceBannerBadge.textContent = `${icon}Dance Floor \xB7 ${danceFocusInfo.label || "Active"}${bpm}`;
+        }
+        if (danceBannerDesc) {
+          danceBannerDesc.textContent = `12 grounded Guardians & 12 Hopf caterpillars \u2014 ${danceFocusInfo.desc || "dancing together across the cathedral."}`;
+        }
+      }
+    }
+    function syncPauseState(paused) {
+      motionPaused = Boolean(paused);
+      if (btnFreezeMotion) {
+        btnFreezeMotion.classList.toggle("active", motionPaused);
+        btnFreezeMotion.textContent = motionPaused ? "\u25B6 Resume Motion (Space)" : "\u23EF Freeze Motion (Space)";
       }
     }
     function setAutoShow(flag) {
       const next = Boolean(flag);
       autoShow = next;
-      if (autoBtn) autoBtn.classList.toggle("active", next);
-      if (!next) {
-        const p = progArr[activeIndex];
-        if (p) p.style.width = "0%";
+      syncTourButtonUI();
+      if (!next && storyNavProg) {
+        storyNavProg.style.width = "0%";
       }
     }
     function setFocus(idOrIndex, opts = null) {
@@ -60020,31 +60503,69 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       }
       lastDomUpdate = -Infinity;
       for (let i = 0; i < EQUATIONS.length; i++) {
-        const el = pillArr[i];
+        const el = chapterItems[i];
         if (el) el.classList.toggle("active", i === idx);
-        const p = progArr[i];
-        if (p) p.style.width = "0%";
       }
-      if (subTitle) subTitle.textContent = `${eq.title}  \xB7  ${eq.file}`;
-      if (subFormula) subFormula.innerHTML = eq.formulaHtml;
+      if (storyNavProg) storyNavProg.style.width = "0%";
+      if (navActNum) navActNum.textContent = `${eq.act} / IX`;
+      if (navActTitle) navActTitle.textContent = eq.shortTitle || eq.chapter;
+      if (subTitle) {
+        subTitle.textContent = `ACT ${eq.act} OF IX \xB7 ${(eq.shortTitle || eq.chapter).toUpperCase()}`;
+      }
+      renderFormulaTokens(subFormula, eq.formulaTokens, eq.formula);
       if (subPlain) subPlain.textContent = eq.plain;
+      if (subSource) subSource.textContent = eq.sourceBadge || eq.file;
       if (!(opts && opts.silent) && typeof onFocusEquation === "function") {
         onFocusEquation(eq, opts || void 0);
       }
       return eq;
     }
-    if (autoBtn) {
-      autoBtn.addEventListener("click", () => {
+    function nextAct(source = "nav") {
+      const nextIdx = (activeIndex + 1) % EQUATIONS.length;
+      setAutoShow(false);
+      setChapterOpen(false);
+      return setFocus(EQUATIONS[nextIdx].id, { source });
+    }
+    function prevAct(source = "nav") {
+      const prevIdx = (activeIndex - 1 + EQUATIONS.length) % EQUATIONS.length;
+      setAutoShow(false);
+      setChapterOpen(false);
+      return setFocus(EQUATIONS[prevIdx].id, { source });
+    }
+    btnActPrev?.addEventListener("click", () => prevAct("prev"));
+    btnActNext?.addEventListener("click", () => nextAct("next"));
+    btnChapterGuide?.addEventListener("click", () => setChapterOpen(!chapterOpen));
+    closeChapterBtn?.addEventListener("click", () => setChapterOpen(false));
+    btnMathToggle?.addEventListener("click", () => setMathExpanded(!mathExpanded));
+    btnDanceExit?.addEventListener("click", () => onExitDanceFocus?.());
+    btnTourToggle?.addEventListener("click", () => {
+      if (tourDetached) {
+        setAutoShow(true);
+        cycleTimer = 0;
+        tourDetached = false;
+        syncTourButtonUI();
+        onRejoinTour?.();
+        return;
+      }
+      setAutoShow(!autoShow);
+      cycleTimer = 0;
+      onAutoShowChange?.(autoShow);
+    });
+    if (legacyAutoBtn) {
+      legacyAutoBtn.addEventListener("click", () => {
         setAutoShow(!autoShow);
         cycleTimer = 0;
         onAutoShowChange?.(autoShow);
       });
     }
+    setMathExpanded(false);
+    setChapterOpen(false);
+    syncTourButtonUI();
     setFocus(initialAct, { source: "init" });
     function update(simTime2, dt, audio, worldTelemetry, creatureTelemetry, atlasTelemetry = null, linkedTelemetry = null) {
       const safeDt = Number.isFinite(dt) && dt > 0 ? dt : 0;
       const dur = activeEq.duration || 15;
-      if (autoShow) {
+      if (autoShow && !tourDetached) {
         cycleTimer += safeDt;
         if (cycleTimer >= dur) {
           const nextIdx = (activeIndex + 1) % EQUATIONS.length;
@@ -60054,11 +60575,12 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       if (now - lastDomUpdate < 80) return;
       lastDomUpdate = now;
-      if (autoShow) {
-        const p = progArr[activeIndex];
-        if (p) {
+      if (storyNavProg) {
+        if (autoShow && !tourDetached) {
           const pct = Math.min(100, cycleTimer / (activeEq.duration || 15) * 100);
-          p.style.width = `${pct.toFixed(1)}%`;
+          storyNavProg.style.width = `${pct.toFixed(1)}%`;
+        } else {
+          storyNavProg.style.width = "0%";
         }
       }
       if (!subLive) return;
@@ -60116,17 +60638,18 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         const poleNote = Math.abs(thetaDeg - 180) <= 12 ? " (South Pole)" : "";
         liveStr = `|L_carried|\xB2 = ${carriedSq.toFixed(3)}   \xB7   |L_static| = ${staticStr}   \xB7   \u03B8_antipode = ${thetaDeg}\xB0${poleNote}`;
       } else if (activeEqId === "tower") {
+        const theta = t * 0.55 % TAU8;
+        const phi = t * 0.35;
+        const dx = Math.sin(theta) * Math.cos(phi);
+        const dy = Math.cos(theta);
+        const deg = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI) || 0;
         if (atlasTelemetry) {
           const closureErr = readCocycleClosure(atlasTelemetry);
           const chiSum = readPartitionSum(atlasTelemetry);
-          liveStr = `S\u2074 \u2190 \u2102P\xB3 (4\xD7115\xB0) \u2190 S\u2077 \xB7 S\u2078 horizon   \xB7   0 global sections   \xB7   |c\u1D62\u2C7Cc\u2C7C\u2096c\u2096\u1D62\u22121|=${closureErr.toFixed(4)}   \xB7   \u03A3\u03C7\u1D62=${chiSum.toFixed(2)}`;
+          const crossings = readTotalCrossings(atlasTelemetry);
+          liveStr = `4 charts (115\xB0 arcs)   \xB7   |c\u1D62\u2C7Cc\u2C7C\u2096c\u2096\u1D62\u22121| = ${closureErr.toFixed(4)}   \xB7   \u03A3\u03C7\u1D62 = ${chiSum.toFixed(2)}   \xB7   \u2220c_NS = ${deg}\xB0   \xB7   handoffs = ${crossings}`;
         } else {
-          const theta = t * 0.55 % TAU8;
-          const phi = t * 0.35;
-          const dx = Math.sin(theta) * Math.cos(phi);
-          const dy = Math.cos(theta);
-          const deg = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI) || 0;
-          liveStr = `S\u2074 \u2190 \u2102P\xB3 (4\xD7115\xB0) \u2190 S\u2077 \xB7 S\u2078 horizon   \xB7   0 global sections   \xB7   \u2220c_NS = ${deg}\xB0`;
+          liveStr = `4 charts (115\xB0 arcs)   \xB7   |c\u1D62\u2C7Cc\u2C7C\u2096c\u2096\u1D62\u22121| = 0.0000   \xB7   \u03A3\u03C7\u1D62 = 1.00   \xB7   \u2220c_NS = ${deg}\xB0`;
         }
       } else if (activeEqId === "surfaces") {
         const hasSurf = linkedTelemetry && Number.isFinite(linkedTelemetry.witnessT) && Number.isFinite(linkedTelemetry.witnessW);
@@ -60190,6 +60713,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     return {
       setFocus,
+      nextAct,
+      prevAct,
       update,
       getActiveId() {
         return activeEqId;
@@ -60204,11 +60729,28 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       isAutoShow() {
         return autoShow;
       },
+      setTourDetached,
+      isTourDetached() {
+        return tourDetached;
+      },
+      setMathExpanded,
+      isMathExpanded() {
+        return mathExpanded;
+      },
+      setChapterOpen,
+      isChapterOpen() {
+        return chapterOpen;
+      },
+      setDanceFocus,
+      isDanceFocus() {
+        return Boolean(danceFocusInfo);
+      },
+      syncPauseState,
       EQUATIONS
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/desertDwellers.mjs
+  // ../../../scratch/colorado-sacred-forest/src/desertDwellers.mjs
   var DESERT_DWELLERS_TRACKS = [
     {
       id: "c-o2U6aHQKE",
@@ -60275,14 +60817,35 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     });
     return ytApiPromise;
   }
-  function mountDesertDwellersPlayer({ audioReactor: audioReactor2, onStatusChange, onPlayStateChange } = {}) {
-    const dock = document.getElementById("ddDock");
-    const toggleBtn = document.getElementById("btnDdToggle");
-    const collapseBtn = document.getElementById("ddCollapse");
-    const trackBar = document.getElementById("ddTracks");
+  function shortTrackTitle(tr) {
+    return tr.title.split("(")[0].split("[")[0].trim();
+  }
+  function mountDesertDwellersPlayer({
+    audioReactor: audioReactor2,
+    slotEl = null,
+    onStatusChange,
+    onPlayStateChange,
+    onRequestOpenSoundPopover
+  } = {}) {
+    const slot = slotEl || document.getElementById("soundDdSlot");
+    const legacyDock = document.getElementById("ddDock");
     const syncBadge = document.getElementById("ddSyncBadge");
-    const exactMicBtn = document.getElementById("ddExactMic");
     const playSyncBtn = document.getElementById("ddPlaySync");
+    let trackBar = document.getElementById("ddTracks");
+    let playerMount = document.getElementById("ddPlayerMount");
+    if (slot && (!playerMount || !trackBar)) {
+      slot.textContent = "";
+      const wrap = document.createElement("div");
+      wrap.className = "dd-player-wrap";
+      playerMount = document.createElement("div");
+      playerMount.id = "ddPlayerMount";
+      wrap.appendChild(playerMount);
+      slot.appendChild(wrap);
+      trackBar = document.createElement("div");
+      trackBar.className = "dd-tracks";
+      trackBar.id = "ddTracks";
+      slot.appendChild(trackBar);
+    }
     let activeTrack = DESERT_DWELLERS_TRACKS[0];
     let player = null;
     let playerReady = false;
@@ -60294,7 +60857,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       if (!playSyncBtn) return;
       const active = isPlaying || manualSyncActive;
       playSyncBtn.classList.toggle("active", active);
-      playSyncBtn.textContent = active ? "\u23F8 Desert Dwellers" : "\u25B6 Desert Dwellers";
+      playSyncBtn.textContent = active ? "\u23F8 Pause Sync" : "\u25B6 Play & Sync";
     }
     function notifyPlayState() {
       const active = isPlaying || manualSyncActive;
@@ -60318,12 +60881,18 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     function renderTrackButtons() {
       if (!trackBar) return;
-      trackBar.innerHTML = "";
+      trackBar.textContent = "";
       for (const tr of DESERT_DWELLERS_TRACKS) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "dd-track" + (tr.id === activeTrack.id ? " active" : "");
-        b.innerHTML = `<span>${tr.title.split("(")[0].split("[")[0].trim()}</span><small>${tr.badge}</small>`;
+        b.dataset.trackId = tr.id;
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = shortTrackTitle(tr);
+        const badgeSmall = document.createElement("small");
+        badgeSmall.textContent = tr.badge;
+        b.appendChild(nameSpan);
+        b.appendChild(badgeSmall);
         b.addEventListener("click", () => selectTrack(tr));
         trackBar.appendChild(b);
       }
@@ -60343,7 +60912,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       if (isPlaying || manualSyncActive) {
         audioReactor2.setExternalFeed(
           sampleDesertDwellers,
-          `Desert Dwellers \xB7 ${activeTrack.title.split("(")[0].trim()} (${activeTrack.bpm} BPM Sync)`
+          `Desert Dwellers \xB7 ${shortTrackTitle(activeTrack)} (${activeTrack.bpm} BPM Sync)`
         );
       } else if (audioReactor2.state.mode === "external") {
         audioReactor2.clearExternalFeed();
@@ -60352,7 +60921,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     function selectTrack(tr) {
       activeTrack = tr;
       renderTrackButtons();
-      const shortTitle = tr.title.split("(")[0].split("[")[0].trim();
+      const shortTitle = shortTrackTitle(tr);
       if (playerReady && player && typeof player.loadVideoById === "function") {
         try {
           player.loadVideoById(tr.id);
@@ -60378,8 +60947,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       if (!document.getElementById("ddPlayerMount")) return;
       player = new YT.Player("ddPlayerMount", {
         videoId: activeTrack.id,
-        width: "300",
-        height: "168",
+        width: "312",
+        height: "166",
         playerVars: {
           rel: 0,
           modestbranding: 1,
@@ -60397,26 +60966,28 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
               manualSyncActive = false;
               syncPlayButtonUI();
               updateExternalFeed();
-              setStatus(`\u25CF Synced to ${activeTrack.title.split("(")[0].split("[")[0].trim()} (${activeTrack.bpm} BPM)`, true);
+              setStatus(`\u25CF Synced \xB7 ${shortTrackTitle(activeTrack)} (${activeTrack.bpm} BPM)`, true);
             } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
               isPlaying = false;
               manualSyncActive = false;
               syncPlayButtonUI();
               updateExternalFeed();
-              setStatus("Paused \xB7 Click Play to sync", false);
+              setStatus("Paused \xB7 Click Play & Sync to resume", false);
             }
           }
         }
       });
     }
     function setOpen(open) {
-      if (!dock) return;
-      dock.classList.toggle("open", open);
-      toggleBtn?.classList.toggle("active", open);
+      if (typeof onRequestOpenSoundPopover === "function") {
+        onRequestOpenSoundPopover(Boolean(open));
+        return;
+      }
+      if (legacyDock) {
+        legacyDock.classList.toggle("open", Boolean(open));
+      }
     }
-    toggleBtn?.addEventListener("click", () => setOpen(!dock.classList.contains("open")));
-    collapseBtn?.addEventListener("click", () => setOpen(false));
-    playSyncBtn?.addEventListener("click", () => {
+    function togglePlaySync() {
       if (isPlaying || manualSyncActive) {
         try {
           player?.pauseVideo?.();
@@ -60426,8 +60997,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         manualSyncActive = false;
         syncPlayButtonUI();
         updateExternalFeed();
-        setStatus("Paused \xB7 Click Play to sync", false);
-        return;
+        setStatus("Paused \xB7 Click Play & Sync to resume", false);
+        return false;
       }
       if (playerReady && player && typeof player.playVideo === "function") {
         try {
@@ -60437,20 +61008,23 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       }
       manualSyncActive = true;
       syncPlayButtonUI();
-      setOpen(true);
       updateExternalFeed();
-      setStatus(`\u25CF Synced \xB7 ${activeTrack.title.split("(")[0].split("[")[0].trim()} (${activeTrack.bpm} BPM)`, true);
-    });
-    exactMicBtn?.addEventListener("click", () => {
-      document.getElementById("btnAudioMic")?.click();
-    });
+      setStatus(`\u25CF Synced \xB7 ${shortTrackTitle(activeTrack)} (${activeTrack.bpm} BPM)`, true);
+      return true;
+    }
+    playSyncBtn?.addEventListener("click", togglePlaySync);
     initPlayer().catch(() => {
-      setStatus("YouTube player offline \u2014 click Sync Groove", false);
+      setStatus("YouTube offline \u2014 Play & Sync still drives the beat", false);
     });
+    syncPlayButtonUI();
     return {
       setOpen,
       selectTrack,
+      togglePlaySync,
       syncExternalFeed: updateExternalFeed,
+      getActiveTrack() {
+        return activeTrack;
+      },
       isPlaying() {
         return isPlaying || manualSyncActive;
       },
@@ -60460,7 +61034,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/interactiveControls.mjs
+  // ../../../scratch/colorado-sacred-forest/src/interactiveControls.mjs
   var THROTTLE_MS = 120;
   var RETURN_TIME = THREE_SURFACES_CONSTANTS.RETURN_TIME;
   var ARB_DEADLINE = THREE_SURFACES_CONSTANTS.ARB_DEADLINE;
@@ -60488,14 +61062,14 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     SCREENING_FACTORS: Object.freeze([1, 0.25, 0.0625])
   });
   var KEYBOARD_LEGEND = Object.freeze([
+    Object.freeze({ key: "\u2190/\u2192", label: "Prev/Next" }),
     Object.freeze({ key: "1\u20139", label: "Acts" }),
-    Object.freeze({ key: "Space", label: "Pause" }),
+    Object.freeze({ key: "Space", label: "Freeze" }),
     Object.freeze({ key: "L", label: "Proofs" }),
     Object.freeze({ key: "P", label: "Pulse" }),
     Object.freeze({ key: "M", label: "Score" }),
-    Object.freeze({ key: "R", label: "Opening" }),
-    Object.freeze({ key: "H", label: "Cinema" }),
-    Object.freeze({ key: "F", label: "Fullscreen" })
+    Object.freeze({ key: "H", label: "Hide UI" }),
+    Object.freeze({ key: "?", label: "Help" })
   ]);
   var OBSERVATORY_CSS = `
 .pf-readout {
@@ -60505,23 +61079,68 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 9px;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: none;
   color: rgba(98, 255, 224, 0.78);
   white-space: nowrap;
+}
+.pf-look {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  line-height: 1.32;
+  color: rgba(236, 245, 242, 0.84);
+}
+.pf-look-label {
+  color: var(--mint, #62ffe0);
+  font-weight: 600;
+}
+.pf-frame-btn {
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 2.5px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  background: rgba(247, 207, 118, 0.10);
+  border: 1px solid rgba(247, 207, 118, 0.30);
+  color: var(--gold, #f7cf76);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: all 0.15s ease;
+}
+.pf-frame-btn:hover {
+  background: var(--gold, #f7cf76);
+  color: #041518;
+  border-color: var(--gold, #f7cf76);
+}
+.pf-sec.pf-card {
+  border-radius: 11px;
+  padding: 7px 9px;
+  margin-top: 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2.5px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+.pf-sec.pf-card.pf-active {
+  background: rgba(247, 207, 118, 0.065);
+  border-color: rgba(247, 207, 118, 0.38);
+  border-left-color: var(--gold, #f7cf76);
+  box-shadow: 0 0 18px rgba(247, 207, 118, 0.10);
 }
 .po-range-row {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 3px 0 5px;
+  margin: 2px 0 4px;
 }
 .po-range-row .pf-range {
   flex: 1;
   margin: 0;
 }
 .po-range-val {
-  min-width: 42px;
+  min-width: 44px;
   text-align: right;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10.5px;
@@ -60530,13 +61149,13 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
   color: var(--gold, #f7cf76);
 }
 .po-kbd-footer {
-  margin-top: 8px;
-  padding-top: 7px;
+  margin-top: 9px;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: space-between;
-  gap: 4px 6px;
+  gap: 5px 6px;
 }
 .po-kbd-item {
   display: inline-flex;
@@ -60587,9 +61206,15 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     if (title) btn.title = title;
     return btn;
   }
-  function toggleClassCached(el, active, prev) {
+  function makeLookAtCue(doc, text) {
+    const p = makeEl(doc, "p", "pf-look");
+    p.appendChild(makeEl(doc, "span", "pf-look-label", "Look at: "));
+    p.appendChild(doc.createTextNode(text));
+    return p;
+  }
+  function toggleClassCached(el, active, prev, cls = "active") {
     if (!el || active === prev) return active;
-    el.classList.toggle("active", active);
+    el.classList.toggle(cls, active);
     return active;
   }
   function setTextCached(el, next, prev) {
@@ -60643,6 +61268,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     onAntipodePass,
     onWitnessScrub,
     onWitnessPulse,
+    onFrameExperiment,
     onResetAll,
     getLiveState,
     onOpenChange
@@ -60683,7 +61309,22 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     let cSurfRetActive = null;
     let cSurfDeadActive = null;
     let cSurfAutoActive = null;
+    let cCardVacActive = null;
+    let cCardFlatActive = null;
+    let cCardAntiActive = null;
+    let cCardSurfActive = null;
+    let cCardPulseActive = null;
     let btnClose = null;
+    let cardVac = null;
+    let cardFlat = null;
+    let cardAnti = null;
+    let cardSurf = null;
+    let cardPulse = null;
+    let btnFrameVac = null;
+    let btnFrameFlat = null;
+    let btnFrameAnti = null;
+    let btnFrameSurf = null;
+    let btnFramePulse = null;
     let btnVacFire = null;
     let btnVacCalm = null;
     let roVacuum = null;
@@ -60725,32 +61366,30 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       drawerEl.setAttribute?.("aria-label", "9D Proofs and Links Observatory");
       drawerEl.setAttribute?.("aria-hidden", "true");
       const head = makeEl(doc, "div", "dd-head");
-      const title = makeEl(doc, "span", "dd-eyebrow", "\u25C8 9D PROOFS & LINKS OBSERVATORY");
+      const headInfo = makeEl(doc, "div");
+      headInfo.appendChild(makeEl(doc, "span", "dd-eyebrow", "\u{1F52C} 9D Proofs & Links Lab"));
       btnClose = makeButton(doc, "closeProofs", "\xD7", "ins-close", "Close Proofs Observatory (L)");
       btnClose.setAttribute?.("aria-label", "Close Proofs Observatory");
-      head.appendChild(title);
+      head.appendChild(headInfo);
       head.appendChild(btnClose);
       drawerEl.appendChild(head);
       {
-        const card = makeEl(doc, "section", "pf-sec");
+        cardVac = makeEl(doc, "section", "pf-sec pf-card");
+        cardVac.dataset.act = "quiet";
         const cardHead = makeEl(doc, "div", "pf-head");
         cardHead.appendChild(makeEl(doc, "span", null, "1 \xB7 Vacuum Stress-Test"));
-        cardHead.appendChild(makeEl(doc, "span", "pf-cite", "\u0394\u03C1=10\xB9\xB2\u2070 \xB7 Hollow"));
-        card.appendChild(cardHead);
-        card.appendChild(
-          makeEl(
-            doc,
-            "p",
-            "pf-hint",
-            "Shake outer vacua 10\xB9\xB2\u2070: U\u2080 holds 0, rings screen 16\xD7."
-          )
+        btnFrameVac = makeButton(doc, "btnFrameVacuum", "\u{1F441} Frame", "pf-frame-btn", "Glide camera to frame the 4 vaults & 16\xD7 screening rings");
+        cardHead.appendChild(btnFrameVac);
+        cardVac.appendChild(cardHead);
+        cardVac.appendChild(
+          makeLookAtCue(doc, "the 4 glass vaults & 3 concentric floor rings around the calm obsidian pool.")
         );
         const row = makeEl(doc, "div", "pf-row");
         btnVacFire = makeButton(doc, "btnExpVacuumFire", "\u26A1 Trigger 10\xB9\xB2\u2070 Shift", "pf-btn");
         btnVacCalm = makeButton(doc, "btnExpVacuumCalm", "Calm", "pf-btn active");
         row.appendChild(btnVacFire);
         row.appendChild(btnVacCalm);
-        card.appendChild(row);
+        cardVac.appendChild(row);
         roVacuum = makeEl(
           doc,
           "div",
@@ -60758,22 +61397,19 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           "\u03B4U\u2080=0.000 \xB7 10\xB9\xB2\u2070 \xB7 stress=0% \xB7 (1,\xBC,\xB9\u2044\u2081\u2086)",
           "roVacuum"
         );
-        card.appendChild(roVacuum);
-        drawerEl.appendChild(card);
+        cardVac.appendChild(roVacuum);
+        drawerEl.appendChild(cardVac);
       }
       {
-        const card = makeEl(doc, "section", "pf-sec");
+        cardFlat = makeEl(doc, "section", "pf-sec pf-card");
+        cardFlat.dataset.act = "trap";
         const cardHead = makeEl(doc, "div", "pf-head");
         cardHead.appendChild(makeEl(doc, "span", null, "2 \xB7 2D-Flatten Hopf Link"));
-        cardHead.appendChild(makeEl(doc, "span", "pf-cite", "Lk=+1 \xB7 Links.lean"));
-        card.appendChild(cardHead);
-        card.appendChild(
-          makeEl(
-            doc,
-            "p",
-            "pf-hint",
-            "Flatten 3D Hopf rings to 2D to show 4 false crossings."
-          )
+        btnFrameFlat = makeButton(doc, "btnFrameFlatten", "\u{1F441} Frame", "pf-frame-btn", "Glide camera to frame the interlocking Hopf rings");
+        cardHead.appendChild(btnFrameFlat);
+        cardFlat.appendChild(cardHead);
+        cardFlat.appendChild(
+          makeLookAtCue(doc, "the interlocking cyan & gold rings floating upper-right (4 ruby crossings appear flat).")
         );
         const rangeRow = makeEl(doc, "div", "po-range-row");
         rngFlatten = makeEl(doc, "input", "pf-range", null, "rngExpFlatten");
@@ -60786,7 +61422,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         rngFlattenVal = makeEl(doc, "span", "po-range-val", "0%");
         rangeRow.appendChild(rngFlatten);
         rangeRow.appendChild(rngFlattenVal);
-        card.appendChild(rangeRow);
+        cardFlat.appendChild(rangeRow);
         const row = makeEl(doc, "div", "pf-row");
         btnFlat3D = makeButton(doc, "btnExpFlatten3D", "3D Linked", "pf-btn");
         btnFlat2D = makeButton(doc, "btnExpFlatten2D", "2D Flat", "pf-btn");
@@ -60794,7 +61430,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         row.appendChild(btnFlat3D);
         row.appendChild(btnFlat2D);
         row.appendChild(btnFlatAuto);
-        card.appendChild(row);
+        cardFlat.appendChild(row);
         roFlatten = makeEl(
           doc,
           "div",
@@ -60802,29 +61438,26 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           `Lk=+1 \xB7 d_min=${VERIFIED_HOPF_DMIN.toFixed(3)} \xB7 fake crossings=0`,
           "roFlatten"
         );
-        card.appendChild(roFlatten);
-        drawerEl.appendChild(card);
+        cardFlat.appendChild(roFlatten);
+        drawerEl.appendChild(cardFlat);
       }
       {
-        const card = makeEl(doc, "section", "pf-sec");
+        cardAnti = makeEl(doc, "section", "pf-sec pf-card");
+        cardAnti.dataset.act = "linked";
         const cardHead = makeEl(doc, "div", "pf-head");
         cardHead.appendChild(makeEl(doc, "span", null, "3 \xB7 Carried vs Static"));
-        cardHead.appendChild(makeEl(doc, "span", "pf-cite", "LinkedTower/Tower.lean"));
-        card.appendChild(cardHead);
-        card.appendChild(
-          makeEl(
-            doc,
-            "p",
-            "pf-hint",
-            "Cross South Pole: static fails, carried holds |L|\xB2=2."
-          )
+        btnFrameAnti = makeButton(doc, "btnFrameAntipode", "\u{1F441} Frame", "pf-frame-btn", "Glide camera to frame the emerald & crimson compass arcs");
+        cardHead.appendChild(btnFrameAnti);
+        cardAnti.appendChild(cardHead);
+        cardAnti.appendChild(
+          makeLookAtCue(doc, "the emerald & crimson compass arcs floating upper-left as they cross the South Pole.")
         );
         const row = makeEl(doc, "div", "pf-row");
         btnAntiRun = makeButton(doc, "btnExpAntipodeRun", "\u{1F9ED} Cross South Pole", "pf-btn");
         btnAntiAuto = makeButton(doc, "btnExpAntipodeAuto", "Idle Orbit", "pf-btn active");
         row.appendChild(btnAntiRun);
         row.appendChild(btnAntiAuto);
-        card.appendChild(row);
+        cardAnti.appendChild(row);
         roAntipode = makeEl(
           doc,
           "div",
@@ -60832,22 +61465,19 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           "|L_carried|\xB2=2.00 \xB7 |L_static|=2.000 \xB7 \u03B8=0\xB0",
           "roAntipode"
         );
-        card.appendChild(roAntipode);
-        drawerEl.appendChild(card);
+        cardAnti.appendChild(roAntipode);
+        drawerEl.appendChild(cardAnti);
       }
       {
-        const card = makeEl(doc, "section", "pf-sec");
+        cardSurf = makeEl(doc, "section", "pf-sec pf-card");
+        cardSurf.dataset.act = "surfaces";
         const cardHead = makeEl(doc, "div", "pf-head");
         cardHead.appendChild(makeEl(doc, "span", null, "4 \xB7 Three Material Surfaces"));
-        cardHead.appendChild(makeEl(doc, "span", "pf-cite", "fine.json"));
-        card.appendChild(cardHead);
-        card.appendChild(
-          makeEl(
-            doc,
-            "p",
-            "pf-hint",
-            "Scrub volume-preserving stretch past return t*=0.1660."
-          )
+        btnFrameSurf = makeButton(doc, "btnFrameSurfaces", "\u{1F441} Frame", "pf-frame-btn", "Glide camera to frame the 3 golden equatorial link rings");
+        cardHead.appendChild(btnFrameSurf);
+        cardSurf.appendChild(cardHead);
+        cardSurf.appendChild(
+          makeLookAtCue(doc, "the 3 concentric golden rings & emerald return halo floating in the rear gallery.")
         );
         const rangeRow = makeEl(doc, "div", "po-range-row");
         rngWitness = makeEl(doc, "input", "pf-range", null, "rngExpWitness");
@@ -60860,17 +61490,17 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         rngWitnessVal = makeEl(doc, "span", "po-range-val", "0.0000");
         rangeRow.appendChild(rngWitness);
         rangeRow.appendChild(rngWitnessVal);
-        card.appendChild(rangeRow);
+        cardSurf.appendChild(rangeRow);
         const row = makeEl(doc, "div", "pf-row");
-        btnSurfT0 = makeButton(doc, "btnExpSurfT0", "t=0", "pf-btn");
-        btnSurfReturn = makeButton(doc, "btnExpSurfReturn", "t*=0.1660", "pf-btn");
-        btnSurfDeadline = makeButton(doc, "btnExpSurfDeadline", "0.2489", "pf-btn");
-        btnSurfAuto = makeButton(doc, "btnExpSurfAuto", "Auto", "pf-btn active");
+        btnSurfT0 = makeButton(doc, "btnExpSurfT0", "Start", "pf-btn", "Jump to Start (t = 0.0000)");
+        btnSurfReturn = makeButton(doc, "btnExpSurfReturn", "Return (t*)", "pf-btn", "Jump to exact Witness Return (t* = 0.16605)");
+        btnSurfDeadline = makeButton(doc, "btnExpSurfDeadline", "Limit", "pf-btn", "Jump to stretch limit (t = 0.2489)");
+        btnSurfAuto = makeButton(doc, "btnExpSurfAuto", "Auto", "pf-btn active", "Animate smoothly through return t*");
         row.appendChild(btnSurfT0);
         row.appendChild(btnSurfReturn);
         row.appendChild(btnSurfDeadline);
         row.appendChild(btnSurfAuto);
-        card.appendChild(row);
+        cardSurf.appendChild(row);
         roSurfaces = makeEl(
           doc,
           "div",
@@ -60878,18 +61508,27 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           "t=0.0000 \xB7 W=1.000 \xB7 A/A\u2080=1.0000 \xB7 V/V\u2080=1.000",
           "roSurfaces"
         );
-        card.appendChild(roSurfaces);
-        drawerEl.appendChild(card);
+        cardSurf.appendChild(roSurfaces);
+        drawerEl.appendChild(cardSurf);
       }
       {
-        const card = makeEl(doc, "section", "pf-sec");
+        cardPulse = makeEl(doc, "section", "pf-sec pf-card");
+        cardPulse.dataset.act = "hollow";
+        const cardHead = makeEl(doc, "div", "pf-head");
+        cardHead.appendChild(makeEl(doc, "span", null, "5 \xB7 Witness Pulse & Reset"));
+        btnFramePulse = makeButton(doc, "btnFramePulse", "\u{1F441} Frame", "pf-frame-btn", "Glide camera to frame the Hollow Center rim");
+        cardHead.appendChild(btnFramePulse);
+        cardPulse.appendChild(cardHead);
+        cardPulse.appendChild(
+          makeLookAtCue(doc, "the golden obsidian rim & Perceiver\u2019s Tower ribs as a pulse rings outward.")
+        );
         const actionsRow = makeEl(doc, "div", "pf-row");
         btnWitnessPulse = makeButton(doc, "btnExpWitnessPulse", "\u2726 Witness Pulse (P)", "pf-btn primary");
         btnResetAll = makeButton(doc, "btnExpResetAll", "\u21BA Reset All", "pf-btn");
         actionsRow.appendChild(btnWitnessPulse);
         actionsRow.appendChild(btnResetAll);
-        card.appendChild(actionsRow);
-        drawerEl.appendChild(card);
+        cardPulse.appendChild(actionsRow);
+        drawerEl.appendChild(cardPulse);
       }
       const footer = makeEl(doc, "footer", "po-kbd-footer");
       footer.setAttribute?.("aria-label", "Keyboard shortcuts");
@@ -60906,7 +61545,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       toggleBtn.classList?.remove("active");
       toggleBtn.setAttribute?.("aria-expanded", "false");
     }
-    function syncButtonHighlights(vacActive, antiActive) {
+    function syncButtonHighlights(vacActive, antiActive, activeAct) {
       cVacFireActive = toggleClassCached(btnVacFire, vacActive, cVacFireActive);
       cVacCalmActive = toggleClassCached(btnVacCalm, !vacActive, cVacCalmActive);
       cFlat3DActive = toggleClassCached(btnFlat3D, flattenMode === "3d", cFlat3DActive);
@@ -60918,6 +61557,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       cSurfRetActive = toggleClassCached(btnSurfReturn, witnessMode === "return", cSurfRetActive);
       cSurfDeadActive = toggleClassCached(btnSurfDeadline, witnessMode === "deadline", cSurfDeadActive);
       cSurfAutoActive = toggleClassCached(btnSurfAuto, witnessMode === "auto", cSurfAutoActive);
+      cCardVacActive = toggleClassCached(cardVac, activeAct === "quiet", cCardVacActive, "pf-active");
+      cCardFlatActive = toggleClassCached(cardFlat, activeAct === "trap", cCardFlatActive, "pf-active");
+      cCardAntiActive = toggleClassCached(cardAnti, activeAct === "linked", cCardAntiActive, "pf-active");
+      cCardSurfActive = toggleClassCached(cardSurf, activeAct === "surfaces", cCardSurfActive, "pf-active");
+      cCardPulseActive = toggleClassCached(cardPulse, activeAct === "hollow" || activeAct === "thepoint", cCardPulseActive, "pf-active");
     }
     function renderFlattenReadout(blend, lkOverride, dMinOverride, fakeOverride) {
       const b = clamp11(blend, 0, 1);
@@ -60945,6 +61589,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     function syncState() {
       if (destroyed || !opened) return;
       const state = typeof getLiveState === "function" ? getLiveState() : null;
+      const activeAct = state && typeof state.activeAct === "string" ? state.activeAct : "";
       const liveStress = readFinite(state?.vacuumStress, state?.world?.vacuumStress, state?.stress);
       const stressVal = liveStress !== null ? clamp11(liveStress, 0, 1) : vacuumLocal ? 1 : 0;
       const stressPct = Math.round(stressVal * 100);
@@ -61017,7 +61662,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         cWitnessSlider = setValueCached(rngWitness, String(tick), cWitnessSlider);
         cWitnessValText = setTextCached(rngWitnessVal, wt.toFixed(4), cWitnessValText);
       }
-      syncButtonHighlights(vacIsHot, liveAntiActive);
+      syncButtonHighlights(vacIsHot, liveAntiActive, activeAct);
     }
     function setOpen(next) {
       const target = Boolean(next);
@@ -61062,7 +61707,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       manualWitnessVal = null;
       lastEmittedWitness = null;
       if (opened) {
-        syncButtonHighlights(false, false);
+        syncButtonHighlights(false, false, "");
       }
       if (typeof onResetAll === "function") {
         onResetAll();
@@ -61073,6 +61718,26 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     listen(toggleBtn, "click", () => toggle());
     listen(btnClose, "click", () => close());
+    listen(btnFrameVac, "click", () => {
+      onFrameExperiment?.("quiet");
+      syncState();
+    });
+    listen(btnFrameFlat, "click", () => {
+      onFrameExperiment?.("trap");
+      syncState();
+    });
+    listen(btnFrameAnti, "click", () => {
+      onFrameExperiment?.("linked");
+      syncState();
+    });
+    listen(btnFrameSurf, "click", () => {
+      onFrameExperiment?.("surfaces");
+      syncState();
+    });
+    listen(btnFramePulse, "click", () => {
+      onFrameExperiment?.("hollow");
+      syncState();
+    });
     listen(btnVacFire, "click", () => {
       vacuumLocal = true;
       onVacuumStress?.(true);
@@ -61123,7 +61788,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       cFlat2DActive = toggleClassCached(btnFlat2D, flattenMode === "2d", cFlat2DActive);
       cFlatAutoActive = toggleClassCached(btnFlatAuto, false, cFlatAutoActive);
       renderFlattenReadout(blend, null, null, null);
-      onHopfFlatten?.(blend, true);
+      onHopfFlatten?.(blend, true, true);
     }
     listen(rngFlatten, "input", () => handleFlattenSlider(false));
     listen(rngFlatten, "change", () => handleFlattenSlider(true));
@@ -61132,7 +61797,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       flattenMode = "3d";
       manualFlattenVal = 0;
       lastEmittedFlatten = 0;
-      onHopfFlatten?.(0, true);
+      onHopfFlatten?.(0, true, false);
       syncState();
     });
     listen(btnFlat2D, "click", () => {
@@ -61140,7 +61805,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       flattenMode = "2d";
       manualFlattenVal = 1;
       lastEmittedFlatten = 1;
-      onHopfFlatten?.(1, true);
+      onHopfFlatten?.(1, true, false);
       syncState();
     });
     listen(btnFlatAuto, "click", () => {
@@ -61148,7 +61813,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       flattenMode = "auto";
       manualFlattenVal = null;
       lastEmittedFlatten = null;
-      onHopfFlatten?.(null, false);
+      onHopfFlatten?.(null, false, false);
       syncState();
     });
     listen(btnAntiRun, "click", () => {
@@ -61208,7 +61873,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       cSurfDeadActive = toggleClassCached(btnSurfDeadline, witnessMode === "deadline", cSurfDeadActive);
       cSurfAutoActive = toggleClassCached(btnSurfAuto, false, cSurfAutoActive);
       renderSurfacesReadout(tVal, null, null, null);
-      onWitnessScrub?.(tVal);
+      onWitnessScrub?.(tVal, true);
     }
     listen(rngWitness, "input", () => handleWitnessSlider(false));
     listen(rngWitness, "change", () => handleWitnessSlider(true));
@@ -61217,7 +61882,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       witnessMode = "t0";
       manualWitnessVal = 0;
       lastEmittedWitness = 0;
-      onWitnessScrub?.(0);
+      onWitnessScrub?.(0, false);
       syncState();
     });
     listen(btnSurfReturn, "click", () => {
@@ -61225,7 +61890,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       witnessMode = "return";
       manualWitnessVal = RETURN_TIME;
       lastEmittedWitness = RETURN_TIME;
-      onWitnessScrub?.(RETURN_TIME);
+      onWitnessScrub?.(RETURN_TIME, false);
       syncState();
     });
     listen(btnSurfDeadline, "click", () => {
@@ -61233,7 +61898,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       witnessMode = "deadline";
       manualWitnessVal = ARB_DEADLINE;
       lastEmittedWitness = ARB_DEADLINE;
-      onWitnessScrub?.(ARB_DEADLINE);
+      onWitnessScrub?.(ARB_DEADLINE, false);
       syncState();
     });
     listen(btnSurfAuto, "click", () => {
@@ -61241,7 +61906,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       witnessMode = "auto";
       manualWitnessVal = null;
       lastEmittedWitness = null;
-      onWitnessScrub?.(null);
+      onWitnessScrub?.(null, false);
       syncState();
     });
     listen(btnWitnessPulse, "click", () => {
@@ -61280,17 +61945,19 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/cameraDirector.mjs
+  // ../../../scratch/colorado-sacred-forest/src/cameraDirector.mjs
   var COLONNADE_SAFE_R = 27.1;
-  var INNER_ARCH_SAFE_R = 5.2;
+  var ARC_COLONNADE_MAX_R = 26.8;
   var HIGH_CLEARANCE_Y = 34;
+  var ARC_COLONNADE_Y = 33.5;
   var TERRAIN_CLEARANCE = 0.85;
   var FREE_TERRAIN_CLEARANCE = 0.55;
   var FREE_MIN_Y = 0.75;
+  var FREE_TARGET_MIN_Y = 0.6;
+  var FREE_TARGET_MAX_Y = 28;
+  var FREE_TARGET_MAX_R = 22;
   var FOV_EPSILON = 0.015;
-  var FOV_EASE_RATE = 2.2;
   var GUARDIAN_COUNT = 12;
-  var GUARDIAN_CYCLE_SEC = 5.5;
   var DEG2RAD2 = Math.PI / 180;
   var TAU9 = Math.PI * 2;
   var PREMIERE_SHOT_MODES = Object.freeze([
@@ -61305,6 +61972,14 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     "leaf9d",
     "thepoint"
   ]);
+  var CURATED_VIEWPOINTS = Object.freeze([
+    { id: "guided", label: "Guided Tour", desc: "Follow the 9-Act choreography", mode: "guided" },
+    { id: "view_cathedral", label: "Grand Cathedral", desc: "Slow 360\xB0 establishing orbit around all 4 vaults", mode: "view_cathedral" },
+    { id: "view_tower", label: "Perceiver's Tower", desc: "Full 5-tier helical climb from vaults to Cloud Nine", mode: "view_tower" },
+    { id: "view_mandala", label: "Overhead Mandala", desc: "Looking down through The Point into the empty center", mode: "view_mandala" },
+    { id: "view_floor", label: "Walk the Floor", desc: "Smooth Steadicam beside a grounded 6-armed Guardian", mode: "view_floor" },
+    { id: "view_links", label: "Touch the Links", desc: "Elevated gallery orbit around all 3 suspended instruments", mode: "view_links" }
+  ]);
   var ACT_DURATIONS = Object.freeze({
     awakening: 12,
     trap: 14,
@@ -61317,7 +61992,12 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     leaf9d: 16,
     thepoint: 18,
     runway: 16,
-    follow: 16
+    follow: 16,
+    view_cathedral: 24,
+    view_tower: 15,
+    view_mandala: 18,
+    view_floor: 16,
+    view_links: 24
   });
   var PREMIERE_ACT_SET = /* @__PURE__ */ new Set([
     "trap",
@@ -61329,6 +62009,13 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     "living",
     "leaf9d",
     "thepoint"
+  ]);
+  var VIEWPOINT_SET = /* @__PURE__ */ new Set([
+    "view_cathedral",
+    "view_tower",
+    "view_mandala",
+    "view_floor",
+    "view_links"
   ]);
   var ALL_SHOT_SET = /* @__PURE__ */ new Set([
     "awakening",
@@ -61342,118 +62029,127 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     "leaf9d",
     "thepoint",
     "runway",
-    "follow"
+    "follow",
+    "view_cathedral",
+    "view_tower",
+    "view_mandala",
+    "view_floor",
+    "view_links"
   ]);
   var AWAKE_R0 = Math.hypot(0.8, 15.8);
   var AWAKE_A0 = Math.atan2(0.8, 15.8);
   var AWAKE_R1 = Math.hypot(7, 24.4);
   var AWAKE_A1 = Math.atan2(7, 24.4);
-  var TRAP_BASE_X = 17.6;
-  var TRAP_BASE_Y = 12.8;
-  var TRAP_BASE_Z = 12;
-  var TRAP_TGT_X = 10.22;
-  var TRAP_TGT_Y = 11.85;
-  var TRAP_TGT_Z = 5.9;
-  var TRAP_DX = TRAP_BASE_X - TRAP_TGT_X;
-  var TRAP_DZ = TRAP_BASE_Z - TRAP_TGT_Z;
-  var TRAP_DIST = Math.hypot(TRAP_DX, TRAP_DZ);
-  var TRAP_TAN_X = -TRAP_DZ / TRAP_DIST;
-  var TRAP_TAN_Z = TRAP_DX / TRAP_DIST;
-  var TRAP_OMEGA = TAU9 / ACT_DURATIONS.trap;
-  var HOLLOW_SWEEP_RAD = 14 * DEG2RAD2;
-  var HOLLOW_OMEGA = TAU9 / ACT_DURATIONS.hollow;
-  var QUIET_SWEEP_RAD = 8 * DEG2RAD2;
-  var QUIET_OMEGA = TAU9 / ACT_DURATIONS.quiet;
-  var LINKED_BASE_X = -17.4;
-  var LINKED_BASE_Y = 12.6;
-  var LINKED_BASE_Z = 12;
-  var LINKED_TGT_X = -10.22;
-  var LINKED_TGT_Y = 11.85;
-  var LINKED_TGT_Z = 5.9;
-  var LINKED_DX = LINKED_BASE_X - LINKED_TGT_X;
-  var LINKED_DZ = LINKED_BASE_Z - LINKED_TGT_Z;
-  var LINKED_DIST = Math.hypot(LINKED_DX, LINKED_DZ);
-  var LINKED_TAN_X = -LINKED_DZ / LINKED_DIST;
-  var LINKED_TAN_Z = LINKED_DX / LINKED_DIST;
-  var LINKED_OMEGA = TAU9 / ACT_DURATIONS.linked;
+  var TRAP_CX = 10.22;
+  var TRAP_CZ = 5.9;
+  var TRAP_TGT_Y = 12.6;
+  var TRAP_RADIAL_ANG = Math.atan2(TRAP_CZ, TRAP_CX);
+  var TRAP_DIST = 8.8;
+  var TRAP_OFF_CENTER_RAD = 41 * DEG2RAD2;
+  var TRAP_OFF_AMP_RAD = 8 * DEG2RAD2;
+  var HOLLOW_START_ANG = Math.atan2(1.6, 22.6);
+  var HOLLOW_R = 22.4;
+  var HOLLOW_OMEGA = 0.055;
+  var QUIET_START_ANG = Math.atan2(13.4, 19.6);
+  var QUIET_R = 23.8;
+  var QUIET_OMEGA = 0.042;
+  var LINKED_CX = -10.22;
+  var LINKED_CZ = 5.9;
+  var LINKED_TGT_Y = 12.2;
+  var LINKED_RADIAL_ANG = Math.atan2(LINKED_CZ, LINKED_CX);
+  var LINKED_DIST = 8.2;
+  var LINKED_OFF_CENTER_RAD = -42 * DEG2RAD2;
+  var LINKED_OFF_AMP_RAD = 8 * DEG2RAD2;
+  var TOWER_START_ANG = Math.atan2(7, 26);
+  var TOWER_R = 26.6;
+  var TOWER_OMEGA = 0.05;
+  var TOWER_BREATH_OMEGA = Math.PI / 15;
   var SURF_CX = 0;
-  var SURF_CY = 12.65;
   var SURF_CZ = -11.8;
-  var SURF_R0 = Math.hypot(8.6 - SURF_CX, -15.2 - SURF_CZ);
-  var SURF_A0 = Math.atan2(8.6 - SURF_CX, -15.2 - SURF_CZ);
-  var SURF_R1 = Math.hypot(7.4 - SURF_CX, -16.8 - SURF_CZ);
-  var SURF_A1 = Math.atan2(7.4 - SURF_CX, -16.8 - SURF_CZ);
-  var LEAF9D_SWEEP_RAD = 18 * DEG2RAD2;
-  var LEAF9D_OMEGA = TAU9 / ACT_DURATIONS.leaf9d;
-  var LEAF9D_Y_MID = 32;
-  var LEAF9D_Y_AMP = 0.8;
+  var SURF_TGT_Y = 13.3;
+  var SURF_RADIAL_ANG = Math.atan2(SURF_CZ, SURF_CX);
+  var SURF_DIST = 8.8;
+  var SURF_OFF_MIN_RAD = 44 * DEG2RAD2;
+  var SURF_OFF_MAX_RAD = 68 * DEG2RAD2;
+  var LEAF9D_START_ANG = Math.atan2(11.8, 17.1);
+  var LEAF9D_R = 22.6;
+  var LEAF9D_OMEGA = 0.048;
+  var ZENITH_Z = 1.86;
+  var ZENITH_Y = 60;
+  var ZENITH_TGT_Y = 10;
+  var CATHEDRAL_START_ANG = 0.22;
+  var CATHEDRAL_R = 24.8;
+  var CATHEDRAL_OMEGA = 0.05;
+  var LINKS_START_ANG = 0.55;
+  var LINKS_R = 20.4;
+  var LINKS_OMEGA = 0.055;
   var BLOOM_COUNT2 = 6;
   var BLOOM_RING_R = 11.4;
-  var BLOOM_CAM_CLEARANCE_SQ = 2.15 * 2.15;
-  var BLOOM_RAY_CLEARANCE_SQ = 1.95 * 1.95;
   var CRYSTAL_BLOOM_XZ = new Float64Array(BLOOM_COUNT2 * 2);
   for (let i = 0; i < BLOOM_COUNT2; i++) {
     const angle = i * TAU9 / BLOOM_COUNT2;
     CRYSTAL_BLOOM_XZ[i * 2] = Math.cos(angle) * BLOOM_RING_R;
     CRYSTAL_BLOOM_XZ[i * 2 + 1] = Math.sin(angle) * BLOOM_RING_R;
   }
-  var BROADSIDE_YAW_COS = new Float64Array([
-    Math.cos(24 * DEG2RAD2),
-    Math.cos(-24 * DEG2RAD2),
-    Math.cos(45 * DEG2RAD2),
-    Math.cos(-45 * DEG2RAD2)
-  ]);
-  var BROADSIDE_YAW_SIN = new Float64Array([
-    Math.sin(24 * DEG2RAD2),
-    Math.sin(-24 * DEG2RAD2),
-    Math.sin(45 * DEG2RAD2),
-    Math.sin(-45 * DEG2RAD2)
-  ]);
+  var FLOOR_MAX_AZ_VEL = 0.95;
+  var FLOOR_AZ_OMEGA = 3.6;
+  var FLOOR_DIST_OMEGA = 4.2;
+  var FLOOR_FLIP_DOT_THRESHOLD = -0.45;
+  var FLOOR_FLIP_HOLD_SEC = 1.2;
+  var FLOOR_PARALLAX_AMP = 0.26;
+  var FLOOR_PARALLAX_OMEGA = TAU9 / 18;
   var FOLLOW_CAT_OFFSET = new Vector3(0, 0.9, 3.6);
   var FOLLOW_FLYER_OFFSET = new Vector3(0, 1, 4.4);
   var FOLLOW_DEFAULT_OFFSET = new Vector3(0, 1, 4.2);
+  function clamp12(x, minVal, maxVal) {
+    if (!Number.isFinite(x)) return minVal;
+    if (x < minVal) return minVal;
+    if (x > maxVal) return maxVal;
+    return x;
+  }
   function clamp013(x) {
     if (!Number.isFinite(x) || x <= 0) return 0;
     if (x >= 1) return 1;
     return x;
   }
-  function smoothstep013(x) {
+  function smoothstep014(x) {
     const u = clamp013(x);
     return u * u * (3 - 2 * u);
+  }
+  function quintic01(x) {
+    const u = clamp013(x);
+    return u * u * u * (u * (6 * u - 15) + 10);
   }
   function lerp2(a, b, t) {
     return a + (b - a) * t;
   }
-  function rotateXZ(x, z, angleRad, outPos, y) {
-    const c = Math.cos(angleRad);
-    const s = Math.sin(angleRad);
-    outPos.set(x * c - z * s, y, x * s + z * c);
+  function wrapAngle3(a) {
+    if (!Number.isFinite(a)) return 0;
+    let x = (a + Math.PI) % TAU9;
+    if (x < 0) x += TAU9;
+    return x - Math.PI;
   }
-  function isBlockedByBloom(camX, camZ, tgtX, tgtZ) {
-    const segX = tgtX - camX;
-    const segZ = tgtZ - camZ;
-    const segLenSq = segX * segX + segZ * segZ;
-    for (let i = 0; i < BLOOM_COUNT2; i++) {
-      const bx = CRYSTAL_BLOOM_XZ[i * 2];
-      const bz = CRYSTAL_BLOOM_XZ[i * 2 + 1];
-      const camDx = bx - camX;
-      const camDz = bz - camZ;
-      if (camDx * camDx + camDz * camDz < BLOOM_CAM_CLEARANCE_SQ) {
-        return true;
-      }
-      let t = 0;
-      if (segLenSq > 1e-9) {
-        t = (camDx * segX + camDz * segZ) / segLenSq;
-        if (t < 0) t = 0;
-        else if (t > 1) t = 1;
-      }
-      const nearX = camX + segX * t - bx;
-      const nearZ = camZ + segZ * t - bz;
-      if (nearX * nearX + nearZ * nearZ < BLOOM_RAY_CLEARANCE_SQ) {
-        return true;
-      }
+  function safeCorridorR(y) {
+    const lowVaultBand = (1 - smoothstep014((y - 5.5) / 2.5)) * 13.8;
+    const towerBand = smoothstep014((y - 2) / 3) * (1 - smoothstep014((y - 23.5) / 2.5));
+    const cloudBand = smoothstep014((y - 20) / 3.4) * (1 - smoothstep014((y - 30.4) / 3.2));
+    return Math.max(lowVaultBand, towerBand * 18.8, cloudBand * 23.6);
+  }
+  function critDampScalar(x, v, target, omega, dt, out) {
+    const safeX = Number.isFinite(x) ? x : 0;
+    const safeV = Number.isFinite(v) ? v : 0;
+    const safeT = Number.isFinite(target) ? target : safeX;
+    if (!(dt > 0) || !(omega > 0)) {
+      out.x = safeX;
+      out.v = safeV;
+      return out;
     }
-    return false;
+    const d0 = safeX - safeT;
+    const tmp3 = safeV + omega * d0;
+    const exp3 = Math.exp(-omega * dt);
+    out.x = safeT + (d0 + tmp3 * dt) * exp3;
+    out.v = (safeV - omega * tmp3 * dt) * exp3;
+    return out;
   }
   function createCameraDirector({
     camera: camera2,
@@ -61468,10 +62164,49 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     let lastActId = "trap";
     let userFree = false;
     let actClock = 0;
+    let lastSimTime = 0;
     let heroGuardianIdx = 0;
+    let livingVisitCount = 0;
     let followObj = null;
     let suppressControlStart = false;
     let lastProjectedFov = camera2 && Number.isFinite(camera2.fov) ? camera2.fov : 48;
+    let transActive = false;
+    let transClock = 0;
+    let transDur = 1.6;
+    let _transStartFov = lastProjectedFov;
+    const _transStartPos = new Vector3();
+    const _transStartTgt = new Vector3();
+    const _arcPos = new Vector3();
+    const _arcTgt = new Vector3();
+    const _probePos = new Vector3();
+    const _probeTgt = new Vector3();
+    const _posVel = new Vector3();
+    const _tgtVel = new Vector3();
+    let fovVel = 0;
+    const _springOut = { x: 0, v: 0 };
+    let floorHeroIdx = 0;
+    let floorLatchedSide = 1;
+    let floorFlipTimer = 0;
+    let floorCamAz = 0;
+    let floorCamAzVel = 0;
+    let floorCamDist = 6.3;
+    let floorCamDistVel = 0;
+    let floorCamInitialized = false;
+    let floorLastClock = -1;
+    let activeFloorStepDt = -1;
+    let viewW = typeof window !== "undefined" && Number.isFinite(window.innerWidth) && window.innerWidth > 0 ? window.innerWidth : 1440;
+    let viewH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) && window.innerHeight > 0 ? window.innerHeight : 900;
+    let drawerInsetPx = 0;
+    let subtitleInsetPx = 0;
+    let targetOffsetX = 0;
+    let targetOffsetY = 0;
+    let curOffsetX = 0;
+    let curOffsetY = 0;
+    let offsetVelX = 0;
+    let offsetVelY = 0;
+    let appliedOffsetX = 0;
+    let appliedOffsetY = 0;
+    let viewOffsetActive = false;
     const _desiredPos = new Vector3();
     const _desiredTarget = new Vector3();
     const _snapPos = new Vector3();
@@ -61485,11 +62220,76 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       heroGuardianIdx,
       fov: lastProjectedFov,
       posR: 0,
-      posY: 0
+      posY: 0,
+      activeViewpoint: "guided",
+      transActive: false
     };
     function safeGround(x, z) {
       const h = sampleGroundHeight(x, z);
       return Number.isFinite(h) ? h : 0;
+    }
+    function zeroSpringVelocities() {
+      _posVel.set(0, 0, 0);
+      _tgtVel.set(0, 0, 0);
+      fovVel = 0;
+    }
+    function critDampVec3(vec, vel, target, omega, dt) {
+      critDampScalar(vec.x, vel.x, target.x, omega, dt, _springOut);
+      vec.x = _springOut.x;
+      vel.x = _springOut.v;
+      critDampScalar(vec.y, vel.y, target.y, omega, dt, _springOut);
+      vec.y = _springOut.x;
+      vel.y = _springOut.v;
+      critDampScalar(vec.z, vel.z, target.z, omega, dt, _springOut);
+      vec.z = _springOut.x;
+      vel.z = _springOut.v;
+    }
+    function flushOrbitDamping() {
+      if (!controls2) return;
+      const prevDamp = controls2.enableDamping;
+      suppressControlStart = true;
+      try {
+        controls2.enableDamping = false;
+        if (typeof controls2.update === "function") {
+          controls2.update();
+        }
+      } finally {
+        controls2.enableDamping = prevDamp;
+        suppressControlStart = false;
+      }
+    }
+    function recomputeTargetOffsets() {
+      targetOffsetX = viewW >= 1024 ? Math.max(0, drawerInsetPx) * 0.5 : 0;
+      targetOffsetY = Math.max(0, subtitleInsetPx);
+    }
+    function syncViewOffset(force = false) {
+      if (!camera2) return;
+      const active = Math.abs(curOffsetX) > 0.25 || Math.abs(curOffsetY) > 0.25;
+      if (active) {
+        if (force || !viewOffsetActive || Math.abs(curOffsetX - appliedOffsetX) > 0.1 || Math.abs(curOffsetY - appliedOffsetY) > 0.1) {
+          if (typeof camera2.setViewOffset === "function") {
+            camera2.setViewOffset(viewW, viewH, curOffsetX, curOffsetY, viewW, viewH);
+          }
+          appliedOffsetX = curOffsetX;
+          appliedOffsetY = curOffsetY;
+          viewOffsetActive = true;
+        }
+      } else if (viewOffsetActive) {
+        if (typeof camera2.clearViewOffset === "function") {
+          camera2.clearViewOffset();
+        }
+        appliedOffsetX = 0;
+        appliedOffsetY = 0;
+        viewOffsetActive = false;
+      }
+    }
+    function snapViewOffsetImmediate() {
+      recomputeTargetOffsets();
+      curOffsetX = targetOffsetX;
+      curOffsetY = targetOffsetY;
+      offsetVelX = 0;
+      offsetVelY = 0;
+      syncViewOffset(true);
     }
     function enforceGuidedSafety(vec) {
       if (!Number.isFinite(vec.x)) vec.x = 0;
@@ -61536,100 +62336,145 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       _axes.sideX = sideX;
       _axes.sideZ = sideZ;
     }
-    function evalGuardianBroadside(anchor, dist = 5.6, height = 1.48, fwdLead = 0.95, targetFwd = 0.35, targetHeight = 0.58, outPos, outTarget) {
-      const gx = anchor.position.x;
-      const gy = anchor.position.y;
-      const gz = anchor.position.z;
-      extractGuardianAxes(anchor);
-      let sideX = _axes.sideX;
-      let sideZ = _axes.sideZ;
-      const fwdX = _axes.fwdX;
-      const fwdZ = _axes.fwdZ;
-      if (sideX * gx + sideZ * gz < 0) {
-        sideX = -sideX;
-        sideZ = -sideZ;
-      }
-      const tx = gx + fwdX * targetFwd;
-      const tz = gz + fwdZ * targetFwd;
-      const outOffX = sideX * dist + fwdX * fwdLead;
-      const outOffZ = sideZ * dist + fwdZ * fwdLead;
-      const outPx = gx + outOffX;
-      const outPz = gz + outOffZ;
-      const inOffX = -sideX * dist + fwdX * fwdLead;
-      const inOffZ = -sideZ * dist + fwdZ * fwdLead;
-      const inPx = gx + inOffX;
-      const inPz = gz + inOffZ;
-      const safeRSq = COLONNADE_SAFE_R * COLONNADE_SAFE_R;
-      const innerSafeRSq = INNER_ARCH_SAFE_R * INNER_ARCH_SAFE_R;
-      let px2 = outPx;
-      let pz2 = outPz;
-      let found = outPx * outPx + outPz * outPz < safeRSq && !isBlockedByBloom(outPx, outPz, tx, tz);
-      if (!found) {
-        for (let i = 0; i < BROADSIDE_YAW_COS.length; i++) {
-          const c = BROADSIDE_YAW_COS[i];
-          const s = BROADSIDE_YAW_SIN[i];
-          const rx = gx + outOffX * c - outOffZ * s;
-          const rz = gz + outOffX * s + outOffZ * c;
-          if (rx * rx + rz * rz < safeRSq && !isBlockedByBloom(rx, rz, tx, tz)) {
-            px2 = rx;
-            pz2 = rz;
-            found = true;
-            break;
-          }
-        }
-      }
-      if (!found) {
-        let hasInwardFallback = false;
-        let fbPx = 0;
-        let fbPz = 0;
-        let fbRSq = -1;
-        const inRSq = inPx * inPx + inPz * inPz;
-        if (inRSq < safeRSq && !isBlockedByBloom(inPx, inPz, tx, tz)) {
-          if (inRSq >= innerSafeRSq) {
-            px2 = inPx;
-            pz2 = inPz;
-            found = true;
-          } else {
-            fbPx = inPx;
-            fbPz = inPz;
-            fbRSq = inRSq;
-            hasInwardFallback = true;
-          }
-        }
-        if (!found) {
-          for (let i = 0; i < BROADSIDE_YAW_COS.length; i++) {
-            const c = BROADSIDE_YAW_COS[i];
-            const s = BROADSIDE_YAW_SIN[i];
-            const rx = gx + inOffX * c - inOffZ * s;
-            const rz = gz + inOffX * s + inOffZ * c;
-            const rSq = rx * rx + rz * rz;
-            if (rSq < safeRSq && !isBlockedByBloom(rx, rz, tx, tz)) {
-              if (rSq >= innerSafeRSq) {
-                px2 = rx;
-                pz2 = rz;
-                found = true;
-                break;
-              } else if (!hasInwardFallback || rSq > fbRSq) {
-                fbPx = rx;
-                fbPz = rz;
-                fbRSq = rSq;
-                hasInwardFallback = true;
-              }
+    function selectFloorHero(targetMode) {
+      if (targetMode === "runway") {
+        floorHeroIdx = 0;
+        heroGuardianIdx = 0;
+      } else if (targetMode === "view_floor" && camera2 && camera2.position && typeof getGuardianAnchor === "function") {
+        const camAz = Math.atan2(camera2.position.z, camera2.position.x);
+        let bestIdx = -1;
+        let bestErr = Infinity;
+        for (let i = 0; i < GUARDIAN_COUNT; i++) {
+          const a = getGuardianAnchor(i);
+          if (a && a.position && Number.isFinite(a.position.x) && Number.isFinite(a.position.z)) {
+            const gAz = Math.atan2(a.position.z, a.position.x);
+            const err = Math.abs(wrapAngle3(gAz - camAz));
+            if (err < bestErr) {
+              bestErr = err;
+              bestIdx = i;
             }
           }
         }
-        if (!found && hasInwardFallback) {
-          px2 = fbPx;
-          pz2 = fbPz;
-          found = true;
+        floorHeroIdx = bestIdx >= 0 ? bestIdx : livingVisitCount++ % GUARDIAN_COUNT;
+        heroGuardianIdx = floorHeroIdx;
+      } else {
+        floorHeroIdx = livingVisitCount++ % GUARDIAN_COUNT;
+        heroGuardianIdx = floorHeroIdx;
+      }
+      floorCamInitialized = false;
+      floorFlipTimer = 0;
+      floorCamAzVel = 0;
+      floorCamDistVel = 0;
+      floorLastClock = -1;
+    }
+    function evalFloorSteadicam(anchor, safeClock, stepDt, baseDist, baseHeight, targetFwd, targetHeight, outPos, outTarget) {
+      const gx = Number.isFinite(anchor.position.x) ? anchor.position.x : 8;
+      const gy = Number.isFinite(anchor.position.y) ? anchor.position.y : 0;
+      const gz = Number.isFinite(anchor.position.z) ? anchor.position.z : 8;
+      extractGuardianAxes(anchor);
+      const fwdX = _axes.fwdX;
+      const fwdZ = _axes.fwdZ;
+      const sideX = _axes.sideX;
+      const sideZ = _axes.sideZ;
+      const gR = Math.hypot(gx, gz);
+      let radX = sideX;
+      let radZ = sideZ;
+      if (gR > 0.25) {
+        radX = gx / gR;
+        radZ = gz / gR;
+      }
+      const outDot = sideX * radX + sideZ * radZ;
+      if (!floorCamInitialized) {
+        floorLatchedSide = outDot >= 0 ? 1 : -1;
+        floorFlipTimer = 0;
+      } else if (stepDt > 0) {
+        if (outDot * floorLatchedSide < FLOOR_FLIP_DOT_THRESHOLD) {
+          floorFlipTimer += stepDt;
+          if (floorFlipTimer > FLOOR_FLIP_HOLD_SEC) {
+            floorLatchedSide = -floorLatchedSide;
+            floorFlipTimer = 0;
+          }
+        } else {
+          floorFlipTimer = Math.max(0, floorFlipTimer - stepDt * 2);
         }
       }
-      if (!found && outPx * outPx + outPz * outPz >= safeRSq && inPx * inPx + inPz * inPz < safeRSq) {
-        px2 = inPx;
-        pz2 = inPz;
+      const blendX = sideX * floorLatchedSide * 0.68 + radX * 0.32;
+      const blendZ = sideZ * floorLatchedSide * 0.68 + radZ * 0.32;
+      const baseAz = Math.atan2(blendZ, blendX);
+      const parallax = FLOOR_PARALLAX_AMP * Math.sin(safeClock * FLOOR_PARALLAX_OMEGA);
+      let targetAz = wrapAngle3(baseAz + parallax);
+      const wallStartR = 25 - baseDist;
+      const wallW = smoothstep014((gR - wallStartR) / 5.5);
+      let targetDist = baseDist - wallW * 0.85;
+      if (wallW > 1e-4) {
+        const inwardAz = Math.atan2(-radZ, -radX);
+        const tangentAz = wrapAngle3(inwardAz + floorLatchedSide * 0.92);
+        targetAz = wrapAngle3(targetAz + wrapAngle3(tangentAz - targetAz) * wallW);
       }
-      outPos.set(px2, gy + height, pz2);
-      outTarget.set(tx, gy + targetHeight, tz);
+      const innerW = smoothstep014((7 - gR) / 3.2);
+      const innerLift = innerW * 0.85;
+      targetDist -= innerW * 0.45;
+      const refAz = floorCamInitialized ? floorCamAz : targetAz;
+      let bloomPush = 0;
+      let bloomLift = 0;
+      let bloomDistTrim = 0;
+      for (let i = 0; i < BLOOM_COUNT2; i++) {
+        const bx = CRYSTAL_BLOOM_XZ[i * 2];
+        const bz = CRYSTAL_BLOOM_XZ[i * 2 + 1];
+        const vbx = bx - gx;
+        const vbz = bz - gz;
+        const distGB = Math.hypot(vbx, vbz);
+        if (distGB > 0.35 && distGB < targetDist + 3.6) {
+          const bloomAz = Math.atan2(vbz, vbx);
+          const angErr = wrapAngle3(refAz - bloomAz);
+          const absErr = Math.abs(angErr);
+          if (absErr < 0.96) {
+            const rW = smoothstep014((distGB - 0.35) / 0.9) * (1 - smoothstep014((distGB - (targetDist + 0.6)) / 3));
+            const aW = 1 - smoothstep014(absErr / 0.96);
+            const pushMag = rW * aW;
+            const pushSign = absErr > 0.05 ? angErr >= 0 ? 1 : -1 : floorLatchedSide;
+            bloomPush += pushSign * 0.95 * pushMag;
+            bloomLift += 0.62 * pushMag;
+            const ringMatch = 1 - smoothstep014(Math.abs(distGB - targetDist) / 2.4);
+            bloomDistTrim += 0.85 * ringMatch * aW;
+          }
+        }
+      }
+      bloomPush = clamp12(bloomPush, -1.15, 1.15);
+      targetAz = wrapAngle3(targetAz + bloomPush);
+      targetDist = Math.max(4.6, targetDist - Math.min(1.1, bloomDistTrim));
+      if (!floorCamInitialized) {
+        floorCamAz = targetAz;
+        floorCamAzVel = 0;
+        floorCamDist = targetDist;
+        floorCamDistVel = 0;
+        floorCamInitialized = true;
+      } else if (stepDt > 0) {
+        const azErr = wrapAngle3(targetAz - floorCamAz);
+        critDampScalar(0, floorCamAzVel, azErr, FLOOR_AZ_OMEGA, stepDt, _springOut);
+        let nextVel = clamp12(_springOut.v, -FLOOR_MAX_AZ_VEL, FLOOR_MAX_AZ_VEL);
+        const maxStep = FLOOR_MAX_AZ_VEL * stepDt;
+        const deltaAz = clamp12(_springOut.x, -maxStep, maxStep);
+        floorCamAz = wrapAngle3(floorCamAz + deltaAz);
+        floorCamAzVel = nextVel;
+        critDampScalar(floorCamDist, floorCamDistVel, targetDist, FLOOR_DIST_OMEGA, stepDt, _springOut);
+        floorCamDist = clamp12(_springOut.x, 4.4, baseDist + 0.6);
+        floorCamDistVel = _springOut.v;
+      }
+      const px2 = gx + Math.cos(floorCamAz) * floorCamDist;
+      const pz2 = gz + Math.sin(floorCamAz) * floorCamDist;
+      const py2 = gy + baseHeight + innerLift + bloomLift;
+      outPos.set(px2, py2, pz2);
+      outTarget.set(gx + fwdX * targetFwd, gy + targetHeight, gz + fwdZ * targetFwd);
+    }
+    function computeTNorm(shotMode, clockSec, awakeningT2) {
+      if (shotMode === "awakening") {
+        return clamp013(awakeningT2);
+      }
+      if (shotMode === "surfaces") {
+        return Math.max(0, clockSec) / ACT_DURATIONS.surfaces;
+      }
+      return clamp013(clockSec / (ACT_DURATIONS[shotMode] || 15));
     }
     function evalShot(shotMode, tNorm, clockSec, simSec, outPos, outTarget) {
       const pos = outPos || _desiredPos;
@@ -61639,7 +62484,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       let targetFov = 48;
       switch (shotMode) {
         case "awakening": {
-          const s = smoothstep013(tNorm);
+          const s = smoothstep014(tNorm);
           const r = lerp2(AWAKE_R0, AWAKE_R1, s);
           const helixArc = Math.sin(s * Math.PI) * 0.14;
           const ang = lerp2(AWAKE_A0, AWAKE_A1, s) + helixArc;
@@ -61650,143 +62495,148 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           break;
         }
         case "trap": {
-          const ph = safeClock * TRAP_OMEGA;
-          const sway = Math.sin(ph) * 1.15;
-          const bobY = Math.sin(ph * 2) * 0.25;
-          pos.set(
-            TRAP_BASE_X + TRAP_TAN_X * sway,
-            TRAP_BASE_Y + bobY,
-            TRAP_BASE_Z + TRAP_TAN_Z * sway
-          );
-          tgt.set(TRAP_TGT_X, TRAP_TGT_Y, TRAP_TGT_Z);
+          const off = TRAP_OFF_CENTER_RAD + TRAP_OFF_AMP_RAD * Math.sin(safeClock * 0.3);
+          const ang = TRAP_RADIAL_ANG + off;
+          const py2 = 13.8 + 0.45 * Math.sin(safeClock * 0.35);
+          pos.set(TRAP_CX + Math.cos(ang) * TRAP_DIST, py2, TRAP_CZ + Math.sin(ang) * TRAP_DIST);
+          tgt.set(TRAP_CX, TRAP_TGT_Y, TRAP_CZ);
           targetFov = 45;
           break;
         }
         case "hollow": {
-          const ph = safeClock * HOLLOW_OMEGA;
-          const orbitAng = Math.sin(ph) * HOLLOW_SWEEP_RAD;
-          const y = 12.4 + Math.sin(ph * 2) * 0.4;
-          rotateXZ(1.6, 22.6, orbitAng, pos, y);
-          tgt.set(0, 4.2, 0);
+          const ang = HOLLOW_START_ANG + safeClock * HOLLOW_OMEGA;
+          const py2 = 15.6 + 0.6 * Math.sin(safeClock * 0.25);
+          pos.set(Math.sin(ang) * HOLLOW_R, py2, Math.cos(ang) * HOLLOW_R);
+          tgt.set(0, 3.6, 0);
           targetFov = 48;
           break;
         }
         case "quiet": {
-          const ph = safeClock * QUIET_OMEGA;
-          const arcAng = Math.sin(ph) * QUIET_SWEEP_RAD;
-          const y = 18.8 + Math.sin(ph * 2) * 0.3;
-          rotateXZ(13.4, 19.6, arcAng, pos, y);
-          tgt.set(1, 5.9, 1);
-          targetFov = 50;
+          const ang = QUIET_START_ANG + safeClock * QUIET_OMEGA;
+          const py2 = 20.4 + 0.5 * Math.sin(safeClock * 0.22);
+          pos.set(Math.sin(ang) * QUIET_R, py2, Math.cos(ang) * QUIET_R);
+          tgt.set(0, 4.8, 0);
+          targetFov = 49;
           break;
         }
         case "linked": {
-          const ph = safeClock * LINKED_OMEGA;
-          const sway = Math.sin(ph) * 1.1;
-          const bobY = Math.sin(ph * 2) * 0.25;
+          const off = LINKED_OFF_CENTER_RAD + LINKED_OFF_AMP_RAD * Math.sin(safeClock * 0.29);
+          const ang = LINKED_RADIAL_ANG + off;
+          const py2 = 13.6 + 0.45 * Math.sin(safeClock * 0.34);
           pos.set(
-            LINKED_BASE_X + LINKED_TAN_X * sway,
-            LINKED_BASE_Y + bobY,
-            LINKED_BASE_Z + LINKED_TAN_Z * sway
+            LINKED_CX + Math.cos(ang) * LINKED_DIST,
+            py2,
+            LINKED_CZ + Math.sin(ang) * LINKED_DIST
           );
-          tgt.set(LINKED_TGT_X, LINKED_TGT_Y, LINKED_TGT_Z);
+          tgt.set(LINKED_CX, LINKED_TGT_Y, LINKED_CZ);
           targetFov = 45;
           break;
         }
-        case "tower": {
-          const s = smoothstep013(tNorm);
-          const baseX = lerp2(7, 6.8, s);
-          const baseY = lerp2(10.8, 17.6, s);
-          const baseZ = lerp2(26, 25.2, s);
-          const postT = safeClock > ACT_DURATIONS.tower ? safeClock - ACT_DURATIONS.tower : 0;
-          if (postT > 0) {
-            const breathAng = Math.sin(postT * 0.28) * 0.012;
-            const breathY = Math.sin(postT * 0.45) * 0.24;
-            rotateXZ(baseX, baseZ, breathAng, pos, baseY + breathY);
-          } else {
-            pos.set(baseX, baseY, baseZ);
-          }
-          tgt.set(0, lerp2(13.2, 16.4, s), 0);
-          targetFov = 52;
+        case "tower":
+        case "view_tower": {
+          const ang = TOWER_START_ANG + safeClock * TOWER_OMEGA;
+          const cosBreath = Math.cos(safeClock * TOWER_BREATH_OMEGA);
+          const py2 = 21 - 1.8 * cosBreath;
+          const ty = 15.8 + 0.9 * (1 - cosBreath) * 0.5;
+          pos.set(Math.sin(ang) * TOWER_R, py2, Math.cos(ang) * TOWER_R);
+          tgt.set(0, ty, 0);
+          targetFov = 61;
           break;
         }
         case "surfaces": {
           const u = Number.isFinite(tNorm) ? Math.max(0, tNorm) : safeClock / ACT_DURATIONS.surfaces;
           const s = 0.5 - 0.5 * Math.cos(Math.PI * u);
-          const r = lerp2(SURF_R0, SURF_R1, s);
-          const ang = lerp2(SURF_A0, SURF_A1, s);
-          const y = lerp2(13.4, 13.9, s);
-          pos.set(SURF_CX + Math.sin(ang) * r, y, SURF_CZ + Math.cos(ang) * r);
-          tgt.set(SURF_CX, SURF_CY, SURF_CZ);
-          targetFov = 45;
+          const off = lerp2(SURF_OFF_MIN_RAD, SURF_OFF_MAX_RAD, s);
+          const ang = SURF_RADIAL_ANG + off;
+          const py2 = 17.2 + 0.5 * Math.sin(safeClock * 0.32);
+          pos.set(SURF_CX + Math.cos(ang) * SURF_DIST, py2, SURF_CZ + Math.sin(ang) * SURF_DIST);
+          tgt.set(SURF_CX, SURF_TGT_Y, SURF_CZ);
+          targetFov = 46;
           break;
         }
-        case "living": {
-          const idx = Math.floor((safeClock + 1e-9) / GUARDIAN_CYCLE_SEC) % GUARDIAN_COUNT;
-          heroGuardianIdx = idx;
-          const anchor = typeof getGuardianAnchor === "function" ? getGuardianAnchor(idx) : null;
+        case "living":
+        case "view_floor": {
+          heroGuardianIdx = floorHeroIdx;
+          const anchor = typeof getGuardianAnchor === "function" ? getGuardianAnchor(floorHeroIdx) : null;
           if (anchor && anchor.position) {
-            const beatPhase = safeClock % GUARDIAN_CYCLE_SEC / GUARDIAN_CYCLE_SEC;
-            const steadicamDrift = Math.sin((beatPhase - 0.5) * Math.PI) * 0.32;
-            evalGuardianBroadside(
-              anchor,
-              5.6,
-              1.48,
-              0.95 + steadicamDrift,
-              0.35,
-              0.58,
-              pos,
-              tgt
-            );
+            let stepDt = activeFloorStepDt;
+            if (stepDt < 0) {
+              stepDt = floorCamInitialized && floorLastClock >= 0 && safeClock > floorLastClock ? Math.min(0.05, safeClock - floorLastClock) : 0;
+            }
+            evalFloorSteadicam(anchor, safeClock, stepDt, 6.3, 1.85, 0.45, 0.92, pos, tgt);
+            if (activeFloorStepDt < 0 || stepDt > 0) {
+              floorLastClock = safeClock;
+            }
           } else {
-            const ph = safeClock * (TAU9 / ACT_DURATIONS.living);
-            rotateXZ(8.5, 16.5, Math.sin(ph) * 0.08, pos, 4.2 + Math.sin(ph * 2) * 0.18);
+            const ang = 0.45 + safeClock * 0.05;
+            pos.set(Math.sin(ang) * 18.2, 4.2 + Math.sin(safeClock * 0.35) * 0.2, Math.cos(ang) * 18.2);
             tgt.set(0, 2.2, 0);
           }
           targetFov = 46;
           break;
         }
         case "leaf9d": {
-          const ph = safeClock * LEAF9D_OMEGA;
-          const sweepAng = Math.sin(ph) * LEAF9D_SWEEP_RAD;
-          const y = LEAF9D_Y_MID + Math.sin(ph) * LEAF9D_Y_AMP;
-          rotateXZ(11.8, 17.1, sweepAng, pos, y);
-          tgt.set(0, 20.6, 0);
-          targetFov = 50;
+          const ang = LEAF9D_START_ANG + safeClock * LEAF9D_OMEGA;
+          const py2 = 33 + 0.7 * Math.sin(safeClock * 0.25);
+          pos.set(Math.sin(ang) * LEAF9D_R, py2, Math.cos(ang) * LEAF9D_R);
+          tgt.set(0, 19.6, 0);
+          targetFov = 48;
           break;
         }
         case "thepoint": {
-          const s = smoothstep013(tNorm);
+          const s = quintic01(tNorm);
           let px2 = lerp2(3.6, 0, s);
-          let py2 = lerp2(44, 56.5, s);
-          let pz2 = lerp2(11.5, 0.25, s);
+          let py2 = lerp2(44, ZENITH_Y, s);
+          let pz2 = lerp2(11.5, ZENITH_Z, s);
+          let tx = 0;
           const postT = safeClock > ACT_DURATIONS.thepoint ? safeClock - ACT_DURATIONS.thepoint : 0;
           if (postT > 0) {
-            const driftAng = postT * 0.14;
-            px2 = Math.sin(driftAng) * 0.25;
-            pz2 = Math.cos(driftAng) * 0.25;
-            py2 += Math.sin(postT * 0.35) * 0.35;
+            const driftX = 0.45 * Math.sin(postT * 0.22);
+            px2 = driftX;
+            tx = driftX;
+            py2 = ZENITH_Y + 1.4 * Math.sin(postT * 0.28);
+            pz2 = ZENITH_Z;
           }
           pos.set(px2, py2, pz2);
-          tgt.set(0, 10, 0);
-          targetFov = lerp2(50, 52, s);
+          tgt.set(tx, ZENITH_TGT_Y, 0);
+          targetFov = 46;
+          break;
+        }
+        case "view_cathedral": {
+          const ang = CATHEDRAL_START_ANG + safeClock * CATHEDRAL_OMEGA;
+          const py2 = 16.5 + 0.6 * Math.sin(safeClock * 0.24);
+          pos.set(Math.sin(ang) * CATHEDRAL_R, py2, Math.cos(ang) * CATHEDRAL_R);
+          tgt.set(0, 5.2, 0);
+          targetFov = 50;
+          break;
+        }
+        case "view_mandala": {
+          const py2 = ZENITH_Y + 1.4 * Math.sin(safeClock * 0.28);
+          pos.set(0, py2, ZENITH_Z);
+          tgt.set(0, ZENITH_TGT_Y, 0);
+          targetFov = 46;
+          break;
+        }
+        case "view_links": {
+          const ang = LINKS_START_ANG + safeClock * LINKS_OMEGA;
+          const py2 = 16.2 + 0.45 * Math.sin(safeClock * 0.26);
+          pos.set(Math.sin(ang) * LINKS_R, py2, Math.cos(ang) * LINKS_R);
+          tgt.set(0, 13, 0);
+          targetFov = 47;
           break;
         }
         case "runway": {
           heroGuardianIdx = 0;
           const g0 = typeof getGuardianAnchor === "function" ? getGuardianAnchor(0) : null;
           if (g0 && g0.position) {
-            const runwayDrift = Math.sin(safeSim * 0.35) * 0.55;
-            evalGuardianBroadside(
-              g0,
-              4.6,
-              1.35,
-              1.45 + runwayDrift,
-              0.4,
-              0.95,
-              pos,
-              tgt
-            );
+            let stepDt = activeFloorStepDt;
+            if (stepDt < 0) {
+              stepDt = floorCamInitialized && floorLastClock >= 0 && safeClock > floorLastClock ? Math.min(0.05, safeClock - floorLastClock) : 0;
+            }
+            evalFloorSteadicam(g0, safeClock, stepDt, 5.4, 1.52, 0.42, 0.95, pos, tgt);
+            if (activeFloorStepDt < 0 || stepDt > 0) {
+              floorLastClock = safeClock;
+            }
           } else {
             pos.set(9.2, 2.6, 11.4);
             tgt.set(5.37, 1.2, 5.37);
@@ -61809,22 +62659,116 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             pos.copy(tgt).add(_followOffset);
             targetFov = 46;
           } else {
-            rotateXZ(1.6, 22.6, Math.sin(safeClock * HOLLOW_OMEGA) * HOLLOW_SWEEP_RAD, pos, 12.4);
-            tgt.set(0, 4.2, 0);
+            const ang = HOLLOW_START_ANG + safeClock * HOLLOW_OMEGA;
+            pos.set(Math.sin(ang) * HOLLOW_R, 15.6, Math.cos(ang) * HOLLOW_R);
+            tgt.set(0, 3.6, 0);
             targetFov = 48;
           }
           break;
         }
         default: {
-          const ph = safeClock * HOLLOW_OMEGA;
-          rotateXZ(1.6, 22.6, Math.sin(ph) * HOLLOW_SWEEP_RAD, pos, 12.4 + Math.sin(ph * 2) * 0.4);
-          tgt.set(0, 4.2, 0);
+          const ang = HOLLOW_START_ANG + safeClock * HOLLOW_OMEGA;
+          const py2 = 15.6 + 0.6 * Math.sin(safeClock * 0.25);
+          pos.set(Math.sin(ang) * HOLLOW_R, py2, Math.cos(ang) * HOLLOW_R);
+          tgt.set(0, 3.6, 0);
           targetFov = 48;
           break;
         }
       }
       enforceGuidedSafety(pos);
       return targetFov;
+    }
+    function beginTransition(wasFree = false) {
+      if (!camera2 || !controls2) return;
+      if (wasFree) {
+        flushOrbitDamping();
+        zeroSpringVelocities();
+      }
+      _transStartPos.copy(camera2.position);
+      _transStartTgt.copy(controls2.target);
+      _transStartFov = Number.isFinite(camera2.fov) ? camera2.fov : lastProjectedFov;
+      const prevFloorStep = activeFloorStepDt;
+      activeFloorStepDt = 0;
+      try {
+        const tNorm = computeTNorm(mode, actClock, 0);
+        evalShot(mode, tNorm, actClock, lastSimTime, _probePos, _probeTgt);
+      } finally {
+        activeFloorStepDt = prevFloorStep;
+      }
+      const r0 = Math.hypot(_transStartPos.x, _transStartPos.z);
+      const r1 = Math.hypot(_probePos.x, _probePos.z);
+      let a0 = Math.atan2(_transStartPos.x, _transStartPos.z);
+      let a1 = Math.atan2(_probePos.x, _probePos.z);
+      if (r0 < 0.5) a0 = a1;
+      if (r1 < 0.5) a1 = a0;
+      const dA = wrapAngle3(a1 - a0);
+      const dist3D = _transStartPos.distanceTo(_probePos);
+      transDur = clamp12(1.15 + 0.025 * dist3D + 0.5 * Math.abs(dA), 1.25, 2.75);
+      transClock = 0;
+      transActive = true;
+    }
+    function evalTransitionArc(uRaw, destPos, destTgt, destFov) {
+      const u = clamp013(uRaw);
+      const p0 = _transStartPos;
+      const p1 = destPos;
+      const r0 = Math.hypot(p0.x, p0.z);
+      const r1 = Math.hypot(p1.x, p1.z);
+      let a0 = Math.atan2(p0.x, p0.z);
+      let a1 = Math.atan2(p1.x, p1.z);
+      if (r0 < 0.5) a0 = a1;
+      if (r1 < 0.5) a1 = a0;
+      const dA = wrapAngle3(a1 - a0);
+      const descendingZenith = p0.y > 35 && p1.y < 30;
+      const ascendingZenith = p1.y > 35 && p0.y < 30;
+      let sr;
+      let sy;
+      let sa;
+      if (descendingZenith) {
+        sr = quintic01(u / 0.55);
+        sy = quintic01((u - 0.16) / 0.84);
+        sa = quintic01(u);
+      } else if (ascendingZenith) {
+        sy = quintic01(u / 0.68);
+        sr = quintic01((u - 0.34) / 0.66);
+        sa = quintic01(u);
+      } else {
+        const q = quintic01(u);
+        sr = q;
+        sy = q;
+        sa = q;
+      }
+      const y = lerp2(p0.y, p1.y, sy);
+      const a = a0 + dA * sa;
+      let r = lerp2(r0, r1, sr);
+      const sweepWeight = Math.max(
+        smoothstep014((Math.abs(dA) - 0.2) / 0.25),
+        smoothstep014((Math.abs(p1.y - p0.y) - 5) / 4),
+        descendingZenith || ascendingZenith ? 1 : 0
+      );
+      if (sweepWeight > 1e-4) {
+        const liveY = camera2 && camera2.position && Number.isFinite(camera2.position.y) ? camera2.position.y : y;
+        let envCorridorR = safeCorridorR(y);
+        if (ascendingZenith) {
+          const preCloudW = quintic01(u / 0.22) * (1 - smoothstep014((Math.min(y, liveY) - 30.8) / 3.2));
+          envCorridorR = Math.max(envCorridorR, safeCorridorR(liveY), preCloudW * 23.8);
+        } else if (descendingZenith) {
+          const highOutW = quintic01(u / 0.36) * (1 - smoothstep014((23 - Math.max(y, liveY)) / 4));
+          envCorridorR = Math.max(envCorridorR, safeCorridorR(liveY), highOutW * 23.8);
+        }
+        const bowEnv = quintic01(u / 0.16) * quintic01((1 - u) / 0.16);
+        const curvComp = Math.min(2.4, 0.38 * dA * dA) * Math.sin(Math.PI * u);
+        const minR = envCorridorR + curvComp;
+        const deficit = Math.max(0, minR - r);
+        r += deficit * bowEnv * sweepWeight;
+      }
+      if (y < ARC_COLONNADE_Y && r > ARC_COLONNADE_MAX_R) {
+        r = ARC_COLONNADE_MAX_R;
+      }
+      _arcPos.set(Math.sin(a) * r, y, Math.cos(a) * r);
+      enforceGuidedSafety(_arcPos);
+      const qt = quintic01(u);
+      _arcTgt.lerpVectors(_transStartTgt, destTgt, qt);
+      return lerp2(_transStartFov, destFov, qt);
     }
     function applyFovImmediate(nextFov) {
       if (!camera2 || !Number.isFinite(nextFov)) return;
@@ -61842,6 +62786,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       userFree = true;
       mode = "free";
       followObj = null;
+      transActive = false;
+      zeroSpringVelocities();
       if (!wasFree && typeof onUserFreeChange === "function") {
         onUserFreeChange(true);
       }
@@ -61857,6 +62803,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     function resumePremiere(actId) {
       const targetAct = actId && ALL_SHOT_SET.has(actId) ? actId : lastActId || "trap";
+      const wasFree = userFree;
+      const prevMode = mode;
       userFree = false;
       followObj = null;
       mode = targetAct;
@@ -61864,6 +62812,14 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         lastActId = targetAct;
       }
       actClock = 0;
+      if (targetAct === "living" || targetAct === "view_floor" || targetAct === "runway") {
+        selectFloorHero(targetAct);
+      }
+      if (wasFree || prevMode !== targetAct) {
+        beginTransition(wasFree);
+      } else {
+        beginTransition(false);
+      }
       if (typeof onUserFreeChange === "function") {
         onUserFreeChange(false);
       }
@@ -61888,6 +62844,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const wasFree = userFree;
       userFree = false;
       mode = "follow";
+      beginTransition(wasFree);
       if (wasFree && typeof onUserFreeChange === "function") {
         onUserFreeChange(false);
       }
@@ -61904,13 +62861,15 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         const targets = typeof getTourTargets === "function" ? getTourTargets() : null;
         const obj = nextMode === "follow-cat" ? targets && targets.catHead : targets && targets.flyerRig;
         if (obj) {
-          setFollowTarget(obj, nextMode === "follow-cat" ? FOLLOW_CAT_OFFSET : FOLLOW_FLYER_OFFSET);
           if (resetClock) actClock = 0;
+          setFollowTarget(obj, nextMode === "follow-cat" ? FOLLOW_CAT_OFFSET : FOLLOW_FLYER_OFFSET);
           return;
         }
         nextMode = "hollow";
       }
       const resolvedMode = ALL_SHOT_SET.has(nextMode) ? nextMode : "hollow";
+      const prevMode = mode;
+      const wasFree = userFree;
       if (resolvedMode !== "follow") {
         followObj = null;
       }
@@ -61921,15 +62880,53 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       if (resetClock) {
         actClock = 0;
       }
+      if ((resolvedMode === "living" || resolvedMode === "view_floor" || resolvedMode === "runway") && (prevMode !== resolvedMode || resetClock)) {
+        selectFloorHero(resolvedMode);
+      }
+      let clearedFree = false;
       if (clearUserFree && userFree) {
         userFree = false;
+        clearedFree = true;
         if (typeof onUserFreeChange === "function") {
           onUserFreeChange(false);
         }
       }
+      if (!userFree && (prevMode !== resolvedMode || clearedFree || resetClock)) {
+        beginTransition(clearedFree);
+      }
+    }
+    function setViewpoint(id) {
+      if (id === "guided") {
+        resumePremiere(lastActId || "trap");
+        return true;
+      }
+      if (id === "free") {
+        setFree();
+        return true;
+      }
+      if (VIEWPOINT_SET.has(id)) {
+        setMode(id, { resetClock: true, clearUserFree: true });
+        return true;
+      }
+      return false;
+    }
+    function setDrawerInset(px2) {
+      drawerInsetPx = Number.isFinite(px2) ? Math.max(0, px2) : 0;
+      recomputeTargetOffsets();
+    }
+    function setSubtitleInset(px2) {
+      subtitleInsetPx = Number.isFinite(px2) ? Math.max(0, px2) : 0;
+      recomputeTargetOffsets();
+    }
+    function onResize(width, height) {
+      if (Number.isFinite(width) && width > 0) viewW = width;
+      if (Number.isFinite(height) && height > 0) viewH = height;
+      snapViewOffsetImmediate();
     }
     function snapToCoords(px2, py2, pz2, tx, ty, tz, fov2 = 48) {
       if (!camera2 || !controls2) return;
+      transActive = false;
+      zeroSpringVelocities();
       const prevDamp = controls2.enableDamping;
       suppressControlStart = true;
       try {
@@ -61954,6 +62951,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const dur = ACT_DURATIONS[actId] || 15;
       const wasFree = userFree;
       userFree = false;
+      transActive = false;
+      zeroSpringVelocities();
       mode = actId;
       if (PREMIERE_ACT_SET.has(actId)) {
         lastActId = actId;
@@ -61962,7 +62961,17 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         followObj = null;
       }
       actClock = p * dur;
-      const targetFov = evalShot(actId, p, actClock, actClock, _snapPos, _snapTarget);
+      if (actId === "living" || actId === "view_floor" || actId === "runway") {
+        selectFloorHero(actId);
+      }
+      const prevFloorStep = activeFloorStepDt;
+      activeFloorStepDt = 0;
+      let targetFov;
+      try {
+        targetFov = evalShot(actId, p, actClock, actClock, _snapPos, _snapTarget);
+      } finally {
+        activeFloorStepDt = prevFloorStep;
+      }
       snapToCoords(
         _snapPos.x,
         _snapPos.y,
@@ -61972,6 +62981,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         _snapTarget.z,
         targetFov
       );
+      snapViewOffsetImmediate();
       if (wasFree && typeof onUserFreeChange === "function") {
         onUserFreeChange(false);
       }
@@ -61980,55 +62990,112 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     function update(dt, simTime2, awakeningT2, paused) {
       const safeDt = Number.isFinite(dt) ? Math.min(0.05, Math.max(0, dt)) : 0;
       const safeSim = Number.isFinite(simTime2) ? simTime2 : 0;
+      lastSimTime = safeSim;
       const isGuided = mode !== "free" && !userFree;
       if (!paused && isGuided) {
         actClock += safeDt;
       }
       if (isGuided && camera2 && controls2) {
-        let tNorm;
-        if (mode === "awakening") {
-          tNorm = clamp013(awakeningT2);
-        } else if (mode === "surfaces") {
-          tNorm = actClock / ACT_DURATIONS.surfaces;
-        } else {
-          tNorm = clamp013(actClock / (ACT_DURATIONS[mode] || 15));
+        const tNorm = computeTNorm(mode, actClock, awakeningT2);
+        const prevFloorStep = activeFloorStepDt;
+        activeFloorStepDt = paused ? 0 : safeDt;
+        let targetFov;
+        try {
+          targetFov = evalShot(mode, tNorm, actClock, safeSim, _desiredPos, _desiredTarget);
+        } finally {
+          activeFloorStepDt = prevFloorStep;
         }
-        const targetFov = evalShot(mode, tNorm, actClock, safeSim, _desiredPos, _desiredTarget);
         const desiredFloorY = safeGround(_desiredPos.x, _desiredPos.z) + TERRAIN_CLEARANCE;
         if (_desiredPos.y < desiredFloorY) {
           _desiredPos.y = desiredFloorY;
         }
-        let posRate = 2.4;
-        let tgtRate = 3;
-        if (mode === "awakening") {
-          posRate = 2;
-          tgtRate = 2.2;
-        } else if (mode === "living" || mode === "runway") {
-          posRate = 3.2;
-          tgtRate = 4.2;
-        } else if (mode === "follow") {
-          posRate = 2.8;
-          tgtRate = 3.8;
+        let drivePos = _desiredPos;
+        let driveTgt = _desiredTarget;
+        let driveFov = targetFov;
+        let omegaPos;
+        let omegaTgt;
+        let omegaFov;
+        if (transActive) {
+          transClock += safeDt;
+          const u = transDur > 1e-6 ? clamp013(transClock / transDur) : 1;
+          driveFov = evalTransitionArc(u, _desiredPos, _desiredTarget, targetFov);
+          drivePos = _arcPos;
+          driveTgt = _arcTgt;
+          omegaPos = 9.5;
+          omegaTgt = 10.5;
+          omegaFov = 6;
+          if (transClock >= transDur) {
+            transActive = false;
+          }
+        } else {
+          if (mode === "awakening") {
+            omegaPos = 3.6;
+            omegaTgt = 4;
+          } else if (mode === "living" || mode === "view_floor" || mode === "runway") {
+            omegaPos = 4.8;
+            omegaTgt = 6.2;
+          } else if (mode === "follow") {
+            omegaPos = 5.2;
+            omegaTgt = 6.4;
+          } else if (mode === "thepoint" || mode === "view_mandala") {
+            omegaPos = 5;
+            omegaTgt = 5;
+          } else {
+            omegaPos = 4.2;
+            omegaTgt = 5.2;
+          }
+          omegaFov = 5;
         }
-        const posAlpha = 1 - Math.exp(-safeDt * posRate);
-        const tgtAlpha = 1 - Math.exp(-safeDt * tgtRate);
-        camera2.position.lerp(_desiredPos, posAlpha);
-        controls2.target.lerp(_desiredTarget, tgtAlpha);
+        critDampVec3(camera2.position, _posVel, drivePos, omegaPos, safeDt);
+        critDampVec3(controls2.target, _tgtVel, driveTgt, omegaTgt, safeDt);
+        if (camera2.position.y < HIGH_CLEARANCE_Y) {
+          const camR = Math.hypot(camera2.position.x, camera2.position.z);
+          if (camR > COLONNADE_SAFE_R) {
+            const sc = COLONNADE_SAFE_R / camR;
+            const nx = camera2.position.x / camR;
+            const nz = camera2.position.z / camR;
+            camera2.position.x *= sc;
+            camera2.position.z *= sc;
+            const outVel = _posVel.x * nx + _posVel.z * nz;
+            if (outVel > 0) {
+              _posVel.x -= nx * outVel;
+              _posVel.z -= nz * outVel;
+            }
+          }
+        }
         const camFloorY = safeGround(camera2.position.x, camera2.position.z) + TERRAIN_CLEARANCE;
         if (camera2.position.y < camFloorY) {
           camera2.position.y = camFloorY;
+          if (_posVel.y < 0) _posVel.y = 0;
         }
-        if (Number.isFinite(camera2.fov) && Number.isFinite(targetFov)) {
-          const prevFov = lastProjectedFov;
-          const fovAlpha = 1 - Math.exp(-safeDt * FOV_EASE_RATE);
-          camera2.fov += (targetFov - camera2.fov) * fovAlpha;
-          if (Math.abs(camera2.fov - prevFov) > FOV_EPSILON) {
+        if (Number.isFinite(camera2.fov) && Number.isFinite(driveFov)) {
+          critDampScalar(camera2.fov, fovVel, driveFov, omegaFov, safeDt, _springOut);
+          camera2.fov = _springOut.x;
+          fovVel = _springOut.v;
+          if (Math.abs(camera2.fov - lastProjectedFov) > FOV_EPSILON) {
             lastProjectedFov = camera2.fov;
             if (typeof camera2.updateProjectionMatrix === "function") {
               camera2.updateProjectionMatrix();
             }
           }
         }
+      }
+      if (camera2) {
+        critDampScalar(curOffsetX, offsetVelX, targetOffsetX, 10, safeDt, _springOut);
+        curOffsetX = _springOut.x;
+        offsetVelX = _springOut.v;
+        if (Math.abs(curOffsetX - targetOffsetX) < 0.05 && Math.abs(offsetVelX) < 0.1) {
+          curOffsetX = targetOffsetX;
+          offsetVelX = 0;
+        }
+        critDampScalar(curOffsetY, offsetVelY, targetOffsetY, 10, safeDt, _springOut);
+        curOffsetY = _springOut.x;
+        offsetVelY = _springOut.v;
+        if (Math.abs(curOffsetY - targetOffsetY) < 0.05 && Math.abs(offsetVelY) < 0.1) {
+          curOffsetY = targetOffsetY;
+          offsetVelY = 0;
+        }
+        syncViewOffset(false);
       }
       if (controls2 && typeof controls2.update === "function") {
         controls2.update();
@@ -62038,8 +63105,27 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           const postFloorY = safeGround(camera2.position.x, camera2.position.z) + TERRAIN_CLEARANCE;
           if (camera2.position.y < postFloorY) {
             camera2.position.y = postFloorY;
+            if (_posVel.y < 0) _posVel.y = 0;
           }
         } else {
+          if (controls2 && controls2.target) {
+            const t = controls2.target;
+            if (Number.isFinite(t.x) && Number.isFinite(t.y) && Number.isFinite(t.z)) {
+              const clampAlpha = 1 - Math.exp(-safeDt * 14);
+              if (t.y < FREE_TARGET_MIN_Y) {
+                t.y += (FREE_TARGET_MIN_Y - t.y) * clampAlpha;
+              } else if (t.y > FREE_TARGET_MAX_Y) {
+                t.y += (FREE_TARGET_MAX_Y - t.y) * clampAlpha;
+              }
+              const tr = Math.hypot(t.x, t.z);
+              if (tr > FREE_TARGET_MAX_R) {
+                const nextR = tr + (FREE_TARGET_MAX_R - tr) * clampAlpha;
+                const sc = nextR / tr;
+                t.x *= sc;
+                t.z *= sc;
+              }
+            }
+          }
           const freeFloorY = Math.max(
             FREE_MIN_Y,
             safeGround(camera2.position.x, camera2.position.z) + FREE_TERRAIN_CLEARANCE
@@ -62063,6 +63149,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         _shotState.posR = 0;
         _shotState.posY = 0;
       }
+      _shotState.activeViewpoint = userFree || mode === "free" ? "free" : typeof mode === "string" && mode.startsWith("view_") ? mode : "guided";
+      _shotState.transActive = transActive;
       return _shotState;
     }
     function dispose() {
@@ -62073,18 +63161,57 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     return {
       evalShot,
       setMode,
+      setViewpoint,
       setFollowTarget,
       setFree,
       resumePremiere,
       snapToCoords,
       snapToAct,
+      setDrawerInset,
+      setSubtitleInset,
+      onResize,
       update,
       getShotState,
       dispose
     };
   }
 
-  // Users/paul/.gemini/antigravity/scratch/colorado-sacred-forest/src/main.mjs
+  // ../../../scratch/colorado-sacred-forest/src/main.mjs
+  var FALLBACK_VIEWPOINTS = Object.freeze([
+    { id: "guided", label: "Guided Tour", desc: "Follow the 9-Act choreography", mode: "guided" },
+    { id: "view_cathedral", label: "Grand Cathedral", desc: "Slow 360\xB0 establishing orbit around all 4 vaults", mode: "view_cathedral" },
+    { id: "view_tower", label: "Perceiver's Tower", desc: "Full 5-tier helical climb from vaults to Cloud Nine", mode: "view_tower" },
+    { id: "view_mandala", label: "Overhead Mandala", desc: "Looking down through The Point into the empty center", mode: "view_mandala" },
+    { id: "view_floor", label: "Walk the Floor", desc: "Smooth Steadicam beside a grounded 6-armed Guardian", mode: "view_floor" },
+    { id: "view_links", label: "Touch the Links", desc: "Elevated gallery orbit around all 3 suspended instruments", mode: "view_links" }
+  ]);
+  var VIEWPOINTS = Array.isArray(CURATED_VIEWPOINTS) && CURATED_VIEWPOINTS.length ? CURATED_VIEWPOINTS : FALLBACK_VIEWPOINTS;
+  var THEME_PALETTES = Object.freeze([
+    {
+      key: "netOfBeing",
+      label: "Net of Being",
+      mood: "Indigo cathedral, electric cyan & sacred gold",
+      swatches: ["#090f2e", "#38e8ff", "#f7cf76"]
+    },
+    {
+      key: "emerald",
+      label: "Emerald",
+      mood: "Deep forest dusk, mint crystal & violet glow",
+      swatches: ["#06242a", "#4ef2d2", "#b975ff"]
+    },
+    {
+      key: "aurora",
+      label: "Aurora",
+      mood: "Ultraviolet twilight, glacial teal & solar amber",
+      swatches: ["#1d093d", "#38f9ff", "#ffd24d"]
+    },
+    {
+      key: "copper",
+      label: "Copper",
+      mood: "Solstice obsidian, warm ember & burnished gold",
+      swatches: ["#2b100b", "#ff7b54", "#f0c26b"]
+    }
+  ]);
   var canvas = document.getElementById("forestCanvas");
   var renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -62092,24 +63219,21 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   var scene = new Scene();
-  var realmKeys = ["netOfBeing", "emerald", "aurora", "copper"];
-  var realmLabels = {
-    netOfBeing: "\u25D0 Net of Being",
-    emerald: "\u25D0 Emerald",
-    aurora: "\u25D0 Aurora",
-    copper: "\u25D0 Copper"
-  };
-  var realmIdx = 0;
+  var currentRealmKey = "netOfBeing";
   var currentRealm = REALMS.netOfBeing || REALMS.emerald;
   scene.fog = new FogExp2(currentRealm.fogColor ?? 67341, 0.0115);
   var camera = new PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
   camera.position.set(0.5, 11.8, 22.8);
   var controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
-  controls.maxDistance = 68;
-  controls.minDistance = 3;
+  controls.dampingFactor = 0.055;
+  controls.minPolarAngle = 0.035;
   controls.maxPolarAngle = Math.PI * 0.64;
+  controls.minDistance = 3;
+  controls.maxDistance = 58;
+  controls.rotateSpeed = 0.72;
+  controls.zoomSpeed = 0.85;
+  controls.panSpeed = 0.65;
   controls.target.set(0, 3.6, 0);
   var hemiLight = new HemisphereLight(8058088, 332828, 0.62);
   scene.add(hemiLight);
@@ -62150,11 +63274,42 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const env = premiereAudio.getEnvelopeInto(_scoreEnvOut);
     return env || _scoreEnvOut;
   });
+  var btnSoundToggle = document.getElementById("btnSoundToggle");
+  var soundStatusTag = document.getElementById("soundStatusTag");
+  var soundPopover = document.getElementById("soundPopover");
+  var closeSoundPopoverBtn = document.getElementById("closeSoundPopover");
+  var soundCardScore = document.getElementById("soundCardScore");
+  var soundCardDd = document.getElementById("soundCardDd");
+  var soundCardMic = document.getElementById("soundCardMic");
+  var soundCardTab = document.getElementById("soundCardTab");
   var btnPremiereScore = document.getElementById("btnPremiereScore");
-  var _lastScoreEnabled = false;
-  var _lastScoreDucked = false;
+  var scoreDuckedBadge = document.getElementById("scoreDuckedBadge");
+  var btnAudioMic = document.getElementById("btnAudioMic");
+  var micStatusMsg = document.getElementById("micStatusMsg");
+  var btnAudioTab = document.getElementById("btnAudioTab");
+  var tabStatusMsg = document.getElementById("tabStatusMsg");
+  var btnExploreToggle = document.getElementById("btnExploreToggle");
+  var exploreDrawer = document.getElementById("exploreDrawer");
+  var closeExploreBtn = document.getElementById("closeExplore");
+  var viewpointGrid = document.getElementById("viewpointGrid");
+  var btnResetView = document.getElementById("btnResetView");
+  var chipBar = document.getElementById("speciesBar");
+  var danceStyleGrid = document.getElementById("danceStyleGrid");
+  var btnDanceReturnTour = document.getElementById("btnDanceReturnTour");
+  var themeGrid = document.getElementById("themeGrid");
+  var proofsDrawerEl = document.getElementById("proofsDrawer");
+  var btnFullscreen = document.getElementById("btnFullscreen");
+  var btnHideUi = document.getElementById("btnHideUi");
+  var btnHelpToggle = document.getElementById("btnHelpToggle");
+  var helpPopover = document.getElementById("helpPopover");
+  var closeHelpPopoverBtn = document.getElementById("closeHelpPopover");
+  var _lastAudioUiSig = "";
   var ddPlayer = null;
   var proofsObs = null;
+  var eqObservatory = null;
+  var activeExploreTab = "camera";
+  var activeViewpointId = "guided";
+  var lastDrawerInsetPx = 0;
   var _proofsLiveOut = {
     vacuumStress: 0,
     vacuumStressActive: false,
@@ -62179,22 +63334,80 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     perceiversTower.triggerWitnessPulse(1);
     premiereAudio.triggerWitnessGong();
   }
-  function syncScoreButton(force = false) {
-    const enabled = Boolean(premiereAudio.isEnabled());
-    const ducked = Boolean(enabled && premiereAudio.isDucked());
-    if (force || enabled !== _lastScoreEnabled) {
-      _lastScoreEnabled = enabled;
-      btnPremiereScore?.classList.toggle("active", enabled);
+  function setInlineNote(el, msg, isError = false) {
+    if (!el) return;
+    if (!msg) {
+      el.textContent = "";
+      el.classList.remove("visible", "error");
+      return;
     }
-    if (force || ducked !== _lastScoreDucked) {
-      _lastScoreDucked = ducked;
-      btnPremiereScore?.classList.toggle("ducked", ducked);
+    el.textContent = msg;
+    el.classList.add("visible");
+    el.classList.toggle("error", Boolean(isError));
+  }
+  function syncAudioUi(force = false) {
+    const mode = audioReactor.state.mode;
+    const ddPlaying = Boolean(ddPlayer && ddPlayer.isPlaying && ddPlayer.isPlaying());
+    const scoreEnabled = Boolean(premiereAudio.isEnabled());
+    const scoreDucked = Boolean(scoreEnabled && premiereAudio.isDucked());
+    const sig = `${mode}|${ddPlaying ? 1 : 0}|${scoreEnabled ? 1 : 0}|${scoreDucked ? 1 : 0}|${simPaused ? 1 : 0}`;
+    if (!force && sig === _lastAudioUiSig) return;
+    _lastAudioUiSig = sig;
+    let statusText = "Off";
+    let liveGlow = false;
+    let scoreGlow = false;
+    if (mode === "mic") {
+      statusText = "Room";
+      liveGlow = true;
+    } else if (mode === "tab") {
+      statusText = "Tab";
+      liveGlow = true;
+    } else if (ddPlaying || mode === "external") {
+      statusText = "YouTube";
+      liveGlow = true;
+    } else if (scoreEnabled && !scoreDucked) {
+      statusText = "Score";
+      scoreGlow = true;
+    } else if (scoreEnabled && scoreDucked) {
+      statusText = "Paused";
+    }
+    if (soundStatusTag) soundStatusTag.textContent = statusText;
+    btnSoundToggle?.classList.toggle("audio-live", liveGlow);
+    btnSoundToggle?.classList.toggle("audio-score", scoreGlow);
+    if (btnPremiereScore) {
+      btnPremiereScore.classList.toggle("gold-active", scoreEnabled && !scoreDucked);
+      btnPremiereScore.textContent = scoreEnabled ? scoreDucked ? "Auto-Paused" : "\u25CF Playing" : "Off";
+    }
+    soundCardScore?.classList.toggle("score-active", scoreEnabled && !scoreDucked);
+    if (scoreDuckedBadge) {
+      const externalBusy = mode !== "off" || ddPlaying;
+      if (scoreEnabled && externalBusy) {
+        setInlineNote(scoreDuckedBadge, "Auto-paused while YouTube/Mic plays", false);
+      } else if (scoreEnabled && simPaused) {
+        setInlineNote(scoreDuckedBadge, "Paused while motion is frozen (Space)", false);
+      } else {
+        setInlineNote(scoreDuckedBadge, "", false);
+      }
+    }
+    soundCardDd?.classList.toggle("active", ddPlaying);
+    const micOn = mode === "mic";
+    soundCardMic?.classList.toggle("active", micOn);
+    if (btnAudioMic) {
+      btnAudioMic.classList.toggle("active", micOn);
+      btnAudioMic.textContent = micOn ? "\u25CF Listening" : "\u{1F399} Listen";
+    }
+    const tabOn = mode === "tab";
+    soundCardTab?.classList.toggle("active", tabOn);
+    if (btnAudioTab) {
+      btnAudioTab.classList.toggle("active", tabOn);
+      btnAudioTab.textContent = tabOn ? "\u25CF Capturing" : "\u{1F50A} Capture Tab";
     }
   }
   function syncPauseAudioDuck() {
     const externalBusy = audioReactor.state.mode !== "off" || Boolean(ddPlayer && ddPlayer.isPlaying && ddPlayer.isPlaying());
     premiereAudio.setDucked(externalBusy || simPaused);
-    syncScoreButton();
+    syncAudioUi();
+    eqObservatory?.syncPauseState?.(simPaused);
   }
   var ACT_INDEX_MAP = Object.freeze({
     trap: 0,
@@ -62207,7 +63420,6 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     leaf9d: 7,
     thepoint: 8
   });
-  var btnResumePremiere = document.getElementById("btnResumePremiere");
   var danceStyle = "cypher";
   var simTime = 0;
   var simPaused = false;
@@ -62227,10 +63439,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     getGroundHeight,
     getGuardianAnchor: (idx) => creatures.getGuardianAnchor ? creatures.getGuardianAnchor(idx) : null,
     getTourTargets: () => creatures.getTourTargets(),
-    onUserFreeChange(isFree) {
-      if (btnResumePremiere) {
-        btnResumePremiere.classList.toggle("visible", Boolean(isFree && cathedralEntered && !awakeningActive));
-      }
+    onUserFreeChange() {
+      syncTourDetachedState();
     }
   });
   var TOWER_FOCUS_MAP = Object.freeze({
@@ -62256,9 +63466,94 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     thepoint: "hopf"
   });
   var FOLLOW_DEFAULT_OFFSET2 = new Vector3(0, 1, 4.2);
-  function smoothstep014(x) {
+  function smoothstep015(x) {
     const u = x <= 0 ? 0 : x >= 1 ? 1 : x;
     return u * u * (3 - 2 * u);
+  }
+  function syncCameraFramingInsets() {
+    const isDesktop = window.innerWidth >= 1024;
+    const exploreOpen = Boolean(exploreDrawer?.classList.contains("open"));
+    const proofsOpen = Boolean(proofsObs?.isOpen());
+    const soundOpen = Boolean(soundPopover?.classList.contains("open"));
+    const helpOpen = Boolean(helpPopover?.classList.contains("open"));
+    const chapterOpen = Boolean(eqObservatory?.isChapterOpen?.());
+    const cinemaHidden = document.body.classList.contains("cinema-mode") || document.body.classList.contains("fs-idle");
+    const activeDrawerEl = proofsOpen ? proofsDrawerEl : exploreOpen ? exploreDrawer : null;
+    const drawerOpenDesktop = Boolean(isDesktop && activeDrawerEl && !cinemaHidden && !awakeningActive);
+    document.body.classList.toggle("drawer-open", drawerOpenDesktop);
+    document.body.classList.toggle("proofs-open", Boolean(proofsOpen));
+    const mobileSheetOpen = Boolean(
+      window.innerWidth <= 640 && (exploreOpen || proofsOpen || soundOpen || helpOpen)
+    );
+    document.body.classList.toggle("mobile-sheet-open", mobileSheetOpen);
+    const drawerInsetPx = drawerOpenDesktop ? (activeDrawerEl.offsetWidth || 356) + 20 : 0;
+    lastDrawerInsetPx = drawerInsetPx;
+    cameraDirector.setDrawerInset?.(drawerInsetPx);
+    const subtitleVisible = Boolean(
+      cathedralEntered && !awakeningActive && !cinemaHidden && !chapterOpen && !mobileSheetOpen
+    );
+    cameraDirector.setSubtitleInset?.(subtitleVisible ? 42 : 0);
+  }
+  function setExploreOpen(open, tabId) {
+    const next = Boolean(open);
+    if (tabId) selectExploreTab(tabId);
+    if (next) closeAllOverlays("explore");
+    exploreDrawer?.classList.toggle("open", next);
+    exploreDrawer?.setAttribute("aria-hidden", next ? "false" : "true");
+    btnExploreToggle?.classList.toggle("active", next);
+    btnExploreToggle?.setAttribute("aria-expanded", next ? "true" : "false");
+    syncCameraFramingInsets();
+  }
+  function setSoundPopoverOpen(open) {
+    const next = Boolean(open);
+    if (next) closeAllOverlays("sound");
+    soundPopover?.classList.toggle("open", next);
+    soundPopover?.setAttribute("aria-hidden", next ? "false" : "true");
+    btnSoundToggle?.classList.toggle("active", next);
+    btnSoundToggle?.setAttribute("aria-expanded", next ? "true" : "false");
+    if (next) syncAudioUi(true);
+    syncCameraFramingInsets();
+  }
+  function setHelpPopoverOpen(open) {
+    const next = Boolean(open);
+    if (next) closeAllOverlays("help");
+    helpPopover?.classList.toggle("open", next);
+    helpPopover?.setAttribute("aria-hidden", next ? "false" : "true");
+    btnHelpToggle?.classList.toggle("active", next);
+    btnHelpToggle?.setAttribute("aria-expanded", next ? "true" : "false");
+    syncCameraFramingInsets();
+  }
+  function closeAllOverlays(except = null) {
+    if (except !== "explore" && exploreDrawer?.classList.contains("open")) {
+      exploreDrawer.classList.remove("open");
+      exploreDrawer.setAttribute("aria-hidden", "true");
+      btnExploreToggle?.classList.remove("active");
+      btnExploreToggle?.setAttribute("aria-expanded", "false");
+    }
+    if (except !== "proofs" && proofsObs?.isOpen()) {
+      proofsObs.close();
+    }
+    if (except !== "sound" && soundPopover?.classList.contains("open")) {
+      soundPopover.classList.remove("open");
+      soundPopover.setAttribute("aria-hidden", "true");
+      btnSoundToggle?.classList.remove("active");
+      btnSoundToggle?.setAttribute("aria-expanded", "false");
+    }
+    if (except !== "help" && helpPopover?.classList.contains("open")) {
+      helpPopover.classList.remove("open");
+      helpPopover.setAttribute("aria-hidden", "true");
+      btnHelpToggle?.classList.remove("active");
+      btnHelpToggle?.setAttribute("aria-expanded", "false");
+    }
+    if (except !== "chapter" && eqObservatory?.isChapterOpen?.()) {
+      eqObservatory.setChapterOpen(false);
+    }
+    syncCameraFramingInsets();
+  }
+  function closeFloatingPopoversOnly() {
+    if (soundPopover?.classList.contains("open")) setSoundPopoverOpen(false);
+    if (helpPopover?.classList.contains("open")) setHelpPopoverOpen(false);
+    if (eqObservatory?.isChapterOpen?.()) eqObservatory.setChapterOpen(false);
   }
   var premiereCard = document.getElementById("premiereCard");
   var pcKicker = document.getElementById("pcKicker");
@@ -62292,23 +63587,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       }, Math.round(holdSec * 1e3));
     }
   }
-  function formatActCardKicker(eq) {
-    const actPrefix = eq && eq.act ? `ACT ${eq.act} OF IX` : "";
-    const tag = (eq && (eq.short || eq.chapter) ? String(eq.short || eq.chapter) : "").trim();
-    if (!tag) return actPrefix || "THE POINT";
-    if (/^act\s+/i.test(tag)) return tag.toUpperCase();
-    return actPrefix ? `${actPrefix} \xB7 ${tag.toUpperCase()}` : tag.toUpperCase();
-  }
-  function formatActCardTitle(eq) {
-    if (eq && eq.chapter) return String(eq.chapter).trim();
-    const raw = (eq && (eq.title || eq.short) ? String(eq.title || eq.short) : "The Point").trim();
-    return raw.replace(/^act\s+[ivx\d]+\s*[·:\-—]\s*/i, "");
-  }
   function applyAwakeningVisuals(t) {
     const ct = !Number.isFinite(t) ? 1 : t <= 0 ? 0 : t >= 1 ? 1 : t;
-    const p1 = smoothstep014(ct / 0.25);
-    const p2 = smoothstep014((ct - 0.25) / 0.45);
-    const p3 = smoothstep014((ct - 0.7) / 0.3);
+    const p1 = smoothstep015(ct / 0.25);
+    const p2 = smoothstep015((ct - 0.25) / 0.45);
+    const p3 = smoothstep015((ct - 0.7) / 0.3);
     let expVal;
     if (ct <= 0.25) expVal = 0.38 + (0.82 - 0.38) * p1;
     else if (ct <= 0.7) expVal = 0.82 + (1.06 - 0.82) * p2;
@@ -62322,13 +63605,13 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       else fogVal = 0.0124 + (targetFog - 0.0124) * p3;
       scene.fog.density = fogVal;
     }
-    const towerW = ct >= 0.999 ? 1 : smoothstep014((ct - 0.2) / 0.65);
-    const linkedW = ct >= 0.999 ? 1 : smoothstep014((ct - 0.28) / 0.56);
+    const towerW = ct >= 0.999 ? 1 : smoothstep015((ct - 0.2) / 0.65);
+    const linkedW = ct >= 0.999 ? 1 : smoothstep015((ct - 0.28) / 0.56);
     perceiversTower.setAwakening(towerW);
     linkedTowerStage.setAwakening(linkedW);
-    const spotT = ct >= 0.999 ? 1 : smoothstep014((ct - 0.08) / 0.72);
+    const spotT = ct >= 0.999 ? 1 : smoothstep015((ct - 0.08) / 0.72);
     stageSpot.intensity = 0.85 + (BASE_STAGE_SPOT_INTENSITY - 0.85) * spotT;
-    outerWarmFill.intensity = 0.55 + (BASE_OUTER_FILL_INTENSITY - 0.55) * smoothstep014((ct - 0.22) / 0.68);
+    outerWarmFill.intensity = 0.55 + (BASE_OUTER_FILL_INTENSITY - 0.55) * smoothstep015((ct - 0.22) / 0.68);
   }
   function startAwakening(immediate = false) {
     if (immediate) {
@@ -62343,20 +63626,20 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         pendingOpenLabOnEnter = false;
         proofsObs?.open();
       }
+      syncCameraFramingInsets();
+      syncTourDetachedState();
       return;
     }
     simPaused = false;
     activePremiereAct = "awakening";
+    activeViewpointId = "guided";
     actExposureOffset = 0;
     actSpotBoost = 0;
     actWarmTint = 0;
     actSapphireTint = 0;
     stageSpot.color.copy(_baseStageSpotCol);
-    danceBar?.classList.remove("open");
-    btnDanceToggle?.classList.remove("active");
-    btnResumePremiere?.classList.remove("visible");
-    proofsObs?.close();
-    document.body.classList.remove("proofs-open");
+    closeAllOverlays(null);
+    eqObservatory?.setDanceFocus?.(null);
     world.triggerVacuumStressTest(0);
     world.setPremiereAct?.("awakening");
     creatures.setPremiereAct?.("awakening");
@@ -62373,9 +63656,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     cameraDirector.setMode("awakening", { resetClock: true, clearUserFree: true });
     cameraDirector.snapToAct("awakening", 0);
     applyAwakeningVisuals(0);
-    eqObservatory.setAutoShow(false);
+    eqObservatory?.setAutoShow(false);
     premiereAudio.setAct("awakening");
     syncPauseAudioDuck();
+    syncCameraFramingInsets();
+    syncTourDetachedState();
     if (premiereAudio.isEnabled()) {
       premiereAudio.triggerOpeningSwell();
     }
@@ -62385,6 +63670,62 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       "Four overlapping views hold the center open. Nine silent leaves rise overhead. Forty-eight living glass witnesses gather around the rim \u2014 a perspective, not a claim.",
       4.4
     );
+  }
+  var viewpointCardEls = /* @__PURE__ */ new Map();
+  function syncViewpointCards(shotState) {
+    const shot = shotState || cameraDirector.getShotState?.() || {};
+    const isActMode = shot.mode !== void 0 && ACT_INDEX_MAP[shot.mode] !== void 0;
+    const liveVp = shot.userFree ? null : isActMode ? "guided" : shot.activeViewpoint || activeViewpointId;
+    viewpointCardEls.forEach((btn, id) => {
+      btn.classList.toggle("active", id === liveVp);
+    });
+  }
+  function syncTourDetachedState() {
+    const shot = cameraDirector.getShotState?.() || {};
+    const isActMode = shot.mode !== void 0 && ACT_INDEX_MAP[shot.mode] !== void 0;
+    const isManualViewpoint = Boolean(
+      !isActMode && (shot.activeViewpoint && shot.activeViewpoint !== "guided" || activeViewpointId !== "guided")
+    );
+    const detached = Boolean(
+      cathedralEntered && !awakeningActive && (shot.userFree || shot.mode === "free" || shot.mode === "follow" || shot.mode === "runway" || isManualViewpoint || eqObservatory?.isDanceFocus?.())
+    );
+    eqObservatory?.setTourDetached?.(detached);
+    syncViewpointCards(shot);
+  }
+  function selectViewpoint(vpId) {
+    const vp = VIEWPOINTS.find((v) => v.id === vpId) || VIEWPOINTS[0];
+    if (!vp) return;
+    if (cathedralEntered && awakeningActive) {
+      startAwakening(true);
+    }
+    activeViewpointId = vp.id;
+    if (vp.id === "guided") {
+      rejoinGuidedTour();
+      return;
+    }
+    eqObservatory?.setAutoShow(false);
+    eqObservatory?.setDanceFocus?.(null);
+    if (typeof cameraDirector.setViewpoint === "function") {
+      cameraDirector.setViewpoint(vp.id);
+    } else {
+      cameraDirector.setMode(vp.mode || vp.id, { resetClock: true, clearUserFree: true });
+    }
+    syncTourDetachedState();
+  }
+  function rejoinGuidedTour() {
+    if (cathedralEntered && awakeningActive) {
+      startAwakening(true);
+    }
+    danceStyle = "cypher";
+    syncDanceCardHighlights();
+    eqObservatory?.setDanceFocus?.(null);
+    activeViewpointId = "guided";
+    eqObservatory?.setAutoShow(true);
+    if (typeof cameraDirector.setViewpoint === "function") {
+      cameraDirector.setViewpoint("guided");
+    }
+    cameraDirector.resumePremiere(eqObservatory ? eqObservatory.getActiveId() : activePremiereAct);
+    syncTourDetachedState();
   }
   var raycaster = new Raycaster();
   var pointerNdc = new Vector2();
@@ -62408,6 +63749,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     canvasPointerDown = false;
     if (!wasDownOnCanvas || e.button !== 0) return;
     if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 7) return;
+    closeFloatingPopoversOnly();
     pointerNdc.x = e.clientX / window.innerWidth * 2 - 1;
     pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
@@ -62432,8 +63774,54 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
   window.addEventListener("pointercancel", () => {
     canvasPointerDown = false;
   });
-  var speciesDrawer = document.getElementById("speciesDrawer");
-  var btnSpeciesToggle = document.getElementById("btnSpeciesToggle");
+  function selectExploreTab(tabId) {
+    const valid = tabId === "camera" || tabId === "species" || tabId === "dance" || tabId === "theme" ? tabId : "camera";
+    activeExploreTab = valid;
+    document.querySelectorAll("[data-explore-tab]").forEach((btn) => {
+      const on = btn.dataset.exploreTab === valid;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-explore-panel]").forEach((panel) => {
+      panel.classList.toggle("active", panel.dataset.explorePanel === valid);
+    });
+  }
+  document.querySelectorAll("[data-explore-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => selectExploreTab(btn.dataset.exploreTab));
+  });
+  btnExploreToggle?.addEventListener("click", () => {
+    const isOpen = exploreDrawer?.classList.contains("open");
+    setExploreOpen(!isOpen);
+  });
+  closeExploreBtn?.addEventListener("click", () => setExploreOpen(false));
+  if (viewpointGrid) {
+    viewpointGrid.textContent = "";
+    for (let i = 0; i < VIEWPOINTS.length; i++) {
+      const vp = VIEWPOINTS[i];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vp-card" + (vp.id === activeViewpointId ? " active" : "");
+      btn.dataset.viewpoint = vp.id;
+      const head = document.createElement("div");
+      head.className = "vp-card-head";
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "vp-card-title";
+      titleSpan.textContent = vp.label;
+      const dot = document.createElement("span");
+      dot.className = "vp-card-dot";
+      head.appendChild(titleSpan);
+      head.appendChild(dot);
+      const desc = document.createElement("div");
+      desc.className = "vp-card-desc";
+      desc.textContent = vp.desc;
+      btn.appendChild(head);
+      btn.appendChild(desc);
+      btn.addEventListener("click", () => selectViewpoint(vp.id));
+      viewpointGrid.appendChild(btn);
+      viewpointCardEls.set(vp.id, btn);
+    }
+  }
+  btnResetView?.addEventListener("click", () => rejoinGuidedTour());
   var insName = document.getElementById("insName");
   var insSci = document.getElementById("insSci");
   var insNote = document.getElementById("insNote");
@@ -62455,7 +63843,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     "queens-desk-jade": "Jade Oracle \u2014 original Queen\u2019s Desk emerald-jade archetype gliding in hypnotic zouk waves.",
     "kings-desk-sport": "Royal Breakdancer \u2014 original King\u2019s Desk amber-gold archetype throwing down 3D headspins & windmills."
   };
-  function inspectSpecies(sp, targetObj, focusOffset) {
+  function populateSpeciesInspector(sp) {
     inspectedSpecies = sp;
     if (insName) insName.textContent = sp.name;
     if (insSci) insSci.textContent = sp.sci;
@@ -62464,51 +63852,34 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const assetUrl = (p) => window.__FOREST_ASSETS && window.__FOREST_ASSETS[p] || p;
     if (insImgBig) insImgBig.src = assetUrl(`assets/big/${sp.id}.webp`);
     if (insImgAdult) insImgAdult.src = assetUrl(sp.adultAsset || `assets/adults/${sp.id}.webp`);
-    speciesDrawer?.classList.add("open");
-    btnSpeciesToggle?.classList.add("active");
-    ddPlayer?.setOpen(false);
-    proofsObs?.close();
-    closeDanceBar();
-    if (targetObj) {
-      if (awakeningActive) awakeningUserIntervened = true;
-      eqObservatory.setAutoShow(false);
-      cameraDirector.setFollowTarget(targetObj, focusOffset || FOLLOW_DEFAULT_OFFSET2);
-      if (cathedralEntered) btnResumePremiere?.classList.add("visible");
-    }
     document.querySelectorAll(".sp-chip").forEach((b) => b.classList.toggle("active", b.dataset.id === sp.id));
   }
-  btnSpeciesToggle?.addEventListener("click", () => {
-    const open = !speciesDrawer.classList.contains("open");
-    speciesDrawer.classList.toggle("open", open);
-    btnSpeciesToggle.classList.toggle("active", open);
-    if (open) {
-      ddPlayer?.setOpen(false);
-      proofsObs?.close();
-      closeDanceBar();
-      inspectSpecies(inspectedSpecies, null, null);
+  function inspectSpecies(sp, targetObj, focusOffset) {
+    populateSpeciesInspector(sp);
+    setExploreOpen(true, "species");
+    if (targetObj) {
+      if (awakeningActive) awakeningUserIntervened = true;
+      eqObservatory?.setAutoShow(false);
+      cameraDirector.setFollowTarget(targetObj, focusOffset || FOLLOW_DEFAULT_OFFSET2);
+      syncTourDetachedState();
     }
-  });
-  document.getElementById("closeSpecies")?.addEventListener("click", () => {
-    speciesDrawer?.classList.remove("open");
-    btnSpeciesToggle?.classList.remove("active");
-    if (cathedralEntered && btnResumePremiere) {
-      const st = cameraDirector.getShotState?.();
-      if (st && (st.mode === "follow" || st.mode === "runway" || st.userFree || st.mode === "free")) {
-        btnResumePremiere.classList.add("visible");
-      }
-    }
-  });
+  }
   document.getElementById("summonBtn")?.addEventListener("click", () => {
     creatures.summonGuardian(inspectedSpecies.id);
-    eqObservatory.setFocus("living");
+    eqObservatory?.setFocus("living");
   });
-  var chipBar = document.getElementById("speciesBar");
   if (chipBar) {
+    chipBar.textContent = "";
     SPECIES.forEach((sp) => {
       const b = document.createElement("button");
+      b.type = "button";
       b.className = "sp-chip" + (sp.id === "polyphemus-moth" ? " active" : "");
       b.dataset.id = sp.id;
-      b.innerHTML = `<span class="dot" style="background:${sp.accent}"></span>${sp.name}`;
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.background = sp.accent;
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(sp.name));
       b.addEventListener("click", () => {
         const anchor = creatures.getSpeciesAnchor(sp.id);
         inspectSpecies(sp, anchor?.obj, anchor?.offset);
@@ -62516,28 +63887,63 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       chipBar.appendChild(b);
     });
   }
-  var danceBar = document.getElementById("danceBar");
-  var btnDanceToggle = document.getElementById("btnDanceToggle");
-  function closeDanceBar() {
-    danceBar?.classList.remove("open");
-    btnDanceToggle?.classList.remove("active");
+  populateSpeciesInspector(inspectedSpecies);
+  function syncDanceCardHighlights() {
+    document.querySelectorAll("[data-dance]").forEach((el) => {
+      el.classList.toggle("active", el.dataset.dance === danceStyle);
+    });
   }
-  btnDanceToggle?.addEventListener("click", () => {
-    const open = !danceBar?.classList.contains("open");
-    if (open) {
-      hideTitleCard();
-      proofsObs?.close();
-      speciesDrawer?.classList.remove("open");
-      btnSpeciesToggle?.classList.remove("active");
-      ddPlayer?.setOpen(false);
+  function setDanceStyle(styleId) {
+    const info = DANCE_STYLES.find((d) => d.id === styleId) || DANCE_STYLES[0];
+    danceStyle = info.id;
+    syncDanceCardHighlights();
+    if (danceStyle === "cypher") {
+      eqObservatory?.setDanceFocus?.(null);
+      syncTourDetachedState();
+      return;
     }
-    danceBar?.classList.toggle("open", open);
-    btnDanceToggle.classList.toggle("active", open);
-  });
-  var btnRealmCycle = document.getElementById("btnRealmCycle");
-  if (btnRealmCycle) btnRealmCycle.textContent = realmLabels[realmKeys[realmIdx]];
+    if (cathedralEntered && awakeningActive) {
+      startAwakening(true);
+    }
+    hideTitleCard();
+    eqObservatory?.setAutoShow(false);
+    cameraDirector.setMode("runway", { resetClock: false, clearUserFree: true });
+    eqObservatory?.setDanceFocus?.(info);
+    syncTourDetachedState();
+  }
+  if (danceStyleGrid) {
+    danceStyleGrid.textContent = "";
+    for (let i = 0; i < DANCE_STYLES.length; i++) {
+      const st = DANCE_STYLES[i];
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "dance-card" + (st.id === danceStyle ? " active" : "");
+      card.dataset.dance = st.id;
+      const head = document.createElement("div");
+      head.className = "dance-card-head";
+      const title = document.createElement("span");
+      title.className = "dance-card-title";
+      title.textContent = `${st.icon} ${st.label}`;
+      const bpm = document.createElement("span");
+      bpm.className = "dance-card-bpm";
+      bpm.textContent = `${st.bpm} BPM`;
+      head.appendChild(title);
+      head.appendChild(bpm);
+      const desc = document.createElement("div");
+      desc.className = "dance-card-desc";
+      desc.textContent = st.desc;
+      card.appendChild(head);
+      card.appendChild(desc);
+      card.addEventListener("click", () => setDanceStyle(st.id));
+      danceStyleGrid.appendChild(card);
+    }
+  }
+  btnDanceReturnTour?.addEventListener("click", () => rejoinGuidedTour());
+  var themeCardEls = /* @__PURE__ */ new Map();
   function applyRealm(key) {
-    currentRealm = REALMS[key] || REALMS.emerald;
+    const resolvedKey = REALMS[key] ? key : "netOfBeing";
+    currentRealmKey = resolvedKey;
+    currentRealm = REALMS[resolvedKey] || REALMS.emerald;
     keyLight.color.setHex(currentRealm.keyLight);
     rimLight.color.setHex(currentRealm.rimLight);
     _baseStageSpotCol.setHex(currentRealm.accentLight);
@@ -62551,20 +63957,60 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     world.setRealm(currentRealm);
     perceiversTower.setRealm(currentRealm);
     linkedTowerStage.setRealm(currentRealm);
-    if (btnRealmCycle) btnRealmCycle.textContent = realmLabels[key] || realmLabels.emerald;
+    themeCardEls.forEach((btn, k) => {
+      btn.classList.toggle("active", k === resolvedKey);
+    });
   }
-  btnRealmCycle?.addEventListener("click", () => {
-    realmIdx = (realmIdx + 1) % realmKeys.length;
-    applyRealm(realmKeys[realmIdx]);
+  if (themeGrid) {
+    themeGrid.textContent = "";
+    for (let i = 0; i < THEME_PALETTES.length; i++) {
+      const pal = THEME_PALETTES[i];
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "theme-card" + (pal.key === currentRealmKey ? " active" : "");
+      card.dataset.theme = pal.key;
+      const swRow = document.createElement("div");
+      swRow.className = "theme-swatches";
+      for (let j = 0; j < pal.swatches.length; j++) {
+        const sw = document.createElement("span");
+        sw.className = "theme-swatch";
+        sw.style.background = pal.swatches[j];
+        swRow.appendChild(sw);
+      }
+      const name = document.createElement("div");
+      name.className = "theme-name";
+      name.textContent = pal.label;
+      const mood = document.createElement("div");
+      mood.className = "theme-mood";
+      mood.textContent = pal.mood;
+      card.appendChild(swRow);
+      card.appendChild(name);
+      card.appendChild(mood);
+      card.addEventListener("click", () => applyRealm(pal.key));
+      themeGrid.appendChild(card);
+      themeCardEls.set(pal.key, card);
+    }
+  }
+  btnSoundToggle?.addEventListener("click", () => {
+    setSoundPopoverOpen(!soundPopover?.classList.contains("open"));
   });
-  var btnFullscreen = document.getElementById("btnFullscreen");
+  closeSoundPopoverBtn?.addEventListener("click", () => setSoundPopoverOpen(false));
+  btnHelpToggle?.addEventListener("click", () => {
+    setHelpPopoverOpen(!helpPopover?.classList.contains("open"));
+  });
+  closeHelpPopoverBtn?.addEventListener("click", () => setHelpPopoverOpen(false));
   var fsIdleTimer = null;
   function resetFsIdle() {
+    const wasIdle = document.body.classList.contains("fs-idle");
     document.body.classList.remove("fs-idle");
+    if (wasIdle) syncCameraFramingInsets();
     if (fsIdleTimer) clearTimeout(fsIdleTimer);
     if (document.fullscreenElement) {
       fsIdleTimer = setTimeout(() => {
-        if (document.fullscreenElement) document.body.classList.add("fs-idle");
+        if (document.fullscreenElement) {
+          document.body.classList.add("fs-idle");
+          syncCameraFramingInsets();
+        }
       }, 3500);
     }
   }
@@ -62583,22 +64029,28 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     const isFs = Boolean(document.fullscreenElement);
     if (btnFullscreen) {
       btnFullscreen.classList.toggle("active", isFs);
-      btnFullscreen.textContent = isFs ? "\u2715 Exit Fullscreen" : "\u26F6 Fullscreen";
+      btnFullscreen.title = isFs ? "Exit Fullscreen (F)" : "Fullscreen (F)";
     }
     if (isFs) resetFsIdle();
     else {
       document.body.classList.remove("fs-idle");
       if (fsIdleTimer) clearTimeout(fsIdleTimer);
+      syncCameraFramingInsets();
     }
   });
   window.addEventListener("pointermove", resetFsIdle, { passive: true });
   btnFullscreen?.addEventListener("click", toggleFullscreen);
   function toggleCinemaMode(force) {
-    const on = force !== void 0 ? force : !document.body.classList.contains("cinema-mode");
+    const on = force !== void 0 ? Boolean(force) : !document.body.classList.contains("cinema-mode");
     document.body.classList.toggle("cinema-mode", on);
+    btnHideUi?.classList.toggle("active", on);
+    if (on) closeAllOverlays(null);
+    syncCameraFramingInsets();
   }
+  btnHideUi?.addEventListener("click", () => toggleCinemaMode());
   document.getElementById("btnCinemaRestore")?.addEventListener("click", () => toggleCinemaMode(false));
   document.getElementById("btnReplayOpening")?.addEventListener("click", () => {
+    eqObservatory?.setChapterOpen(false);
     if (!cathedralEntered && greeter && typeof greeter.enterCathedral === "function") {
       pendingProgrammaticSkip = true;
       greeter.enterCathedral({ skipOpening: true });
@@ -62606,9 +64058,31 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     cathedralEntered = true;
     startAwakening(false);
   });
+  document.getElementById("btnRevisitPolyphemus")?.addEventListener("click", () => {
+    reopenIntroThreshold();
+  });
+  document.getElementById("btnFreezeMotion")?.addEventListener("click", () => {
+    if (!cathedralEntered) return;
+    simPaused = !simPaused;
+    syncPauseAudioDuck();
+  });
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target && (e.target.tagName === "INPUT" && e.target.type !== "range" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
-    if (e.code === "Space" || e.key === " ") {
+    if (e.key === "ArrowLeft") {
+      if (!cathedralEntered) return;
+      e.preventDefault();
+      if (awakeningActive) awakeningUserIntervened = true;
+      eqObservatory?.prevAct("keyboard");
+    } else if (e.key === "ArrowRight") {
+      if (!cathedralEntered) return;
+      e.preventDefault();
+      if (awakeningActive) awakeningUserIntervened = true;
+      eqObservatory?.nextAct("keyboard");
+    } else if (e.key === "?") {
+      if (!cathedralEntered) return;
+      e.preventDefault();
+      setHelpPopoverOpen(!helpPopover?.classList.contains("open"));
+    } else if (e.code === "Space" || e.key === " ") {
       if (!cathedralEntered) return;
       e.preventDefault();
       simPaused = !simPaused;
@@ -62624,7 +64098,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     } else if (e.key === "m" || e.key === "M") {
       if (!cathedralEntered) return;
       premiereAudio.toggle();
-      syncScoreButton(true);
+      syncAudioUi(true);
     } else if (e.key === "l" || e.key === "L") {
       if (!cathedralEntered) return;
       if (awakeningActive) {
@@ -62644,45 +64118,67 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       fireWitnessPulse();
     } else if (e.key === "Escape") {
       if (!cathedralEntered) return;
-      proofsObs?.close();
-      speciesDrawer?.classList.remove("open");
-      btnSpeciesToggle?.classList.remove("active");
-      danceBar?.classList.remove("open");
-      btnDanceToggle?.classList.remove("active");
-      ddPlayer?.setOpen(false);
+      if (document.body.classList.contains("cinema-mode")) {
+        toggleCinemaMode(false);
+      }
+      closeAllOverlays(null);
     } else if (e.key >= "1" && e.key <= "9") {
       if (!cathedralEntered) return;
-      eqObservatory.setAutoShow(false);
+      eqObservatory?.setAutoShow(false);
       if (awakeningActive) awakeningUserIntervened = true;
-      eqObservatory.setFocus(Number(e.key));
+      eqObservatory?.setFocus(Number(e.key));
     }
   });
-  var btnAudioMic = document.getElementById("btnAudioMic");
-  var ddExactMic = document.getElementById("ddExactMic");
-  var ddExactTab = document.getElementById("ddExactTab");
-  function syncAudioModeButtons() {
-    const m = audioReactor.state.mode;
-    btnAudioMic?.classList.toggle("active", m === "mic");
-    ddExactMic?.classList.toggle("active", m === "mic");
-    ddExactTab?.classList.toggle("active", m === "tab");
-  }
   btnPremiereScore?.addEventListener("click", () => {
     premiereAudio.toggle();
-    syncScoreButton(true);
+    syncAudioUi(true);
   });
   btnAudioMic?.addEventListener("click", async () => {
+    setInlineNote(micStatusMsg, "");
     if (audioReactor.state.mode === "mic") {
       audioReactor.stop();
-      syncAudioModeButtons();
+      syncAudioUi(true);
       return;
     }
     try {
       await audioReactor.startMicAudio();
-    } catch {
+      setInlineNote(micStatusMsg, "");
+    } catch (err) {
+      const name = err && err.name ? err.name : "";
+      let friendly = "Could not access your microphone.";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        friendly = "Microphone access was blocked \u2014 allow mic permission in your browser bar to sync with room music.";
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        friendly = "No microphone detected on this device.";
+      } else if (err && err.message) {
+        friendly = err.message;
+      }
+      setInlineNote(micStatusMsg, friendly, true);
     }
-    syncAudioModeButtons();
+    syncAudioUi(true);
   });
-  var eqObservatory = null;
+  btnAudioTab?.addEventListener("click", async () => {
+    setInlineNote(tabStatusMsg, "");
+    if (audioReactor.state.mode === "tab") {
+      audioReactor.stop();
+      syncAudioUi(true);
+      return;
+    }
+    try {
+      await audioReactor.startTabAudio();
+      setInlineNote(tabStatusMsg, "");
+    } catch (err) {
+      const name = err && err.name ? err.name : "";
+      let friendly = "Tab audio capture was canceled.";
+      if (name === "NotAllowedError" || name === "AbortError") {
+        friendly = 'Tab share was canceled. Choose a tab and enable "Share tab audio" to sync.';
+      } else if (err && err.message) {
+        friendly = err.message;
+      }
+      setInlineNote(tabStatusMsg, friendly, true);
+    }
+    syncAudioUi(true);
+  });
   eqObservatory = mountEquationObservatory({
     initialAct: "trap",
     onAutoShowChange(isOn) {
@@ -62694,9 +64190,23 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           world.setPremiereAct?.(actId);
           creatures.setPremiereAct?.(actId);
         }
+        activeViewpointId = "guided";
+        if (typeof cameraDirector.setViewpoint === "function") {
+          cameraDirector.setViewpoint("guided");
+        }
         cameraDirector.resumePremiere(eqObservatory.getActiveId());
-        btnResumePremiere?.classList.remove("visible");
+        syncTourDetachedState();
       }
+    },
+    onRejoinTour() {
+      rejoinGuidedTour();
+    },
+    onChapterOpenChange(isOpen) {
+      if (isOpen) closeAllOverlays("chapter");
+      syncCameraFramingInsets();
+    },
+    onExitDanceFocus() {
+      rejoinGuidedTour();
     },
     onFocusEquation(eq) {
       if (!eq) return;
@@ -62704,6 +64214,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         startAwakening(true);
       }
       activePremiereAct = eq.id || "trap";
+      activeViewpointId = "guided";
+      eqObservatory?.setDanceFocus?.(null);
       const cathedralFocus = eq.cathedralFocus || "hollow";
       if (typeof world.setFocus === "function") world.setFocus(cathedralFocus);
       else if (typeof world.setEquationFocus === "function") world.setEquationFocus(cathedralFocus);
@@ -62716,8 +64228,6 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       const linkedActId = LINKED_FOCUS_MAP[eq.id] || eq.id;
       if (typeof linkedTowerStage.setFocusAct === "function") linkedTowerStage.setFocusAct(eq.id);
       else if (typeof linkedTowerStage.setActFocus === "function") linkedTowerStage.setActFocus(linkedActId);
-      danceBar?.classList.remove("open");
-      btnDanceToggle?.classList.remove("active");
       world.triggerVacuumStressTest(0);
       linkedTowerStage.setFlattenBlend(null);
       linkedTowerStage.setAntipodeActive(false);
@@ -62743,50 +64253,27 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         premiereAudio.triggerActChime(actIdx);
       }
       cameraDirector.setMode(eq.id, { resetClock: true, clearUserFree: true });
-      btnResumePremiere?.classList.remove("visible");
-      if (cathedralEntered && !awakeningActive) {
-        showTitleCard(
-          formatActCardKicker(eq),
-          formatActCardTitle(eq),
-          eq.epigraph || eq.plain || "",
-          2.6
-        );
-      }
+      syncTourDetachedState();
     }
-  });
-  btnResumePremiere?.addEventListener("click", () => {
-    cameraDirector.resumePremiere(eqObservatory.getActiveId());
-    btnResumePremiere.classList.remove("visible");
   });
   ddPlayer = mountDesertDwellersPlayer({
     audioReactor,
+    slotEl: document.getElementById("soundDdSlot"),
     onStatusChange() {
     },
-    onPlayStateChange(active) {
-      if (active) {
-        speciesDrawer?.classList.remove("open");
-        btnSpeciesToggle?.classList.remove("active");
-        proofsObs?.close();
-        closeDanceBar();
-      }
+    onPlayStateChange() {
       syncPauseAudioDuck();
+      syncAudioUi(true);
+    },
+    onRequestOpenSoundPopover(open) {
+      setSoundPopoverOpen(open);
     }
   });
-  var ddDockEl = document.getElementById("ddDock");
-  function syncDdExclusive() {
-    if (ddDockEl?.classList.contains("open")) {
-      proofsObs?.close();
-      speciesDrawer?.classList.remove("open");
-      btnSpeciesToggle?.classList.remove("active");
-      closeDanceBar();
-    }
-  }
-  document.getElementById("btnDdToggle")?.addEventListener("click", syncDdExclusive);
-  document.getElementById("ddPlaySync")?.addEventListener("click", syncDdExclusive);
   function syncExperimentActVisuals(actId) {
     if (!actId) return;
     const eq = eqObservatory.setFocus(actId, { silent: true });
     activePremiereAct = actId;
+    eqObservatory?.setDanceFocus?.(null);
     const cathedralFocus = eq && eq.cathedralFocus ? eq.cathedralFocus : "hollow";
     if (typeof world.setFocus === "function") world.setFocus(cathedralFocus);
     else if (typeof world.setEquationFocus === "function") world.setEquationFocus(cathedralFocus);
@@ -62802,10 +64289,9 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     premiereAudio.setAct(actId, eqObservatory.getActiveIndex());
   }
   proofsObs = mountProofsObservatory({
-    containerEl: document.getElementById("proofsDrawer"),
+    containerEl: proofsDrawerEl,
     toggleBtnEl: document.getElementById("btnProofsToggle"),
     onOpenChange(isOpen) {
-      document.body.classList.toggle("proofs-open", Boolean(isOpen));
       if (isOpen) {
         pendingOpenLabOnEnter = false;
         if (cathedralEntered && awakeningActive) {
@@ -62818,11 +64304,17 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             cameraDirector.setMode(actId, { resetClock: true, clearUserFree: false });
           }
         }
-        speciesDrawer?.classList.remove("open");
-        btnSpeciesToggle?.classList.remove("active");
-        ddPlayer?.setOpen(false);
-        closeDanceBar();
+        closeAllOverlays("proofs");
       }
+      syncCameraFramingInsets();
+    },
+    onFrameExperiment(actId) {
+      if (!actId) return;
+      eqObservatory.setAutoShow(false);
+      syncExperimentActVisuals(actId);
+      activeViewpointId = "guided";
+      cameraDirector.setMode(actId, { resetClock: true, clearUserFree: true });
+      syncTourDetachedState();
     },
     onVacuumStress(active) {
       if (active) {
@@ -62830,20 +64322,32 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         syncExperimentActVisuals("quiet");
         world.triggerVacuumStressTest(1, simPaused);
         premiereAudio.triggerVacuumSweep();
+        activeViewpointId = "guided";
         cameraDirector.setMode("quiet", { resetClock: true, clearUserFree: true });
-        btnResumePremiere?.classList.remove("visible");
+        syncTourDetachedState();
       } else {
         world.triggerVacuumStressTest(0);
       }
     },
-    onHopfFlatten(val, immediate = false) {
+    onHopfFlatten(val, immediate = false, fromSlider = false) {
       linkedTowerStage.setFlattenBlend(val, Boolean(immediate || simPaused));
       if (val !== null && val !== void 0) {
         eqObservatory.setAutoShow(false);
         syncExperimentActVisuals("trap");
         const shot = cameraDirector.getShotState();
-        if (shot.mode !== "trap" && !shot.userFree) {
-          cameraDirector.setMode("trap", { resetClock: true, clearUserFree: false });
+        const alreadyOnAct = shot.mode === "trap" || shot.userFree && shot.lastActId === "trap";
+        if (!fromSlider || !alreadyOnAct) {
+          activeViewpointId = "guided";
+          cameraDirector.setMode("trap", { resetClock: true, clearUserFree: true });
+        }
+        syncTourDetachedState();
+      } else if (!fromSlider) {
+        const shot = cameraDirector.getShotState();
+        if (shot.mode !== "trap" || shot.userFree) {
+          activeViewpointId = "guided";
+          syncExperimentActVisuals("trap");
+          cameraDirector.setMode("trap", { resetClock: true, clearUserFree: true });
+          syncTourDetachedState();
         }
       }
     },
@@ -62853,20 +64357,30 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       if (on) {
         eqObservatory.setAutoShow(false);
         syncExperimentActVisuals("linked");
-        const shot = cameraDirector.getShotState();
-        if (shot.mode !== "linked" && !shot.userFree) {
-          cameraDirector.setMode("linked", { resetClock: true, clearUserFree: false });
-        }
+        activeViewpointId = "guided";
+        cameraDirector.setMode("linked", { resetClock: true, clearUserFree: true });
+        syncTourDetachedState();
       }
     },
-    onWitnessScrub(tOrNull) {
+    onWitnessScrub(tOrNull, fromSlider = false) {
       linkedTowerStage.setWitnessScrubT(tOrNull);
       if (tOrNull !== null && tOrNull !== void 0) {
         eqObservatory.setAutoShow(false);
         syncExperimentActVisuals("surfaces");
         const shot = cameraDirector.getShotState();
-        if (shot.mode !== "surfaces" && !shot.userFree) {
-          cameraDirector.setMode("surfaces", { resetClock: true, clearUserFree: false });
+        const alreadyOnAct = shot.mode === "surfaces" || shot.userFree && shot.lastActId === "surfaces";
+        if (!fromSlider || !alreadyOnAct) {
+          activeViewpointId = "guided";
+          cameraDirector.setMode("surfaces", { resetClock: true, clearUserFree: true });
+        }
+        syncTourDetachedState();
+      } else if (!fromSlider) {
+        const shot = cameraDirector.getShotState();
+        if (shot.mode !== "surfaces" || shot.userFree) {
+          activeViewpointId = "guided";
+          syncExperimentActVisuals("surfaces");
+          cameraDirector.setMode("surfaces", { resetClock: true, clearUserFree: true });
+          syncTourDetachedState();
         }
       }
     },
@@ -62884,9 +64398,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         linkedTowerStage.setWitnessScrubT(0);
       }
       linkedTowerStage.setWitnessScrubT(null);
-      eqObservatory.setAutoShow(true);
-      cameraDirector.resumePremiere(eqObservatory.getActiveId());
-      btnResumePremiere?.classList.remove("visible");
+      rejoinGuidedTour();
     },
     getLiveState() {
       const wt = world.getTelemetry();
@@ -62915,39 +64427,8 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     if (nextMode === "off" && ddPlayer && ddPlayer.isPlaying && ddPlayer.isPlaying()) {
       ddPlayer.syncExternalFeed?.();
     }
-    syncAudioModeButtons();
     syncPauseAudioDuck();
-  });
-  ddExactTab?.addEventListener("click", async () => {
-    if (audioReactor.state.mode === "tab") {
-      audioReactor.stop();
-      syncAudioModeButtons();
-      return;
-    }
-    try {
-      await audioReactor.startTabAudio();
-    } catch {
-    }
-    syncAudioModeButtons();
-  });
-  function setDanceStyle(styleId) {
-    danceStyle = styleId;
-    document.querySelectorAll("[data-dance]").forEach((b) => b.classList.toggle("active", b.dataset.dance === styleId));
-    const info = DANCE_STYLES.find((d) => d.id === styleId);
-    if (styleId === "catwalk" || styleId === "breakdance" || styleId === "salsa" || styleId === "merengue" || styleId === "zouk" || styleId === "hiphop") {
-      if (awakeningActive) awakeningUserIntervened = true;
-      hideTitleCard();
-      eqObservatory.setAutoShow(false);
-      cameraDirector.setMode("runway", { resetClock: false, clearUserFree: true });
-      if (cathedralEntered) btnResumePremiere?.classList.add("visible");
-      const subTitle = document.getElementById("subTitle");
-      const subPlain = document.getElementById("subPlain");
-      if (subTitle && info) subTitle.textContent = `DANCE FLOOR \xB7 ${info.label.toUpperCase()} (${info.bpm} BPM)`;
-      if (subPlain && info) subPlain.textContent = info.desc;
-    }
-  }
-  document.querySelectorAll("[data-dance]").forEach((btn) => {
-    btn.addEventListener("click", () => setDanceStyle(btn.dataset.dance));
+    syncAudioUi(true);
   });
   var startupParams = new URLSearchParams(window.location.search);
   var paramSkipIntro = startupParams.get("skipIntro") === "1";
@@ -62977,7 +64458,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       if (!skipOpening) {
         premiereAudio.setAct("awakening");
         premiereAudio.start();
-        syncScoreButton(true);
+        syncAudioUi(true);
       }
       startAwakening(skipOpening);
       if (skipOpening) {
@@ -62990,25 +64471,22 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
           proofsObs?.open();
         }
       }
+      syncCameraFramingInsets();
+      syncTourDetachedState();
     }
   });
   function reopenIntroThreshold() {
     cathedralEntered = false;
     awakeningActive = false;
     document.body.classList.remove("awakening");
-    document.body.classList.remove("proofs-open");
     premiereAudio.stop();
-    syncScoreButton(true);
     hideTitleCard();
-    proofsObs?.close();
-    btnResumePremiere?.classList.remove("visible");
+    closeAllOverlays(null);
+    syncAudioUi(true);
+    syncCameraFramingInsets();
     if (greeter && typeof greeter.reopen === "function") {
       greeter.reopen();
     }
-  }
-  var btnReopenIntro = document.getElementById("btnReopenIntro");
-  if (btnReopenIntro) {
-    btnReopenIntro.addEventListener("click", reopenIntroThreshold);
   }
   if (paramSkipIntro || !paramSkipIntroFalse && (paramAct || paramLab)) {
     pendingUrlAct = paramAct || null;
@@ -63033,7 +64511,12 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight, false);
+    cameraDirector.onResize?.(window.innerWidth, window.innerHeight);
+    syncCameraFramingInsets();
   });
+  cameraDirector.onResize?.(window.innerWidth, window.innerHeight);
+  syncCameraFramingInsets();
+  syncAudioUi(true);
   var lastMs = performance.now();
   var barBass = document.getElementById("barBass");
   var barMid = document.getElementById("barMid");
@@ -63081,24 +64564,20 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
             creatures.setPremiereAct?.(activePremiereAct);
             const actIdx = typeof eqObservatory.getActiveIndex === "function" ? eqObservatory.getActiveIndex() : ACT_INDEX_MAP[activePremiereAct] ?? 0;
             premiereAudio.setAct(activePremiereAct, actIdx);
-            if (btnResumePremiere) {
-              const st = cameraDirector.getShotState?.();
-              if (st && (st.userFree || st.isFree || st.mode === "free" || st.mode === "follow" || st.mode === "runway")) {
-                btnResumePremiere.classList.add("visible");
-              }
-            }
           }
           if (pendingOpenLabOnEnter) {
             pendingOpenLabOnEnter = false;
             proofsObs?.open();
           }
+          syncCameraFramingInsets();
+          syncTourDetachedState();
         }
       }
     }
     const externalAudioBusy = audioReactor.state.mode !== "off" || Boolean(ddPlayer.isPlaying && ddPlayer.isPlaying());
     premiereAudio.setDucked(externalAudioBusy || simPaused);
     premiereAudio.update(dt, simTime);
-    syncScoreButton();
+    syncAudioUi();
     const audio = audioReactor.update(dt);
     if (barBass && barMid && barHigh) {
       const bassPct = Math.min(100, Math.round(14 + audio.bass * 86));
@@ -63200,11 +64679,23 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     }
     proofsObs?.update(now);
     cameraDirector.update(dt, simTime, awakeningT, simPaused);
+    const liveShot = cameraDirector.getShotState();
+    if (liveShot && (liveShot.userFree || liveShot.mode === "free")) {
+      if (controls.target.y < 0.6) controls.target.y = 0.6;
+      else if (controls.target.y > 28) controls.target.y = 28;
+      const targetR = Math.hypot(controls.target.x, controls.target.z);
+      if (targetR > 22) {
+        const s = 22 / targetR;
+        controls.target.x *= s;
+        controls.target.z *= s;
+      }
+    }
     renderer.render(scene, camera);
   }
   controls.addEventListener("start", () => {
     if (awakeningActive) awakeningUserIntervened = true;
-    eqObservatory.setAutoShow(false);
+    eqObservatory?.setAutoShow(false);
+    syncTourDetachedState();
   });
   window.__FOREST = {
     enterCathedral(opts) {
@@ -63253,15 +64744,14 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       eqObservatory.setFocus(actId, opts);
       if (opts && opts.hideCard) hideTitleCard();
       const ok = cameraDirector.snapToAct(eqObservatory.getActiveId(), progress);
-      btnResumePremiere?.classList.remove("visible");
+      syncTourDetachedState();
       return ok;
     },
     getCameraState() {
       return cameraDirector.getShotState();
     },
     resumePremiere() {
-      cameraDirector.resumePremiere(eqObservatory.getActiveId());
-      btnResumePremiere?.classList.remove("visible");
+      rejoinGuidedTour();
       return cameraDirector.getShotState();
     },
     getActiveAct() {
@@ -63278,10 +64768,11 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
         actWarmTint = 0;
         actSapphireTint = 0;
         stageSpot.color.copy(_baseStageSpotCol);
-        btnResumePremiere?.classList.remove("visible");
       }
       document.body.classList.toggle("awakening", clamped < 0.999);
       applyAwakeningVisuals(clamped);
+      syncCameraFramingInsets();
+      syncTourDetachedState();
       return awakeningT;
     },
     replayOpening() {
@@ -63313,13 +64804,57 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
       setDanceStyle(style);
     },
     openDesertDwellers(open = true) {
-      if (open) {
-        proofsObs?.close();
-        speciesDrawer?.classList.remove("open");
-        btnSpeciesToggle?.classList.remove("active");
-        closeDanceBar();
-      }
-      ddPlayer.setOpen(open);
+      setSoundPopoverOpen(Boolean(open));
+    },
+    openSound(open = true) {
+      setSoundPopoverOpen(Boolean(open));
+      return Boolean(soundPopover?.classList.contains("open"));
+    },
+    openExplore(tabId = "camera") {
+      setExploreOpen(true, tabId);
+      return activeExploreTab;
+    },
+    closeExplore() {
+      setExploreOpen(false);
+    },
+    openChapterGuide(open = true) {
+      eqObservatory?.setChapterOpen(Boolean(open));
+      return Boolean(eqObservatory?.isChapterOpen?.());
+    },
+    openHelp(open = true) {
+      setHelpPopoverOpen(Boolean(open));
+      return Boolean(helpPopover?.classList.contains("open"));
+    },
+    setMathExpanded(flag) {
+      eqObservatory?.setMathExpanded(Boolean(flag));
+      return Boolean(eqObservatory?.isMathExpanded?.());
+    },
+    isMathExpanded() {
+      return Boolean(eqObservatory?.isMathExpanded?.());
+    },
+    setViewpoint(id) {
+      selectViewpoint(id);
+      return cameraDirector.getShotState();
+    },
+    setRealm(key) {
+      applyRealm(key);
+      return currentRealmKey;
+    },
+    getUiState() {
+      return {
+        exploreOpen: Boolean(exploreDrawer?.classList.contains("open")),
+        exploreTab: activeExploreTab,
+        proofsOpen: Boolean(proofsObs?.isOpen()),
+        soundOpen: Boolean(soundPopover?.classList.contains("open")),
+        chapterOpen: Boolean(eqObservatory?.isChapterOpen?.()),
+        helpOpen: Boolean(helpPopover?.classList.contains("open")),
+        mathExpanded: Boolean(eqObservatory?.isMathExpanded?.()),
+        danceFocus: Boolean(eqObservatory?.isDanceFocus?.()),
+        tourDetached: Boolean(eqObservatory?.isTourDetached?.()),
+        activeViewpoint: activeViewpointId,
+        activeRealm: currentRealmKey,
+        drawerInsetPx: lastDrawerInsetPx
+      };
     },
     openProofs(open = true) {
       if (open) proofsObs?.open();
@@ -63407,7 +64942,7 @@ float spot(vec3 n,vec3 l,float power){return pow(max(dot(n,normalize(l)),1e-4),p
     },
     toggleScore(forceOn) {
       premiereAudio.toggle(forceOn);
-      syncScoreButton(true);
+      syncAudioUi(true);
       return premiereAudio.isEnabled();
     },
     getAudioState() {

@@ -50,16 +50,16 @@ structure HigherGerbeAtlas (α : Type*) where
 variable {α : Type*}
 
 /-- Local horizon residual on sphere Uᵢ: Δᵢ = Bᵢ / Vᵢ. -/
-def HigherGerbeAtlas.deltaRes (G : HigherGerbeAtlas α) (i : Fin 4) : ℝ :=
+noncomputable def HigherGerbeAtlas.deltaRes (G : HigherGerbeAtlas α) (i : Fin 4) : ℝ :=
   G.boundaryHolonomy i / G.sphereVol i
 
 /-- Chart-local sequestered bare term on Uᵢ: Λᵢ = ¼ (T_mat,i - 4 ρᵢ) - Δᵢ. -/
-def HigherGerbeAtlas.bareLambda
+noncomputable def HigherGerbeAtlas.bareLambda
     (G : HigherGerbeAtlas α) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   (1 / 4 : ℝ) * (T_mat i - 4 * rho_vac i) - G.deltaRes i
 
 /-- Chart-local effective cosmological term on Uᵢ: Λ_eff,i = Λᵢ + ρᵢ. -/
-def HigherGerbeAtlas.effectiveLambda
+noncomputable def HigherGerbeAtlas.effectiveLambda
     (G : HigherGerbeAtlas α) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   G.bareLambda T_mat rho_vac i + rho_vac i
 

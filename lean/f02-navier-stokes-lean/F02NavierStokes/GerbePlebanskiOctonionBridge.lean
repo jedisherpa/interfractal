@@ -1,6 +1,6 @@
 import F02NavierStokes.S13S8HopfTower
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Data.Complex.Exponential
+import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -167,7 +167,7 @@ theorem thm_146_plebanski_reality_condition_and_lorentzian_signature :
     split_ifs <;> ring
   · intro a
     unfold plebanskiRealityWedge
-    simp
+    norm_num
   · norm_num [metricDet4D]
   · intro c0 a
     unfold plebanskiRealityWedge
@@ -238,20 +238,14 @@ theorem thm_147_octonion_complex_structure_su3_split_and_triality_count :
   · -- J² = -I and |J u|² = |u|²
     intro ⟨a, b⟩
     constructor
-    · ext <;> simp [octJ, omul, octE1] <;> ring
-    · simp only [octJ, omul, octE1, oNormSq, Quaternion.normSq_def, Quaternion.mul_re,
-        Quaternion.mul_imI, Quaternion.mul_imJ, Quaternion.mul_imK, Quaternion.star_re,
-        Quaternion.star_imI, Quaternion.star_imJ, Quaternion.star_imK, Quaternion.zero_re,
-        Quaternion.zero_imI, Quaternion.zero_imJ, Quaternion.zero_imK, Quaternion.sub_re,
-        Quaternion.sub_imI, Quaternion.sub_imJ, Quaternion.sub_imK, Quaternion.add_re,
-        Quaternion.add_imI, Quaternion.add_imJ, Quaternion.add_imK]
+    · ext <;> simp [octJ, omul, octE1]
+    · simp [octJ, omul, octE1, oNormSq, Quaternion.normSq_def']
       ring
   · -- Orthogonal J-invariant ℂ ⊕ ℂ³ split
     intro ⟨a, b⟩
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp [oDot, octLeptonProj, octColorProj]
-    · simp only [oNormSq, octLeptonProj, octColorProj, Quaternion.normSq_def, Quaternion.zero_re,
-        Quaternion.zero_imI, Quaternion.zero_imJ, Quaternion.zero_imK]
+    · simp [oNormSq, octLeptonProj, octColorProj, Quaternion.normSq_def']
       ring
     · ext <;> simp [octLeptonProj, octJ, omul, octE1]
     · ext <;> simp [octColorProj, octJ, omul, octE1]

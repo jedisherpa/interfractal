@@ -142,7 +142,7 @@ theorem cech_derham_coboundary_squared_zero
     cechDelta1 (cechDelta0 A) i j k = 0 ∧
     cechDelta2 (cechDelta1 B) i j k l = 0 := by
   unfold cechDelta0 cechDelta1 cechDelta2
-  constructor <;> abel
+  constructor <;> simp only [sub_eq_add_neg, neg_add_rev, neg_neg] <;> abel
 
 /-- Theorem 6 (Higher 2-Gerbe Field-Strength Invariance Without a Global Potential):
     Given chart-local 3-form potentials A₃ : I → R, overlap 2-form transitions B₂ : I → I → R,

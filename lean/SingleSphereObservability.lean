@@ -55,7 +55,7 @@ structure FourSphereHollowAtlas (α : Type*) where
 variable {α : Type*}
 
 /-- Local residual cosmological term on sphere Uᵢ alone: Δᵢ = Bᵢ / Vᵢ. -/
-def FourSphereHollowAtlas.deltaRes (A : FourSphereHollowAtlas α) (i : Fin 4) : ℝ :=
+noncomputable def FourSphereHollowAtlas.deltaRes (A : FourSphereHollowAtlas α) (i : Fin 4) : ℝ :=
   A.boundaryHolonomy i / A.sphereVol i
 
 /-- Local total stress-energy trace on sphere Uᵢ under local w = -1 vacuum energy ρᵢ. -/
@@ -63,17 +63,17 @@ def localTrace (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   T_mat i - 4 * rho_vac i
 
 /-- Local sequestered bare term Λᵢ on sphere Uᵢ alone (no global scalar Λ). -/
-def FourSphereHollowAtlas.bareLambda
+noncomputable def FourSphereHollowAtlas.bareLambda
     (A : FourSphereHollowAtlas α) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   (1 / 4 : ℝ) * localTrace T_mat rho_vac i - A.deltaRes i
 
 /-- Effective cosmological constant governing Einstein's equation inside sphere Uᵢ. -/
-def FourSphereHollowAtlas.effectiveLambda
+noncomputable def FourSphereHollowAtlas.effectiveLambda
     (A : FourSphereHollowAtlas α) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   A.bareLambda T_mat rho_vac i + rho_vac i
 
 /-- Pairwise overlap Čech transition τᵢⱼ = Λ_eff,j - Λ_eff,i on Uᵢ ∩ Uⱼ. -/
-def FourSphereHollowAtlas.cechTransition
+noncomputable def FourSphereHollowAtlas.cechTransition
     (A : FourSphereHollowAtlas α) (T_mat rho_vac : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
   A.effectiveLambda T_mat rho_vac j - A.effectiveLambda T_mat rho_vac i
 
@@ -179,7 +179,6 @@ theorem single_sphere_horizon_imprint
   have h2 : L_0 ^ 2 ≠ 0 := pow_ne_zero 2 hL0
   have h4 : L_0 ^ 4 ≠ 0 := pow_ne_zero 4 hL0
   field_simp [h2, h4]
-  ring
 
 /-- Nested-ball solid-harmonic screening factor θ^(2k):
     - Scalar harmonic potential h_ℓ: k = ℓ (ℓ = 0 isotropic monopole -> 1, ℓ = 1 -> 1/4, ℓ = 2 -> 1/16).

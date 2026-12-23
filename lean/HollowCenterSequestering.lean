@@ -50,7 +50,7 @@ lemma LocalHollowAtlas.chartVol_ne_zero (A : LocalHollowAtlas) (i : Fin 4) :
 
 /-- Local seam-residual cosmological term on chart Uᵢ alone: Δᵢ = Bᵢ / Vᵢ.
     No global spacetime volume is ever formed. -/
-def LocalHollowAtlas.localDeltaRes (A : LocalHollowAtlas) (i : Fin 4) : ℝ :=
+noncomputable def LocalHollowAtlas.localDeltaRes (A : LocalHollowAtlas) (i : Fin 4) : ℝ :=
   A.localBoundaryHolonomy i / A.chartVol i
 
 /-- Local total trace on chart Uᵢ under a chart-local w = -1 vacuum energy ρᵢ:
@@ -59,13 +59,13 @@ def localTotalTrace (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   T_mat i - 4 * rho_vac i
 
 /-- Chart-local sequestered bare term Λᵢ on chart Uᵢ alone (no global scalar Λ). -/
-def LocalHollowAtlas.localSequesteredLambda
+noncomputable def LocalHollowAtlas.localSequesteredLambda
     (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   (1 / 4 : ℝ) * localTotalTrace T_mat rho_vac i - A.localDeltaRes i
 
 /-- Chart-local effective cosmological constant entering Einstein's equation on Uᵢ:
     Λ_eff,i = Λᵢ + ρᵢ. -/
-def LocalHollowAtlas.localEffectiveLambda
+noncomputable def LocalHollowAtlas.localEffectiveLambda
     (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i : Fin 4) : ℝ :=
   A.localSequesteredLambda T_mat rho_vac i + rho_vac i
 
@@ -90,7 +90,7 @@ theorem chart_phase_transition_invariance
   rw [local_chart_sequestering_cancel, local_chart_sequestering_cancel]
 
 /-- Pairwise overlap transition τᵢⱼ = Λ_eff,j - Λ_eff,i on Uᵢ ∩ Uⱼ. -/
-def LocalHollowAtlas.overlapTransition
+noncomputable def LocalHollowAtlas.overlapTransition
     (A : LocalHollowAtlas) (T_mat rho_vac : Fin 4 → ℝ) (i j : Fin 4) : ℝ :=
   A.localEffectiveLambda T_mat rho_vac j - A.localEffectiveLambda T_mat rho_vac i
 
@@ -143,7 +143,6 @@ theorem local_horizon_patch_ckn_scaling
   have hL2 : L_i ^ 2 ≠ 0 := pow_ne_zero 2 hL
   have hL4 : L_i ^ 4 ≠ 0 := pow_ne_zero 4 hL
   field_simp [hL2, hL4]
-  ring
 
 /-- Effective cosmological constant in Unimodular Gravity (global integration constant). -/
 def unimodularEffectiveLambda (Lambda_int rho_vac : ℝ) : ℝ :=
@@ -183,15 +182,14 @@ theorem variational_local_sequestering_derivation
     intro hz
     rw [hz, zero_div, zero_mul] at h1
     exact hB h1
+  have hmu : mu_i ≠ 0 := fun h => hmuM (by simp [h])
+  have hM : M ≠ 0 := fun h => hmuM (by simp [h])
   have hT : T_i - 4 * Lambda_i = (mu_i * sigma_hat_p / M_tilde) * B_hat_i / V_i := by
-    field_simp [hV, hMt] at h2 ⊢
+    rw [eq_div_iff hV]; exact h2
+  have hL : Lambda_i = T_i / 4 - (mu_i * sigma_hat_p / M_tilde) * B_hat_i / V_i / 4 := by
     linarith
-  have hVi_eq : V_i = B_i * sigma_p / (mu_i ^ 4 * M ^ 4) := by
-    field_simp [hsp, hmuM] at h1 ⊢
-    linarith
-  rw [hVi_eq] at hT
-  field_simp [hB, hsp, hMt, hmuM] at hT ⊢
-  linarith
+  rw [hL, h1]
+  field_simp
 
 /-- Theorem 9 (Bianchi Identity & Israel Junction Smoothness Across Seam Σᵢⱼ):
     Bare Λᵢ and local vacuum energy ρᵢ can jump across overlap Σᵢⱼ by opposite
